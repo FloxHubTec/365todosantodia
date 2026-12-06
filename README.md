@@ -52,7 +52,7 @@ Endereços locais:
 | `/tutorial` | Apresentação em 9 etapas |
 | `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade` | Instalação, Ajuda, visualização, documentos demonstrativos |
 | `/app/perfil/assinatura`, `/app/perfil/foto` | Minha assinatura e Minha foto |
-| `/app/hoje`, `/app/explorar`, `/app/diario`, `/app/perfil` | Aplicativo do assinante |
+| `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/explorar`, `/app/diario`, `/app/perfil` | Aplicativo do assinante |
 | `/app/perfil/visualizacao` | Ajustar visualização (tamanho do texto, contraste, animações) |
 | `/admin`, `/admin/assinantes` | Administração 365 |
 | `/master`, `/master/auditoria` | ADM Master FloxHub |

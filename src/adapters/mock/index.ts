@@ -3,7 +3,6 @@
  * neste aparelho) e respondem com latência curta. Não executam nada real: nenhum e-mail,
  * nenhuma mensagem, nenhuma autenticação de verdade.
  */
-import { latenciaSimuladaMs } from '@/config/ambiente';
 import * as dados from '@/mocks/dados';
 import { ErroArmazenamento } from '@/storage/erros';
 import { lerSessaoLocal, limparSessaoLocal, salvarSessaoLocal } from '@/storage/sessaoLocal';
@@ -12,16 +11,17 @@ import { ErroAcesso } from '@/types/erros';
 import { gerarNumeroPublico } from '@/utils/assinante';
 import { normalizarEmail, validarCelular, validarEmail, validarNome, validarSenhaNova } from '@/utils/validacao';
 import type { AssinanteResumo, Repositorios } from '../contratos';
+import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import { carregarBase, conferirSenha, contasLocais, credenciaisLocais, criarCredencial, fotosLocais, type Base } from './baseLocal';
-
-const esperar = <T,>(valor: T): Promise<T> =>
-  new Promise((resolver) => setTimeout(() => resolver(structuredClone(valor)), latenciaSimuladaMs));
+import { conteudosMock, distribuicaoMock, downloadsMock, usoMock } from './conteudos';
+import { esperar } from './latencia';
 
 /** Versões dos documentos aceitos. Demonstrativas até existirem os textos oficiais (PD-013). */
 export const VERSOES_DOCUMENTOS = { termos_uso: 'demonstracao-0', politica_privacidade: 'demonstracao-0' } as const;
 
 const perfisDemonstracao: readonly string[] = [dados.IDS.usuarioAssinanteDemo, dados.IDS.usuarioAdminDemo, dados.IDS.usuarioMasterDemo];
-const notificacoesLidas = new Set<string>();
+/** Leitura dos avisos guardada no aparelho (Fase 2: no servidor). */
+const notificacoesLidas = criarRepositorioLocal<{ lidaEm: string }>('notificacoes_lidas');
 /** Códigos de recuperação simulados (memória). Na Fase 2 o link vem do serviço de autenticação. */
 const codigosRecuperacao = new Map<string, string>();
 
@@ -203,16 +203,28 @@ export const repositoriosMock: Repositorios = {
     listarFuncoes: () => esperar(dados.funcoes),
   },
   notificacoes: {
-    listar: (usuarioId) =>
-      esperar(
+    async listar(usuarioId) {
+      const lidas = new Map((await notificacoesLidas.listar().catch(() => [])).map((r) => [r.id, r.dados.lidaEm]));
+      return esperar(
         dados.notificacoes
           .filter((n) => n.usuarioId === usuarioId)
-          .map((n) => (notificacoesLidas.has(n.id) && !n.lidaEm ? { ...n, lidaEm: new Date().toISOString() } : n)),
-      ),
+          .map((n) => (!n.lidaEm && lidas.has(n.id) ? { ...n, lidaEm: lidas.get(n.id) ?? null } : n))
+          .sort((a, b) => b.criadaEm.localeCompare(a.criadaEm)),
+      );
+    },
     async marcarComoLida(id) {
-      notificacoesLidas.add(id);
+      await notificacoesLidas.salvar(id, { lidaEm: new Date().toISOString() });
+      await esperar(undefined);
+    },
+    async marcarTodasComoLidas(usuarioId) {
+      const agora = new Date().toISOString();
+      for (const n of dados.notificacoes.filter((x) => x.usuarioId === usuarioId && !x.lidaEm)) await notificacoesLidas.salvar(n.id, { lidaEm: agora });
       await esperar(undefined);
     },
   },
-  categorias: { listar: (modulo) => esperar(dados.categorias.filter((c) => !modulo || c.modulo === modulo)) },
+  categorias: { listar: (modulo) => esperar(dados.categorias.filter((c) => c.ativa && (!modulo || c.modulo === modulo)).sort((a, b) => a.ordem - b.ordem)) },
+  conteudos: conteudosMock,
+  distribuicao: distribuicaoMock,
+  uso: usoMock,
+  downloads: downloadsMock,
 };

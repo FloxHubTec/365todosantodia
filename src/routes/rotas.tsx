@@ -5,6 +5,7 @@ import { PainelLayout } from '@/layouts/PainelLayout';
 import { PublicoLayout } from '@/layouts/PublicoLayout';
 import { ErroRota } from '@/pages/publico/ErroRota';
 import NaoEncontradaPublica, { NaoEncontrada } from '@/pages/publico/NaoEncontrada';
+import { ICONE_MODULO, ICONE_PLANNER } from '@/features/conteudos/icones';
 import { ExigirAcessoConteudo, ExigirAmbiente, ExigirModulo } from './guardas';
 
 /** Carrega uma página nomeada sob demanda (uma parte do pacote por tela). */
@@ -33,6 +34,21 @@ const Hoje = sobDemanda(() => import('@/pages/assinante/Hoje'), 'Hoje');
 const Explorar = sobDemanda(() => import('@/pages/assinante/Explorar'), 'Explorar');
 const Diario = sobDemanda(() => import('@/pages/assinante/Diario'), 'Diario');
 const Perfil = sobDemanda(() => import('@/pages/assinante/Perfil'), 'Perfil');
+const Avisos = sobDemanda(() => import('@/pages/assinante/Avisos'), 'Avisos');
+const ConteudoDetalhe = sobDemanda(() => import('@/pages/assinante/Conteudo'), 'ConteudoDetalhe');
+const Ouvir = sobDemanda(() => import('@/pages/assinante/Conteudo'), 'Ouvir');
+const Espiritualidade = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Espiritualidade');
+const Evangelho = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Evangelho');
+const Oracao = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Oracao');
+const Exame = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Exame');
+const Retiros = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Retiros');
+const Praticas = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Praticas');
+const Jornada = sobDemanda(() => import('@/pages/assinante/Jornada'), 'Jornada');
+const Categoria = sobDemanda(() => import('@/pages/assinante/Categoria'), 'Categoria');
+const Mente = sobDemanda(() => import('@/pages/assinante/Mente'), 'Mente');
+const Pausa = sobDemanda(() => import('@/pages/assinante/Pausa'), 'Pausa');
+const Apoio = sobDemanda(() => import('@/pages/assinante/Apoio'), 'Apoio');
+const EmPreparacao = sobDemanda(() => import('@/pages/assinante/EmPreparacao'), 'EmPreparacao');
 const AjustarVisualizacao = sobDemanda(() => import('@/pages/assinante/AjustarVisualizacao'), 'AjustarVisualizacao');
 const Painel = sobDemanda(() => import('@/pages/admin/Painel'), 'Painel');
 const Assinantes = sobDemanda(() => import('@/pages/admin/Assinantes'), 'Assinantes');
@@ -108,6 +124,26 @@ export const definicoesRotas: RouteObject[] = [
           { index: true, element: <Navigate to="hoje" replace /> },
           { path: 'hoje', element: <ExigirAcessoConteudo><Hoje /></ExigirAcessoConteudo> },
           { path: 'explorar', element: <ExigirAcessoConteudo><Explorar /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade', element: <ExigirAcessoConteudo><Espiritualidade /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade/evangelho', element: <ExigirAcessoConteudo><Evangelho /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade/oracao/:momento', element: <ExigirAcessoConteudo><Oracao /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade/exame', element: <ExigirAcessoConteudo><Exame /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade/retiros', element: <ExigirAcessoConteudo><Retiros /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade/retiros/:slug', element: <ExigirAcessoConteudo><Jornada voltarPara="/app/espiritualidade/retiros" /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade/historico', element: <ExigirAcessoConteudo><Praticas /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade/categoria/:slug', element: <ExigirAcessoConteudo><Categoria modulo="espiritualidade" /></ExigirAcessoConteudo> },
+          { path: 'mente', element: <ExigirAcessoConteudo><Mente /></ExigirAcessoConteudo> },
+          { path: 'mente/treinamentos/:slug', element: <ExigirAcessoConteudo><Jornada voltarPara="/app/mente" /></ExigirAcessoConteudo> },
+          { path: 'mente/:slug', element: <ExigirAcessoConteudo><Categoria modulo="mente" /></ExigirAcessoConteudo> },
+          { path: 'pausa', element: <ExigirAcessoConteudo><Pausa /></ExigirAcessoConteudo> },
+          { path: 'pausa/:slug', element: <ExigirAcessoConteudo><Categoria modulo="pausa" /></ExigirAcessoConteudo> },
+          { path: 'conteudo/:id', element: <ExigirAcessoConteudo><ConteudoDetalhe /></ExigirAcessoConteudo> },
+          { path: 'ouvir/:conteudoId', element: <ExigirAcessoConteudo><Ouvir /></ExigirAcessoConteudo> },
+          { path: 'planner', element: <EmPreparacao titulo="Meu Planner" descricao="Organizar minha rotina." icone={ICONE_PLANNER} promessa="Em breve você poderá organizar tarefas, compromissos e lembretes aqui." /> },
+          { path: 'escola', element: <ExigirAcessoConteudo><EmPreparacao titulo="Escola da Vida" descricao="Assistir às aulas." icone={ICONE_MODULO.escola} promessa="Em breve você poderá assistir às aulas e acompanhar seu progresso aqui." /></ExigirAcessoConteudo> },
+          // Avisos e orientação de apoio ficam abertos mesmo sem assinatura ativa.
+          { path: 'avisos', element: <Avisos /> },
+          { path: 'apoio', element: <Apoio /> },
           // Diário fica aberto mesmo sem assinatura: proposta RN-02.8, a validar (PD-023).
           { path: 'diario', element: <Diario /> },
           { path: 'perfil', element: <Perfil /> },

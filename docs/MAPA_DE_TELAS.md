@@ -12,6 +12,8 @@ Toda tela listada deve ter, quando aplicável: estado de carregamento, estado va
 
 Totais: **Ambiente 01: 81 telas. Ambiente 02: 50 telas. Ambiente 03: 32 telas. Total: 163.** (C31 e C32 incluídas pela diretriz de 06/12/2026.)
 
+Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Minha Espiritualidade em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
+
 ---
 
 ## Ambiente 01 · Aplicativo do Assinante
@@ -43,9 +45,9 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
 | A16 | Hoje | `/hoje` | Data, saudação com nome, mensagem de acolhimento, pausa diária, áudio do dia (título, duração, "Ouvir áudio de hoje"), registro de humor, 6 módulos de acesso rápido, acesso às notificações | Motor de distribuição, Conteúdo, Humor | 05 |
-| A17 | Notificações | `/notificacoes` | Lista, marcar como lida, abrir destino | Notificação | 05 |
+| A17 | Avisos (notificações) | `/avisos` | Lista, marcar como lida, abrir destino | Notificação | 05 |
 | A18 | Player | `/ouvir/:conteudoId` | Player em tela cheia: progresso, pausar, voltar e avançar 15 s, velocidade, favoritar, baixar se autorizado, autor | Conteúdo, Progresso, Download | 05 |
-| A19 | Como você está hoje | `/hoje/humor` | Registro de humor (painel inferior), com emojis permitidos aqui | Humor (privado) | 05 |
+| A19 | Como você está hoje | dentro de `/hoje` | Registro de humor no próprio Hoje (PROMPT 05), sem painel separado, com emojis permitidos aqui | Humor (privado) | 05 |
 
 ### Minha Espiritualidade (7)
 
@@ -56,7 +58,7 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 | A22 | Oração | `/espiritualidade/oracao/:momento` | Oração da manhã ou da noite, texto e áudio | Conteúdo | 05 |
 | A23 | Exame de consciência | `/espiritualidade/exame` | Roteiro guiado em etapas, sem gravar respostas fora do dispositivo | Conteúdo | 05 |
 | A24 | Retiros digitais | `/espiritualidade/retiros` | Lista de retiros, incluindo Retiro Quaresmal, com elegibilidade | Jornada | 05 |
-| A25 | Retiro | `/espiritualidade/retiros/:id` | Etapas, progresso, continuar | Jornada, Progresso | 05 |
+| A25 | Retiro | `/espiritualidade/retiros/:slug` | Etapas, progresso, continuar | Jornada, Progresso | 05 |
 | A26 | Minhas práticas | `/espiritualidade/historico` | Histórico de práticas realizadas | Progresso | 05 |
 
 ### Minha Mente (3)
@@ -64,8 +66,8 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
 | A27 | Minha Mente | `/mente` | Categorias dinâmicas, aviso de finalidade educativa | Categoria, Conteúdo | 05 |
-| A28 | Categoria | `/mente/:categoria` | Subcategorias e conteúdos | Categoria, Conteúdo | 05 |
-| A29 | Treinamento | `/mente/treinamentos/:id` | Treinamentos como Fortemente: módulos, progresso | Série, Progresso | 05 |
+| A28 | Categoria | `/mente/:slug` | Subcategorias e conteúdos | Categoria, Conteúdo | 05 |
+| A29 | Treinamento | `/mente/treinamentos/:slug` | Treinamentos como Fortemente: módulos, progresso | Série, Progresso | 05 |
 
 ### Conteúdo comum (3)
 
@@ -105,7 +107,7 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
 | A48 | Preciso de uma pausa | `/pausa` | Escolha de categoria, aviso de que é conteúdo de acolhimento | CategoriaPausa | 05 |
-| A49 | Pausa por tema | `/pausa/:categoria` | Áudios sugeridos, player, favoritar, baixar | Conteúdo | 05 |
+| A49 | Pausa por tema | `/pausa/:slug` | Áudios sugeridos, player, favoritar, baixar | Conteúdo | 05 |
 
 ### Escola da Vida (4)
 

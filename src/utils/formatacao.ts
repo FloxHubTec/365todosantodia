@@ -1,6 +1,6 @@
 /** Formatação brasileira centralizada (DESIGN_SYSTEM 14.4). Fuso America/Recife. */
 import { FUSO_HORARIO, LOCALIDADE, MOEDA } from '@/config/ambiente';
-import type { Centavos, DataISO } from '@/types';
+import type { Centavos, DataCivil, DataISO } from '@/types';
 
 const moeda = new Intl.NumberFormat(LOCALIDADE, { style: 'currency', currency: MOEDA });
 const numero = new Intl.NumberFormat(LOCALIDADE);
@@ -10,6 +10,7 @@ const hora = new Intl.DateTimeFormat(LOCALIDADE, { timeZone: FUSO_HORARIO, hour:
 const dataExtenso = new Intl.DateTimeFormat(LOCALIDADE, { timeZone: FUSO_HORARIO, weekday: 'long', day: 'numeric', month: 'long' });
 const mesAno = new Intl.DateTimeFormat(LOCALIDADE, { timeZone: FUSO_HORARIO, month: 'long', year: 'numeric' });
 const horaNumerica = new Intl.DateTimeFormat(LOCALIDADE, { timeZone: FUSO_HORARIO, hour: 'numeric', hourCycle: 'h23' });
+const civil = new Intl.DateTimeFormat('en-CA', { timeZone: FUSO_HORARIO, year: 'numeric', month: '2-digit', day: '2-digit' });
 
 /** Troca o espaço especial do Intl por espaço comum, para leitura e comparação previsíveis. */
 const normalizarEspacos = (texto: string) => texto.replace(/[\u00a0\u202f]/g, ' ');
@@ -25,6 +26,12 @@ export const formatarPercentual = (fracao: number) => normalizarEspacos(percentu
 export const formatarData = (iso: DataISO | Date) => data.format(new Date(iso));
 export const formatarHora = (iso: DataISO | Date) => hora.format(new Date(iso));
 export const formatarDataHora = (iso: DataISO | Date) => `${formatarData(iso)} ${formatarHora(iso)}`;
+
+/** Data civil AAAA-MM-DD em Recife. O "dia" do assinante segue este fuso (RN-04). */
+export const dataCivil = (agora: Date = new Date()): DataCivil => civil.format(agora);
+
+/** Meio-dia de Recife na data civil, para formatar sem risco de cair no dia vizinho. */
+export const deDataCivil = (data: DataCivil) => new Date(`${data}T12:00:00-03:00`);
 
 /** "sábado, 5 de dezembro" */
 export const formatarDataExtenso = (iso: DataISO | Date) => dataExtenso.format(new Date(iso));

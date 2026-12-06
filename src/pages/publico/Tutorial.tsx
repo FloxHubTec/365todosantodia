@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
 import { Botao } from '@/components/ui/Botao';
@@ -83,7 +83,7 @@ export function Tutorial() {
           </Botao>
         )}
         {ultima ? (
-          <Botao icone={Sparkles} onClick={() => encerrar('concluido')} className="celular:flex-1">
+          <Botao icone={Check} onClick={() => encerrar('concluido')} className="celular:flex-1">
             Começar minha jornada
           </Botao>
         ) : (

@@ -10,7 +10,7 @@ Cada prompt só começa com autorização expressa da responsável. Situação a
 | 02 | Design System Premium e acessibilidade | nenhuma (especificação de tokens e componentes) | Concluído, aguardando validação |
 | 03 | Fundação e estrutura do frontend | A80 e estrutura de rotas | Concluído, aguardando validação |
 | 04 | Login, cadastro, tutorial e navegação | A01 a A15 | Concluído, aguardando validação |
-| 05 | Hoje, espiritualidade e saúde emocional | A16 a A30, A32, A48, A49 | Planejado |
+| 05 | Hoje, espiritualidade e saúde emocional | A16 a A30, A48, A49 (A31 e A32 no PROMPT 06) | Concluído, aguardando validação |
 | 06 | Explorar, Escola da Vida, Travessias e bibliotecas | A31, A50 a A59 | Planejado |
 | 07 | Diário da Vida Real e Planner 365 | A33 a A47 | Planejado |
 | 08 | Perfil, identificação, assinatura e checkout | A60 a A78, A81 | Planejado |

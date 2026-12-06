@@ -34,7 +34,8 @@ export function Card({ variante = 'padrao', densidade = 'app', className, childr
 export function CardLink({ variante = 'padrao', densidade = 'app', className, children, ...resto }: Base & Omit<LinkProps, 'children'>) {
   return (
     <Link
-      className={cx(classes(variante, densidade), 'block pressionavel foco-visivel hover:bg-card-selecionado transicao-rapida', className)}
+      // Sem "block" quando quem usa define o próprio layout (flex, grid): as duas classes juntas conflitam.
+      className={cx(classes(variante, densidade), !/(^|\s)(flex|grid|inline-flex)(\s|$)/.test(className ?? '') && 'block', 'pressionavel foco-visivel hover:bg-card-selecionado transicao-rapida', className)}
       {...resto}
     >
       {children}

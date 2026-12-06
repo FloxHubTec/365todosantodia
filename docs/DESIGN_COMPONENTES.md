@@ -101,6 +101,20 @@ Legenda da coluna **Prompt**: em qual etapa o componente é implementado pela pr
 | **FormularioCartao** | Campos com máscaras e aviso de demonstração na homologação; não aceita números reais na Fase 1 | `autocomplete` de cartão | 08 |
 | **ResultadoPagamento** | Confirmado, pendente, recusado, expirado: ícone, título, explicação, próximo passo | | 08 |
 
+### 4.1 Implementação no PROMPT 05
+
+| Especificação | Implementação | Observação |
+|---|---|---|
+| CardPausaDiaria | `features/hoje/CardPausaDiaria.tsx` | Sem imagem autorizada, usa a capa editorial (13.3). Autor real do cadastro, nunca "Padre Alex" na demonstração |
+| CardModulo | `features/hoje/ModulosAcessoRapido.tsx` | Ícone acima do texto para caber em 2 colunas |
+| SeletorHumor | `features/hoje/SeletorHumor.tsx` | Rádios, "Salvar", confirmação e "Mudar minha resposta" |
+| Player completo, mini | `features/player/` (ProvedorPlayer, ControlesPlayer, BotaoOuvir, BarraProgressoAudio, MiniPlayer) | Card de áudio usa BotaoOuvir |
+| CardJornada | `features/conteudos/jornadas.tsx` | Retiros e treinamentos |
+| CardAudio, CardReflexao, CardOracao | `features/conteudos/CardConteudo.tsx` | Um card de lista para todo conteúdo, com selos de plano, progresso, favorito e sem internet |
+| AutorConteudo | `features/conteudos/AutorConteudo.tsx` | |
+| StatusDownload | `features/conteudos/BotaoDownload.tsx` | Todos os estados da seção 11; cota e limpeza no PROMPT 15 |
+| ItemNotificacao | `components/ui/ItemNotificacao.tsx` | Tipos do PROMPT 05 |
+
 ## 5. Componentes administrativos
 
 | Componente | Especificação essencial | Estados e acessibilidade | Prompt |

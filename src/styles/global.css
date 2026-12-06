@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
+/* Texto ampliado em Ajustar visualização: grades passam a uma coluna (DESIGN_SYSTEM 8.2). */
+@custom-variant texto-ampliado (&:where([data-texto='grande'] *, [data-texto='extra'] *));
+
 /*
  * Tema do Tailwind lido dos tokens. A paleta e os breakpoints padrão do Tailwind são
  * removidos para impedir valores fora do Design System.
@@ -269,4 +272,37 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* PROMPT 05: player e capas editoriais (DESIGN_SYSTEM seções 10 e 13.3) */
+@utility acima-navegacao {
+  /* Logo acima da navegação inferior (4rem + borda + área segura). */
+  bottom: calc(4rem + 1px + var(--area-segura-base));
+}
+@utility botao-reproduzir {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+@utility botao-reproduzir-medio {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+@utility espaco-mini-player {
+  /* Navegação, mini player e respiro, para nada ficar escondido atrás deles. */
+  padding-bottom: calc(4rem + 5.5rem + 2rem + var(--area-segura-base));
+}
+/* Imagem editorial própria, sem fotografia, enquanto não houver imagens autorizadas (PD-005). */
+@utility capa-editorial {
+  background-image:
+    radial-gradient(circle at 78% 34%, color-mix(in srgb, var(--dourado-300) 85%, transparent) 0 6%, transparent 7%),
+    radial-gradient(ellipse at 78% 36%, color-mix(in srgb, var(--dourado-500) 55%, transparent) 0%, transparent 45%),
+    linear-gradient(170deg, var(--verde-500) 0%, var(--verde-700) 45%, var(--verde-900) 100%);
+}
+@utility capa-editorial-noite {
+  background-image:
+    radial-gradient(circle at 24% 28%, color-mix(in srgb, var(--marfim-100) 80%, transparent) 0 4%, transparent 5%),
+    linear-gradient(180deg, var(--verde-900) 0%, var(--verde-950) 100%);
+}
+@utility vinheta-capa {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--verde-950) 92%, transparent) 0%, color-mix(in srgb, var(--verde-950) 70%, transparent) 55%, transparent 100%);
 }

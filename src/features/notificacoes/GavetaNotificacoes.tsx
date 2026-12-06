@@ -1,44 +1,17 @@
-import { BellOff } from 'lucide-react';
-import { useNavigate } from 'react-router';
-import { marcarNotificacaoComoLida } from '@/services/notificacoes';
-import { EsqueletoLista } from '@/components/ui/Carregando';
-import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
-import { ItemNotificacao } from '@/components/ui/ItemNotificacao';
+import { Link } from 'react-router';
 import { Dialogo } from '@/components/ui/Sobreposicao';
-import type { Notificacao } from '@/types';
+import { ListaNotificacoes } from './ListaNotificacoes';
 
-interface Props {
-  aberto: boolean;
-  aoFechar: () => void;
-  consulta: { situacao: 'carregando' | 'sucesso' | 'erro'; dados: Notificacao[] | null; recarregar: () => void };
-}
-
-/** Central de notificações do assinante (estrutura do PROMPT 03; tela A17 no PROMPT 05). */
-export function GavetaNotificacoes({ aberto, aoFechar, consulta }: Props) {
-  const navegar = useNavigate();
-  const abrir = async (n: Notificacao) => {
-    if (!n.lidaEm) await marcarNotificacaoComoLida(n.id);
-    consulta.recarregar();
-    aoFechar();
-    if (n.destino) void navegar(n.destino);
-  };
+/** Acesso rápido aos avisos novos, a partir do cabeçalho. O histórico completo fica em A17. */
+export function GavetaNotificacoes({ aberto, aoFechar }: { aberto: boolean; aoFechar: () => void }) {
   return (
     <Dialogo aberto={aberto} aoFechar={aoFechar} titulo="Avisos" variante="gaveta">
-      {consulta.situacao === 'carregando' && !consulta.dados ? (
-        <EsqueletoLista linhas={3} rotulo="Carregando avisos" />
-      ) : consulta.situacao === 'erro' ? (
-        <EstadoErro titulo="Não foi possível carregar os avisos" aoTentarNovamente={consulta.recarregar} />
-      ) : consulta.dados && consulta.dados.length > 0 ? (
-        <ul className="flex flex-col gap-2">
-          {consulta.dados.map((n) => (
-            <li key={n.id}>
-              <ItemNotificacao notificacao={n} aoAbrir={(item) => void abrir(item)} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <EstadoVazio icone={BellOff} titulo="Nenhum aviso por enquanto" descricao="Quando houver novidades, elas aparecem aqui." />
-      )}
+      <ListaNotificacoes filtro={(n) => !n.lidaEm} aoAbrir={aoFechar} />
+      <p className="mt-6">
+        <Link to="/app/avisos" onClick={aoFechar} className="font-semibold text-link underline underline-offset-4 foco-visivel rounded-pequeno">
+          Ver todos os avisos
+        </Link>
+      </p>
     </Dialogo>
   );
 }

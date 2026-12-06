@@ -2,6 +2,17 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 06/12/2026 · PROMPT 05
+
+- Hoje (A16): data, saudação com nome e "!", mensagem do dia, "Sua pausa diária" com um toque para ouvir, humor opcional, seis módulos, continuar de onde parou, avatar do próprio assinante no cabeçalho.
+- Avisos (A17), player completo (A18), mini player contínuo acima da navegação, Minha Espiritualidade (A20 a A26), Minha Mente (A27 a A29), Preciso de uma Pausa (A48, A49), detalhe de conteúdo (A30), orientação "Quando procurar ajuda" (`/app/apoio`), categorias vindas do serviço.
+- Motor de distribuição simulado (RN-04), uso pessoal numa fonte única, downloads reais com estados, histórico de práticas, favoritos e progresso.
+- Mídia de demonstração gerada sem voz: `scripts/gerar-midias-demo.mjs` e três arquivos em `public/midias-demo/`.
+- Diretriz de 06/12/2026 contra estética de IA: ícones trocados e regra em DESIGN_SYSTEM 12.1 e CLAUDE.md.
+- Planner e Escola da Vida mostram "Este espaço está em preparação" até os PROMPTS 07 e 06.
+- Decisões DT-041 a DT-048; pendências PD-093 a PD-100.
+- Testes: 176 automatizados e 215 verificações visuais (TESTES seção 4).
+
 ## 06/12/2026 · Diretriz permanente: gestão integral, visão global e suporte do ADM Master
 
 - Requisitos RF-321, RF-322 e RF-410 a RF-416 (origem D).

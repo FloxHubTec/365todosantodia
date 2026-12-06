@@ -13,7 +13,7 @@ export interface EntradaCatalogo {
   /** Grupo do menu lateral. */
   grupo?: string;
   /** Situação no código. Telas não implementadas não têm rota registrada. */
-  situacao: 'fundacao' | 'planejada';
+  situacao: 'implementada' | 'fundacao' | 'planejada';
   prompt: string;
 }
 
@@ -41,7 +41,26 @@ export const CATALOGO_ROTAS: EntradaCatalogo[] = [
   { id: 'A15', titulo: 'Política de privacidade', caminho: '/privacidade', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
 
   // Assinante
-  { id: 'A16', titulo: 'Hoje', caminho: '/app/hoje', ambiente: 'assinante', situacao: 'fundacao', prompt: '05' },
+  { id: 'A16', titulo: 'Hoje', caminho: '/app/hoje', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A17', titulo: 'Avisos', caminho: '/app/avisos', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A18', titulo: 'Player', caminho: '/app/ouvir/:conteudoId', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A20', titulo: 'Minha Espiritualidade', caminho: '/app/espiritualidade', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A21', titulo: 'Evangelho do dia', caminho: '/app/espiritualidade/evangelho', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A22', titulo: 'Oração', caminho: '/app/espiritualidade/oracao/:momento', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A23', titulo: 'Exame de consciência', caminho: '/app/espiritualidade/exame', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A24', titulo: 'Retiros digitais', caminho: '/app/espiritualidade/retiros', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A25', titulo: 'Retiro', caminho: '/app/espiritualidade/retiros/:slug', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A26', titulo: 'Minhas práticas', caminho: '/app/espiritualidade/historico', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A20C', titulo: 'Categoria de espiritualidade', caminho: '/app/espiritualidade/categoria/:slug', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A27', titulo: 'Minha Mente', caminho: '/app/mente', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A28', titulo: 'Categoria de Minha Mente', caminho: '/app/mente/:slug', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A29', titulo: 'Treinamento', caminho: '/app/mente/treinamentos/:slug', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A30', titulo: 'Conteúdo', caminho: '/app/conteudo/:id', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A48', titulo: 'Preciso de uma Pausa', caminho: '/app/pausa', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A49', titulo: 'Pausa por tema', caminho: '/app/pausa/:slug', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A48A', titulo: 'Quando procurar ajuda', caminho: '/app/apoio', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A38', titulo: 'Meu Planner (em preparação)', caminho: '/app/planner', ambiente: 'assinante', situacao: 'fundacao', prompt: '07' },
+  { id: 'A50', titulo: 'Escola da Vida (em preparação)', caminho: '/app/escola', ambiente: 'assinante', situacao: 'fundacao', prompt: '06' },
   { id: 'A54', titulo: 'Explorar', caminho: '/app/explorar', ambiente: 'assinante', situacao: 'fundacao', prompt: '06' },
   { id: 'A33', titulo: 'Diário', caminho: '/app/diario', ambiente: 'assinante', situacao: 'fundacao', prompt: '07' },
   { id: 'A60', titulo: 'Perfil', caminho: '/app/perfil', ambiente: 'assinante', situacao: 'fundacao', prompt: '08' },

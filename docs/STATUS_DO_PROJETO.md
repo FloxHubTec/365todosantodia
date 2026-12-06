@@ -7,33 +7,35 @@
 | Item | Valor |
 |---|---|
 | Fase | 1 (frontend demonstrativo) |
-| Prompt atual | 04 concluído, aguardando validação |
-| Prompts concluídos | 01, 01-A, 02, 03, 04 |
-| Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP) |
+| Prompt atual | 05 concluído, aguardando validação |
+| Prompts concluídos | 01, 01-A, 02, 03, 04, 05 (aguardando validação) |
+| Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1) |
 | Última entrega validada pela responsável | Nenhuma ainda |
-| Próxima etapa | PROMPT 05, Hoje, espiritualidade e saúde emocional. **Não autorizado ainda** |
+| Próxima etapa | PROMPT 06, Explorar e Escola da Vida. **Não autorizado ainda** |
 
 ## 2. Implementação
 
 | Item | Situação |
 |---|---|
 | Código-fonte | Fundação completa em `src/` (camadas em ARQUITETURA seção 9) |
-| Telas | PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
+| Telas | PROMPT 05: A16, A17, A18, A20 a A30 (A31 e A32 no PROMPT 06), A48, A49, Apoio e Categoria. Em preparação: Planner (A38) e Escola (A50). PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
 | Sessão | Demonstrativa. Cadastro e login com e-mail e senha numa base local (DT-033 a DT-035); 3 perfis fixos com a senha `demonstracao365`. Em desenvolvimento: troca de perfil e simulação da situação da assinatura pelo botão "Desenvolvimento" |
 | Dependências | DECISOES_TECNICAS, seção "Dependências instaladas no PROMPT 03" |
 | Integrações | Nenhuma |
 | Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 04 (06/12/2026) |
 | Servidor local | `npm run dev`, http://127.0.0.1:5173 |
 
-Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
+Endereços locais do PROMPT 05: `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/ouvir/cont-pausa-fe`. Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
 
 ## 3. Testes realizados
 
-06/12/2026, PROMPT 04: tipos, lint, 123 testes automatizados, build e 111 verificações visuais no Chrome, todos aprovados. `npm audit`: 0 vulnerabilidades. Detalhes e limites em [TESTES.md](TESTES.md) seção 4.
+06/12/2026, PROMPT 05: tipos, lint, 176 testes automatizados, build e 215 verificações visuais no Chrome (incluindo reprodução real de áudio), todos aprovados. `npm audit`: 0 vulnerabilidades. Detalhes em [TESTES.md](TESTES.md) seção 4.
+
+06/12/2026, PROMPT 04:06/12/2026, PROMPT 04: tipos, lint, 123 testes automatizados, build e 111 verificações visuais no Chrome, todos aprovados. `npm audit`: 0 vulnerabilidades. Detalhes e limites em [TESTES.md](TESTES.md) seção 4.
 
 ## 4. Arquivos principais
 
-`src/routes/rotas.tsx` (rotas), `src/config/rotas.ts` (catálogo), `src/adapters/mock/index.ts` e `baseLocal.ts` (autenticação e base demonstrativas), `src/contexts/SessaoContext.tsx` (sessão e acesso), `src/services/permissoes.ts` (autorização), `src/mocks/dados.ts` (dados fictícios), `src/styles/tokens.css` (tokens), `src/storage/` (dados locais), `eslint.config.js`, `playwright.config.ts`, `tsconfig.json`, `tsconfig.node.json`.
+`src/routes/rotas.tsx` (rotas), `src/config/rotas.ts` (catálogo), `src/adapters/mock/index.ts` e `baseLocal.ts` (autenticação e base demonstrativas), `src/contexts/SessaoContext.tsx` (sessão e acesso), `src/services/permissoes.ts` (autorização), `src/mocks/dados.ts` e `src/mocks/conteudos.ts` (dados fictícios), `src/features/player/ProvedorPlayer.tsx` (reprodução), `src/adapters/mock/motorDistribuicao.ts` (distribuição), `src/styles/tokens.css` (tokens), `src/storage/` (dados locais), `eslint.config.js`, `playwright.config.ts`, `tsconfig.json`, `tsconfig.node.json`.
 
 ## 5. Estruturas reutilizáveis
 
@@ -109,4 +111,5 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 - Decisões de acesso e assinatura a validar: momento do número (PD-087), política de acesso (PD-020, PD-021, PD-023, PD-092). Canais de suporte (PD-088) e narração do tutorial (PD-089) dependem da responsável.
 - Diretriz de suporte do Master: delegação (PD-090) e transparência ao titular (PD-091) antes do PROMPT 14.
 - Decisões financeiras abertas (PD-050 a PD-054) afetam os PROMPTS 12 e 13.
+- Prompt 05: Fortemente sem classificação definitiva (PD-098); limiar de conclusão (PD-094); contatos de apoio não verificados, por isso a tela não mostra números (PD-095); ícone de Minha Mente aguarda confirmação (PD-099).
 - Pendências abertas no total: ver [PENDENCIAS.md](PENDENCIAS.md).

@@ -512,7 +512,7 @@ Mapa de ícones dos módulos:
 | Diário / Meu Diário | `book-open` |
 | Perfil | `user` |
 | Minha Espiritualidade | `sunrise` |
-| Minha Mente | `brain` |
+| Minha Mente | `flower-2` (substituiu `brain` pela seção 12.1; aguarda aprovação, PD-099) |
 | Meu Planner | `calendar-days` |
 | Preciso de uma Pausa | `headphones` |
 | Escola da Vida | `graduation-cap` |
@@ -525,11 +525,30 @@ Mapa de ícones dos módulos:
 | Oração da manhã / da noite | `sun` / `moon` |
 | Exame de consciência | `clipboard-check` |
 | Retiros digitais | `feather` |
+| Conteúdos espirituais | `book-heart` |
+| Minhas práticas | `calendar-check` |
 | Ajuda com o aplicativo | `life-buoy` |
 | Avisos | `bell` |
 | ADM Master | `shield-check` |
 
 Nomes de ícones confirmados contra a versão instalada no PROMPT 03.
+
+Ícones das categorias são escolhidos pela administração entre chaves permitidas (`src/features/conteudos/icones.ts`). Chave desconhecida usa o ícone do módulo.
+
+### 12.1 Sem estética associada à inteligência artificial
+
+Diretriz permanente de 06/12/2026. Nenhuma interface, componente, ícone, imagem, ilustração ou texto pode remeter a inteligência artificial, automação visual, estética futurista ou aparência típica de produto gerado por IA.
+
+Não usar:
+- Ícones de IA, automação ou tecnologia generativa: `sparkles`, `wand-sparkles`, `bot`, `brain-circuit`, `cpu`, `circuit-board`, `atom`, `zap` e semelhantes.
+- Brilhos, estrelas mágicas ou efeitos luminosos que sugiram IA.
+- Símbolos de assistente inteligente, robô, circuito ou interface futurista; metáforas de aparelho para emoções (`battery-low`, `scan-heart`, `fingerprint`).
+- Imagens com aparência genérica de arte gerada, composições com cara de template.
+- Textos artificiais, genéricos ou repetitivos (seção 17).
+
+A linguagem visual é premium, humana, sóbria, acolhedora, espiritual, editorial, elegante, natural e profissional. Ícones discretos e coerentes com a função de cada área. Na dúvida entre um ícone moderno e chamativo e um sóbrio, claro e humano, escolher o segundo.
+
+Revisão de 06/12/2026: `sparkles` saiu de "Conteúdos espirituais" (agora `book-heart`) e do botão final do tutorial (agora `check`); `brain` (Minha Mente) virou `flower-2`; `fingerprint` (Identidade) virou `user-round`; `scan-heart` (Exame) virou `clipboard-check`; `battery-low` (Cansaço emocional) virou `bed`.
 
 ## 13. Imagens
 
@@ -673,14 +692,15 @@ Orientação para os prompts de construção. Não são telas implementadas.
 ### 18.1 Hoje (A16, PROMPT 05)
 
 De cima para baixo:
-1. Cabeçalho: marca e "Avisos".
+1. Cabeçalho: marca, "Avisos" com contador ligado aos dados e avatar do próprio assinante (foto ou iniciais, nunca a foto do Padre Alex), que abre Meu Perfil.
 2. Sobretítulo com a data por extenso ("SÁBADO, 5 DE DEZEMBRO").
-3. Saudação "Bom dia, Maria." conforme o horário (bom dia até 11h59, boa tarde até 17h59, boa noite depois), em `texto-saudacao`.
+3. Saudação "Bom dia, Maria!" (PROMPT 05) conforme o horário (bom dia até 11h59, boa tarde até 17h59, boa noite depois), em `texto-saudacao`.
 4. Mensagem de acolhimento do dia em `corpo` e `texto-secundario` (ex.: "Você não precisa resolver a vida inteira hoje.").
 5. Card "Sua pausa diária" com imagem, título, autor, duração e "Ouvir áudio de hoje".
-6. "Como você está hoje?" com 5 opções rotuladas: Muito mal, Mal, Mais ou menos, Bem, Muito bem. Após escolher: "Registrado. Obrigado por compartilhar." e opção de mudar.
-7. Grade 2 × 3 dos módulos: ícone dourado, título, descrição curta.
-8. Navegação inferior.
+6. "Como você está hoje?" com 5 opções rotuladas: Muito triste, Triste, Regular, Bem, Muito bem (rótulos do PROMPT 05). Opcional; escolher e tocar em "Salvar". Depois: "Registrado. Obrigado por compartilhar." e opção de mudar.
+7. Grade 2 × 3 dos módulos: ícone dourado acima, título, descrição curta. Uma coluna abaixo de 360 px ou com texto ampliado.
+8. "Continuar de onde parou", quando houver um áudio começado.
+9. Navegação inferior. O mini player fica logo acima dela, sem cobri-la.
 
 A frase de acolhimento e a mensagem do humor são cadastráveis pela administração.
 

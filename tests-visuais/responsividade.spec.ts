@@ -30,6 +30,23 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'minha-assinatura', caminho: '/app/perfil/assinatura', perfil: 'assinante' },
   { nome: 'minha-foto', caminho: '/app/perfil/foto', perfil: 'assinante' },
   { nome: 'hoje', caminho: '/app/hoje', perfil: 'assinante' },
+  { nome: 'avisos', caminho: '/app/avisos', perfil: 'assinante' },
+  { nome: 'espiritualidade', caminho: '/app/espiritualidade', perfil: 'assinante' },
+  { nome: 'evangelho', caminho: '/app/espiritualidade/evangelho', perfil: 'assinante' },
+  { nome: 'oracao-manha', caminho: '/app/espiritualidade/oracao/manha', perfil: 'assinante' },
+  { nome: 'exame', caminho: '/app/espiritualidade/exame', perfil: 'assinante' },
+  { nome: 'retiros', caminho: '/app/espiritualidade/retiros', perfil: 'assinante' },
+  { nome: 'retiro', caminho: '/app/espiritualidade/retiros/retiro-quaresmal', perfil: 'assinante' },
+  { nome: 'praticas', caminho: '/app/espiritualidade/historico', perfil: 'assinante' },
+  { nome: 'mente', caminho: '/app/mente', perfil: 'assinante' },
+  { nome: 'mente-categoria', caminho: '/app/mente/ansiedade', perfil: 'assinante' },
+  { nome: 'fortemente', caminho: '/app/mente/treinamentos/fortemente', perfil: 'assinante' },
+  { nome: 'pausa', caminho: '/app/pausa', perfil: 'assinante' },
+  { nome: 'pausa-tema', caminho: '/app/pausa/ansiedade', perfil: 'assinante' },
+  { nome: 'conteudo', caminho: '/app/conteudo/cont-mente-limites-1', perfil: 'assinante' },
+  { nome: 'ouvir', caminho: '/app/ouvir/cont-atemp-5', perfil: 'assinante' },
+  { nome: 'apoio', caminho: '/app/apoio', perfil: 'assinante' },
+  { nome: 'planner', caminho: '/app/planner', perfil: 'assinante' },
   { nome: 'perfil', caminho: '/app/perfil', perfil: 'assinante' },
   { nome: 'visualizacao', caminho: '/app/perfil/visualizacao', perfil: 'assinante' },
   { nome: 'admin-painel', caminho: '/admin', perfil: 'administrador' },
@@ -93,6 +110,37 @@ test('texto extra grande em 320px não gera rolagem horizontal', async ({ page }
     await semRolagemHorizontal(page);
     await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll('/', '-')}.png`, fullPage: true });
   }
+});
+
+test('texto extra grande em 320px nas telas do PROMPT 05', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of ['/app/espiritualidade', '/app/espiritualidade/exame', '/app/mente', '/app/pausa', '/app/pausa/ansiedade', '/app/ouvir/cont-pausa-fe', '/app/conteudo/cont-oracao-noite', '/app/avisos']) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll('/', '-')}.png`, fullPage: true });
+  }
+});
+
+test('áudio toca de verdade, segue no mini player e pausa', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await preparar(page, 'assinante');
+  await page.goto('/app/ouvir/cont-pausa-fe');
+  await aguardarTela(page);
+  await page.getByRole('button', { name: /^Ouvir/ }).click();
+  // A barra avança com o tempo real do arquivo.
+  await expect.poll(async () => Number(await page.getByRole('slider').inputValue()), { timeout: 10_000 }).toBeGreaterThanOrEqual(0);
+  await expect.poll(async () => (await page.getByRole('slider').getAttribute('aria-valuetext')) ?? '', { timeout: 10_000 }).toMatch(/^[1-9]\d* segundos? de/);
+  await page.getByRole('link', { name: 'Hoje' }).click();
+  const mini = page.getByRole('region', { name: 'Áudio em reprodução' });
+  await expect(mini).toBeVisible();
+  const caixaMini = await mini.boundingBox();
+  const caixaNav = await page.getByRole('navigation', { name: 'Navegação principal' }).boundingBox();
+  expect((caixaMini?.y ?? 0) + (caixaMini?.height ?? 0)).toBeLessThanOrEqual((caixaNav?.y ?? 0) + 1);
+  await mini.getByRole('button', { name: 'Pausar' }).click();
+  await expect(mini.getByRole('button', { name: 'Ouvir' })).toBeVisible();
+  await page.screenshot({ path: `${PASTA}/mini-player-hoje.png` });
 });
 
 test('contraste ampliado aplica tema próprio do assinante', async ({ page }) => {

@@ -32,6 +32,22 @@ const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> =
   ['alterar foto', '/app/perfil/foto', 'assinante', 'Minha foto'],
   ['hoje', '/app/hoje', 'assinante', /Maria/],
   ['perfil', '/app/perfil', 'assinante', 'Meu Perfil'],
+  ['avisos', '/app/avisos', 'assinante', 'Avisos'],
+  ['minha espiritualidade', '/app/espiritualidade', 'assinante', 'Minha Espiritualidade'],
+  ['evangelho', '/app/espiritualidade/evangelho', 'assinante', 'Evangelho do dia'],
+  ['oração', '/app/espiritualidade/oracao/noite', 'assinante', 'Oração da noite'],
+  ['exame', '/app/espiritualidade/exame', 'assinante', 'Exame de consciência da noite'],
+  ['retiros', '/app/espiritualidade/retiros', 'assinante', 'Retiros digitais'],
+  ['retiro', '/app/espiritualidade/retiros/retiro-de-advento', 'assinante', 'Retiro de Advento'],
+  ['minhas práticas', '/app/espiritualidade/historico', 'assinante', 'Minhas práticas'],
+  ['minha mente', '/app/mente', 'assinante', 'Minha Mente'],
+  ['categoria', '/app/mente/ansiedade', 'assinante', 'Ansiedade'],
+  ['treinamento', '/app/mente/treinamentos/fortemente', 'assinante', 'Fortemente'],
+  ['pausa', '/app/pausa', 'assinante', 'Preciso de uma Pausa'],
+  ['pausa por tema', '/app/pausa/fe', 'assinante', 'Fé'],
+  ['conteúdo', '/app/conteudo/cont-mente-limites-1', 'assinante', 'Dizer não sem culpa'],
+  ['player', '/app/ouvir/cont-pausa-fe', 'assinante', 'Quando a fé parece pequena'],
+  ['apoio', '/app/apoio', 'assinante', 'Quando procurar ajuda'],
   ['ajustar visualização', '/app/perfil/visualizacao', 'assinante', 'Ajustar visualização'],
   ['painel administrativo', '/admin', 'administrador', 'Painel'],
   ['assinantes', '/admin/assinantes', 'administrador', 'Assinantes'],
@@ -45,7 +61,7 @@ describe('acessibilidade automática (axe-core)', () => {
     const { container } = renderizarApp(caminho, perfil);
     await screen.findByRole('heading', { level: 1, name: titulo });
     // Aguarda dados simulados terminarem de carregar.
-    await new Promise((r) => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 60));
     expect(await violacoes(container)).toEqual([]);
   });
 });

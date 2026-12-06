@@ -28,7 +28,7 @@ describe('rotas e proteção demonstrativa', () => {
 
   it('assinante vê Hoje com saudação e navegação inferior', async () => {
     renderizarApp('/app', 'assinante');
-    await titulo(/, Maria\.$/);
+    await titulo(/, Maria!$/);
     const nav = screen.getByRole('navigation', { name: /principal/i });
     for (const item of ['Hoje', 'Explorar', 'Diário', 'Perfil']) {
       expect(within(nav).getByRole('link', { name: item })).toBeInTheDocument();

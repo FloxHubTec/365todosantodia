@@ -1,9 +1,18 @@
-import { Bell, BookOpen, CreditCard, Route, type LucideIcon } from 'lucide-react';
+import { AlarmClock, Bell, BookOpen, BookText, CreditCard, Feather, Headphones, Route, type LucideIcon } from 'lucide-react';
 import type { Notificacao, TipoNotificacao } from '@/types';
 import { formatarDataHora } from '@/utils/formatacao';
 import { cx } from '@/utils/classes';
 
-const ICONES: Record<TipoNotificacao, LucideIcon> = { conteudo: BookOpen, assinatura: CreditCard, jornada: Route, sistema: Bell };
+const ICONES: Record<TipoNotificacao, LucideIcon> = {
+  audio_diario: Headphones,
+  conteudo: BookOpen,
+  reflexao: BookText,
+  jornada: Route,
+  retiro: Feather,
+  lembrete: AlarmClock,
+  assinatura: CreditCard,
+  sistema: Bell,
+};
 
 interface Props {
   notificacao: Notificacao;

@@ -44,8 +44,27 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Data | Prompt | Testes executados | Resultado |
 |---|---|---|---|
 | 05/12/2026 | Servidor local | `tsc -b`, `vite build`, servidor HTTP 200, atualização automática | Aprovado |
+| 06/12/2026 | 05 | `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (15 arquivos, 176 testes); `npm run build` (444 kB no pacote principal, 139 kB comprimido); `npm run test:visual` (215 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 04 | `npm run typecheck`; `npm run lint`; `npm run test` (12 arquivos, 123 testes); `npm run build`; `npm run test:visual` (111 verificações no Chrome); `npm audit` (0 vulnerabilidades); varredura do build de produção sem ferramentas de desenvolvimento | Aprovado. Detalhes abaixo |
 | 05/12/2026 | 03 | `npm install`; `npm audit` (0 vulnerabilidades); `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (8 arquivos, 57 testes); `npm run build`; `npm run test:visual` (51 verificações no Chrome); servidor local HTTP 200 | Aprovado. Detalhes abaixo |
+
+### PROMPT 05 · o que foi coberto
+
+| Área | Como | Arquivo |
+|---|---|---|
+| Motor de distribuição: idempotência, sem repetição, mais antigo primeiro, janela sazonal, data específica, calendário, plano, publicação, validade, espaço, reutilização, sem inédito, assinantes diferentes | Vitest (função pura) | `src/adapters/mock/motorDistribuicao.test.ts` |
+| Distribuição persistida (mesmo áudio o dia todo, histórico preservado, nunca repete em 18 dias, sem inédito no fim do acervo); favoritos, progresso, práticas e humor por assinante; download real com progresso, falha e interrupção; remoção | Vitest + fake-indexeddb, `fetch` simulado | `src/adapters/mock/conteudos.test.ts` |
+| Hoje: saudação, mensagem, pausa diária, humor, módulos; áudio com um toque, mini player entre telas, conclusão ao fim sem próximo automático; humor opcional, salvo, editado e só local | Testing Library, reprodução simulada | `src/pages/assinante/prompt05.test.tsx` |
+| Player: avançar e voltar 15 s, pausar, continuar, velocidade lembrada; sem internet e sem download; arquivo com defeito e nova tentativa | Testing Library | `src/pages/assinante/prompt05.test.tsx` |
+| Conteúdo: favoritar persiste e aparece no módulo; abrir não conclui; concluir por toque; baixar e remover; falha de download | Testing Library | `src/pages/assinante/prompt05.test.tsx` |
+| Espiritualidade: oração da manhã e histórico; oração da noite fora do horário; exame que para e continua, sem pontuação; Evangelho sem texto inventado e sem registro; retiros | Testing Library | `src/pages/assinante/prompt05.test.tsx` |
+| Mente: 11 categorias, aviso de cuidado, busca; Pausa: tema com recomendado e relacionados, distinção de Ajuda; apoio sem números de contato; Planner em preparação; Avisos: marcar todos e contador | Testing Library | `src/pages/assinante/prompt05.test.tsx` |
+| Acessibilidade automática (axe-core) em 16 telas novas | axe-core em jsdom | `src/tests/acessibilidade.test.tsx` |
+| 17 telas novas em 5 larguras sem rolagem horizontal; texto extra grande em 320 px em 8 telas novas; contraste calculado no Chrome nas telas novas; reprodução real de áudio no Chrome, com mini player acima da navegação | Playwright + Chrome | `tests-visuais/responsividade.spec.ts` |
+
+Problemas encontrados e corrigidos no PROMPT 05: ícones com cara de IA (`sparkles`, `brain`, `fingerprint`, `scan-heart`, `battery-low`), trocados pela diretriz de 06/12/2026; `CardLink` com `block` conflitando com `flex`, que fazia o conteúdo sair da tela a 320 px; capa com largura duplicada; título de página sem hifenização com texto extra grande; badge de avisos fora do lugar em telas estreitas; saudação que passou a terminar em "!" quebrou um teste de rota antigo.
+
+Limites: o áudio é uma trilha instrumental de demonstração, então a sensação de duração real depende do arquivo. Fechar a aba interrompe a reprodução; a posição fica salva. Tocar com a tela bloqueada depende do navegador e do sistema operacional, e não foi verificado em aparelho físico. Leitor de tela real, Firefox e Safari ficam para o PROMPT 16. Os testes de tela simulam a reprodução (`src/tests/audio.ts`), porque o jsdom não toca mídia; a reprodução real foi verificada só no Chrome.
 
 ### PROMPT 04 · o que foi coberto
 

@@ -1,12 +1,21 @@
 import { ChevronRight, PlayCircle, Type, type LucideIcon } from 'lucide-react';
 import { CabecalhoSecao } from '@/components/ui/Cabecalhos';
 import { CardLink } from '@/components/ui/Card';
+import { useBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
 import { useSessao } from '@/contexts/SessaoContext';
 import { AvisoAssinatura } from '@/features/assinaturas/AvisoAssinatura';
+import { CardConteudo } from '@/features/conteudos/CardConteudo';
+import { useAutores } from '@/features/conteudos/useAcervo';
+import { useModuloDe } from '@/features/conteudos/useModuloDe';
+import { CardPausaDiaria } from '@/features/hoje/CardPausaDiaria';
+import { ModulosAcessoRapido } from '@/features/hoje/ModulosAcessoRapido';
+import { SeletorHumor } from '@/features/hoje/SeletorHumor';
 import { ConviteNotificacoes } from '@/features/notificacoes/ConviteNotificacoes';
 import { tutorialResolvido } from '@/features/tutorial/estado';
-import { MENSAGEM_ACOLHIMENTO_DEMO } from '@/mocks/conteudoDemo';
-import { formatarDataExtenso, primeiroNome, saudacao } from '@/utils/formatacao';
+import { useConsulta } from '@/hooks/useConsulta';
+import { obterConteudo, obterMensagemDoDia } from '@/services/conteudos';
+import { obterAudioDoDia } from '@/services/distribuicao';
+import { dataCivil, formatarDataExtenso, primeiroNome, saudacao } from '@/utils/formatacao';
 
 interface Atalho {
   para: string;
@@ -17,22 +26,35 @@ interface Atalho {
 const APRESENTACAO: Atalho = { para: '/tutorial', titulo: 'Conheça o aplicativo', descricao: 'Uma apresentação curta de cada parte do 365.', icone: PlayCircle };
 const VISUALIZACAO: Atalho = { para: '/app/perfil/visualizacao', titulo: 'Ajustar visualização', descricao: 'Deixe o texto do tamanho mais confortável para você.', icone: Type };
 
-/** A16 (visualização da fundação). A tela Hoje completa é construída no PROMPT 05. */
+/** A16. Data e saudação no fuso de Recife; pausa diária pelo motor de distribuição (RN-04). */
 export function Hoje() {
   const { sessao } = useSessao();
+  const assinanteId = sessao?.assinante?.id ?? '';
   const agora = new Date();
+  const hoje = dataCivil(agora);
+  const autores = useAutores();
+  const mensagem = useConsulta(() => obterMensagemDoDia(hoje), [hoje]);
+  const pausa = useConsulta(async () => {
+    const distribuicao = await obterAudioDoDia(assinanteId, hoje);
+    return distribuicao.conteudoId ? obterConteudo(distribuicao.conteudoId) : null;
+  }, [assinanteId, hoje]);
   const atalhos: Atalho[] = [...(tutorialResolvido() ? [] : [APRESENTACAO]), VISUALIZACAO];
+
   return (
-    <>
-      <header className="mb-8 flex flex-col gap-2">
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-2">
         <p className="sobretitulo text-sobretitulo text-texto-secundario">{formatarDataExtenso(agora)}</p>
         <h1 className="font-titulo text-saudacao font-semibold">
-          {saudacao(agora)}, {primeiroNome(sessao?.usuario.nome ?? '')}.
+          {saudacao(agora)}, {primeiroNome(sessao?.usuario.nome ?? '')}!
         </h1>
-        <p className="text-texto-secundario">{MENSAGEM_ACOLHIMENTO_DEMO}</p>
+        {mensagem.dados && <p className="text-texto-secundario">{mensagem.dados}</p>}
       </header>
       <AvisoAssinatura />
       <ConviteNotificacoes />
+      <CardPausaDiaria situacao={pausa.situacao} conteudo={pausa.dados ?? null} autor={pausa.dados ? autores.get(pausa.dados.autorId) : undefined} aoTentarNovamente={pausa.recarregar} />
+      {assinanteId && <SeletorHumor assinanteId={assinanteId} />}
+      <ModulosAcessoRapido />
+      <ContinuarDeOndeParou ignorar={pausa.dados?.id} />
       <section aria-labelledby="titulo-comecar">
         <CabecalhoSecao id="titulo-comecar" titulo="Para começar" />
         <ul className="flex flex-col gap-3">
@@ -50,6 +72,23 @@ export function Hoje() {
           ))}
         </ul>
       </section>
-    </>
+    </div>
+  );
+}
+
+/** O último áudio começado e não concluído, para retomar exatamente onde parou. */
+function ContinuarDeOndeParou({ ignorar }: { ignorar?: string }) {
+  const { progresso } = useBibliotecaPessoal();
+  const autores = useAutores();
+  const moduloDe = useModuloDe();
+  const ultimo = [...progresso.values()].filter((p) => !p.concluidoEm && p.posicaoSegundos > 0 && p.conteudoId !== ignorar).sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))[0];
+  const consulta = useConsulta(async () => (ultimo ? obterConteudo(ultimo.conteudoId) : null), [ultimo?.conteudoId]);
+  const c = consulta.dados;
+  if (!ultimo || !c) return null;
+  return (
+    <section aria-labelledby="titulo-continuar">
+      <CabecalhoSecao id="titulo-continuar" titulo="Continuar de onde parou" />
+      <CardConteudo conteudo={c} autor={autores.get(c.autorId)} modulo={moduloDe(c)} />
+    </section>
   );
 }

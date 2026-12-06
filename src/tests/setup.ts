@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import 'fake-indexeddb/auto';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+import { audioSimulado, instalarAudioSimulado } from './audio';
 
 // jsdom não implementa <dialog> modal nem matchMedia.
 if (!HTMLDialogElement.prototype.showModal) {
@@ -29,8 +30,12 @@ if (!window.matchMedia) {
 
 window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 
+instalarAudioSimulado();
+
+
 afterEach(() => {
   cleanup();
+  audioSimulado.reiniciar();
   localStorage.clear();
   sessionStorage.clear();
   document.documentElement.removeAttribute('data-texto');

@@ -1,6 +1,6 @@
 import type { DataISO, Id } from './comum';
 
-export type TipoNotificacao = 'conteudo' | 'assinatura' | 'jornada' | 'sistema';
+export type TipoNotificacao = 'audio_diario' | 'conteudo' | 'reflexao' | 'jornada' | 'retiro' | 'lembrete' | 'assinatura' | 'sistema';
 
 export interface Notificacao {
   id: Id;

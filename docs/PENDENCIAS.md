@@ -15,6 +15,8 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-008 | Métricas de "Minha Jornada 365": a referência mostra "73%", "267 dias de caminhada" e "12 sequências de constância" sem definição. Definir quais métricas existem e evitar pressão por sequência | PROMPT 08 | Aberta |
 | PD-009 | Texto de privacidade do Diário. A referência diz "100% privado. Só você tem acesso ao que escreve."; o Design System usa provisoriamente "Só você vê o que escreve aqui." Validar com a responsável e com assessoria jurídica | PROMPT 07 | Aberta |
 | PD-006 | Confirmar se `Consultoria Venda 365.pdf` e a planilha de calendário de 365 dias em Downloads devem ser usados como referência | PROMPT 10 | Aberta |
+| PD-099 | Ícone de Minha Mente: `flower-2` no lugar de `brain`, pela diretriz contra estética de IA (DESIGN_SYSTEM 12.1). Confirmar ou indicar outro | Nenhum | Aberta |
+| PD-100 | Rótulos do humor do PROMPT 05 (Muito triste, Triste, Regular, Bem, Muito bem) substituem os do DESIGN_SYSTEM 18.1 anterior (Muito mal, Mal, Mais ou menos). Confirmar | Nenhum | Aberta |
 
 ## Produto e acesso
 
@@ -46,7 +48,13 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 |---|---|---|
 | PD-030 | Mensagem ao assinante quando não houver áudio inédito elegível | Aberta |
 | PD-031 | Indicadores agregados de uso do diário são permitidos? | Aberta |
-| PD-032 | Calendário litúrgico: fonte das datas móveis e leituras do Evangelho do dia (direitos de uso do texto bíblico) | Aberta |
+| PD-032 | Calendário litúrgico: fonte das datas móveis e leituras do Evangelho do dia (direitos de uso do texto bíblico). PROMPT 05: a tela mostra a estrutura (data, tempo litúrgico, reflexão) e "Leitura em preparação"; favoritar e compartilhar aparecem quando houver texto autorizado | Aberta |
+| PD-093 | Gravações oficiais (voz humana autorizada) para substituir os sons ambientes de demonstração de `public/midias-demo/` | Aberta |
+| PD-094 | Limiar de conclusão de áudio: 90% proposto (DT-043) | Aberta |
+| PD-095 | Contatos de emergência e apoio a exibir em "Quando procurar ajuda" (sugestão para verificar: CVV 188 e SAMU 192). Até a validação, a tela só orienta, sem números | Aberta |
+| PD-096 | Texto quando não há áudio inédito (complementa PD-030). Proposto: "Hoje não há uma pausa nova para você", com acesso a Preciso de uma Pausa | Aberta |
+| PD-097 | Compatibilidade de WebM/Opus em Safari antigo (iPhone com iOS anterior ao 17). As gravações oficiais podem vir em AAC ou MP3 | Aberta, PROMPT 15 |
+| PD-098 | Fortemente: é treinamento, Travessia ou série? Duração, aulas e planos. Hoje: estrutura demonstrativa, só no plano anual | Aberta |
 
 ## Privacidade e segurança
 
@@ -94,7 +102,7 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-082 | `_redirects` (enviado ao GitHub pela FloxHub) está na raiz. Num build Vite ele só chega ao `dist/` se ficar em `public/`. Mover quando o deploy for definido | **Resolvida 05/12/2026**: movido para `public/_redirects` a pedido da responsável |
 | PD-083 | Prettier não foi configurado no PROMPT 03 (ARQUITETURA seção 8 previa). Lint e revisão mantêm o estilo; decidir se adota formatação automática | Aberta |
 | PD-084 | Validar o prefixo `/app` nas rotas autenticadas do assinante (DT-024) | Aberta, validar com a responsável |
-| PD-085 | Pacote JavaScript principal com 375 kB (118 kB comprimido). Avaliar divisão adicional (ícones, roteador) | Aberta, PROMPT 15 ou 16 |
+| PD-085 | Pacote JavaScript principal com 444 kB (139 kB comprimido) após o PROMPT 05. Avaliar divisão adicional (ícones, roteador) | Aberta, PROMPT 15 ou 16 |
 | PD-086 | O e-mail configurado no git desta máquina parece provisório. Os commits locais saem com ele. Confirmar o e-mail correto do autor antes do primeiro envio ao GitHub | Aberta |
 
 ## Suporte do ADM Master

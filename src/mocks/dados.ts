@@ -14,6 +14,7 @@ import type {
   SituacaoAssinatura,
   Usuario,
 } from '@/types';
+import { categoriasConteudo } from './conteudos';
 
 /** Data de referência dos dados simulados, para que a demonstração não mude com o tempo. */
 export const DATA_REFERENCIA = '2026-12-05T12:00:00.000Z';
@@ -198,27 +199,15 @@ export const administradores: Administrador[] = [
   { id: IDS.administradorMaster, usuarioId: IDS.usuarioMasterDemo, situacao: 'ativo', funcaoIds: [], permissoesIndividuais: [] },
 ];
 
-export const categorias: Categoria[] = [
-  ...['Relacionamentos', 'Solidão', 'Fé', 'Ansiedade', 'Cansaço', 'Recomeços'].map((nome, i) => ({
-    id: `cat-pausa-${i + 1}`,
-    modulo: 'pausa' as const,
-    nome,
-    paiId: null,
-    ordem: i + 1,
-    ativa: true,
-  })),
-  ...['Autoestima', 'Relacionamentos', 'Ansiedade', 'Limites saudáveis', 'Culpa e perdão', 'Recomeços'].map((nome, i) => ({
-    id: `cat-mente-${i + 1}`,
-    modulo: 'mente' as const,
-    nome,
-    paiId: null,
-    ordem: i + 1,
-    ativa: true,
-  })),
-];
+/** Categorias de conteúdo: fonte única em mocks/conteudos.ts. */
+export const categorias: Categoria[] = categoriasConteudo;
 
 export const notificacoes: Notificacao[] = [
-  { id: 'not-1', usuarioId: IDS.usuarioAssinanteDemo, tipo: 'conteudo', titulo: 'Sua pausa de hoje está disponível', corpo: 'Um áudio curto para começar o dia com calma.', destino: '/app/hoje', criadaEm: '2026-12-05T09:00:00.000Z', lidaEm: null },
+  { id: 'not-1', usuarioId: IDS.usuarioAssinanteDemo, tipo: 'audio_diario', titulo: 'Sua pausa de hoje está disponível', corpo: 'Um áudio curto para começar o dia com calma.', destino: '/app/hoje', criadaEm: '2026-12-05T09:00:00.000Z', lidaEm: null },
   { id: 'not-2', usuarioId: IDS.usuarioAssinanteDemo, tipo: 'jornada', titulo: 'Nova Travessia disponível', corpo: 'Recomeços: 21 dias para olhar a vida com mais leveza.', destino: '/app/explorar', criadaEm: '2026-12-04T15:30:00.000Z', lidaEm: null },
-  { id: 'not-3', usuarioId: IDS.usuarioAssinanteDemo, tipo: 'assinatura', titulo: 'Assinatura confirmada', corpo: 'Seu plano anual está ativo até 05/12/2027.', destino: '/app/perfil', criadaEm: '2026-12-05T13:05:00.000Z', lidaEm: '2026-12-05T13:10:00.000Z' },
+  { id: 'not-4', usuarioId: IDS.usuarioAssinanteDemo, tipo: 'retiro', titulo: 'Retiro de Advento', corpo: 'Pequenas pausas para esperar o Natal com o coração atento.', destino: '/app/espiritualidade/retiros/retiro-de-advento', criadaEm: '2026-11-29T10:00:00.000Z', lidaEm: '2026-11-29T12:00:00.000Z' },
+  { id: 'not-5', usuarioId: IDS.usuarioAssinanteDemo, tipo: 'reflexao', titulo: 'Nova reflexão em Minha Mente', corpo: 'Olhar para si com mais gentileza.', destino: '/app/conteudo/cont-mente-autoestima-1', criadaEm: '2026-12-03T18:00:00.000Z', lidaEm: null },
+  { id: 'not-6', usuarioId: IDS.usuarioAssinanteDemo, tipo: 'lembrete', titulo: 'Oração da noite', corpo: 'Quando quiser, a oração da noite está pronta para você.', destino: '/app/espiritualidade/oracao/noite', criadaEm: '2026-12-02T22:00:00.000Z', lidaEm: '2026-12-03T07:00:00.000Z' },
+  { id: 'not-7', usuarioId: IDS.usuarioAssinanteDemo, tipo: 'conteudo', titulo: 'Novos conteúdos em Preciso de uma Pausa', corpo: 'Reflexões curtas para os momentos de ansiedade.', destino: '/app/pausa/ansiedade', criadaEm: '2026-12-01T14:00:00.000Z', lidaEm: null },
+  { id: 'not-3', usuarioId: IDS.usuarioAssinanteDemo, tipo: 'assinatura', titulo: 'Assinatura confirmada', corpo: 'Seu plano anual está ativo até 05/12/2027.', destino: '/app/perfil/assinatura', criadaEm: '2026-12-05T13:05:00.000Z', lidaEm: '2026-12-05T13:10:00.000Z' },
 ];

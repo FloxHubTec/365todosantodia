@@ -8,3 +8,4 @@ export type * from './sessao';
 export type * from './preferencias';
 export type * from './conexao';
 export type * from './autenticacao';
+export type * from './uso';
