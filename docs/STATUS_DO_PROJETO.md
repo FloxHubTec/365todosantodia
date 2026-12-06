@@ -7,27 +7,29 @@
 | Item | Valor |
 |---|---|
 | Fase | 1 (frontend demonstrativo) |
-| Prompt atual | 06 concluído, aguardando validação |
-| Prompts concluídos | 01, 01-A, 02, 03, 04, 05 e 06 (05 e 06 aguardando validação) |
+| Prompt atual | 07 concluído, aguardando validação |
+| Prompts concluídos | 01, 01-A, 02, 03, 04, 05, 06 e 07 (05 a 07 aguardando validação) |
 | Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1); sem efeitos decorativos (06/12/2026, DESIGN_SYSTEM 12.2) |
 | Última entrega validada pela responsável | Nenhuma ainda |
-| Próxima etapa | PROMPT 07, Diário e Planner. **Não autorizado ainda** |
+| Próxima etapa | PROMPT 08, Perfil e assinatura. **Não autorizado ainda** |
 
 ## 2. Implementação
 
 | Item | Situação |
 |---|---|
 | Código-fonte | Fundação completa em `src/` (camadas em ARQUITETURA seção 9) |
-| Telas | PROMPT 06: A31, A50 a A59, etapa de retiro e temas do Explorar e da Escola. PROMPT 05: A16, A17, A18, A20 a A30 A48, A49, Apoio e Categoria; o exercício de A32 funciona dentro de A30. Em preparação: Planner (A38). PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
+| Telas | PROMPT 07: A33 a A47, Minhas reflexões, privacidade e favoritos do diário, lista de tarefas e modelos do planner. PROMPT 06: A31, A50 a A59, etapa de retiro e temas do Explorar e da Escola. PROMPT 05: A16, A17, A18, A20 a A30 A48, A49, Apoio e Categoria; o exercício de A32 funciona dentro de A30. Nenhum módulo do assinante segue em preparação. PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
 | Sessão | Demonstrativa. Cadastro e login com e-mail e senha numa base local (DT-033 a DT-035); 3 perfis fixos com a senha `demonstracao365`. Em desenvolvimento: troca de perfil e simulação da situação da assinatura pelo botão "Desenvolvimento" |
 | Dependências | DECISOES_TECNICAS, seção "Dependências instaladas no PROMPT 03" |
 | Integrações | Nenhuma |
-| Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 06 (06/12/2026) |
+| Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 07 (06/12/2026) |
 | Servidor local | `npm run dev`, http://127.0.0.1:5173 |
 
-Endereços locais do PROMPT 06: `/app/explorar`, `/app/explorar/busca?q=perdao`, `/app/explorar/biblioteca/audios`, `/app/escola`, `/app/escola/series/conversar-melhor-em-familia`, `/app/escola/aulas/aula-familia-1`, `/app/escola/progresso`, `/app/travessias`, `/app/travessias/7-dias-de-gratidao`, `/app/conteudo/cont-ebook-oracao/ler`. Endereços locais do PROMPT 05: `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/ouvir/cont-pausa-fe`. Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
+Endereços locais do PROMPT 07: `/app/diario`, `/app/diario/escrever?tipo=pergunta`, `/app/diario/reflexoes`, `/app/diario/calendario`, `/app/diario/exportar`, `/app/planner`, `/app/planner/semana`, `/app/planner/mes`, `/app/planner/metas`, `/app/planner/habitos`, `/app/planner/gratidao`, `/app/planner/lembretes`, `/app/planner/modelos`. Endereços locais do PROMPT 06: `/app/explorar`, `/app/explorar/busca?q=perdao`, `/app/explorar/biblioteca/audios`, `/app/escola`, `/app/escola/series/conversar-melhor-em-familia`, `/app/escola/aulas/aula-familia-1`, `/app/escola/progresso`, `/app/travessias`, `/app/travessias/7-dias-de-gratidao`, `/app/conteudo/cont-ebook-oracao/ler`. Endereços locais do PROMPT 05: `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/ouvir/cont-pausa-fe`. Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
 
 ## 3. Testes realizados
+
+06/12/2026, PROMPT 07: tipos, lint, 302 testes automatizados, build e 419 verificações visuais no Chrome (incluindo teclado no calendário e texto extra grande nas telas novas), todos aprovados. `npm audit`: 0 vulnerabilidades. Limites em [TESTES.md](TESTES.md) seção 4.
 
 06/12/2026, PROMPT 06: tipos, lint, 233 testes automatizados, build e 321 verificações visuais no Chrome (incluindo vídeo real com legenda, áudio e vídeo nunca juntos e PDF no leitor do Chrome), todos aprovados. `npm audit`: 0 vulnerabilidades. Limites em [TESTES.md](TESTES.md) seção 4.
 
@@ -37,7 +39,7 @@ Endereços locais do PROMPT 06: `/app/explorar`, `/app/explorar/busca?q=perdao`,
 
 ## 4. Arquivos principais
 
-`src/routes/rotas.tsx` (rotas), `src/config/rotas.ts` (catálogo), `src/adapters/mock/index.ts` e `baseLocal.ts` (autenticação e base demonstrativas), `src/contexts/SessaoContext.tsx` (sessão e acesso), `src/services/permissoes.ts` (autorização), `src/mocks/dados.ts` e `src/mocks/conteudos.ts` (dados fictícios), `src/features/player/ProvedorPlayer.tsx` (reprodução), `src/adapters/mock/motorDistribuicao.ts` (distribuição), `src/services/jornadas.ts` e `elegibilidade.ts` (liberação e acesso), `src/adapters/mock/motorBusca.ts` e `publicacao.ts` (busca e estados editoriais), `src/mocks/escola.ts`, `midias.ts` e `fabrica.ts` (acervo do PROMPT 06), [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md), `src/styles/tokens.css` (tokens), `src/storage/` (dados locais), `eslint.config.js`, `playwright.config.ts`, `tsconfig.json`, `tsconfig.node.json`.
+`src/routes/rotas.tsx` (rotas), `src/config/rotas.ts` (catálogo), `src/adapters/mock/index.ts` e `baseLocal.ts` (autenticação e base demonstrativas), `src/contexts/SessaoContext.tsx` (sessão e acesso), `src/services/permissoes.ts` (autorização), `src/mocks/dados.ts` e `src/mocks/conteudos.ts` (dados fictícios), `src/features/player/ProvedorPlayer.tsx` (reprodução), `src/adapters/mock/motorDistribuicao.ts` (distribuição), `src/services/jornadas.ts` e `elegibilidade.ts` (liberação e acesso), `src/adapters/mock/motorBusca.ts` e `publicacao.ts` (busca e estados editoriais), `src/mocks/escola.ts`, `midias.ts` e `fabrica.ts` (acervo do PROMPT 06), `src/adapters/mock/pessoal.ts` e `motorPerguntas.ts` (diário e planner no aparelho), `src/services/diario.ts`, `planner.ts` e `exportacao.ts`, `src/mocks/pessoal.ts`, [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md), `src/styles/tokens.css` (tokens), `src/storage/` (dados locais), `eslint.config.js`, `playwright.config.ts`, `tsconfig.json`, `tsconfig.node.json`.
 
 ## 5. Estruturas reutilizáveis
 
@@ -109,6 +111,17 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 | Adaptador | buscarNoAcervo, visivelAoAssinante | `src/adapters/mock/` | Busca local e estados editoriais |
 | Dados | conteudo, etapa, jornada, PLANOS | `src/mocks/fabrica.ts` | Fábrica do acervo fictício |
 | Utilitário | normalizar, palavras, minutosDeLeitura, formatarTamanho | `src/utils/texto.ts` | Texto sem acento, leitura e tamanho de arquivo |
+| Componente | CalendarioMensal | `src/components/ui/CalendarioMensal.tsx` | Calendário mensal acessível do diário e do planner |
+| Funcionalidade | EditorRegistro, TIPO_REGISTRO, useRegistrosDiario | `src/features/diario/` | Editor único do diário com rascunho e confirmação de saída |
+| Funcionalidade | usePlanner, ItemTarefa, VisaoPlanner, NavegarPeriodo, useLembretesNoAplicativo | `src/features/planner/` | Dados e ações do planner, item de tarefa, navegação, lembretes no aplicativo |
+| Funcionalidade | ProvedorModoSuporte, TextoPrivado, useModoSuporte | `src/features/privacidade/ModoSuporte.tsx` | Máscara de conteúdo íntimo na sessão de suporte |
+| Serviço | obterPerguntaDoDia, filtrarRegistros, resumoEmocional | `src/services/diario.ts` | Diário, busca local e resumo descritivo |
+| Serviço | tarefasDoDia, alternarConclusao, reprogramar, moverTarefa, progressoMeta, habitoPrevisto, alternarRegistro, historicoAtividades, lembreteNoDia | `src/services/planner.ts` | Regras puras do planner |
+| Serviço | montarLinhas, gerarTexto, gerarCsv | `src/services/exportacao.ts` | Exportação pessoal |
+| Serviço | estadoTecnicoLocal | `src/services/diagnostico.ts` | Estado técnico sem conteúdo pessoal |
+| Adaptador | diarioMock, plannerMock, escolherPergunta, ColecaoPessoal | `src/adapters/mock/pessoal.ts`, `motorPerguntas.ts`, `contratos.ts` | Coleções pessoais por assinante e pergunta estável |
+| Utilitário | somarDias, diasDaSemana, gradeDoMes, nomeDoMes, mesDe | `src/utils/datas.ts` | Datas civis para calendários |
+| Utilitário | salvarNoAparelho | `src/utils/arquivo.ts` | Gera arquivo no próprio aparelho |
 
 ## 6. Protocolo de retomada
 
@@ -130,4 +143,5 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 - Prompt 05: Fortemente sem classificação definitiva (PD-098); limiar de conclusão (PD-094); contatos de apoio não verificados, por isso a tela não mostra números (PD-095); ícone de Minha Mente aguarda confirmação (PD-099).
 - Prompt 06: vídeos e legendas oficiais (PD-101, PD-102), vídeo no iPhone (PD-103), PDF no Android (PD-104), calendário dos retiros (PD-105), edições anteriores (PD-106), coleções de exemplo (PD-107), critério de conclusão (PD-108), nomes das áreas do Explorar (PD-111).
 - Logotipo com dourado metálico em degradê, mantido por ser identidade (PD-112).
+- Prompt 07: sincronização e conflitos (PD-113), aparelho compartilhado (PD-114), acesso após vencimento (PD-115), perguntas oficiais (PD-116), notificação real de lembretes (PD-117), calendário abaixo de 360 px (PD-119), sobreposição no cabeçalho com texto extra grande, fora do escopo (PD-120).
 - Pendências abertas no total: ver [PENDENCIAS.md](PENDENCIAS.md).

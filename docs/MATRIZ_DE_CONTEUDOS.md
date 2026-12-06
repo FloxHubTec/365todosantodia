@@ -1,6 +1,6 @@
 # Matriz de conteúdos
 
-Criada no PROMPT 06 (06/12/2026). Fonte oficial sobre **formatos, coleções, onde cada coisa aparece, como abre, o que conta como concluído e qual módulo administrativo cuida dela**. Regras de negócio em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md); entidades em [MODELO_DE_DADOS.md](MODELO_DE_DADOS.md); telas em [MAPA_DE_TELAS.md](MAPA_DE_TELAS.md).
+Criada no PROMPT 06 e ampliada no PROMPT 07 (06/12/2026). Fonte oficial sobre **formatos, coleções, onde cada coisa aparece, como abre, o que conta como concluído e qual módulo administrativo cuida dela**. Regras de negócio em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md); entidades em [MODELO_DE_DADOS.md](MODELO_DE_DADOS.md); telas em [MAPA_DE_TELAS.md](MAPA_DE_TELAS.md).
 
 ## 1. Princípio
 
@@ -107,3 +107,40 @@ Anotações das aulas ficam só no aparelho, fora da sincronização, e nunca en
 ## 9. Acervo de demonstração
 
 Todo o material é fictício, feito pela equipe do aplicativo, sem voz e sem atribuição ao Padre Alex. Áudios: sons ambientes (PROMPT 05). Vídeo: `video-escola-demo.webm` (36 s, sem narração) com legenda `pt-BR`. PDFs: `ebook-oracao-pessoal-demo.pdf` (6 páginas) e `ficha-planejar-semana-demo.pdf` (2 páginas). Gerados por `scripts/gerar-video-demo.mjs` e `scripts/gerar-materiais-demo.mjs`.
+
+## 10. Meu Diário e Meu Planner (PROMPT 07)
+
+Quatro classes, nunca misturadas. Só a primeira é conteúdo editorial: a administração alimenta o que precisa sem acessar nada íntimo.
+
+| Classe | O que é | Quem vê | Exemplos |
+|---|---|---|---|
+| 1. Conteúdo administrável | Editorial, gerido no PROMPT 10 | Assinante (publicado) e administração | Perguntas do dia, categorias de pergunta, calendário das perguntas, modelos de planejamento, sugestões de hábitos, categorias de metas |
+| 2. Informação pessoal privada | Do titular (RN-05) | Só o titular. Nenhum perfil administrativo, nem o ADM Master | Respostas, escrita livre, reflexões, anotações de aula, gratidão, humor, tarefas, metas, hábitos, lembretes, observações |
+| 3. Configuração operacional | Regras do sistema | Administração e Master | Prioridade do motor de perguntas, tolerância dos lembretes, formatos de exportação |
+| 4. Informação técnica de diagnóstico | Sem conteúdo | ADM Master (PROMPT 14) | Falha de salvamento (código), armazenamento disponível, operações pendentes, conexão, versão do aplicativo |
+
+### 10.1 Correspondência por tela
+
+| Tela | Rota (`/app`) | Conteúdo editorial | Campos necessários | Fonte | Gestão (prompt) | Permissão | Publicação | Dependências | Estado |
+|---|---|---|---|---|---|---|---|---|---|
+| A33 Meu Diário | `/diario` | Pergunta do dia | id, título, texto, descrição, categoria, modo, data, janela, jornada, autor, estado, planos, materiais | `perguntas_diario`, `programacao_perguntas` | Perguntas do dia (10) | `conteudos` | RN-03.3; programado só na data | Motor de perguntas (DT-057), PROMPT 11 | Implementada |
+| A34 Escrever | `/diario/escrever`, `/diario/:id/editar` | Pergunta, pergunta da etapa, modelo de reflexão | os da pergunta; etapa e modelo | Perguntas, jornadas, modelos | 10 | `conteudos` | RN-03.3 | Jornadas (PROMPT 06) | Implementada |
+| A35 Registro e Minhas reflexões | `/diario/:id`, `/diario/reflexoes` | Nenhum | | Pessoal | Nenhuma: privado | Titular | | | Implementada |
+| A36 Calendário emocional | `/diario/calendario` | Nenhum (opções de humor são fixas do Design System) | | Pessoal (`humores`, PROMPT 05) | Nenhuma | Titular | | Registro emocional | Implementada |
+| A37 Exportar | `/diario/exportar` | Nenhum | | Pessoal | Nenhuma | Titular | | | Implementada |
+| Privacidade e Favoritos do diário | `/diario/privacidade`, `/diario/favoritos` | Texto de orientação; favoritos apontam para conteúdos e modelos | | Editorial e favoritos | Textos de orientação (10) | `conteudos` | | PD-121 | Implementadas |
+| A38 a A40 Dia, semana, mês | `/planner`, `/planner/semana`, `/planner/mes` | Nenhum | | Pessoal | Nenhuma | Titular | | | Implementadas |
+| A41 Tarefas | `/planner/tarefas`, `/planner/tarefas/:id` | Modelos de tarefas | título, itens, tipo, versão | `modelos_planner` | Modelos (10) | `conteudos` | RN-03.3 | | Implementada |
+| A42, A43 Metas | `/planner/metas`, `/planner/metas/:id` | Categorias de metas, modelo de metas | nome, ordem; itens | `categorias_meta`, `modelos_planner` | 10 | `conteudos` | RN-03.3 | | Implementadas |
+| A44 Hábitos | `/planner/habitos` | Sugestões de hábitos | itens | `modelos_planner` (tipo hábitos) | 10 | `conteudos` | RN-03.3 | | Implementada |
+| A45 Gratidão | `/planner/gratidao` | Nenhum | | Pessoal (registro do diário) | Nenhuma | Titular | | DT-058 | Implementada |
+| A46 Lembretes | `/planner/lembretes` | Nenhum | | Pessoal | Nenhuma | Titular | | Notificação real (PD-117) | Implementada |
+| A47 Histórico | `/planner/historico` | Nenhum | | Calculado dos registros pessoais | Nenhuma | Titular | | | Implementada |
+| Modelos | `/planner/modelos` | Modelos de planejamento, exercícios, checklists, guias, orientações | id, tipo, título, descrição, itens, categoria, estado, versão | `modelos_planner` | Modelos (10) | `conteudos` | RN-03.3 | Usar cria cópia pessoal | Implementada |
+
+### 10.2 Regras de correspondência
+
+- A administração cadastra, edita, programa, publica e arquiva perguntas e modelos, sem acesso às respostas nem ao planejamento das pessoas.
+- Usar um modelo cria uma cópia pessoal com a origem guardada (`origem`); mudar o modelo depois não altera a cópia.
+- A resposta guarda o texto da pergunta exibida; editar a pergunta depois não muda o contexto da resposta.
+- Conteúdos da Escola e das Travessias levam ao diário (reflexão da etapa) e ao planner (checklist vira tarefas), sempre na infraestrutura compartilhada e com o vínculo de origem.

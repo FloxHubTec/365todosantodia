@@ -35,6 +35,18 @@ import type {
   ProgressoConteudo,
   RegistroHumor,
   ModuloConteudo,
+  AtribuicaoPergunta,
+  CategoriaPergunta,
+  Habito,
+  Id,
+  Lembrete,
+  Meta,
+  ModeloPlanner,
+  ObservacaoDia,
+  PerguntaDiario,
+  RascunhoDiario,
+  RegistroDiario,
+  Tarefa,
   Notificacao,
   Pagina,
   Paginacao,
@@ -163,7 +175,7 @@ export interface UsoRepository {
   definirFavorito(assinanteId: string, itemId: string, favorito: boolean, tipo?: TipoFavorito): Promise<void>;
   listarParticipacoes(assinanteId: string): Promise<ParticipacaoJornada[]>;
   salvarParticipacao(assinanteId: string, participacao: ParticipacaoJornada): Promise<void>;
-  /** Anotações privadas: só no aparelho, nunca em administração ou diagnósticos. */
+  /** Anotação de aula: registro do diário do tipo `aula` (PROMPT 07). Nunca em administração ou diagnósticos. */
   obterAnotacao(assinanteId: string, etapaId: string): Promise<AnotacaoAula | null>;
   salvarAnotacao(assinanteId: string, anotacao: AnotacaoAula): Promise<void>;
   listarProgresso(assinanteId: string): Promise<ProgressoConteudo[]>;
@@ -172,6 +184,39 @@ export interface UsoRepository {
   registrarPratica(assinanteId: string, pratica: PraticaRealizada): Promise<void>;
   obterHumor(assinanteId: string, data: DataCivil): Promise<RegistroHumor | null>;
   salvarHumor(assinanteId: string, registro: RegistroHumor): Promise<void>;
+  /** Todos os registros emocionais da pessoa, para o calendário emocional (PROMPT 07). */
+  listarHumores(assinanteId: string): Promise<RegistroHumor[]>;
+}
+
+/** Lista pessoal de um tipo de registro, sempre do próprio titular (RN-05). */
+export interface ColecaoPessoal<T extends { id: Id }> {
+  listar(assinanteId: Id): Promise<T[]>;
+  /** Cria ou atualiza pelo id: salvar de novo nunca duplica. */
+  salvar(assinanteId: Id, item: T): Promise<void>;
+  excluir(assinanteId: Id, id: Id): Promise<void>;
+}
+
+/** Meu Diário (PROMPT 07). Perguntas são editoriais; registros e rascunhos, privados. */
+export interface DiarioRepository {
+  listarCategoriasPergunta(): Promise<CategoriaPergunta[]>;
+  /** A mesma pergunta o dia todo: a escolha é gravada na primeira consulta. */
+  obterPerguntaDoDia(assinanteId: Id, data: DataCivil, contexto: { jornadasAtivas: Id[]; planoId: Id | null }): Promise<AtribuicaoPergunta | null>;
+  obterPergunta(id: Id): Promise<PerguntaDiario | null>;
+  registros: ColecaoPessoal<RegistroDiario>;
+  obterRascunho(assinanteId: Id, chave: string): Promise<RascunhoDiario | null>;
+  salvarRascunho(assinanteId: Id, rascunho: RascunhoDiario): Promise<void>;
+  removerRascunho(assinanteId: Id, chave: string): Promise<void>;
+}
+
+/** Meu Planner (PROMPT 07). Modelos e categorias são editoriais; o resto, privado. */
+export interface PlannerRepository {
+  tarefas: ColecaoPessoal<Tarefa>;
+  metas: ColecaoPessoal<Meta>;
+  habitos: ColecaoPessoal<Habito>;
+  lembretes: ColecaoPessoal<Lembrete>;
+  observacoes: ColecaoPessoal<ObservacaoDia>;
+  listarModelos(): Promise<ModeloPlanner[]>;
+  listarCategoriasMeta(): Promise<string[]>;
 }
 
 /** Arquivos baixados ficam só no aparelho. Fase 2: URL assinada e validade (PD-060). */
@@ -221,4 +266,6 @@ export interface Repositorios {
   uso: UsoRepository;
   downloads: DownloadsRepository;
   diagnostico: DiagnosticoRepository;
+  diario: DiarioRepository;
+  planner: PlannerRepository;
 }

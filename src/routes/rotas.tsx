@@ -5,7 +5,6 @@ import { PainelLayout } from '@/layouts/PainelLayout';
 import { PublicoLayout } from '@/layouts/PublicoLayout';
 import { ErroRota } from '@/pages/publico/ErroRota';
 import NaoEncontradaPublica, { NaoEncontrada } from '@/pages/publico/NaoEncontrada';
-import { ICONE_PLANNER } from '@/features/conteudos/icones';
 import { ExigirAcessoConteudo, ExigirAmbiente, ExigirModulo } from './guardas';
 
 /** Carrega uma página nomeada sob demanda (uma parte do pacote por tela). */
@@ -39,6 +38,26 @@ const Escola = sobDemanda(() => import('@/pages/assinante/Escola'), 'Escola');
 const ProgressoEscola = sobDemanda(() => import('@/pages/assinante/Escola'), 'ProgressoEscola');
 const Leitor = sobDemanda(() => import('@/pages/assinante/Leitor'), 'Leitor');
 const Diario = sobDemanda(() => import('@/pages/assinante/Diario'), 'Diario');
+const Escrever = sobDemanda(() => import('@/pages/assinante/Diario'), 'Escrever');
+const EditarRegistro = sobDemanda(() => import('@/pages/assinante/Diario'), 'EditarRegistro');
+const Registro = sobDemanda(() => import('@/pages/assinante/Diario'), 'Registro');
+const Reflexoes = sobDemanda(() => import('@/pages/assinante/Diario'), 'Reflexoes');
+const CalendarioEmocional = sobDemanda(() => import('@/pages/assinante/Diario'), 'CalendarioEmocional');
+const ExportarRegistros = sobDemanda(() => import('@/pages/assinante/Diario'), 'ExportarRegistros');
+const PrivacidadeDiario = sobDemanda(() => import('@/pages/assinante/Diario'), 'PrivacidadeDiario');
+const FavoritosDiario = sobDemanda(() => import('@/pages/assinante/Diario'), 'FavoritosDiario');
+const PlannerPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'Planner');
+const SemanaPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'Semana');
+const MesPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'Mes');
+const TarefasPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'Tarefas');
+const FormularioTarefaPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'FormularioTarefa');
+const MetasPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'Metas');
+const PaginaMetaPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'PaginaMeta');
+const HabitosPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'Habitos');
+const GratidaoPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'Gratidao');
+const LembretesPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'Lembretes');
+const HistoricoPlannerPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'HistoricoPlanner');
+const ModelosPagina = sobDemanda(() => import('@/pages/assinante/Planner'), 'Modelos');
 const Perfil = sobDemanda(() => import('@/pages/assinante/Perfil'), 'Perfil');
 const Avisos = sobDemanda(() => import('@/pages/assinante/Avisos'), 'Avisos');
 const ConteudoDetalhe = sobDemanda(() => import('@/pages/assinante/Conteudo'), 'ConteudoDetalhe');
@@ -56,7 +75,6 @@ const Categoria = sobDemanda(() => import('@/pages/assinante/Categoria'), 'Categ
 const Mente = sobDemanda(() => import('@/pages/assinante/Mente'), 'Mente');
 const Pausa = sobDemanda(() => import('@/pages/assinante/Pausa'), 'Pausa');
 const Apoio = sobDemanda(() => import('@/pages/assinante/Apoio'), 'Apoio');
-const EmPreparacao = sobDemanda(() => import('@/pages/assinante/EmPreparacao'), 'EmPreparacao');
 const AjustarVisualizacao = sobDemanda(() => import('@/pages/assinante/AjustarVisualizacao'), 'AjustarVisualizacao');
 const Painel = sobDemanda(() => import('@/pages/admin/Painel'), 'Painel');
 const Assinantes = sobDemanda(() => import('@/pages/admin/Assinantes'), 'Assinantes');
@@ -155,7 +173,19 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'conteudo/:id', element: <ExigirAcessoConteudo><ConteudoDetalhe /></ExigirAcessoConteudo> },
           { path: 'conteudo/:id/ler', element: <ExigirAcessoConteudo><Leitor /></ExigirAcessoConteudo> },
           { path: 'ouvir/:conteudoId', element: <ExigirAcessoConteudo><Ouvir /></ExigirAcessoConteudo> },
-          { path: 'planner', element: <EmPreparacao titulo="Meu Planner" descricao="Organizar minha rotina." icone={ICONE_PLANNER} promessa="Em breve você poderá organizar tarefas, compromissos e lembretes aqui." /> },
+          { path: 'planner', element: <PlannerPagina /> },
+          { path: 'planner/semana', element: <SemanaPagina /> },
+          { path: 'planner/mes', element: <MesPagina /> },
+          { path: 'planner/tarefas', element: <TarefasPagina /> },
+          { path: 'planner/tarefas/nova', element: <FormularioTarefaPagina /> },
+          { path: 'planner/tarefas/:id', element: <FormularioTarefaPagina /> },
+          { path: 'planner/metas', element: <MetasPagina /> },
+          { path: 'planner/metas/:id', element: <PaginaMetaPagina /> },
+          { path: 'planner/habitos', element: <HabitosPagina /> },
+          { path: 'planner/gratidao', element: <GratidaoPagina /> },
+          { path: 'planner/lembretes', element: <LembretesPagina /> },
+          { path: 'planner/historico', element: <HistoricoPlannerPagina /> },
+          { path: 'planner/modelos', element: <ModelosPagina /> },
           { path: 'escola', element: <ExigirAcessoConteudo><Escola /></ExigirAcessoConteudo> },
           { path: 'escola/progresso', element: <ExigirAcessoConteudo><ProgressoEscola /></ExigirAcessoConteudo> },
           { path: 'escola/tema/:slug', element: <ExigirAcessoConteudo><Categoria modulo="escola" /></ExigirAcessoConteudo> },
@@ -165,7 +195,16 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'avisos', element: <Avisos /> },
           { path: 'apoio', element: <Apoio /> },
           // Diário fica aberto mesmo sem assinatura: proposta RN-02.8, a validar (PD-023).
+          // Registros pessoais ficam abertos em qualquer situação da assinatura (PROMPT 07, seção 35; PD-023).
           { path: 'diario', element: <Diario /> },
+          { path: 'diario/escrever', element: <Escrever /> },
+          { path: 'diario/reflexoes', element: <Reflexoes /> },
+          { path: 'diario/calendario', element: <CalendarioEmocional /> },
+          { path: 'diario/exportar', element: <ExportarRegistros /> },
+          { path: 'diario/privacidade', element: <PrivacidadeDiario /> },
+          { path: 'diario/favoritos', element: <FavoritosDiario /> },
+          { path: 'diario/:id', element: <Registro /> },
+          { path: 'diario/:id/editar', element: <EditarRegistro /> },
           { path: 'perfil', element: <Perfil /> },
           { path: 'perfil/assinatura', element: <MinhaAssinatura /> },
           { path: 'perfil/foto', element: <AlterarFoto /> },

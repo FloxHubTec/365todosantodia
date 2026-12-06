@@ -2,6 +2,16 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 06/12/2026 · PROMPT 07
+
+- Meu Diário (A33 a A37): pergunta de hoje estável por dia, escrita livre, resposta, reflexão de etapa e gratidão num editor único com rascunho automático e confirmação ao sair, registro com editar, baixar e excluir com confirmação, Minhas reflexões com busca local, filtro e calendário, calendário emocional sobre o registro de humor do PROMPT 05 com resumo descritivo, exportação em texto e CSV, página de privacidade e favoritos.
+- Meu Planner (A38 a A47): meu dia com prioridades, adição rápida, observações e hábitos do dia; semana em lista vertical; mês com calendário e detalhes do dia; tarefas e compromissos com recorrência, reprogramação, cancelamento e reorganização por botões; metas por etapas ou andamento informado, com pausa, conclusão e arquivo; hábitos diários, em dias escolhidos ou semanais, com correção, pausa e frase descritiva; gratidão na mesma base do diário; lembretes dentro do aplicativo; histórico calculado; modelos que criam cópia pessoal.
+- Integrações: reflexão da etapa (Escola e Travessias) no diário; anotação de aula passou a ser registro do diário; checklist de conteúdo vira tarefas.
+- Privacidade e suporte: coleções por assinante no aparelho, fila sem texto, máscara para a sessão de suporte, estado técnico sem conteúdo, ocorrências de falha de salvamento só com código. Versão do aplicativo 0.7.0 exposta só no diagnóstico.
+- Componente novo `CalendarioMensal`; `SeletorHumor` aceita data. Nenhuma dependência nova.
+- Documentos: MATRIZ_DE_CONTEUDOS seção 10, SEGURANCA_E_PRIVACIDADE, MODELO_DE_DADOS, DT-056 a DT-062, PD-113 a PD-121, PD-110 atualizada.
+- Testes: 302 automatizados e 419 verificações visuais (TESTES seção 4).
+
 ## 06/12/2026 · Diretriz permanente: sem efeitos decorativos
 
 - DESIGN_SYSTEM 12.2 (nova) e CLAUDE.md: proibidos blur, vidro, glow, halos, pontos luminosos, degradês decorativos, luz sobre ícones, sombras luminosas e fundos abstratos artificiais. Seções 7, 13.2 e 13.3 ajustadas; DESIGN_COMPONENTES (CardPausaDiaria).

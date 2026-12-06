@@ -4,7 +4,9 @@
  * emocionais. Nada disso aparece ao assinante.
  */
 import { repositorios } from '@/adapters';
-import type { Conteudo, DataCivil, Jornada, OcorrenciaTecnica, TipoOcorrenciaTecnica } from '@/types';
+import { abrirBanco } from '@/storage/bancoLocal';
+import { contarPendentes } from '@/storage/filaSincronizacao';
+import type { Conteudo, DataCivil, EstadoTecnicoLocal, Jornada, OcorrenciaTecnica, TipoOcorrenciaTecnica } from '@/types';
 import { acessoAJornada, acessoAoConteudo } from './elegibilidade';
 
 export interface DadosOcorrencia {
@@ -56,4 +58,27 @@ export function diagnosticarConteudo(
     { item: 'download', ok: contexto.online || contexto.baixado || !precisaArquivo, detalhe: contexto.baixado ? 'Arquivo guardado no aparelho.' : c.permiteDownload ? 'Download permitido, não baixado.' : 'Download não permitido.' },
     { item: 'progresso', ok: true, detalhe: contexto.temProgresso ? 'Há progresso registrado.' : 'Sem progresso registrado.' },
   ];
+}
+
+/**
+ * Estado técnico do armazenamento deste aparelho, para "anotação não salva", "registro não
+ * aparece" ou "sincronização pendente" (PROMPT 07, seção 38). Só números e situação: nenhum
+ * texto, humor ou título pessoal.
+ */
+export async function estadoTecnicoLocal(): Promise<EstadoTecnicoLocal> {
+  let armazenamentoDisponivel = true;
+  let operacoesPendentes = 0;
+  try {
+    await abrirBanco();
+    operacoesPendentes = await contarPendentes();
+  } catch {
+    armazenamentoDisponivel = false;
+  }
+  return {
+    armazenamentoDisponivel,
+    operacoesPendentes,
+    online: typeof navigator === 'undefined' ? true : navigator.onLine,
+    versaoAplicacao: __VERSAO_APLICACAO__,
+    verificadoEm: new Date().toISOString(),
+  };
 }

@@ -12,7 +12,7 @@ Cada prompt só começa com autorização expressa da responsável. Situação a
 | 04 | Login, cadastro, tutorial e navegação | A01 a A15 | Concluído, aguardando validação |
 | 05 | Hoje, espiritualidade e saúde emocional | A16 a A30, A48, A49 (A31 e A32 no PROMPT 06) | Concluído, aguardando validação |
 | 06 | Explorar, Escola da Vida, Travessias e bibliotecas | A31, A50 a A59, etapa do retiro, temas | Concluído, aguardando validação |
-| 07 | Diário da Vida Real e Planner 365 | A33 a A47 | Planejado |
+| 07 | Diário da Vida Real e Planner 365 | A33 a A47, Minhas reflexões, modelos | Concluído, aguardando validação |
 | 08 | Perfil, identificação, assinatura e checkout | A60 a A78, A81 | Planejado |
 | 09 | Dashboard administrativo e CRM | B01 a B12, B47 a B50 | Planejado |
 | 10 | Gestão de conteúdos e calendário editorial | B13 a B28 | Planejado |

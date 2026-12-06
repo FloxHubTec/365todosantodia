@@ -3,9 +3,10 @@ import { Check } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
 import { useConsulta } from '@/hooks/useConsulta';
 import { obterHumor, salvarHumor } from '@/services/uso';
-import type { Humor } from '@/types';
+import type { DataCivil, Humor } from '@/types';
 import { cx } from '@/utils/classes';
 import { dataCivil } from '@/utils/formatacao';
+import { TextoPrivado, useModoSuporte } from '@/features/privacidade/ModoSuporte';
 import { OPCOES_HUMOR } from './humor';
 
 /**
@@ -13,9 +14,11 @@ import { OPCOES_HUMOR } from './humor';
  * administração, relatórios, marketing nem logs. Preparado para o calendário emocional do
  * Diário (PROMPT 07).
  */
-export function SeletorHumor({ assinanteId }: { assinanteId: string }) {
+export function SeletorHumor({ assinanteId, data, titulo = 'Como você está hoje?', nivelTitulo = 2, aoSalvar }: { assinanteId: string; data?: DataCivil; titulo?: string; nivelTitulo?: 2 | 3; aoSalvar?: () => void }) {
   const nome = useId();
-  const hoje = dataCivil();
+  const hoje = data ?? dataCivil();
+  const Titulo = nivelTitulo === 2 ? 'h2' : 'h3';
+  const suporte = useModoSuporte();
   const registro = useConsulta(() => obterHumor(assinanteId, hoje), [assinanteId, hoje]);
   const [escolha, setEscolha] = useState<Humor | null>(null);
   const [editando, setEditando] = useState(false);
@@ -32,6 +35,7 @@ export function SeletorHumor({ assinanteId }: { assinanteId: string }) {
     try {
       await salvarHumor(assinanteId, { data: hoje, humor: selecionado, registradoEm: new Date().toISOString() });
       registro.recarregar();
+      aoSalvar?.();
       setEditando(false);
       setEscolha(null);
     } catch {
@@ -43,18 +47,29 @@ export function SeletorHumor({ assinanteId }: { assinanteId: string }) {
 
   const textoSalvo = OPCOES_HUMOR.find((o) => o.valor === salvo)?.texto;
 
+  // Sessão de suporte: o registro emocional nunca aparece (RN-05).
+  if (suporte)
+    return (
+      <section aria-labelledby={`${nome}-titulo`} className="flex flex-col gap-2">
+        <Titulo id={`${nome}-titulo`} className="font-titulo text-titulo-secao font-semibold">
+          {titulo}
+        </Titulo>
+        <TextoPrivado>{null}</TextoPrivado>
+      </section>
+    );
+
   return (
     <section aria-labelledby={`${nome}-titulo`} className="flex flex-col gap-4">
-      <h2 id={`${nome}-titulo`} className="font-titulo text-titulo-secao font-semibold">
-        Como você está hoje?
-      </h2>
+      <Titulo id={`${nome}-titulo`} className="font-titulo text-titulo-secao font-semibold">
+        {titulo}
+      </Titulo>
       {mostrandoConfirmacao ? (
         <div className="flex flex-col items-start gap-3 rounded-grande border border-borda bg-card p-5" role="status">
           <p className="flex items-center gap-2 font-semibold">
             <Check aria-hidden size={20} className="text-sucesso" /> Registrado. Obrigado por compartilhar.
           </p>
           <p className="text-texto-secundario">
-            Hoje você marcou: <strong className="text-texto">{textoSalvo}</strong>.
+            {data ? 'Você marcou' : 'Hoje você marcou'}: <strong className="text-texto">{textoSalvo}</strong>.
           </p>
           <Botao variante="terciario" tamanho="compacto" onClick={() => setEditando(true)}>
             Mudar minha resposta
@@ -69,7 +84,7 @@ export function SeletorHumor({ assinanteId }: { assinanteId: string }) {
           }}
         >
           <fieldset>
-            <legend className="sr-only">Como você está hoje?</legend>
+            <legend className="sr-only">{titulo}</legend>
             <div className="grid grid-cols-3 gap-2 celular:grid-cols-5 texto-ampliado:grid-cols-2 texto-ampliado:celular:grid-cols-3">
               {OPCOES_HUMOR.map((o) => (
                 <label key={o.valor} className="relative">

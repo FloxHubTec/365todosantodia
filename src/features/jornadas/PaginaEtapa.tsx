@@ -19,7 +19,7 @@ import { useConsulta } from '@/hooks/useConsulta';
 import { listarConteudos } from '@/services/conteudos';
 import type { SituacaoEtapa } from '@/services/jornadas';
 import { obterAnotacao, salvarAnotacao } from '@/services/uso';
-import type { EtapaJornada, Jornada } from '@/types';
+import type { EtapaJornada, Jornada, VinculoRegistro } from '@/types';
 import { formatarData, formatarDiaMes } from '@/utils/formatacao';
 
 const COMECAR: Record<Jornada['tipo'], string> = { serie: 'a série', curso: 'o curso', treinamento: 'o treinamento', travessia: 'a travessia', retiro: 'o retiro' };
@@ -106,9 +106,12 @@ export function PaginaEtapa({ jornada: j, etapa }: { jornada: Jornada; etapa: Et
                 <MessageCircleQuestion aria-hidden size={20} className="shrink-0" /> Para refletir
               </h2>
               <p className="font-titulo text-titulo-destaque">{etapa.pergunta}</p>
+              <BotaoLink to={`/app/diario/escrever?etapa=${etapa.id}`} icone={NotebookPen} tamanho="compacto" className="self-start">
+                Escrever minha reflexão no diário
+              </BotaoLink>
             </section>
           )}
-          {etapa.permiteAnotacoes && <AnotacaoPessoal etapaId={etapa.id} />}
+          {etapa.permiteAnotacoes && <AnotacaoPessoal etapaId={etapa.id} vinculo={{ jornadaId: j.id, etapaId: etapa.id, conteudoId: null, titulo: `${j.titulo}: ${etapa.titulo}`, rota: rotaDaEtapa(j, etapa) }} />}
           <MateriaisComplementares ids={etapa.materiais} id={`materiais-${etapa.id}`} />
           <section aria-label="Conclusão" className="flex flex-col items-start gap-3 border-t border-divisor pt-5">
             {concluidaEm ? (
@@ -181,7 +184,8 @@ function ConteudosDaEtapa({ ids, tituloEtapa }: { ids: string[]; tituloEtapa: st
 }
 
 /** Anotação privada da aula: fica só neste aparelho e nunca vai para administração ou diagnóstico. */
-function AnotacaoPessoal({ etapaId }: { etapaId: string }) {
+/** Anotação da aula: guardada como registro do diário (tipo `aula`), aparece em Minhas reflexões. */
+function AnotacaoPessoal({ etapaId, vinculo }: { etapaId: string; vinculo: VinculoRegistro }) {
   const { sessao } = useSessao();
   const assinanteId = sessao?.assinante?.id ?? '';
   const id = useId();
@@ -215,7 +219,7 @@ function AnotacaoPessoal({ etapaId }: { etapaId: string }) {
           tamanho="compacto"
           icone={Save}
           onClick={async () => {
-            await salvarAnotacao(assinanteId, { etapaId, texto: valor, atualizadoEm: new Date().toISOString() });
+            await salvarAnotacao(assinanteId, { etapaId, texto: valor, atualizadoEm: new Date().toISOString(), vinculo });
             setSalvo(true);
           }}
         >

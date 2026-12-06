@@ -43,8 +43,10 @@ Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integ
 | `jornadas` | id, tipo (serie, curso, treinamento, travessia, retiro), modulo, slug, titulo, subtitulo, descricao, finalidade, capa_url, autor_id, apresentador_id, categoria_id, duracao_dias, duracao_estimada_min, modulos (id, titulo, descricao), materiais, liberacao_modo, inicio_coletivo, janela_inicio, janela_fim, edicao, acesso_apos_periodo, planos_autorizados, palavras_chave, status_editorial, publicar_em, ordem | Duração é dado (RF-167). Uma estrutura para todas as coleções |
 | `jornada_etapas` | id, jornada_id, numero, modulo_id, titulo, descricao, texto, conteudo_ids, pergunta, materiais, libera_em, planos_autorizados, permite_anotacoes | |
 | `calendario_editorial` | data, espaco (audio_do_dia...), conteudo_id, observacao | |
-| `perguntas_diario` | id, texto, data_sugerida, ativa | |
-| `modelos_planner` | id, tipo, titulo, estrutura | |
+| `perguntas_diario` | id, titulo, texto, descricao, categoria_id, modo (data_especifica, calendario, jornada, tematica, atemporal), data_referencia, janela, jornada_id, autor_id, status_editorial, publicar_em, planos_autorizados, materiais | Editorial (PROMPT 07). Gestão no PROMPT 10 |
+| `categorias_pergunta`, `programacao_perguntas` | id, nome; data, pergunta_id | Calendário editorial das perguntas |
+| `modelos_planner` | id, tipo (semana, mes, reflexao, checklist, metas, habitos), titulo, descricao, itens, categoria_meta, status_editorial, publicar_em, versao | Usar cria cópia pessoal independente |
+| `categorias_meta` | nome, ordem | Sugestões; a pessoa pode escrever a sua |
 
 ## Uso do assinante
 
@@ -66,9 +68,15 @@ Acesso apenas pelo próprio titular. Nenhuma política de leitura para administr
 
 | Entidade | Campos principais |
 |---|---|
-| `registros_diario` | id, assinante_id, data, tipo, texto, versao |
+| `registros_diario` | id, assinante_id, tipo (pergunta, livre, jornada, aula, gratidao), titulo, texto, data, pergunta (id e texto exibido), vinculo (coleção, etapa, conteúdo, título, rota), criado_em, atualizado_em, versao. Gratidão e anotação de aula moram aqui (sem tabela própria) |
+| `rascunhos_diario` | assinante_id, chave, registro_id, campos do registro, atualizado_em. Só no aparelho |
+| `atribuicoes_pergunta` | assinante_id, data, pergunta_id, texto exibido, regra, atribuida_em. Única por (assinante_id, data) |
 | `humores` | assinante_id, data, humor |
-| `planner_tarefas`, `planner_metas`, `planner_habitos`, `planner_lembretes`, `registros_gratidao` | campos próprios, assinante_id, versao |
+| `planner_tarefas` | id, assinante_id, tipo (tarefa, compromisso), titulo, descricao, data, horario, prioridade, ordem, categoria, status (pendente, concluida, reprogramada, cancelada), recorrencia, ocorrencias_concluidas, data_original, origem, criada_em, atualizada_em, concluida_em, versao |
+| `planner_metas` | id, assinante_id, titulo, descricao, categoria, inicio, prazo, acompanhamento (etapas, manual), etapas, progresso_manual, status (ativa, pausada, concluida, arquivada), origem, datas, versao |
+| `planner_habitos` | id, assinante_id, titulo, descricao, frequencia (diaria, dias, semanal), dias_semana, vezes_por_semana, horario, inicio, status, registros (dias), pausas, versao |
+| `planner_lembretes` | id, assinante_id, titulo, tipo, data, horario, recorrencia, ativo, versao |
+| `planner_observacoes` | assinante_id, data, texto, versao |
 
 Proposta [P] para a Fase 2: avaliar criptografia do texto do diário (PD-062).
 

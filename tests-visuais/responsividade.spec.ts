@@ -46,7 +46,23 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'conteudo', caminho: '/app/conteudo/cont-mente-limites-1', perfil: 'assinante' },
   { nome: 'ouvir', caminho: '/app/ouvir/cont-atemp-5', perfil: 'assinante' },
   { nome: 'apoio', caminho: '/app/apoio', perfil: 'assinante' },
-  { nome: 'planner', caminho: '/app/planner', perfil: 'assinante' },
+  { nome: 'planner', caminho: '/app/planner?data=2026-12-06', perfil: 'assinante' },
+  { nome: 'diario', caminho: '/app/diario', perfil: 'assinante' },
+  { nome: 'diario-escrever', caminho: '/app/diario/escrever?tipo=pergunta', perfil: 'assinante' },
+  { nome: 'diario-registro', caminho: '/app/diario/reg-demo-2', perfil: 'assinante' },
+  { nome: 'diario-reflexoes', caminho: '/app/diario/reflexoes', perfil: 'assinante' },
+  { nome: 'diario-calendario', caminho: '/app/diario/calendario', perfil: 'assinante' },
+  { nome: 'diario-exportar', caminho: '/app/diario/exportar', perfil: 'assinante' },
+  { nome: 'planner-semana', caminho: '/app/planner/semana?data=2026-12-06', perfil: 'assinante' },
+  { nome: 'planner-mes', caminho: '/app/planner/mes?data=2026-12-06', perfil: 'assinante' },
+  { nome: 'planner-tarefa', caminho: '/app/planner/tarefas/tar-demo-1', perfil: 'assinante' },
+  { nome: 'planner-metas', caminho: '/app/planner/metas', perfil: 'assinante' },
+  { nome: 'planner-meta', caminho: '/app/planner/metas/meta-demo-1', perfil: 'assinante' },
+  { nome: 'planner-habitos', caminho: '/app/planner/habitos', perfil: 'assinante' },
+  { nome: 'planner-gratidao', caminho: '/app/planner/gratidao', perfil: 'assinante' },
+  { nome: 'planner-lembretes', caminho: '/app/planner/lembretes', perfil: 'assinante' },
+  { nome: 'planner-historico', caminho: '/app/planner/historico', perfil: 'assinante' },
+  { nome: 'planner-modelos', caminho: '/app/planner/modelos', perfil: 'assinante' },
   { nome: 'explorar', caminho: '/app/explorar', perfil: 'assinante' },
   { nome: 'busca', caminho: '/app/explorar/busca?q=fam%C3%ADlia', perfil: 'assinante' },
   { nome: 'biblioteca-audios', caminho: '/app/explorar/biblioteca/audios', perfil: 'assinante' },
@@ -150,6 +166,31 @@ test('texto extra grande em 320px nas telas do PROMPT 06', async ({ page }) => {
     await semRolagemHorizontal(page);
     await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%]/g, '-')}.png`, fullPage: true });
   }
+});
+
+test('texto extra grande em 320px nas telas do PROMPT 07', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of ['/app/diario', '/app/diario/escrever', '/app/diario/reflexoes?ver=calendario', '/app/diario/calendario', '/app/diario/exportar', '/app/planner?data=2026-12-06', '/app/planner/semana?data=2026-12-06', '/app/planner/mes?data=2026-12-06', '/app/planner/metas/meta-demo-1', '/app/planner/habitos', '/app/planner/lembretes']) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
+  }
+});
+
+test('calendário emocional anda pelos dias com o teclado', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await preparar(page, 'assinante');
+  await page.goto('/app/diario/calendario');
+  await aguardarTela(page);
+  const dia = page.locator('[data-dia][tabindex="0"]');
+  await dia.focus();
+  const inicial = await dia.getAttribute('data-dia');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-dia'))).not.toBe(inicial);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 2, name: /de dezembro|de janeiro/ }).first()).toBeVisible();
 });
 
 test('vídeo toca de verdade, com legenda, e pausa', async ({ page }) => {

@@ -3,6 +3,7 @@
  * diferentes: receber um conteúdo não é o mesmo que ouvi-lo (RN-04).
  */
 import type { DataCivil, DataISO, Id } from './comum';
+import type { VinculoRegistro } from './pessoal';
 import type { EspacoDistribuicao, TipoPratica } from './conteudo';
 
 export type RegraDistribuicao = 'data_especifica' | 'calendario' | 'sazonal' | 'atemporal' | 'sem_inedito';
@@ -33,7 +34,7 @@ export interface ProgressoConteudo {
 }
 
 /** Favoritos numa lista única para conteúdos e coleções (DT-045). */
-export type TipoFavorito = 'conteudo' | 'jornada';
+export type TipoFavorito = 'conteudo' | 'jornada' | 'modelo';
 
 /**
  * Participação numa série, Travessia, retiro ou treinamento. A conclusão de uma etapa é
@@ -51,17 +52,20 @@ export interface ParticipacaoJornada {
 }
 
 /** Anotação pessoal de uma aula. Privada: nunca vai para administração ou diagnósticos. */
+/** Anotação de aula. Desde o PROMPT 07 é um registro do diário (tipo `aula`), sem armazenamento próprio. */
 export interface AnotacaoAula {
   etapaId: Id;
   texto: string;
   atualizadoEm: DataISO;
+  /** Coleção e aula de origem, guardadas como foram vistas. */
+  vinculo?: VinculoRegistro;
 }
 
 /**
  * Ocorrência técnica para diagnóstico futuro pelo ADM Master (PROMPT 06, seção 32).
  * Só identificadores e códigos: nunca anotações, diário ou registros emocionais.
  */
-export type TipoOcorrenciaTecnica = 'falha_reproducao' | 'arquivo_indisponivel' | 'falha_download' | 'acesso_fora_do_plano' | 'falha_carregamento';
+export type TipoOcorrenciaTecnica = 'falha_reproducao' | 'arquivo_indisponivel' | 'falha_download' | 'acesso_fora_do_plano' | 'falha_carregamento' | 'falha_salvamento_local' | 'armazenamento_indisponivel';
 
 export interface OcorrenciaTecnica {
   tipo: TipoOcorrenciaTecnica;

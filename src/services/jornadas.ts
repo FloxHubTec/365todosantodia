@@ -4,6 +4,7 @@
  * Fase 2 o servidor valida a liberação; a interface só mostra quando cada etapa abre.
  */
 import type { DataCivil, EtapaJornada, Jornada, ParticipacaoJornada } from '@/types';
+import { somarDias } from '@/utils/datas';
 import { dataCivil } from '@/utils/formatacao';
 import { etapaNoPlano } from './elegibilidade';
 
@@ -31,10 +32,7 @@ export interface ResumoJornada {
   proxima: SituacaoEtapa | null;
 }
 
-export function somarDias(data: DataCivil, dias: number): DataCivil {
-  const [a, m, d] = data.split('-').map(Number);
-  return new Date(Date.UTC(a ?? 1970, (m ?? 1) - 1, (d ?? 1) + dias)).toISOString().slice(0, 10);
-}
+export { somarDias } from '@/utils/datas';
 
 export function situacaoDasEtapas(j: Jornada, participacao: ParticipacaoJornada | undefined, { hoje, planoId }: { hoje: DataCivil; planoId: string | null }): SituacaoEtapa[] {
   const inicioIndividual = participacao ? dataCivil(new Date(participacao.iniciadaEm)) : null;

@@ -255,10 +255,11 @@ describe('Minha Mente e Preciso de uma Pausa', () => {
     expect(screen.getByRole('main').textContent).not.toMatch(/\b(1\d{2}|0800[\d ]*)\b/); // nenhum número de atendimento até a validação (PD-095)
   });
 
-  it('módulos ainda não liberados aparecem como em preparação', async () => {
+  it('Meu Planner deixou de estar em preparação (PROMPT 07)', async () => {
     renderizarApp('/app/planner', 'assinante');
     await titulo('Meu Planner');
-    expect(screen.getByText('Este espaço está em preparação')).toBeInTheDocument();
+    expect(screen.queryByText('Este espaço está em preparação')).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Prioridades' })).toBeInTheDocument();
   });
 });
 

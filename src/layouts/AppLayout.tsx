@@ -14,6 +14,7 @@ import { GavetaNotificacoes } from '@/features/notificacoes/GavetaNotificacoes';
 import { ProvedorNotificacoes, useNotificacoes } from '@/features/notificacoes/NotificacoesContext';
 import { MiniPlayer } from '@/features/player/MiniPlayer';
 import { ProvedorPlayer, usePlayer } from '@/features/player/ProvedorPlayer';
+import { useLembretesNoAplicativo } from '@/features/planner/useLembretesNoAplicativo';
 import { useAmbienteVisual } from '@/hooks/useAmbienteVisual';
 import { cx } from '@/utils/classes';
 
@@ -46,6 +47,7 @@ export function AppLayout() {
 }
 
 function EstruturaApp() {
+  useLembretesNoAplicativo();
   const { sessao } = useSessao();
   const { naoLidas } = useNotificacoes();
   const { atual } = usePlayer();

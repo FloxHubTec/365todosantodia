@@ -12,6 +12,10 @@ Regras de negócio de privacidade (diário, logs, transparência) estão em [REG
 | Autenticação e permissões | Simuladas e documentadas como simulação. Não apresentar como segurança real |
 | Pagamento | Não aceitar número real de cartão. Campos de cartão com dados de teste e aviso na homologação |
 | Armazenamento local | Ver [ARQUITETURA.md](ARQUITETURA.md) seção 5 |
+| Diário, humor e planner (PROMPT 07) | Guardados só no IndexedDB do aparelho, uma coleção por tipo, chave iniciada pelo assinante: outra conta no mesmo aparelho não vê os registros (DT-056). A fila de sincronização guarda apenas coleção, id e versão, nunca o texto. Rascunhos ficam fora da fila. Nada pessoal vai para `localStorage` ou `sessionStorage`, exceto as marcações de checklist (`localStorage`, desde o PROMPT 06) e o id do lembrete já mostrado (`sessionStorage`, sem o texto) |
+| Logs e diagnóstico | Ocorrências técnicas só com tipo, código, ids, plano e conexão; `estadoTecnicoLocal` só com números (DT-062). Nenhum texto pessoal, humor ou título |
+| Sessão de suporte | `TextoPrivado` e o seletor de humor mascaram todo conteúdo íntimo quando a sessão de suporte estiver ativa (preparado; ativação no PROMPT 14) |
+| Limite honesto | O armazenamento local não equivale a autenticação e autorização de servidor. Quem tem o aparelho desbloqueado e a conta aberta vê os registros. A tela "Como seus registros são guardados" diz isso em linguagem simples |
 
 ## 1.1 Sessão de suporte do ADM Master
 
@@ -29,6 +33,7 @@ Regras em [PERMISSOES.md](PERMISSOES.md) seção 6. Na Fase 1, simulada (PROMPT 
 | Validação | Validação no servidor de todas as entradas, além da validação na interface |
 | Auditoria | Logs somente inserção, sem dados proibidos |
 | Mídias | URLs assinadas e temporárias para arquivos de planos restritos |
+| Registros pessoais | Sincronização com versão por registro, operações pendentes e exclusões pendentes; em conflito entre aparelhos, preservar as duas versões e pedir escolha à pessoa (nunca sobrescrever em silêncio). Criptografia do diário (PD-062). Exclusão local de registro ainda não sincronizado tratada antes de limpar o aparelho (PD-113, PD-114) |
 | Backup e recuperação | Política, frequência e testes de restauração a definir (PD-041) |
 | Cabeçalhos | CSP, HSTS, proteção contra clickjacking |
 | Dependências | Atualização e verificação periódica de vulnerabilidades |

@@ -129,6 +129,18 @@ Legenda da coluna **Prompt**: em qual etapa o componente é implementado pela pr
 | Continuar de onde parei | `features/explorar/Continuidade.tsx` | Aulas, Travessias, retiros, áudios, vídeos e leituras |
 | Filtros por tipo da busca | `pages/assinante/Explorar.tsx` | Botões com `aria-pressed`, estado no endereço |
 
+### 4.3 Implementação no PROMPT 07
+
+| Especificação | Implementação | Observação |
+|---|---|---|
+| Calendário mensal | `components/ui/CalendarioMensal.tsx` | Diário, calendário emocional e planner. Dia como botão com nome e marca em texto; setas, Home, End; detalhes fora da grade |
+| Editor do diário | `features/diario/EditorRegistro.tsx` | Um editor para escrita livre, resposta, reflexão e gratidão. Rascunho automático, recuperação, "Sair sem salvar?", estados de salvamento em texto |
+| Cartão da pergunta de hoje | `pages/assinante/Diario.tsx` | Superfície clara sólida (DESIGN_SYSTEM 18.3), sem imagem |
+| Item de tarefa | `features/planner/Componentes.tsx` (ItemTarefa) | Caixa "Marcar como realizada", detalhes em texto, prioridade com ícone e borda; "Organizar meu dia" mostra Subir, Descer e Prioridade |
+| Navegação do planner | `features/planner/Componentes.tsx` (VisaoPlanner, NavegarPeriodo) | Dia, semana e mês; anterior e próximo com texto |
+| Seletor de humor por data | `features/hoje/SeletorHumor.tsx` | Mesmo componente de Hoje, com `data` opcional |
+| Máscara de privacidade | `features/privacidade/ModoSuporte.tsx` (TextoPrivado) | "Conteúdo pessoal protegido" na sessão de suporte |
+
 ## 5. Componentes administrativos
 
 | Componente | Especificação essencial | Estados e acessibilidade | Prompt |

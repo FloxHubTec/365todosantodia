@@ -10,7 +10,9 @@ import { carregarBase } from './baseLocal';
 import { esperar } from './latencia';
 import { decidirDistribuicao } from './motorDistribuicao';
 import { buscarNoAcervo } from './motorBusca';
+import { garantirDemonstracao, listarHumores, registrosDiario } from './pessoal';
 import { visivelAoAssinante } from './publicacao';
+import { dataCivil } from '@/utils/formatacao';
 
 /** Só o que o assinante pode ver hoje; a pré-visualização pede também o restante. */
 const visiveis = <T extends Conteudo | Jornada>(lista: T[], { incluirNaoPublicados }: OpcoesVisibilidade = {}) =>
@@ -24,7 +26,6 @@ const ocorrenciasSemInedito = criarRepositorioLocal<{ assinanteId: string; data:
 const favoritos = criarRepositorioLocal<{ assinanteId: string; conteudoId: string; tipo?: TipoFavorito; criadoEm: string }>('favoritos');
 const participacoes = criarRepositorioLocal<ParticipacaoJornada & { assinanteId: string }>('participacoes');
 /** Anotações privadas: fora da fila de sincronização na Fase 1, nunca em diagnósticos. */
-const anotacoes = criarRepositorioLocal<AnotacaoAula & { assinanteId: string }>('anotacoes_aula', { sincronizar: false });
 /** Ocorrências técnicas sem conteúdo pessoal, para o ADM Master (PROMPTS 09 e 14). */
 const ocorrencias = criarRepositorioLocal<OcorrenciaTecnica>('ocorrencias_tecnicas');
 const progressos = criarRepositorioLocal<ProgressoConteudo & { assinanteId: string }>('progresso');
@@ -36,6 +37,8 @@ const downloads = criarRepositorioLocal<DownloadConteudo & { assinanteId: string
 const arquivos = criarRepositorioLocal<{ tipo: string; conteudo: ArrayBuffer }>('midias_baixadas', { sincronizar: false });
 
 const chave = (...partes: string[]) => partes.join(':');
+/** Uma anotação por aula: id estável, salvar de novo atualiza. */
+const idAnotacao = (etapaId: string) => `aula-${etapaId}`;
 async function doAssinante<T extends { assinanteId: string }>(repo: { listar: () => Promise<Array<{ dados: T }>> }, assinanteId: string): Promise<T[]> {
   return (await repo.listar()).map((r) => r.dados).filter((d) => d.assinanteId === assinanteId);
 }
@@ -131,11 +134,24 @@ export const usoMock: UsoRepository = {
     await participacoes.salvar(chave(assinanteId, participacao.jornadaId), { ...participacao, assinanteId });
   },
   async obterAnotacao(assinanteId, etapaId) {
-    const registro = await anotacoes.obter(chave(assinanteId, etapaId));
-    return esperar(registro ? sem(registro.dados) : null);
+    const r = (await registrosDiario.obter(chave(assinanteId, idAnotacao(etapaId))))?.dados;
+    return esperar(r ? ({ etapaId, texto: r.texto, atualizadoEm: r.atualizadoEm, vinculo: r.vinculo ?? undefined } satisfies AnotacaoAula) : null);
   },
   async salvarAnotacao(assinanteId, anotacao) {
-    await anotacoes.salvar(chave(assinanteId, anotacao.etapaId), { ...anotacao, assinanteId });
+    const id = idAnotacao(anotacao.etapaId);
+    const anterior = (await registrosDiario.obter(chave(assinanteId, id)))?.dados;
+    await registrosDiario.salvar(chave(assinanteId, id), {
+      id,
+      tipo: 'aula',
+      titulo: null,
+      texto: anotacao.texto,
+      data: anterior?.data ?? dataCivil(),
+      pergunta: null,
+      vinculo: anotacao.vinculo ?? anterior?.vinculo ?? { jornadaId: null, etapaId: anotacao.etapaId, conteudoId: null, titulo: 'Anotação de aula', rota: null },
+      criadoEm: anterior?.criadoEm ?? anotacao.atualizadoEm,
+      atualizadoEm: anotacao.atualizadoEm,
+      assinanteId,
+    });
   },
   async listarProgresso(assinanteId) {
     return esperar((await doAssinante(progressos, assinanteId)).map(sem));
@@ -154,8 +170,11 @@ export const usoMock: UsoRepository = {
     return esperar(registro ? sem(registro.dados) : null);
   },
   async salvarHumor(assinanteId, registro) {
+    // A demonstração grava o histórico antes, para não sobrescrever uma escolha da pessoa.
+    await garantirDemonstracao(assinanteId);
     await humores.salvar(chave(assinanteId, registro.data), { ...registro, assinanteId });
   },
+  listarHumores,
 };
 
 export const downloadsMock: DownloadsRepository = {

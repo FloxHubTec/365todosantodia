@@ -14,6 +14,7 @@ import type { AssinanteResumo, Repositorios } from '../contratos';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import { carregarBase, conferirSenha, contasLocais, credenciaisLocais, criarCredencial, fotosLocais, type Base } from './baseLocal';
 import { conteudosMock, diagnosticoMock, distribuicaoMock, downloadsMock, usoMock } from './conteudos';
+import { diarioMock, plannerMock } from './pessoal';
 import { esperar } from './latencia';
 
 /** Versões dos documentos aceitos. Demonstrativas até existirem os textos oficiais (PD-013). */
@@ -228,4 +229,6 @@ export const repositoriosMock: Repositorios = {
   uso: usoMock,
   downloads: downloadsMock,
   diagnostico: diagnosticoMock,
+  diario: diarioMock,
+  planner: plannerMock,
 };

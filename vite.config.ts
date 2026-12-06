@@ -2,9 +2,12 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import pacote from './package.json' with { type: 'json' };
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Versão mostrada só no diagnóstico técnico (PROMPT 07, seção 14).
+  define: { __VERSAO_APLICACAO__: JSON.stringify(pacote.version) },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     port: 5173,

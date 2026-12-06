@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { CircleCheck, RotateCcw } from 'lucide-react';
+import { CalendarPlus, CircleCheck, RotateCcw } from 'lucide-react';
+import { Link } from 'react-router';
+import { useAvisos } from '@/components/feedback/Avisos';
+import { useSessao } from '@/contexts/SessaoContext';
+import { novoId } from '@/services/diario';
+import { planner } from '@/services/planner';
+import { dataCivil } from '@/utils/formatacao';
 import { Botao } from '@/components/ui/Botao';
 import { CaixaSelecao } from '@/components/ui/Escolhas';
 import { IndicadorProgresso } from '@/components/ui/IndicadorProgresso';
@@ -10,7 +16,8 @@ const ehLista = (v: unknown): v is number[] => Array.isArray(v) && v.every((n) =
 
 /**
  * Checklist das ferramentas práticas. As marcações ficam neste aparelho; ao marcar todos os
- * itens, a ferramenta conta como concluída. Preparado para ligar ao Planner (PROMPT 07).
+ * itens, a ferramenta conta como concluída. "Adicionar ao meu planner" cria tarefas pessoais
+ * para hoje, independentes do conteúdo editorial e com a origem guardada (PROMPT 07, seção 28).
  */
 export function ChecklistInterativo({ conteudo, aoConcluir, concluido }: { conteudo: Conteudo; aoConcluir: () => void; concluido: boolean }) {
   const itens = conteudo.checklist ?? [];
@@ -54,7 +61,41 @@ export function ChecklistInterativo({ conteudo, aoConcluir, concluido }: { conte
           Desmarcar todos
         </Botao>
       )}
+      <LevarParaPlanner conteudo={conteudo} />
       <p className="text-apoio text-texto-secundario">As marcações ficam salvas neste aparelho.</p>
     </section>
+  );
+}
+
+function LevarParaPlanner({ conteudo }: { conteudo: Conteudo }) {
+  const { sessao } = useSessao();
+  const { mostrar } = useAvisos();
+  const [feito, setFeito] = useState(false);
+  const assinanteId = sessao?.assinante?.id;
+  if (!assinanteId) return null;
+  const levar = async () => {
+    const hoje = dataCivil();
+    const agora = new Date().toISOString();
+    const origem = { jornadaId: null, etapaId: null, conteudoId: conteudo.id, titulo: conteudo.titulo, rota: `/app/conteudo/${conteudo.id}` };
+    try {
+      await Promise.all(
+        (conteudo.checklist ?? []).map((titulo, i) =>
+          planner.tarefas.salvar(assinanteId, { id: novoId(), tipo: 'tarefa', titulo, descricao: null, data: hoje, horario: null, prioridade: false, ordem: 200 + i, categoria: null, status: 'pendente', recorrencia: 'nenhuma', ocorrenciasConcluidas: {}, dataOriginal: null, origem, criadaEm: agora, atualizadaEm: agora, concluidaEm: null }),
+        ),
+      );
+      setFeito(true);
+      mostrar({ tom: 'sucesso', mensagem: 'Itens adicionados ao seu planner de hoje.' });
+    } catch {
+      mostrar({ tom: 'erro', mensagem: 'Não foi possível salvar. Tente novamente.' });
+    }
+  };
+  return feito ? (
+    <Link to="/app/planner" className="inline-flex toque-minimo items-center gap-2 self-start font-semibold text-link underline underline-offset-4 foco-visivel">
+      <CalendarPlus aria-hidden size={18} /> Ver no meu planner
+    </Link>
+  ) : (
+    <Botao variante="secundario" tamanho="compacto" icone={CalendarPlus} className="self-start" onClick={() => void levar()}>
+      Adicionar ao meu planner
+    </Botao>
   );
 }

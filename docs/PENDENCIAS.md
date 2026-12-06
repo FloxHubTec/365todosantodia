@@ -64,9 +64,18 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-107 | Coleções demonstrativas (séries, cursos, Travessias, retiros) têm títulos, durações e aulas de exemplo. Substituir pelo planejamento editorial oficial | Aberta |
 | PD-108 | Critério de conclusão por formato: vídeo ao terminar, texto e PDF por toque, checklist com todos os itens. Confirmar | Aberta |
 | PD-109 | Fase 2: liberação e conclusão de etapas validadas no servidor, com proteção dos arquivos (endereço assinado) | Aberta, Fase 2 |
-| PD-110 | Anotações das aulas ficam só no aparelho. Devem acompanhar a pessoa em outros aparelhos (com criptografia, como o diário)? | Aberta, com o PROMPT 07 |
+| PD-110 | Anotações das aulas: desde o PROMPT 07 são registros do diário (tipo `aula`) e entram na fila de sincronização só com id e versão. Confirmar que devem acompanhar a pessoa em outros aparelhos na Fase 2, com a proteção do diário | Atualizada 06/12/2026, com PD-113 |
 | PD-111 | Área "E-books" e "Biblioteca de Vídeos" acrescentadas às 5 áreas do DESIGN_SYSTEM 18.2. Confirmar nomes e ordem | Aberta |
 | PD-112 | O logotipo oficial (ícone do aplicativo e cabeçalho) tem dourado metálico em degradê, o que destoa da diretriz de 06/12/2026 contra efeitos decorativos (DESIGN_SYSTEM 12.2). Por ser identidade da marca, não foi alterado. Avaliar uma versão em dourado fosco chapado | Aberta, decisão da responsável |
+| PD-113 | Sincronização dos registros pessoais na Fase 2: conflito entre aparelhos preserva as duas versões e pede escolha (proposta); exclusões pendentes; tentativas; criptografia do diário (PD-062) | Aberta, Fase 2 |
+| PD-114 | Aparelho compartilhado: bloquear o diário com senha ou PIN? Apagar os registros locais ao sair da conta (só depois de sincronizados)? Hoje: separação por conta e aviso em "Como seus registros são guardados" | Aberta, decisão da responsável |
+| PD-115 | Acesso aos registros pessoais depois do vencimento ou cancelamento (RN-02.8, PD-023). Hoje, na demonstração: diário e planner abertos em qualquer situação da assinatura, com escrita; nada é apagado. A proposta de RN-02.8 (leitura e exportação) aguarda decisão | Aberta, decisão da responsável |
+| PD-116 | Perguntas do dia oficiais, categorias e calendário editorial. Repetição de perguntas atemporais depois que todas foram usadas: confirmar | Aberta |
+| PD-117 | Lembretes com o aplicativo fechado (notificação real) dependem de service worker e permissão. Hoje: aviso dentro do aplicativo aberto | Aberta, PROMPT 15 |
+| PD-118 | Exportação em PDF formatado. Hoje: texto e CSV; PDF pela impressão do aparelho | Aberta |
+| PD-119 | Calendário mensal abaixo de 360 px de largura: dias com cerca de 44 px de toque (meta do projeto: 48 px). A lista é sempre oferecida junto. Aceitar ou propor visão alternativa | Aberta |
+| PD-120 | Fora do escopo do PROMPT 07: no cabeçalho do aplicativo a 320 px com texto extra grande, o selo de Avisos sobrepõe "TODO SANTO DIA" (`src/layouts/AppLayout.tsx`). Revisão direcionada sugerida no PROMPT 08 | Aberta |
+| PD-121 | Diário com perguntas e modelos sem materiais relacionados oficiais; favoritos do diário listam exercícios, leituras e modelos. Confirmar o que deve aparecer em "Favoritos" do diário e em "Meus favoritos" do Perfil (PROMPT 08) | Aberta |
 
 ## Privacidade e segurança
 

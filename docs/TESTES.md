@@ -44,11 +44,25 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Data | Prompt | Testes executados | Resultado |
 |---|---|---|---|
 | 05/12/2026 | Servidor local | `tsc -b`, `vite build`, servidor HTTP 200, atualização automática | Aprovado |
+| 06/12/2026 | 07 | `npm run typecheck`; `npm run lint`; `npm run test` (20 arquivos, 302 testes); `vite build` (502 kB no pacote principal, 154 kB comprimido); Playwright (419 verificações no Chrome, com 4 processos); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | Diretriz 12.2 | `npm run typecheck`; `npm run lint`; `npm run test` (17 arquivos, 233 testes); Playwright (321 verificações no Chrome, com contraste recalculado nas capas e no cartão da pausa diária) | Aprovado |
 | 06/12/2026 | 06 | `npm run typecheck`; `npm run lint`; `npm run test` (17 arquivos, 233 testes); `vite build` (482 kB no pacote principal, 150 kB comprimido); Playwright (321 verificações no Chrome, com 4 processos); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 05 | `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (15 arquivos, 176 testes); `npm run build` (444 kB no pacote principal, 139 kB comprimido); `npm run test:visual` (215 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 04 | `npm run typecheck`; `npm run lint`; `npm run test` (12 arquivos, 123 testes); `npm run build`; `npm run test:visual` (111 verificações no Chrome); `npm audit` (0 vulnerabilidades); varredura do build de produção sem ferramentas de desenvolvimento | Aprovado. Detalhes abaixo |
 | 05/12/2026 | 03 | `npm install`; `npm audit` (0 vulnerabilidades); `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (8 arquivos, 57 testes); `npm run build`; `npm run test:visual` (51 verificações no Chrome); servidor local HTTP 200 | Aprovado. Detalhes abaixo |
+
+### PROMPT 07 · o que foi coberto
+
+| Área | Como | Arquivo |
+|---|---|---|
+| Pergunta do dia (prioridade, não repetição de tema e jornada, retorno da atemporal mais antiga, determinismo); tarefas (recorrência, concluir e desmarcar, reprogramar, prioridades, Subir e Descer); metas (progresso real); hábitos (frequência, pausa, retomada, registro, frase do mês); lembretes; histórico; busca local; resumo emocional descritivo; exportação (seleção, período, CSV com aspas e BOM, texto); grade do calendário | Vitest (funções puras) | `src/services/prompt07.regras.test.ts` |
+| Semente uma única vez e só na demonstração; isolamento entre contas; salvar sem duplicar; pergunta estável e imune a mudança editorial; uma só base de humor sem sobrescrever escolha; anotação de aula como registro; fila e diagnóstico sem texto; editorial não publicado fora | Vitest + fake-indexeddb | `src/adapters/mock/pessoal.test.ts` |
+| Diário: abertura, pergunta, resposta sem duplicar, escrita livre, vários no mesmo dia, editar, excluir com "Manter" e "Excluir", rascunho com confirmação de saída e recuperação, busca e filtro, calendário, persistência ao reabrir, calendário emocional com alteração, exportação só da pessoa, escrita sem internet, falha de armazenamento, reflexão de etapa com origem | Testing Library | `src/pages/assinante/prompt07.test.tsx` |
+| Planner: dia, adicionar, realizar, organizar sem arrastar; compromisso, reprogramar, excluir; semana e mês; metas com etapas, pausa, retomada e andamento manual; hábitos com registro, correção, pausa e criação com validação; gratidão; lembretes e aviso no aplicativo; histórico; modelos; checklist para o planner; máscara de suporte; administração sem dados pessoais | Testing Library | `src/pages/assinante/prompt07.test.tsx` |
+| Acessibilidade automática (axe-core) em 22 telas novas | axe-core em jsdom | `src/tests/acessibilidade.test.tsx` |
+| 16 telas novas em 5 larguras sem rolagem horizontal; texto extra grande em 320 px em 11 telas; contraste no Chrome; calendário pelo teclado | Playwright + Chrome | `tests-visuais/responsividade.spec.ts` |
+
+Problemas encontrados e corrigidos no PROMPT 07: salvar e navegar no mesmo instante disparava o aviso de saída (referência liberada antes de navegar); data do histórico cortada em UTC; frase "0 realizadas" na semana (agora "atividades planejadas"); campo de adição rápida estreito a 390 px; "Feito" sem espaço nos dias do hábito (agora ícone, com nome acessível); cabeçalho do calendário em três linhas; nome da tarefa espremido pelo "Editar" com texto extra grande; humor repetido na tela do dia; teste do PROMPT 05 que esperava o Planner em preparação. Fora do escopo, registrado: sobreposição no cabeçalho a 320 px com texto extra grande (PD-120). Não testado: aparelhos reais, leitor de tela real, notificações fora do aplicativo (não implementadas).
 
 ### PROMPT 06 · o que foi coberto
 

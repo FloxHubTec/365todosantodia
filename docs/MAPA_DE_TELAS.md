@@ -16,6 +16,8 @@ Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como 
 
 Implementadas no PROMPT 06: A31 (`/conteudo/:id/ler`), A50 a A59. Rotas reais com prefixo `/app`: série em `/escola/series/:slug` e aula em `/escola/aulas/:etapaId` (identificador da etapa); Travessia em `/travessias/:slug` e etapa em `/travessias/:slug/etapa/:numero`. Variações: etapa de retiro em `/espiritualidade/retiros/:slug/etapa/:numero` (catálogo A25E, mesmo componente de A59), temas em `/explorar/tema/:slug` e `/escola/tema/:slug` (A54T e A50T, mesmo componente de A28). Escola da Vida deixou de mostrar "em preparação". Formatos, coleções e gestão correspondente em [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md).
 
+Implementadas no PROMPT 07: A33 a A47 (prefixo `/app`). Variações: Minhas reflexões em `/diario/reflexoes` (lista, busca e calendário; catálogo A35R), escrever em `/diario/escrever` (A34, também para pergunta, reflexão de etapa, gratidão e modelo), privacidade em `/diario/privacidade` (A33P), favoritos do diário em `/diario/favoritos` (A33F), lista de tarefas em `/planner/tarefas` (A41L) e modelos em `/planner/modelos` (A47M). Nova meta em `/planner/metas/nova`. Meu Planner deixou de mostrar "em preparação". Correspondência administrativa em [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md) seção 10.
+
 ---
 
 ## Ambiente 01 · Aplicativo do Assinante
