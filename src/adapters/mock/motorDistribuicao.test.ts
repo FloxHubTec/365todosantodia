@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Conteudo, Distribuicao } from '@/types';
+import { conteudo } from '@/mocks/fabrica';
 import { decidirDistribuicao, type EntradaMotor } from './motorDistribuicao';
 
 const PLANO_A = 'plano-a';
-const base: Conteudo = {
-  id: 'x', titulo: 'x', autorId: 'a', descricao: '', categoriaId: 'c', palavrasChave: [], tipoMidia: 'audio', arquivoUrl: '/a.webm', capaUrl: null,
-  duracaoSegundos: 60, texto: null, roteiro: null, pratica: null, dataProducao: '2025-01-01', dataPublicacao: '2025-01-01', classificacaoTemporal: 'atemporal',
-  dataEspecifica: null, janela: null, reutilizavel: true, espacos: ['audio_do_dia'], statusEditorial: 'publicado', planosAutorizados: [], permiteDownload: true,
-  validadeAte: null, demonstrativo: true,
-};
+const base: Conteudo = conteudo({
+  id: 'x', titulo: 'x', autorId: 'a', descricao: '', categoriaId: 'c', midia: 'midia-noite', duracaoSegundos: 60, dataProducao: '2025-01-01', dataPublicacao: '2025-01-01', espacos: ['audio_do_dia'],
+});
 const c = (id: string, extra: Partial<Conteudo> = {}): Conteudo => ({ ...base, id, ...extra });
 const recebido = (data: string, conteudoId: string | null, regra: Distribuicao['regra'] = 'atemporal'): Distribuicao => ({ assinanteId: 'u1', data, espaco: 'audio_do_dia', conteudoId, regra, criadaEm: `${data}T09:00:00Z` });
 const entrada = (e: Partial<EntradaMotor>): EntradaMotor => ({ assinanteId: 'u1', data: '2026-12-06', espaco: 'audio_do_dia', planoId: PLANO_A, conteudos: [], historico: [], calendario: [], ...e });

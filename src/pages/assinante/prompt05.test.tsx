@@ -212,9 +212,15 @@ describe('Minha Espiritualidade (A20 a A26)', () => {
 
   it('retiros listam o Retiro Quaresmal e abrem as etapas', async () => {
     renderizarApp('/app/espiritualidade/retiros', 'assinante');
-    await userEvent.click(await screen.findByRole('link', { name: /Retiro Quaresmal/ }));
+    // A edição de 2027 ainda não começou: aparece com a data e as etapas fechadas (PROMPT 06).
+    const links = await screen.findAllByRole('link', { name: /Retiro Quaresmal/ });
+    expect(links).toHaveLength(2);
+    await userEvent.click(links.find((l) => !l.textContent?.includes('2026')) as HTMLElement);
     await titulo('Retiro Quaresmal');
-    expect(await titulo('Etapa 1: Começar com verdade')).toBeInTheDocument();
+    expect(await screen.findByText('Começa em 10 de fevereiro')).toBeInTheDocument();
+    expect(screen.getByText('Etapa 1:')).toBeInTheDocument();
+    expect(screen.getByText('Começar com verdade')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Começar com verdade/ })).not.toBeInTheDocument();
   });
 });
 

@@ -9,9 +9,20 @@ import type {
   DadosCadastro,
   ResultadoRestauracao,
   SolicitacaoRecuperacao,
+  AnotacaoAula,
+  ArquivoMidia,
   Assinante,
   Assinatura,
   Autor,
+  Biblioteca,
+  ConsultaBusca,
+  EtapaJornada,
+  OcorrenciaTecnica,
+  ParticipacaoJornada,
+  ResultadoBusca,
+  TipoFavorito,
+  TipoJornada,
+  VitrineExplorar,
   Categoria,
   Conteudo,
   DataCivil,
@@ -97,19 +108,42 @@ export interface CategoriasRepository {
   listar(modulo?: ModuloConteudo): Promise<Categoria[]>;
 }
 
-export interface FiltroConteudos {
+/** Pré-visualização administrativa (PROMPTS 10 e 14): as mesmas telas, com rascunhos e programados. */
+export interface OpcoesVisibilidade {
+  incluirNaoPublicados?: boolean;
+}
+
+/**
+ * Sem `ids`, conteúdos vinculados só a uma coleção (`somenteEmColecao`) ficam de fora. A
+ * categoria e o módulo consideram também as categorias secundárias (um conteúdo, várias áreas).
+ */
+export interface FiltroConteudos extends OpcoesVisibilidade {
   modulo?: ModuloConteudo;
   categoriaId?: string;
   ids?: string[];
+  biblioteca?: Biblioteca;
+}
+
+export interface FiltroJornadas extends OpcoesVisibilidade {
+  modulo?: ModuloConteudo;
+  tipos?: TipoJornada[];
 }
 
 /** Acervo publicado. Fase 2: Supabase, alimentado pela gestão de conteúdos (PROMPT 10). */
 export interface ConteudosRepository {
   listar(filtro: FiltroConteudos): Promise<Conteudo[]>;
-  obter(id: string): Promise<Conteudo | null>;
+  obter(id: string, opcoes?: OpcoesVisibilidade): Promise<Conteudo | null>;
   listarAutores(): Promise<Autor[]>;
-  listarJornadas(modulo?: ModuloConteudo): Promise<Jornada[]>;
-  obterJornada(slug: string): Promise<Jornada | null>;
+  listarJornadas(filtro?: FiltroJornadas): Promise<Jornada[]>;
+  obterJornada(slug: string, opcoes?: OpcoesVisibilidade): Promise<Jornada | null>;
+  /** Aula ou etapa pelo id, com a coleção a que pertence. */
+  obterEtapa(etapaId: string, opcoes?: OpcoesVisibilidade): Promise<{ jornada: Jornada; etapa: EtapaJornada } | null>;
+  /** Composição do Explorar; referências a itens não visíveis já vêm removidas. */
+  obterVitrine(): Promise<VitrineExplorar>;
+  /** Busca nos metadados publicados. Fase 2: busca do servidor, mesmo contrato. */
+  buscar(consulta: ConsultaBusca): Promise<ResultadoBusca[]>;
+  /** Biblioteca centralizada de mídias (gestão no PROMPT 10). */
+  listarMidias(): Promise<ArquivoMidia[]>;
   /** Somente o Evangelho daquela data. Sem registro, null: nunca outro dia no lugar. */
   obterEvangelho(data: DataCivil): Promise<EvangelhoDoDia | null>;
   obterMensagemDoDia(data: DataCivil): Promise<string | null>;
@@ -124,8 +158,14 @@ export interface DistribuicaoRepository {
 
 /** Uso pessoal do assinante. Humor é privado do titular (RN-05). */
 export interface UsoRepository {
+  /** Ids de conteúdos e coleções numa lista única, mais recentes primeiro. */
   listarFavoritos(assinanteId: string): Promise<string[]>;
-  definirFavorito(assinanteId: string, conteudoId: string, favorito: boolean): Promise<void>;
+  definirFavorito(assinanteId: string, itemId: string, favorito: boolean, tipo?: TipoFavorito): Promise<void>;
+  listarParticipacoes(assinanteId: string): Promise<ParticipacaoJornada[]>;
+  salvarParticipacao(assinanteId: string, participacao: ParticipacaoJornada): Promise<void>;
+  /** Anotações privadas: só no aparelho, nunca em administração ou diagnósticos. */
+  obterAnotacao(assinanteId: string, etapaId: string): Promise<AnotacaoAula | null>;
+  salvarAnotacao(assinanteId: string, anotacao: AnotacaoAula): Promise<void>;
   listarProgresso(assinanteId: string): Promise<ProgressoConteudo[]>;
   salvarProgresso(assinanteId: string, progresso: ProgressoConteudo): Promise<void>;
   listarPraticas(assinanteId: string): Promise<PraticaRealizada[]>;
@@ -140,6 +180,12 @@ export interface DownloadsRepository {
   baixar(assinanteId: string, conteudo: Conteudo, opcoes: { aoProgresso: (fracao: number) => void; sinal: AbortSignal }): Promise<DownloadConteudo>;
   obterArquivo(assinanteId: string, conteudoId: string): Promise<Blob | null>;
   remover(assinanteId: string, conteudoId: string): Promise<void>;
+}
+
+/** Ocorrências técnicas para o diagnóstico futuro do ADM Master (PROMPTS 09 e 14). */
+export interface DiagnosticoRepository {
+  registrar(ocorrencia: OcorrenciaTecnica): Promise<void>;
+  listar(assinanteId: string): Promise<OcorrenciaTecnica[]>;
 }
 
 /* Contratos reservados para a Fase 2. Sem implementação na Fase 1. */
@@ -174,4 +220,5 @@ export interface Repositorios {
   distribuicao: DistribuicaoRepository;
   uso: UsoRepository;
   downloads: DownloadsRepository;
+  diagnostico: DiagnosticoRepository;
 }

@@ -44,9 +44,27 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Data | Prompt | Testes executados | Resultado |
 |---|---|---|---|
 | 05/12/2026 | Servidor local | `tsc -b`, `vite build`, servidor HTTP 200, atualização automática | Aprovado |
+| 06/12/2026 | 06 | `npm run typecheck`; `npm run lint`; `npm run test` (17 arquivos, 233 testes); `vite build` (482 kB no pacote principal, 150 kB comprimido); Playwright (321 verificações no Chrome, com 4 processos); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 05 | `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (15 arquivos, 176 testes); `npm run build` (444 kB no pacote principal, 139 kB comprimido); `npm run test:visual` (215 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 04 | `npm run typecheck`; `npm run lint`; `npm run test` (12 arquivos, 123 testes); `npm run build`; `npm run test:visual` (111 verificações no Chrome); `npm audit` (0 vulnerabilidades); varredura do build de produção sem ferramentas de desenvolvimento | Aprovado. Detalhes abaixo |
 | 05/12/2026 | 03 | `npm install`; `npm audit` (0 vulnerabilidades); `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (8 arquivos, 57 testes); `npm run build`; `npm run test:visual` (51 verificações no Chrome); servidor local HTTP 200 | Aprovado. Detalhes abaixo |
+
+### PROMPT 06 · o que foi coberto
+
+| Área | Como | Arquivo |
+|---|---|---|
+| Liberação imediata, sequencial, diária (a partir do início da pessoa), por datas e calendário coletivo; progresso só com etapas do plano; data de conclusão preservada | Vitest (funções puras) | `src/services/prompt06.regras.test.ts` |
+| Elegibilidade: plano, indisponível, validade, antes e depois do período, acesso após o período | Vitest | `src/services/prompt06.regras.test.ts` |
+| Estados editoriais; busca sem acento, por série, aula, tema e autor, filtros, ordenação, vazio; diagnóstico sem dados pessoais e com verificação de legenda | Vitest | `src/services/prompt06.regras.test.ts` |
+| Adaptador: programado, rascunho e despublicado fora, pré-visualização dentro; vitrine sem item não publicado; item só de coleção; um áudio em cinco lugares sem duplicar; participação e anotação por pessoa; ocorrência só com códigos | Vitest + fake-indexeddb | `src/adapters/mock/conteudos.test.ts` |
+| Explorar, busca pelo endereço, filtros e vazio; bibliotecas com filtros, áudios já recebidos, biblioteca inexistente | Testing Library | `src/pages/assinante/prompt06.test.tsx` |
+| Escola: séries, Fortemente sem cópia, curso de outro plano; série com módulos e aula fora do plano; aula com vídeo que pausa o áudio, anotação privada, conclusão e progresso | Testing Library | `src/pages/assinante/prompt06.test.tsx` |
+| Travessias: começar a diária, etapa seguinte com data, conclusão; sequencial bloqueada; por datas; etapa de retiro | Testing Library | `src/pages/assinante/prompt06.test.tsx` |
+| Leitor de PDF sem visualizador; letra do texto guardada; vídeo sem internet; conteúdo indisponível | Testing Library | `src/pages/assinante/prompt06.test.tsx` |
+| Acessibilidade automática (axe-core) em 16 telas novas | axe-core em jsdom | `src/tests/acessibilidade.test.tsx` |
+| 17 telas novas em 5 larguras sem rolagem horizontal; texto extra grande em 320 px em 10 telas; contraste no Chrome; vídeo real com legenda; áudio e vídeo nunca juntos; PDF no leitor do Chrome | Playwright + Chrome | `tests-visuais/responsividade.spec.ts` |
+
+Problemas encontrados e corrigidos no PROMPT 06: botões do carrossel e selo "Temporariamente indisponível" saíam da tela a 320 px com texto extra grande; título repetido na aula quando conteúdo e aula têm o mesmo nome; botão "Favoritar" esticado ao lado do download; concordância "começar a retiro" e "O período de este retiro"; grupos de Travessias montados durante a renderização (duplicariam em modo estrito); destaques acima das áreas, contra a ordem do DESIGN_SYSTEM 18.2; teste de retiro do PROMPT 05 atualizado porque a edição 2027 ainda não começou. Limite: com processos paralelos padrão, 6 verificações visuais esgotaram o tempo por carga; com 2 e 4 processos todas passaram. Não testado: PDF em celular Android real, vídeo em iPhone (PD-103, PD-104).
 
 ### PROMPT 05 · o que foi coberto
 

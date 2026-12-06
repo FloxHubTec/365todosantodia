@@ -7,35 +7,37 @@
 | Item | Valor |
 |---|---|
 | Fase | 1 (frontend demonstrativo) |
-| Prompt atual | 05 concluído, aguardando validação |
-| Prompts concluídos | 01, 01-A, 02, 03, 04, 05 (aguardando validação) |
+| Prompt atual | 06 concluído, aguardando validação |
+| Prompts concluídos | 01, 01-A, 02, 03, 04, 05 e 06 (05 e 06 aguardando validação) |
 | Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1) |
 | Última entrega validada pela responsável | Nenhuma ainda |
-| Próxima etapa | PROMPT 06, Explorar e Escola da Vida. **Não autorizado ainda** |
+| Próxima etapa | PROMPT 07, Diário e Planner. **Não autorizado ainda** |
 
 ## 2. Implementação
 
 | Item | Situação |
 |---|---|
 | Código-fonte | Fundação completa em `src/` (camadas em ARQUITETURA seção 9) |
-| Telas | PROMPT 05: A16, A17, A18, A20 a A30 (A31 e A32 no PROMPT 06), A48, A49, Apoio e Categoria. Em preparação: Planner (A38) e Escola (A50). PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
+| Telas | PROMPT 06: A31, A50 a A59, etapa de retiro e temas do Explorar e da Escola. PROMPT 05: A16, A17, A18, A20 a A30 A48, A49, Apoio e Categoria; o exercício de A32 funciona dentro de A30. Em preparação: Planner (A38). PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
 | Sessão | Demonstrativa. Cadastro e login com e-mail e senha numa base local (DT-033 a DT-035); 3 perfis fixos com a senha `demonstracao365`. Em desenvolvimento: troca de perfil e simulação da situação da assinatura pelo botão "Desenvolvimento" |
 | Dependências | DECISOES_TECNICAS, seção "Dependências instaladas no PROMPT 03" |
 | Integrações | Nenhuma |
-| Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 04 (06/12/2026) |
+| Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 06 (06/12/2026) |
 | Servidor local | `npm run dev`, http://127.0.0.1:5173 |
 
-Endereços locais do PROMPT 05: `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/ouvir/cont-pausa-fe`. Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
+Endereços locais do PROMPT 06: `/app/explorar`, `/app/explorar/busca?q=perdao`, `/app/explorar/biblioteca/audios`, `/app/escola`, `/app/escola/series/conversar-melhor-em-familia`, `/app/escola/aulas/aula-familia-1`, `/app/escola/progresso`, `/app/travessias`, `/app/travessias/7-dias-de-gratidao`, `/app/conteudo/cont-ebook-oracao/ler`. Endereços locais do PROMPT 05: `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/ouvir/cont-pausa-fe`. Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
 
 ## 3. Testes realizados
 
+06/12/2026, PROMPT 06: tipos, lint, 233 testes automatizados, build e 321 verificações visuais no Chrome (incluindo vídeo real com legenda, áudio e vídeo nunca juntos e PDF no leitor do Chrome), todos aprovados. `npm audit`: 0 vulnerabilidades. Limites em [TESTES.md](TESTES.md) seção 4.
+
 06/12/2026, PROMPT 05: tipos, lint, 176 testes automatizados, build e 215 verificações visuais no Chrome (incluindo reprodução real de áudio), todos aprovados. `npm audit`: 0 vulnerabilidades. Detalhes em [TESTES.md](TESTES.md) seção 4.
 
-06/12/2026, PROMPT 04:06/12/2026, PROMPT 04: tipos, lint, 123 testes automatizados, build e 111 verificações visuais no Chrome, todos aprovados. `npm audit`: 0 vulnerabilidades. Detalhes e limites em [TESTES.md](TESTES.md) seção 4.
+06/12/2026, PROMPT 04: tipos, lint, 123 testes automatizados, build e 111 verificações visuais no Chrome, todos aprovados. `npm audit`: 0 vulnerabilidades. Detalhes e limites em [TESTES.md](TESTES.md) seção 4.
 
 ## 4. Arquivos principais
 
-`src/routes/rotas.tsx` (rotas), `src/config/rotas.ts` (catálogo), `src/adapters/mock/index.ts` e `baseLocal.ts` (autenticação e base demonstrativas), `src/contexts/SessaoContext.tsx` (sessão e acesso), `src/services/permissoes.ts` (autorização), `src/mocks/dados.ts` e `src/mocks/conteudos.ts` (dados fictícios), `src/features/player/ProvedorPlayer.tsx` (reprodução), `src/adapters/mock/motorDistribuicao.ts` (distribuição), `src/styles/tokens.css` (tokens), `src/storage/` (dados locais), `eslint.config.js`, `playwright.config.ts`, `tsconfig.json`, `tsconfig.node.json`.
+`src/routes/rotas.tsx` (rotas), `src/config/rotas.ts` (catálogo), `src/adapters/mock/index.ts` e `baseLocal.ts` (autenticação e base demonstrativas), `src/contexts/SessaoContext.tsx` (sessão e acesso), `src/services/permissoes.ts` (autorização), `src/mocks/dados.ts` e `src/mocks/conteudos.ts` (dados fictícios), `src/features/player/ProvedorPlayer.tsx` (reprodução), `src/adapters/mock/motorDistribuicao.ts` (distribuição), `src/services/jornadas.ts` e `elegibilidade.ts` (liberação e acesso), `src/adapters/mock/motorBusca.ts` e `publicacao.ts` (busca e estados editoriais), `src/mocks/escola.ts`, `midias.ts` e `fabrica.ts` (acervo do PROMPT 06), [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md), `src/styles/tokens.css` (tokens), `src/storage/` (dados locais), `eslint.config.js`, `playwright.config.ts`, `tsconfig.json`, `tsconfig.node.json`.
 
 ## 5. Estruturas reutilizáveis
 
@@ -93,6 +95,20 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 | Configuração | CANAIS_SUPORTE | `src/config/suporte.ts` | Canais de suporte; vazio até a responsável informar |
 | Configuração | MODULOS, CATALOGO_ROTAS | `src/config/` | Módulos, ações, delegação e catálogo de rotas |
 | Testes | renderizarApp | `src/tests/auxiliares.tsx` | App completo em rota e perfil de teste |
+| Funcionalidade | PlayerVideo | `src/features/player/PlayerVideo.tsx` | Vídeo com controles em texto, legendas e coordenação com o áudio |
+| Funcionalidade | LeitorTexto, LeitorPdf | `src/features/conteudos/Leitores.tsx` | Leitura com letra ajustável e PDF nativo ou no aparelho |
+| Funcionalidade | DetalheJornada, PaginaEtapa | `src/features/jornadas/` | Página única de série, curso, treinamento, Travessia e retiro, e de cada aula ou etapa |
+| Funcionalidade | CardJornada, MarcadorEtapa, rotaDaJornada, rotaDaEtapa, useResumoJornada | `src/features/conteudos/jornadas.tsx` | Cartão, estado da etapa e rotas de coleções |
+| Funcionalidade | AvisoAcesso, ChecklistInterativo, MateriaisComplementares | `src/features/conteudos/` | Acesso, checklist e materiais |
+| Funcionalidade | CarrosselDestaques, ListaAreas, ListaVitrine, useItensReferenciados | `src/features/explorar/Vitrine.tsx` | Vitrine editorial do Explorar |
+| Funcionalidade | ContinuarDeOndeParei, useContinuidade | `src/features/explorar/Continuidade.tsx` | Tudo o que a pessoa começou, pronto para Hoje e Perfil |
+| Funcionalidade | VOCABULARIO, BIBLIOTECAS, TIPO_RESULTADO | `src/features/conteudos/rotulos.ts` | Textos por tipo de coleção, biblioteca e resultado |
+| Serviço | situacaoDasEtapas, resumoJornada, concluirEtapaNaParticipacao | `src/services/jornadas.ts` | Liberação e progresso (regra pura) |
+| Serviço | acessoAoConteudo, acessoAJornada | `src/services/elegibilidade.ts` | Acesso por plano, período e indisponibilidade (regra pura) |
+| Serviço | registrarOcorrencia, diagnosticarConteudo | `src/services/diagnostico.ts` | Ocorrências técnicas e diagnóstico para o ADM Master |
+| Adaptador | buscarNoAcervo, visivelAoAssinante | `src/adapters/mock/` | Busca local e estados editoriais |
+| Dados | conteudo, etapa, jornada, PLANOS | `src/mocks/fabrica.ts` | Fábrica do acervo fictício |
+| Utilitário | normalizar, palavras, minutosDeLeitura, formatarTamanho | `src/utils/texto.ts` | Texto sem acento, leitura e tamanho de arquivo |
 
 ## 6. Protocolo de retomada
 
@@ -112,4 +128,5 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 - Diretriz de suporte do Master: delegação (PD-090) e transparência ao titular (PD-091) antes do PROMPT 14.
 - Decisões financeiras abertas (PD-050 a PD-054) afetam os PROMPTS 12 e 13.
 - Prompt 05: Fortemente sem classificação definitiva (PD-098); limiar de conclusão (PD-094); contatos de apoio não verificados, por isso a tela não mostra números (PD-095); ícone de Minha Mente aguarda confirmação (PD-099).
+- Prompt 06: vídeos e legendas oficiais (PD-101, PD-102), vídeo no iPhone (PD-103), PDF no Android (PD-104), calendário dos retiros (PD-105), edições anteriores (PD-106), coleções de exemplo (PD-107), critério de conclusão (PD-108), nomes das áreas do Explorar (PD-111).
 - Pendências abertas no total: ver [PENDENCIAS.md](PENDENCIAS.md).

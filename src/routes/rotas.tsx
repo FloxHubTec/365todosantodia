@@ -5,7 +5,7 @@ import { PainelLayout } from '@/layouts/PainelLayout';
 import { PublicoLayout } from '@/layouts/PublicoLayout';
 import { ErroRota } from '@/pages/publico/ErroRota';
 import NaoEncontradaPublica, { NaoEncontrada } from '@/pages/publico/NaoEncontrada';
-import { ICONE_MODULO, ICONE_PLANNER } from '@/features/conteudos/icones';
+import { ICONE_PLANNER } from '@/features/conteudos/icones';
 import { ExigirAcessoConteudo, ExigirAmbiente, ExigirModulo } from './guardas';
 
 /** Carrega uma página nomeada sob demanda (uma parte do pacote por tela). */
@@ -32,6 +32,12 @@ const MinhaAssinatura = sobDemanda(() => import('@/pages/assinante/MinhaAssinatu
 const AlterarFoto = sobDemanda(() => import('@/pages/assinante/AlterarFoto'), 'AlterarFoto');
 const Hoje = sobDemanda(() => import('@/pages/assinante/Hoje'), 'Hoje');
 const Explorar = sobDemanda(() => import('@/pages/assinante/Explorar'), 'Explorar');
+const Busca = sobDemanda(() => import('@/pages/assinante/Explorar'), 'Busca');
+const Biblioteca = sobDemanda(() => import('@/pages/assinante/Explorar'), 'Biblioteca');
+const Travessias = sobDemanda(() => import('@/pages/assinante/Explorar'), 'Travessias');
+const Escola = sobDemanda(() => import('@/pages/assinante/Escola'), 'Escola');
+const ProgressoEscola = sobDemanda(() => import('@/pages/assinante/Escola'), 'ProgressoEscola');
+const Leitor = sobDemanda(() => import('@/pages/assinante/Leitor'), 'Leitor');
 const Diario = sobDemanda(() => import('@/pages/assinante/Diario'), 'Diario');
 const Perfil = sobDemanda(() => import('@/pages/assinante/Perfil'), 'Perfil');
 const Avisos = sobDemanda(() => import('@/pages/assinante/Avisos'), 'Avisos');
@@ -44,6 +50,8 @@ const Exame = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Exa
 const Retiros = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Retiros');
 const Praticas = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Praticas');
 const Jornada = sobDemanda(() => import('@/pages/assinante/Jornada'), 'Jornada');
+const EtapaJornada = sobDemanda(() => import('@/pages/assinante/Jornada'), 'EtapaJornada');
+const Aula = sobDemanda(() => import('@/pages/assinante/Jornada'), 'Aula');
 const Categoria = sobDemanda(() => import('@/pages/assinante/Categoria'), 'Categoria');
 const Mente = sobDemanda(() => import('@/pages/assinante/Mente'), 'Mente');
 const Pausa = sobDemanda(() => import('@/pages/assinante/Pausa'), 'Pausa');
@@ -124,12 +132,19 @@ export const definicoesRotas: RouteObject[] = [
           { index: true, element: <Navigate to="hoje" replace /> },
           { path: 'hoje', element: <ExigirAcessoConteudo><Hoje /></ExigirAcessoConteudo> },
           { path: 'explorar', element: <ExigirAcessoConteudo><Explorar /></ExigirAcessoConteudo> },
+          { path: 'explorar/busca', element: <ExigirAcessoConteudo><Busca /></ExigirAcessoConteudo> },
+          { path: 'explorar/biblioteca/:tipo', element: <ExigirAcessoConteudo><Biblioteca /></ExigirAcessoConteudo> },
+          { path: 'explorar/tema/:slug', element: <ExigirAcessoConteudo><Categoria modulo="explorar" /></ExigirAcessoConteudo> },
+          { path: 'travessias', element: <ExigirAcessoConteudo><Travessias /></ExigirAcessoConteudo> },
+          { path: 'travessias/:slug', element: <ExigirAcessoConteudo><Jornada voltarPara="/app/travessias" /></ExigirAcessoConteudo> },
+          { path: 'travessias/:slug/etapa/:numero', element: <ExigirAcessoConteudo><EtapaJornada voltarPara="/app/travessias" /></ExigirAcessoConteudo> },
           { path: 'espiritualidade', element: <ExigirAcessoConteudo><Espiritualidade /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/evangelho', element: <ExigirAcessoConteudo><Evangelho /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/oracao/:momento', element: <ExigirAcessoConteudo><Oracao /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/exame', element: <ExigirAcessoConteudo><Exame /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/retiros', element: <ExigirAcessoConteudo><Retiros /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/retiros/:slug', element: <ExigirAcessoConteudo><Jornada voltarPara="/app/espiritualidade/retiros" /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade/retiros/:slug/etapa/:numero', element: <ExigirAcessoConteudo><EtapaJornada voltarPara="/app/espiritualidade/retiros" /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/historico', element: <ExigirAcessoConteudo><Praticas /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/categoria/:slug', element: <ExigirAcessoConteudo><Categoria modulo="espiritualidade" /></ExigirAcessoConteudo> },
           { path: 'mente', element: <ExigirAcessoConteudo><Mente /></ExigirAcessoConteudo> },
@@ -138,9 +153,14 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'pausa', element: <ExigirAcessoConteudo><Pausa /></ExigirAcessoConteudo> },
           { path: 'pausa/:slug', element: <ExigirAcessoConteudo><Categoria modulo="pausa" /></ExigirAcessoConteudo> },
           { path: 'conteudo/:id', element: <ExigirAcessoConteudo><ConteudoDetalhe /></ExigirAcessoConteudo> },
+          { path: 'conteudo/:id/ler', element: <ExigirAcessoConteudo><Leitor /></ExigirAcessoConteudo> },
           { path: 'ouvir/:conteudoId', element: <ExigirAcessoConteudo><Ouvir /></ExigirAcessoConteudo> },
           { path: 'planner', element: <EmPreparacao titulo="Meu Planner" descricao="Organizar minha rotina." icone={ICONE_PLANNER} promessa="Em breve você poderá organizar tarefas, compromissos e lembretes aqui." /> },
-          { path: 'escola', element: <ExigirAcessoConteudo><EmPreparacao titulo="Escola da Vida" descricao="Assistir às aulas." icone={ICONE_MODULO.escola} promessa="Em breve você poderá assistir às aulas e acompanhar seu progresso aqui." /></ExigirAcessoConteudo> },
+          { path: 'escola', element: <ExigirAcessoConteudo><Escola /></ExigirAcessoConteudo> },
+          { path: 'escola/progresso', element: <ExigirAcessoConteudo><ProgressoEscola /></ExigirAcessoConteudo> },
+          { path: 'escola/tema/:slug', element: <ExigirAcessoConteudo><Categoria modulo="escola" /></ExigirAcessoConteudo> },
+          { path: 'escola/series/:slug', element: <ExigirAcessoConteudo><Jornada voltarPara="/app/escola" /></ExigirAcessoConteudo> },
+          { path: 'escola/aulas/:etapaId', element: <ExigirAcessoConteudo><Aula /></ExigirAcessoConteudo> },
           // Avisos e orientação de apoio ficam abertos mesmo sem assinatura ativa.
           { path: 'avisos', element: <Avisos /> },
           { path: 'apoio', element: <Apoio /> },

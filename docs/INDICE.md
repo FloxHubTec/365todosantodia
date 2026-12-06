@@ -16,6 +16,7 @@ Consultar este índice antes de abrir qualquer documento. Cada assunto tem **uma
 | Identidade visual, cores, tipografia, tokens, ambientes, acessibilidade de projeto, player, offline, ícones, imagens, dados e finanças, responsividade, UX writing, telas conceituais | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | 1 Referências, 3 Cores, 4 Tipografia, 5 Espaço, 6 Tokens, 7 Ambientes, 8 Acessibilidade, 9 Estados, 10 Mídia, 11 Offline, 12 Ícones, 13 Imagens, 14 Dados, 15 Responsividade, 17 UX writing, 18 Telas |
 | Especificação de componentes | [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md) | 1 Arquitetura, 2 Primitivas, 3 Navegação, 4 Assinante, 5 Admin, 6 Ordem |
 | Entidades e campos | [MODELO_DE_DADOS.md](MODELO_DE_DADOS.md) | por domínio |
+| Formatos, coleções, liberação, acesso, estados editoriais, onde cada conteúdo aparece e gestão correspondente | [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md) | 1 a 9 |
 | Controles de segurança e LGPD | [SEGURANCA_E_PRIVACIDADE.md](SEGURANCA_E_PRIVACIDADE.md) | 1, 1.1, 2, 3 |
 | Integrações da Fase 2 e contrato de pagamento | [INTEGRACOES_FUTURAS.md](INTEGRACOES_FUTURAS.md) | |
 | Decisões técnicas e dependências | [DECISOES_TECNICAS.md](DECISOES_TECNICAS.md) | DT-001 em diante |

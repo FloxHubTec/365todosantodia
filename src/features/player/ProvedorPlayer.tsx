@@ -1,11 +1,14 @@
 /**
- * Reprodução centralizada (DT-020, DT-042). Um único elemento de áudio vive no layout do
- * app, fora das páginas: a reprodução continua na navegação interna e nunca há dois áudios
- * tocando juntos. Nada começa sozinho: toda reprodução nasce de um toque.
+ * Reprodução centralizada (DT-020, DT-042, DT-051). Um único elemento de áudio vive no layout
+ * do app, fora das páginas: a reprodução continua na navegação interna e nunca há dois áudios
+ * tocando juntos. Vídeos avisam o provedor ao começar: o áudio pausa, e um áudio novo pausa o
+ * vídeo. Nada começa sozinho: toda reprodução nasce de um toque.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
 import { useConexao } from '@/contexts/ConexaoContext';
+import { useSessao } from '@/contexts/SessaoContext';
+import { registrarOcorrencia } from '@/services/diagnostico';
 import { atingiuConclusao } from '@/services/uso';
 import { lerPreferencia, salvarPreferencia } from '@/storage/preferenciasLocais';
 import type { Conteudo } from '@/types';
@@ -35,6 +38,8 @@ interface ValorPlayer {
   pular: (delta: number) => void;
   definirVelocidade: (v: number) => void;
   encerrar: () => void;
+  /** Um vídeo vai tocar: pausa o áudio e guarda como pausar o vídeo. Devolve a liberação. */
+  assumirVideo: (pausarVideo: () => void) => () => void;
 }
 
 const Contexto = createContext<ValorPlayer | null>(null);
@@ -43,6 +48,12 @@ const ehVelocidade = (v: unknown): v is number => typeof v === 'number' && (VELO
 export function ProvedorPlayer({ children }: { children: ReactNode }) {
   const biblioteca = useBibliotecaPessoal();
   const { estado } = useConexao();
+  const { sessao, assinatura } = useSessao();
+  const identificacao = useRef({ assinanteId: '', planoId: null as string | null });
+  useEffect(() => {
+    identificacao.current = { assinanteId: sessao?.assinante?.id ?? '', planoId: assinatura?.planoId ?? null };
+  }, [sessao, assinatura]);
+  const videoAtivo = useRef<(() => void) | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const [atual, setAtual] = useState<Conteudo | null>(null);
   const [situacao, setSituacao] = useState<SituacaoPlayer>('parado');
@@ -54,6 +65,10 @@ export function ProvedorPlayer({ children }: { children: ReactNode }) {
 
   // Referências para os ouvintes do elemento de áudio, que vivem fora do ciclo de renderização.
   const atualRef = useRef<Conteudo | null>(null);
+  const falhou = useCallback((codigo: string) => {
+    const { assinanteId, planoId } = identificacao.current;
+    if (assinanteId) registrarOcorrencia({ tipo: codigo === 'sem_internet' ? 'arquivo_indisponivel' : 'falha_reproducao', assinanteId, planoId, conteudoId: atualRef.current?.id ?? null, codigo });
+  }, []);
   const bibliotecaRef = useRef(biblioteca);
   const ultimoSalvo = useRef(0);
   useEffect(() => {
@@ -113,6 +128,7 @@ export function ProvedorPlayer({ children }: { children: ReactNode }) {
           if (!el.getAttribute('src')) return;
           setErro('midia');
           setSituacao('erro');
+          falhou(`audio_${el.error?.code ?? 'desconhecido'}`);
         },
       ],
     ];
@@ -123,12 +139,13 @@ export function ProvedorPlayer({ children }: { children: ReactNode }) {
       el.removeAttribute('src');
       audio.current = null;
     };
-  }, [salvar]);
+  }, [salvar, falhou]);
 
   const ouvir = useCallback(
     (conteudo: Conteudo, { doInicio = false }: { doInicio?: boolean } = {}) => {
       const el = audio.current;
       if (!el) return;
+      videoAtivo.current?.();
       const mesmo = atualRef.current?.id === conteudo.id && el.getAttribute('src');
       if (mesmo && !doInicio && situacao !== 'erro') {
         if (el.ended) el.currentTime = 0;
@@ -151,6 +168,7 @@ export function ProvedorPlayer({ children }: { children: ReactNode }) {
         setPosicao(0);
         setErro(origem ? 'offline' : 'midia');
         setSituacao('erro');
+        falhou(origem ? 'sem_internet' : 'sem_arquivo');
         return;
       }
       const salvo = bibliotecaRef.current.progresso.get(conteudo.id);
@@ -167,10 +185,11 @@ export function ProvedorPlayer({ children }: { children: ReactNode }) {
         else {
           setErro('midia');
           setSituacao('erro');
+          falhou('audio_recusado');
         }
       });
     },
-    [estado, situacao, velocidade],
+    [estado, situacao, velocidade, falhou],
   );
 
   const pausar = useCallback(() => audio.current?.pause(), []);
@@ -207,6 +226,14 @@ export function ProvedorPlayer({ children }: { children: ReactNode }) {
     setTerminou(false);
   }, [salvar]);
 
+  const assumirVideo = useCallback((pausarVideo: () => void) => {
+    audio.current?.pause();
+    videoAtivo.current = pausarVideo;
+    return () => {
+      if (videoAtivo.current === pausarVideo) videoAtivo.current = null;
+    };
+  }, []);
+
   // Controles de mídia do aparelho, quando o navegador oferece (tela bloqueada, fones).
   useEffect(() => {
     if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
@@ -229,8 +256,8 @@ export function ProvedorPlayer({ children }: { children: ReactNode }) {
   }, [atual, pular, encerrar]);
 
   const valor = useMemo<ValorPlayer>(
-    () => ({ atual, situacao, erro, posicao, duracao, velocidade, terminou, ouvir, pausar, alternar, buscar, pular, definirVelocidade, encerrar }),
-    [atual, situacao, erro, posicao, duracao, velocidade, terminou, ouvir, pausar, alternar, buscar, pular, definirVelocidade, encerrar],
+    () => ({ atual, situacao, erro, posicao, duracao, velocidade, terminou, ouvir, pausar, alternar, buscar, pular, definirVelocidade, encerrar, assumirVideo }),
+    [atual, situacao, erro, posicao, duracao, velocidade, terminou, ouvir, pausar, alternar, buscar, pular, definirVelocidade, encerrar, assumirVideo],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

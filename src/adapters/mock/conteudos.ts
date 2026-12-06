@@ -4,18 +4,29 @@
  */
 import * as acervo from '@/mocks/conteudos';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
-import type { Distribuicao, DownloadConteudo, PraticaRealizada, ProgressoConteudo, RegistroHumor } from '@/types';
-import type { ConteudosRepository, DistribuicaoRepository, DownloadsRepository, UsoRepository } from '../contratos';
+import type { AnotacaoAula, Conteudo, Distribuicao, DownloadConteudo, Jornada, OcorrenciaTecnica, ParticipacaoJornada, PraticaRealizada, ProgressoConteudo, ReferenciaItem, RegistroHumor, TipoFavorito } from '@/types';
+import type { ConteudosRepository, DiagnosticoRepository, DistribuicaoRepository, DownloadsRepository, OpcoesVisibilidade, UsoRepository } from '../contratos';
 import { carregarBase } from './baseLocal';
 import { esperar } from './latencia';
 import { decidirDistribuicao } from './motorDistribuicao';
+import { buscarNoAcervo } from './motorBusca';
+import { visivelAoAssinante } from './publicacao';
 
-const publicados = () => acervo.conteudos.filter((c) => c.statusEditorial === 'publicado');
+/** Só o que o assinante pode ver hoje; a pré-visualização pede também o restante. */
+const visiveis = <T extends Conteudo | Jornada>(lista: T[], { incluirNaoPublicados }: OpcoesVisibilidade = {}) =>
+  incluirNaoPublicados ? lista.filter((i) => i.statusEditorial !== 'arquivado') : lista.filter((i) => visivelAoAssinante(i));
+const publicados = (opcoes?: OpcoesVisibilidade) => visiveis(acervo.conteudos, opcoes);
+const jornadasVisiveis = (opcoes?: OpcoesVisibilidade) => visiveis(acervo.jornadas, opcoes);
 
 /* Coleções locais. Chaves sempre começam pelo assinante. */
 const distribuicoes = criarRepositorioLocal<Distribuicao>('distribuicoes');
 const ocorrenciasSemInedito = criarRepositorioLocal<{ assinanteId: string; data: string; espaco: string }>('ocorrencias_sem_inedito');
-const favoritos = criarRepositorioLocal<{ assinanteId: string; conteudoId: string; criadoEm: string }>('favoritos');
+const favoritos = criarRepositorioLocal<{ assinanteId: string; conteudoId: string; tipo?: TipoFavorito; criadoEm: string }>('favoritos');
+const participacoes = criarRepositorioLocal<ParticipacaoJornada & { assinanteId: string }>('participacoes');
+/** Anotações privadas: fora da fila de sincronização na Fase 1, nunca em diagnósticos. */
+const anotacoes = criarRepositorioLocal<AnotacaoAula & { assinanteId: string }>('anotacoes_aula', { sincronizar: false });
+/** Ocorrências técnicas sem conteúdo pessoal, para o ADM Master (PROMPTS 09 e 14). */
+const ocorrencias = criarRepositorioLocal<OcorrenciaTecnica>('ocorrencias_tecnicas');
 const progressos = criarRepositorioLocal<ProgressoConteudo & { assinanteId: string }>('progresso');
 const praticas = criarRepositorioLocal<PraticaRealizada & { assinanteId: string }>('praticas');
 /** Privado do titular: nunca aparece em administração, relatórios ou logs (RN-05). */
@@ -35,16 +46,45 @@ const sem = <T extends { assinanteId: string }>(registro: T): Omit<T, 'assinante
 };
 
 export const conteudosMock: ConteudosRepository = {
-  listar: ({ modulo, categoriaId, ids }) => {
+  listar: ({ modulo, categoriaId, ids, biblioteca, incluirNaoPublicados }) => {
     const categoriasDoModulo = modulo ? new Set(acervo.categoriasConteudo.filter((c) => c.modulo === modulo).map((c) => c.id)) : null;
+    const categorias = (c: Conteudo) => [c.categoriaId, ...c.categoriasSecundarias];
     return esperar(
-      publicados().filter((c) => (!categoriasDoModulo || categoriasDoModulo.has(c.categoriaId)) && (!categoriaId || c.categoriaId === categoriaId) && (!ids || ids.includes(c.id))),
+      publicados({ incluirNaoPublicados }).filter(
+        (c) =>
+          (ids ? ids.includes(c.id) : !c.somenteEmColecao) &&
+          (!categoriasDoModulo || categorias(c).some((id) => categoriasDoModulo.has(id))) &&
+          (!categoriaId || categorias(c).includes(categoriaId)) &&
+          (!biblioteca || c.bibliotecas.includes(biblioteca)),
+      ),
     );
   },
-  obter: (id) => esperar(publicados().find((c) => c.id === id) ?? null),
+  obter: (id, opcoes) => esperar(publicados(opcoes).find((c) => c.id === id) ?? null),
   listarAutores: () => esperar(acervo.autores),
-  listarJornadas: (modulo) => esperar(acervo.jornadas.filter((j) => !modulo || j.modulo === modulo)),
-  obterJornada: (slug) => esperar(acervo.jornadas.find((j) => j.slug === slug) ?? null),
+  listarJornadas: ({ modulo, tipos, incluirNaoPublicados } = {}) =>
+    esperar(jornadasVisiveis({ incluirNaoPublicados }).filter((j) => (!modulo || j.modulo === modulo) && (!tipos || tipos.includes(j.tipo))).sort((a, b) => a.ordem - b.ordem)),
+  obterJornada: (slug, opcoes) => esperar(jornadasVisiveis(opcoes).find((j) => j.slug === slug) ?? null),
+  obterEtapa: (etapaId, opcoes) => {
+    for (const jornada of jornadasVisiveis(opcoes)) {
+      const etapa = jornada.etapas.find((e) => e.id === etapaId);
+      if (etapa) return esperar({ jornada, etapa });
+    }
+    return esperar(null);
+  },
+  obterVitrine: () => {
+    const conteudos = new Set(publicados().map((c) => c.id));
+    const jornadas = new Set(jornadasVisiveis().map((j) => j.id));
+    const visivel = (r: ReferenciaItem) => (r.tipo === 'conteudo' ? conteudos.has(r.id) : jornadas.has(r.id));
+    const v = acervo.vitrineExplorar;
+    return esperar({
+      areas: v.areas.filter((a) => a.ativa).sort((a, b) => a.ordem - b.ordem),
+      destaques: v.destaques.filter(visivel),
+      recomendados: v.recomendados.filter(visivel),
+      novidades: v.novidades.filter(visivel),
+    });
+  },
+  buscar: (consulta) => esperar(buscarNoAcervo({ conteudos: publicados(), jornadas: jornadasVisiveis(), categorias: acervo.categoriasConteudo.filter((c) => c.ativa), autores: acervo.autores }, consulta)),
+  listarMidias: () => esperar(acervo.midias),
   obterEvangelho: (data) => esperar(acervo.evangelhos.find((e) => e.data === data) ?? null),
   obterMensagemDoDia: (data) => {
     const lista = acervo.mensagensAcolhimento;
@@ -80,9 +120,22 @@ export const usoMock: UsoRepository = {
     const lista = await doAssinante(favoritos, assinanteId);
     return esperar(lista.sort((a, b) => b.criadoEm.localeCompare(a.criadoEm)).map((f) => f.conteudoId));
   },
-  async definirFavorito(assinanteId, conteudoId, favorito) {
-    if (favorito) await favoritos.salvar(chave(assinanteId, conteudoId), { assinanteId, conteudoId, criadoEm: new Date().toISOString() });
-    else await favoritos.remover(chave(assinanteId, conteudoId));
+  async definirFavorito(assinanteId, itemId, favorito, tipo = 'conteudo') {
+    if (favorito) await favoritos.salvar(chave(assinanteId, itemId), { assinanteId, conteudoId: itemId, tipo, criadoEm: new Date().toISOString() });
+    else await favoritos.remover(chave(assinanteId, itemId));
+  },
+  async listarParticipacoes(assinanteId) {
+    return esperar((await doAssinante(participacoes, assinanteId)).map(sem));
+  },
+  async salvarParticipacao(assinanteId, participacao) {
+    await participacoes.salvar(chave(assinanteId, participacao.jornadaId), { ...participacao, assinanteId });
+  },
+  async obterAnotacao(assinanteId, etapaId) {
+    const registro = await anotacoes.obter(chave(assinanteId, etapaId));
+    return esperar(registro ? sem(registro.dados) : null);
+  },
+  async salvarAnotacao(assinanteId, anotacao) {
+    await anotacoes.salvar(chave(assinanteId, anotacao.etapaId), { ...anotacao, assinanteId });
   },
   async listarProgresso(assinanteId) {
     return esperar((await doAssinante(progressos, assinanteId)).map(sem));
@@ -128,7 +181,7 @@ export const downloadsMock: DownloadsRepository = {
         recebido += value.byteLength;
         if (total) aoProgresso(Math.min(recebido / total, 1));
       }
-      const blob = new Blob(partes as BlobPart[], { type: resposta.headers.get('content-type') ?? 'audio/webm' });
+      const blob = new Blob(partes as BlobPart[], { type: resposta.headers.get('content-type') ?? conteudo.formato ?? 'application/octet-stream' });
       await arquivos.salvar(id, { tipo: blob.type, conteudo: await blob.arrayBuffer() });
       const pronto: DownloadConteudo = { conteudoId: conteudo.id, situacao: 'concluido', bytes: blob.size, baixadoEm: new Date().toISOString() };
       await registrar(pronto);
@@ -147,5 +200,14 @@ export const downloadsMock: DownloadsRepository = {
   async remover(assinanteId, conteudoId) {
     await arquivos.remover(chave(assinanteId, conteudoId));
     await downloads.remover(chave(assinanteId, conteudoId));
+  },
+};
+
+export const diagnosticoMock: DiagnosticoRepository = {
+  async registrar(ocorrencia) {
+    await ocorrencias.salvar(chave(ocorrencia.assinanteId, ocorrencia.ocorridaEm, ocorrencia.tipo), ocorrencia);
+  },
+  async listar(assinanteId) {
+    return esperar((await doAssinante(ocorrencias, assinanteId)).sort((a, b) => b.ocorridaEm.localeCompare(a.ocorridaEm)));
   },
 };

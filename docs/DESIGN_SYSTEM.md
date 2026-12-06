@@ -662,7 +662,7 @@ Requisito permanente de qualidade.
 | Navegação inferior | Hoje, Explorar, Diário, Perfil |
 | Módulos | Minha Espiritualidade, Minha Mente, Meu Diário, Meu Planner, Preciso de uma Pausa, Escola da Vida |
 | Subtítulos de módulo | Meu Diário: "Diário da Vida Real". Meu Planner: "Planner 365" |
-| Áreas do Explorar | Travessias, Séries e Aulas, Biblioteca de Áudios, Leituras e Reflexões, Ferramentas Práticas |
+| Áreas do Explorar | Travessias, Séries e Aulas, Biblioteca de Áudios, Biblioteca de Vídeos, Leituras e Reflexões, Ferramentas Práticas, E-books (cadastráveis na vitrine; PROMPT 06, PD-111) |
 | Diário | Pergunta de hoje, Minhas anotações, Como me sinto, Minhas reflexões, Favoritos |
 | Perfil | Minha Jornada 365, Meus favoritos, Meus downloads, Minha assinatura, Meus pagamentos, Notificações, Ajustar visualização, Configurações, Privacidade, Ajuda com o aplicativo, Sair |
 | Áudio do dia | Card "Sua pausa diária", botão "Ouvir áudio de hoje" |
@@ -708,9 +708,13 @@ A frase de acolhimento e a mensagem do humor são cadastráveis pela administra�
 
 1. Título "Explorar" e descrição "Conteúdos, jornadas e recursos para cada momento."
 2. Campo de busca em pílula com rótulo visível ("Buscar conteúdo, tema ou série").
-3. Lista das 5 áreas (Travessias, Séries e Aulas, Biblioteca de Áudios, Leituras e Reflexões, Ferramentas Práticas): imagem 4:3 à esquerda, título em `titulo-item`, descrição em `apoio`, seta.
-4. Seção "Em destaque" (rolagem horizontal com botões "Anterior" e "Próximo" visíveis; nunca só por arrasto).
-5. Seção "Recomendados para você".
+3. "Continuar de onde parei", só quando há algo começado (PROMPT 06).
+4. Lista das áreas, vindas da vitrine cadastrável. No PROMPT 06 são 7: Travessias, Séries e Aulas, Biblioteca de Áudios, Biblioteca de Vídeos, Leituras e Reflexões, Ferramentas Práticas, E-books. Ícone em moldura 4:3 à esquerda (sem imagem cadastrada), título em `titulo-item`, descrição em `apoio`, seta.
+5. Seção "Em destaque" (rolagem horizontal com botões "Anterior" e "Próximo" visíveis, que quebram linha com texto ampliado; nunca só por arrasto).
+6. Seções "Recomendados para você" e "Novidades".
+7. "Temas": categorias do Explorar e da Escola da Vida em pílulas.
+
+Ícones das áreas (PROMPT 06, dentro da regra 12.1): `route` (Travessias), `layers` (séries), `audio-lines` (áudios), `clapperboard` (vídeos), `book-text` (leituras), `wrench` (ferramentas), `library` (e-books). Coleções: `layers` série, `graduation-cap` curso, `flower-2` treinamento, `route` Travessia, `feather` retiro.
 
 ### 18.3 Diário (A33, PROMPT 07)
 

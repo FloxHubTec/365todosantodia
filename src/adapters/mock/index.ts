@@ -13,7 +13,7 @@ import { normalizarEmail, validarCelular, validarEmail, validarNome, validarSenh
 import type { AssinanteResumo, Repositorios } from '../contratos';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import { carregarBase, conferirSenha, contasLocais, credenciaisLocais, criarCredencial, fotosLocais, type Base } from './baseLocal';
-import { conteudosMock, distribuicaoMock, downloadsMock, usoMock } from './conteudos';
+import { conteudosMock, diagnosticoMock, distribuicaoMock, downloadsMock, usoMock } from './conteudos';
 import { esperar } from './latencia';
 
 /** Versões dos documentos aceitos. Demonstrativas até existirem os textos oficiais (PD-013). */
@@ -227,4 +227,5 @@ export const repositoriosMock: Repositorios = {
   distribuicao: distribuicaoMock,
   uso: usoMock,
   downloads: downloadsMock,
+  diagnostico: diagnosticoMock,
 };

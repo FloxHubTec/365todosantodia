@@ -47,6 +47,23 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'ouvir', caminho: '/app/ouvir/cont-atemp-5', perfil: 'assinante' },
   { nome: 'apoio', caminho: '/app/apoio', perfil: 'assinante' },
   { nome: 'planner', caminho: '/app/planner', perfil: 'assinante' },
+  { nome: 'explorar', caminho: '/app/explorar', perfil: 'assinante' },
+  { nome: 'busca', caminho: '/app/explorar/busca?q=fam%C3%ADlia', perfil: 'assinante' },
+  { nome: 'biblioteca-audios', caminho: '/app/explorar/biblioteca/audios', perfil: 'assinante' },
+  { nome: 'biblioteca-ebooks', caminho: '/app/explorar/biblioteca/ebooks', perfil: 'assinante' },
+  { nome: 'tema-explorar', caminho: '/app/explorar/tema/vida-cotidiana', perfil: 'assinante' },
+  { nome: 'escola', caminho: '/app/escola', perfil: 'assinante' },
+  { nome: 'escola-progresso', caminho: '/app/escola/progresso', perfil: 'assinante' },
+  { nome: 'serie', caminho: '/app/escola/series/conversar-melhor-em-familia', perfil: 'assinante' },
+  { nome: 'aula-video', caminho: '/app/escola/aulas/aula-familia-1', perfil: 'assinante' },
+  { nome: 'aula-roteiro', caminho: '/app/escola/aulas/aula-familia-4', perfil: 'assinante' },
+  { nome: 'travessias', caminho: '/app/travessias', perfil: 'assinante' },
+  { nome: 'travessia', caminho: '/app/travessias/7-dias-de-gratidao', perfil: 'assinante' },
+  { nome: 'etapa-travessia', caminho: '/app/travessias/caminho-do-advento/etapa/2', perfil: 'assinante' },
+  { nome: 'etapa-bloqueada', caminho: '/app/travessias/caminho-do-advento/etapa/3', perfil: 'assinante' },
+  { nome: 'leitor-texto', caminho: '/app/conteudo/cont-leitura-tempo/ler', perfil: 'assinante' },
+  { nome: 'leitor-pdf', caminho: '/app/conteudo/cont-ebook-oracao/ler', perfil: 'assinante' },
+  { nome: 'checklist', caminho: '/app/conteudo/cont-checklist-noite', perfil: 'assinante' },
   { nome: 'perfil', caminho: '/app/perfil', perfil: 'assinante' },
   { nome: 'visualizacao', caminho: '/app/perfil/visualizacao', perfil: 'assinante' },
   { nome: 'admin-painel', caminho: '/admin', perfil: 'administrador' },
@@ -70,7 +87,8 @@ async function preparar(page: Page, perfil?: Perfil, extras: Record<string, unkn
 
 async function aguardarTela(page: Page) {
   await page.locator('h1').first().waitFor();
-  await page.waitForLoadState('networkidle');
+  // O leitor de PDF do próprio Chrome mantém a rede ocupada; nesse caso segue após o limite.
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => undefined);
   await page.waitForTimeout(400);
 }
 
@@ -121,6 +139,62 @@ test('texto extra grande em 320px nas telas do PROMPT 05', async ({ page }) => {
     await semRolagemHorizontal(page);
     await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll('/', '-')}.png`, fullPage: true });
   }
+});
+
+test('texto extra grande em 320px nas telas do PROMPT 06', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of ['/app/explorar', '/app/explorar/busca?q=perdao', '/app/explorar/biblioteca/audios', '/app/escola', '/app/escola/series/conversar-melhor-em-familia', '/app/escola/aulas/aula-familia-1', '/app/travessias', '/app/travessias/caminho-do-advento/etapa/3', '/app/conteudo/cont-leitura-tempo/ler', '/app/conteudo/cont-ebook-oracao/ler']) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%]/g, '-')}.png`, fullPage: true });
+  }
+});
+
+test('vídeo toca de verdade, com legenda, e pausa', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await preparar(page, 'assinante');
+  await page.goto('/app/escola/aulas/aula-familia-1');
+  await aguardarTela(page);
+  await page.getByRole('main').getByRole('button', { name: /^Assistir/ }).click();
+  await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 10_000 }).toBeGreaterThan(0.5);
+  expect(await page.locator('video').evaluate((v: HTMLVideoElement) => v.textTracks[0]?.mode)).toBe('showing');
+  await page.getByRole('main').getByRole('button', { name: /^Pausar/ }).click();
+  expect(await page.locator('video').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await page.screenshot({ path: `${PASTA}/video-aula.png` });
+});
+
+test('áudio e vídeo nunca tocam juntos na mesma navegação', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await preparar(page, 'assinante');
+  await page.goto('/app/hoje');
+  await aguardarTela(page);
+  await page.getByRole('main').getByRole('button', { name: /^Ouvir áudio de hoje/ }).click();
+  const mini = page.getByRole('region', { name: 'Áudio em reprodução' });
+  await page.getByRole('link', { name: 'Explorar' }).first().click();
+  await page.getByRole('link', { name: /Biblioteca de Vídeos/ }).click();
+  await page.getByRole('link', { name: /Como funciona a Escola da Vida/ }).click();
+  await aguardarTela(page);
+  await page.getByRole('main').getByRole('button', { name: /^Assistir/ }).click();
+  await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.paused), { timeout: 10_000 }).toBe(false);
+  // O mini player volta para "Ouvir": o áudio foi pausado quando o vídeo começou.
+  await expect(mini.getByRole('button', { name: /^Ouvir/ })).toBeVisible();
+  await mini.getByRole('button', { name: /^Ouvir/ }).click();
+  // E o contrário: retomar o áudio pausa o vídeo.
+  await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.paused), { timeout: 10_000 }).toBe(true);
+  await page.screenshot({ path: `${PASTA}/audio-e-video.png` });
+});
+
+test('leitor de PDF abre no navegador ou oferece abrir o material', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await preparar(page, 'assinante');
+  await page.goto('/app/conteudo/cont-ebook-oracao/ler');
+  await aguardarTela(page);
+  const visualizador = await page.evaluate(() => navigator.pdfViewerEnabled);
+  if (visualizador) await expect(page.getByText(/Página 1 de 6/)).toBeVisible();
+  const resposta = await page.request.get(await page.getByRole('link', { name: /Abrir o material/ }).getAttribute('href') ?? '');
+  expect(resposta.headers()['content-type']).toContain('pdf');
 });
 
 test('áudio toca de verdade, segue no mini player e pausa', async ({ page }) => {

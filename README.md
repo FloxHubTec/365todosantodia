@@ -6,7 +6,7 @@ Plataforma web responsiva, instalável como aplicativo (PWA), que reúne espirit
 
 ## Situação
 
-Fase 1, entrada do assinante concluída (PROMPT 04): login, cadastro, tutorial e navegação, com dados fictícios e sessão demonstrativa. A documentação de arquitetura, requisitos, regras de negócio e telas está em [docs/](docs/). A situação detalhada fica em [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md).
+Fase 1, frontend demonstrativo com dados fictícios. Concluídos até o PROMPT 06: entrada do assinante, Hoje, Minha Espiritualidade, Minha Mente, Preciso de uma Pausa, Explorar, Escola da Vida, Travessias, bibliotecas, players de áudio e vídeo e leitor de textos e PDF. A documentação de arquitetura, requisitos, regras de negócio e telas está em [docs/](docs/). A situação detalhada fica em [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md).
 
 ## Ambientes
 

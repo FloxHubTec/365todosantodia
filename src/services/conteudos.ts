@@ -1,23 +1,20 @@
-/** Acervo publicado: conteúdos, categorias, autores, jornadas, Evangelho e mensagem do dia. */
+/** Acervo publicado: conteúdos, coleções, categorias, autores, busca, vitrine, Evangelho e mensagem do dia. */
 import { repositorios } from '@/adapters';
-import type { FiltroConteudos } from '@/adapters/contratos';
-import type { Conteudo, DataCivil, Jornada, ModuloConteudo } from '@/types';
+import type { FiltroConteudos, FiltroJornadas, OpcoesVisibilidade } from '@/adapters/contratos';
+import type { ConsultaBusca, DataCivil, ModuloConteudo } from '@/types';
 
-export type { FiltroConteudos } from '@/adapters/contratos';
+export type { FiltroConteudos, FiltroJornadas, OpcoesVisibilidade } from '@/adapters/contratos';
+export { liberadoNoPlano } from './elegibilidade';
 
 export const listarCategorias = (modulo?: ModuloConteudo) => repositorios.categorias.listar(modulo);
 export const listarConteudos = (filtro: FiltroConteudos) => repositorios.conteudos.listar(filtro);
-export const obterConteudo = (id: string) => repositorios.conteudos.obter(id);
+export const obterConteudo = (id: string, opcoes?: OpcoesVisibilidade) => repositorios.conteudos.obter(id, opcoes);
 export const listarAutores = () => repositorios.conteudos.listarAutores();
-export const listarJornadas = (modulo?: ModuloConteudo) => repositorios.conteudos.listarJornadas(modulo);
-export const obterJornada = (slug: string) => repositorios.conteudos.obterJornada(slug);
+export const listarJornadas = (filtro?: FiltroJornadas) => repositorios.conteudos.listarJornadas(filtro);
+export const obterJornada = (slug: string, opcoes?: OpcoesVisibilidade) => repositorios.conteudos.obterJornada(slug, opcoes);
+export const obterEtapa = (etapaId: string, opcoes?: OpcoesVisibilidade) => repositorios.conteudos.obterEtapa(etapaId, opcoes);
+export const obterVitrine = () => repositorios.conteudos.obterVitrine();
+export const buscarConteudos = (consulta: ConsultaBusca) => repositorios.conteudos.buscar(consulta);
+export const listarMidias = () => repositorios.conteudos.listarMidias();
 export const obterEvangelho = (data: DataCivil) => repositorios.conteudos.obterEvangelho(data);
 export const obterMensagemDoDia = (data: DataCivil) => repositorios.conteudos.obterMensagemDoDia(data);
-
-/**
- * O plano do assinante libera este conteúdo ou jornada? Vazio = todos os planos.
- * Regra de interface; na Fase 2 o servidor só entrega arquivos autorizados (RN-02.7).
- */
-export function liberadoNoPlano(item: Pick<Conteudo | Jornada, 'planosAutorizados'>, planoId: string | null): boolean {
-  return item.planosAutorizados.length === 0 || (planoId !== null && item.planosAutorizados.includes(planoId));
-}

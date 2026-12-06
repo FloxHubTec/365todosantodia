@@ -1,13 +1,24 @@
 /**
- * Uso pessoal do assinante numa fonte única (DT-045): favoritos, progresso, práticas e
- * downloads. Todos os módulos leem daqui, para não haver listas paralelas e incompatíveis.
+ * Uso pessoal do assinante numa fonte única (DT-045): favoritos, progresso, práticas,
+ * participação em séries e jornadas (DT-050) e downloads. Todos os módulos leem daqui, para não haver listas paralelas e incompatíveis.
  * Fase 1: persistência local. Fase 2: o adaptador sincroniza com o servidor.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAvisos } from '@/components/feedback/Avisos';
+import { registrarOcorrencia } from '@/services/diagnostico';
 import { baixarConteudo, listarDownloads, obterArquivoBaixado, removerDownload } from '@/services/downloads';
-import { definirFavorito, listarFavoritos, listarPraticas, listarProgresso, registrarPratica as gravarPratica, salvarProgresso as gravarProgresso } from '@/services/uso';
-import type { Conteudo, PraticaRealizada, ProgressoConteudo, SituacaoDownload, TipoPratica } from '@/types';
+import { concluirEtapaNaParticipacao } from '@/services/jornadas';
+import {
+  definirFavorito,
+  listarFavoritos,
+  listarParticipacoes,
+  listarPraticas,
+  listarProgresso,
+  registrarPratica as gravarPratica,
+  salvarParticipacao,
+  salvarProgresso as gravarProgresso,
+} from '@/services/uso';
+import type { Conteudo, Jornada, ParticipacaoJornada, PraticaRealizada, ProgressoConteudo, SituacaoDownload, TipoFavorito, TipoPratica } from '@/types';
 import { dataCivil } from '@/utils/formatacao';
 import { useSessao } from './SessaoContext';
 
@@ -22,11 +33,18 @@ interface ValorBiblioteca {
   carregado: boolean;
   favoritos: string[];
   ehFavorito: (conteudoId: string) => boolean;
-  alternarFavorito: (conteudoId: string) => Promise<void>;
+  /** Conteúdos e coleções na mesma lista (ids únicos). */
+  alternarFavorito: (itemId: string, tipo?: TipoFavorito) => Promise<void>;
   progresso: Map<string, ProgressoConteudo>;
   salvarProgresso: (p: ProgressoConteudo) => void;
   praticas: PraticaRealizada[];
   registrarPratica: (tipo: TipoPratica, conteudoId: string) => Promise<void>;
+  participacoes: Map<string, ParticipacaoJornada>;
+  /** Abrir uma etapa inicia a jornada (sem concluir nada) e guarda onde a pessoa parou. */
+  abrirEtapa: (jornada: Jornada, etapaId: string) => void;
+  /** Toque explícito em "Concluir". Vale só para esta jornada. */
+  concluirEtapa: (jornada: Jornada, etapaId: string) => Promise<void>;
+  iniciarJornada: (jornada: Jornada) => void;
   downloads: Map<string, EstadoDownload>;
   /** Endereço do arquivo guardado no aparelho, pronto para tocar sem internet. */
   arquivoLocal: (conteudoId: string) => string | null;
@@ -38,13 +56,19 @@ interface ValorBiblioteca {
 const Contexto = createContext<ValorBiblioteca | null>(null);
 
 export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode }) {
-  const { sessao } = useSessao();
+  const { sessao, assinatura } = useSessao();
   const { mostrar } = useAvisos();
   const assinanteId = sessao?.assinante?.id ?? null;
+  const planoId = assinatura?.planoId ?? null;
   const [carregado, setCarregado] = useState(false);
   const [favoritos, setFavoritos] = useState<string[]>([]);
   const [progresso, setProgresso] = useState(new Map<string, ProgressoConteudo>());
   const [praticas, setPraticas] = useState<PraticaRealizada[]>([]);
+  const [participacoes, setParticipacoes] = useState(new Map<string, ParticipacaoJornada>());
+  const participacoesRef = useRef(participacoes);
+  useEffect(() => {
+    participacoesRef.current = participacoes;
+  }, [participacoes]);
   const [downloads, setDownloads] = useState(new Map<string, EstadoDownload>());
   const [urls, setUrls] = useState(new Map<string, string>());
   const cancelamentos = useRef(new Map<string, AbortController>());
@@ -59,7 +83,13 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
     const criadas: string[] = [];
     void (async () => {
       try {
-        const [fav, prog, prat, baixados] = await Promise.all([listarFavoritos(assinanteId), listarProgresso(assinanteId), listarPraticas(assinanteId), listarDownloads(assinanteId)]);
+        const [fav, prog, prat, baixados, part] = await Promise.all([
+          listarFavoritos(assinanteId),
+          listarProgresso(assinanteId),
+          listarPraticas(assinanteId),
+          listarDownloads(assinanteId),
+          listarParticipacoes(assinanteId),
+        ]);
         const enderecos = new Map<string, string>();
         for (const d of baixados.filter((x) => x.situacao === 'concluido')) {
           const arquivo = await obterArquivoBaixado(assinanteId, d.conteudoId);
@@ -73,6 +103,7 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
         setFavoritos(fav);
         setProgresso(new Map(prog.map((p) => [p.conteudoId, p])));
         setPraticas(prat);
+        setParticipacoes(new Map(part.map((p) => [p.jornadaId, p])));
         // Um download "baixando" de uma visita anterior não continua sozinho: fica interrompido.
         setDownloads(new Map(baixados.map((d) => [d.conteudoId, { situacao: d.situacao === 'baixando' ? 'interrompido' : d.situacao, fracao: null, bytes: d.bytes }])));
         setUrls(enderecos);
@@ -87,12 +118,12 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
   }, [assinanteId]);
 
   const alternarFavorito = useCallback(
-    async (conteudoId: string) => {
+    async (conteudoId: string, tipo: TipoFavorito = 'conteudo') => {
       if (!assinanteId) return;
       const favorito = !favoritos.includes(conteudoId);
       setFavoritos((atual) => (favorito ? [conteudoId, ...atual] : atual.filter((id) => id !== conteudoId)));
       try {
-        await definirFavorito(assinanteId, conteudoId, favorito);
+        await definirFavorito(assinanteId, conteudoId, favorito, tipo);
         mostrar({ tom: 'sucesso', mensagem: favorito ? 'Salvo nos seus favoritos.' : 'Removido dos seus favoritos.' });
       } catch {
         setFavoritos((atual) => (favorito ? atual.filter((id) => id !== conteudoId) : [conteudoId, ...atual]));
@@ -121,6 +152,44 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
     [assinanteId],
   );
 
+  const gravarParticipacao = useCallback(
+    (p: ParticipacaoJornada) => {
+      if (!assinanteId) return Promise.resolve();
+      participacoesRef.current = new Map(participacoesRef.current).set(p.jornadaId, p);
+      setParticipacoes(participacoesRef.current);
+      return salvarParticipacao(assinanteId, p).catch(() => undefined);
+    },
+    [assinanteId],
+  );
+
+  const iniciarJornada = useCallback(
+    (j: Jornada) => {
+      if (participacoesRef.current.has(j.id)) return;
+      const agora = new Date().toISOString();
+      void gravarParticipacao({ jornadaId: j.id, iniciadaEm: agora, atualizadoEm: agora, ultimaEtapaId: null, etapasConcluidas: {}, concluidaEm: null });
+    },
+    [gravarParticipacao],
+  );
+
+  const abrirEtapa = useCallback(
+    (j: Jornada, etapaId: string) => {
+      const agora = new Date().toISOString();
+      const atual = participacoesRef.current.get(j.id);
+      if (atual?.ultimaEtapaId === etapaId) return;
+      void gravarParticipacao(atual ? { ...atual, ultimaEtapaId: etapaId, atualizadoEm: agora } : { jornadaId: j.id, iniciadaEm: agora, atualizadoEm: agora, ultimaEtapaId: etapaId, etapasConcluidas: {}, concluidaEm: null });
+    },
+    [gravarParticipacao],
+  );
+
+  const concluirEtapa = useCallback(
+    async (j: Jornada, etapaId: string) => {
+      const agora = new Date().toISOString();
+      const atual = participacoesRef.current.get(j.id) ?? { jornadaId: j.id, iniciadaEm: agora, atualizadoEm: agora, ultimaEtapaId: etapaId, etapasConcluidas: {}, concluidaEm: null };
+      await gravarParticipacao(concluirEtapaNaParticipacao(j, atual, etapaId, planoId, agora));
+    },
+    [gravarParticipacao, planoId],
+  );
+
   const atualizarDownload = (conteudoId: string, estado: EstadoDownload | null) =>
     setDownloads((atual) => {
       const nova = new Map(atual);
@@ -146,14 +215,16 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
           setUrls((atual) => new Map(atual).set(conteudo.id, url));
         }
         atualizarDownload(conteudo.id, { situacao: 'concluido', fracao: 1, bytes: pronto.bytes });
-        mostrar({ tom: 'sucesso', mensagem: 'Este áudio está disponível para ouvir sem internet.' });
+        mostrar({ tom: 'sucesso', mensagem: conteudo.tipoMidia === 'audio' ? 'Este áudio está disponível para ouvir sem internet.' : 'Disponível sem internet neste aparelho.' });
       } catch {
-        atualizarDownload(conteudo.id, { situacao: controle.signal.aborted ? 'interrompido' : 'falha', fracao: null, bytes: 0 });
+        const interrompido = controle.signal.aborted;
+        atualizarDownload(conteudo.id, { situacao: interrompido ? 'interrompido' : 'falha', fracao: null, bytes: 0 });
+        if (!interrompido) registrarOcorrencia({ tipo: 'falha_download', assinanteId, planoId, conteudoId: conteudo.id, codigo: conteudo.midiaId ?? 'sem_midia' });
       } finally {
         cancelamentos.current.delete(conteudo.id);
       }
     },
-    [assinanteId, mostrar],
+    [assinanteId, planoId, mostrar],
   );
 
   const cancelarDownload = useCallback((conteudoId: string) => cancelamentos.current.get(conteudoId)?.abort(), []);
@@ -185,13 +256,17 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
       salvarProgresso,
       praticas,
       registrarPratica,
+      participacoes,
+      abrirEtapa,
+      concluirEtapa,
+      iniciarJornada,
       downloads,
       arquivoLocal: (id) => urls.get(id) ?? null,
       baixar,
       cancelarDownload,
       removerDoAparelho,
     }),
-    [carregado, favoritos, alternarFavorito, progresso, salvarProgresso, praticas, registrarPratica, downloads, urls, baixar, cancelarDownload, removerDoAparelho],
+    [carregado, favoritos, alternarFavorito, progresso, salvarProgresso, praticas, registrarPratica, participacoes, abrirEtapa, concluirEtapa, iniciarJornada, downloads, urls, baixar, cancelarDownload, removerDoAparelho],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

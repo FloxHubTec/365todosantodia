@@ -3,16 +3,20 @@ import { Botao } from '@/components/ui/Botao';
 import { useBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
 import { useConexao } from '@/contexts/ConexaoContext';
 import type { Conteudo } from '@/types';
+import { formatarTamanho } from '@/utils/texto';
 
 /**
  * Estados de download (DESIGN_SYSTEM seção 11). Só aparece para conteúdo com permissão
- * (RN-03.5). O arquivo é guardado de verdade neste aparelho; nada é simulado.
+ * (RN-03.5): áudio, vídeo e PDF. O arquivo é guardado de verdade neste aparelho; nada é
+ * simulado, e "Disponível sem internet" só aparece com o arquivo guardado.
  */
 export function BotaoDownload({ conteudo }: { conteudo: Conteudo }) {
   const { downloads, baixar, cancelarDownload, removerDoAparelho } = useBibliotecaPessoal();
   const { estado: conexao } = useConexao();
   if (!conteudo.permiteDownload || !conteudo.arquivoUrl) return null;
   const estado = downloads.get(conteudo.id);
+  const textoBaixar = conteudo.tipoMidia === 'audio' ? 'Baixar para ouvir sem internet' : 'Baixar para usar sem internet';
+  const tamanho = conteudo.tamanhoBytes ? formatarTamanho(conteudo.tamanhoBytes) : null;
 
   if (estado?.situacao === 'baixando') {
     const pct = estado.fracao === null ? null : Math.round(estado.fracao * 100);
@@ -31,6 +35,7 @@ export function BotaoDownload({ conteudo }: { conteudo: Conteudo }) {
         <span className="inline-flex items-center gap-2 font-semibold text-sucesso">
           <CircleCheck aria-hidden size={20} /> Disponível sem internet
         </span>
+        {estado.bytes > 0 && <span className="text-apoio text-texto-secundario">{formatarTamanho(estado.bytes)} neste aparelho</span>}
         <Botao variante="terciario" tamanho="compacto" icone={Trash2} onClick={() => void removerDoAparelho(conteudo.id)}>
           Remover download
         </Botao>
@@ -46,8 +51,9 @@ export function BotaoDownload({ conteudo }: { conteudo: Conteudo }) {
         </p>
       )}
       <Botao variante="secundario" tamanho="compacto" icone={Download} disabled={conexao === 'offline'} onClick={() => void baixar(conteudo)}>
-        {problema ? 'Tentar de novo' : 'Baixar para ouvir sem internet'}
+        {problema ? 'Tentar de novo' : textoBaixar}
       </Botao>
+      {tamanho && !problema && <p className="text-apoio text-texto-secundario">Tamanho do arquivo: {tamanho}</p>}
       {conexao === 'offline' && <p className="text-apoio text-texto-secundario">Para baixar, conecte-se à internet.</p>}
     </div>
   );

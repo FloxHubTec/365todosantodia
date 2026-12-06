@@ -2,6 +2,16 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 06/12/2026 · PROMPT 06
+
+- Explorar (A54) com busca, continuar de onde parei, 7 áreas, destaques, recomendados, novidades e temas, tudo vindo da vitrine cadastrável. Busca (A55) sem acento, com filtros por tipo e ordenação no endereço. Bibliotecas (A56) de áudios, vídeos, leituras, e-books e ferramentas, com filtros e os áudios do dia já recebidos.
+- Escola da Vida (A50), série (A51), aula (A52) e progresso (A53). Travessias (A57 a A59) e etapas de retiro, na mesma estrutura de coleção com cinco modos de liberação. Fortemente aparece em Minha Mente e na Escola sem cópia.
+- Player de vídeo com legendas e coordenação com o áudio; leitor de texto com letra ajustável e de PDF (A31); checklist interativo; materiais complementares; anotação privada por aula.
+- Acesso por plano, período, edição e indisponibilidade; estados editoriais de RN-03.3 com pré-visualização preparada; biblioteca de mídias sem duplicação; ocorrências técnicas e diagnóstico para o ADM Master, sem dados pessoais.
+- Mídias novas de demonstração: um vídeo sem narração com legenda e dois PDFs, gerados por `scripts/gerar-video-demo.mjs` e `scripts/gerar-materiais-demo.mjs`. Nenhuma dependência nova.
+- Documento novo: [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md). Decisões DT-049 a DT-055; pendências PD-101 a PD-111; RN-03.3 revista e RN-03.8 a RN-03.12.
+- Testes: 233 automatizados e 321 verificações visuais (TESTES seção 4).
+
 ## 06/12/2026 · PROMPT 05
 
 - Hoje (A16): data, saudação com nome e "!", mensagem do dia, "Sua pausa diária" com um toque para ouvir, humor opcional, seis módulos, continuar de onde parou, avatar do próprio assinante no cabeçalho.

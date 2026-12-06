@@ -55,6 +55,17 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-096 | Texto quando não há áudio inédito (complementa PD-030). Proposto: "Hoje não há uma pausa nova para você", com acesso a Preciso de uma Pausa | Aberta |
 | PD-097 | Compatibilidade de WebM/Opus em Safari antigo (iPhone com iOS anterior ao 17). As gravações oficiais podem vir em AAC ou MP3 | Aberta, PROMPT 15 |
 | PD-098 | Fortemente: é treinamento, Travessia ou série? Duração, aulas e planos. Hoje: estrutura demonstrativa, só no plano anual | Aberta |
+| PD-101 | Vídeos oficiais: gravação, formato e hospedagem. A demonstração usa um vídeo sem narração feito pela equipe | Aberta |
+| PD-102 | Legendas oficiais e transcrição de cada vídeo. O diagnóstico já acusa vídeo sem legenda | Aberta |
+| PD-103 | Vídeo em WebM não toca em iPhones com iOS antigo. Os oficiais devem vir também em MP4 (H.264 e AAC) | Aberta, com PD-097 |
+| PD-104 | Muitos celulares Android não mostram PDF dentro da página: o material abre no leitor do aparelho, sem página salva. Avaliar pdf.js no PROMPT 15 se for necessário | Aberta |
+| PD-105 | Calendário dos retiros: Quaresma 2027 começa em 10/02/2027 (Quarta-feira de Cinzas) na demonstração. Validar datas, duração e uma etapa por dia | Aberta |
+| PD-106 | Edições anteriores de retiros e Travessias: continuam abertas depois do período (`acessoAposPeriodo`) ou se encerram? Demonstração: Quaresma 2026 aberta | Aberta |
+| PD-107 | Coleções demonstrativas (séries, cursos, Travessias, retiros) têm títulos, durações e aulas de exemplo. Substituir pelo planejamento editorial oficial | Aberta |
+| PD-108 | Critério de conclusão por formato: vídeo ao terminar, texto e PDF por toque, checklist com todos os itens. Confirmar | Aberta |
+| PD-109 | Fase 2: liberação e conclusão de etapas validadas no servidor, com proteção dos arquivos (endereço assinado) | Aberta, Fase 2 |
+| PD-110 | Anotações das aulas ficam só no aparelho. Devem acompanhar a pessoa em outros aparelhos (com criptografia, como o diário)? | Aberta, com o PROMPT 07 |
+| PD-111 | Área "E-books" e "Biblioteca de Vídeos" acrescentadas às 5 áreas do DESIGN_SYSTEM 18.2. Confirmar nomes e ordem | Aberta |
 
 ## Privacidade e segurança
 

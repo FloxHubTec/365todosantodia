@@ -115,6 +115,20 @@ Legenda da coluna **Prompt**: em qual etapa o componente é implementado pela pr
 | StatusDownload | `features/conteudos/BotaoDownload.tsx` | Todos os estados da seção 11; cota e limpeza no PROMPT 15 |
 | ItemNotificacao | `components/ui/ItemNotificacao.tsx` | Tipos do PROMPT 05 |
 
+### 4.2 Implementação no PROMPT 06
+
+| Especificação | Implementação | Observação |
+|---|---|---|
+| Player de vídeo | `features/player/PlayerVideo.tsx` | Controles em texto, legendas, velocidade, volume, tela cheia quando existir; pausa o áudio (DT-051) |
+| Leitor de texto e PDF | `features/conteudos/Leitores.tsx` (LeitorTexto, LeitorPdf) | Três tamanhos de letra; PDF no leitor do navegador ou do aparelho (DT-052) |
+| Página de coleção e de etapa | `features/jornadas/DetalheJornada.tsx`, `PaginaEtapa.tsx` | Série, curso, treinamento, Travessia e retiro; módulos, materiais, anotação privada |
+| CardJornada, MarcadorEtapa | `features/conteudos/jornadas.tsx` | Estado da etapa sempre com ícone e texto |
+| AvisoAcesso | `features/conteudos/AvisoAcesso.tsx` | Outro plano, indisponível, antes e depois do período |
+| ChecklistInterativo, MateriaisComplementares | `features/conteudos/` | Checklist guardado no aparelho |
+| Vitrine do Explorar | `features/explorar/Vitrine.tsx` (CarrosselDestaques, ListaAreas, ListaVitrine, CardVitrine) | Carrossel com "Anterior" e "Próximo" visíveis |
+| Continuar de onde parei | `features/explorar/Continuidade.tsx` | Aulas, Travessias, retiros, áudios, vídeos e leituras |
+| Filtros por tipo da busca | `pages/assinante/Explorar.tsx` | Botões com `aria-pressed`, estado no endereço |
+
 ## 5. Componentes administrativos
 
 | Componente | Especificação essencial | Estados e acessibilidade | Prompt |

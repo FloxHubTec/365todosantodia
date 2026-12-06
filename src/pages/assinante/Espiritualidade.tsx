@@ -193,7 +193,7 @@ export function Exame() {
 
 /** A24. Lista de retiros (mesma estrutura de jornadas do PROMPT 06). */
 export function Retiros() {
-  const consulta = useConsulta(async () => (await listarJornadas('espiritualidade')).filter((j) => j.tipo === 'retiro'), []);
+  const consulta = useConsulta(() => listarJornadas({ tipos: ['retiro'] }), []);
   return (
     <>
       <CabecalhoPagina titulo="Retiros digitais" descricao="Caminhos de oração em etapas, para viver tempos especiais com mais atenção." antes={voltar} />

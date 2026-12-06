@@ -4,11 +4,14 @@
  * lembre inteligência artificial, tecnologia ou efeitos de brilho (DESIGN_SYSTEM 12.1).
  */
 import {
+  AudioLines,
   Bed,
   BookHeart,
   BookOpen,
   BookText,
+  CalendarCheck,
   CalendarDays,
+  Clapperboard,
   ClipboardCheck,
   Church,
   Cloud,
@@ -20,19 +23,26 @@ import {
   Headphones,
   Heart,
   HeartHandshake,
+  Layers,
+  Library,
+  Route,
   Shield,
   Sunrise,
   User,
   UserRound,
   Wind,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import type { ModuloConteudo } from '@/types';
+import type { Biblioteca, ModuloConteudo, TipoJornada, TipoMidia } from '@/types';
 
 const ICONES: Record<string, LucideIcon> = {
+  'audio-lines': AudioLines,
   bed: Bed,
   'book-heart': BookHeart,
   'book-text': BookText,
+  'calendar-check': CalendarCheck,
+  clapperboard: Clapperboard,
   'clipboard-check': ClipboardCheck,
   church: Church,
   cloud: Cloud,
@@ -41,11 +51,15 @@ const ICONES: Record<string, LucideIcon> = {
   'hand-heart': HandHeart,
   heart: Heart,
   'heart-handshake': HeartHandshake,
+  layers: Layers,
+  library: Library,
+  route: Route,
   shield: Shield,
   sunrise: Sunrise,
   user: User,
   'user-round': UserRound,
   wind: Wind,
+  wrench: Wrench,
 };
 
 export const ICONE_MODULO: Record<ModuloConteudo, LucideIcon> = {
@@ -59,4 +73,13 @@ export const ICONE_MODULO: Record<ModuloConteudo, LucideIcon> = {
 export const ICONE_DIARIO = BookOpen;
 export const ICONE_PLANNER = CalendarDays;
 
+/** Ícone de cada tipo de coleção (DESIGN_SYSTEM 12). */
+export const ICONE_JORNADA: Record<TipoJornada, LucideIcon> = { serie: Layers, curso: GraduationCap, treinamento: Flower2, travessia: Route, retiro: Feather };
+
+/** Ícone de cada biblioteca, os mesmos das áreas do Explorar. */
+export const ICONE_BIBLIOTECA: Record<Biblioteca, LucideIcon> = { audios: AudioLines, videos: Clapperboard, leituras: BookText, ebooks: Library, ferramentas: Wrench };
+
 export const iconeDe = (chave: string | null, modulo: ModuloConteudo): LucideIcon => (chave ? ICONES[chave] : undefined) ?? ICONE_MODULO[modulo];
+
+/** Ícone de um conteúdo pelo formato: vídeo, PDF e exercício têm ícone próprio; o resto usa o do módulo. */
+export const iconeDoConteudo = (tipo: TipoMidia, modulo: ModuloConteudo): LucideIcon => (tipo === 'video' ? Clapperboard : tipo === 'pdf' ? Library : tipo === 'exercicio' ? Wrench : ICONE_MODULO[modulo]);

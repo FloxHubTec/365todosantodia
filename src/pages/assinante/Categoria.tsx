@@ -1,5 +1,5 @@
 import { Headphones, SearchX } from 'lucide-react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { BotaoVoltar } from '@/components/ui/BotaoVoltar';
 import { CabecalhoPagina, CabecalhoSecao } from '@/components/ui/Cabecalhos';
 import { Carregando } from '@/components/ui/Carregando';
@@ -10,17 +10,18 @@ import { BotaoDownload } from '@/features/conteudos/BotaoDownload';
 import { BotaoFavorito } from '@/features/conteudos/BotaoFavorito';
 import { CardConteudo } from '@/features/conteudos/CardConteudo';
 import { iconeDe } from '@/features/conteudos/icones';
+import { CardJornada } from '@/features/conteudos/jornadas';
 import { ListaConteudos } from '@/features/conteudos/ListaConteudos';
 import { useAutores, useCategorias } from '@/features/conteudos/useAcervo';
 import { BotaoOuvir } from '@/features/player/BotaoOuvir';
 import { useConsulta } from '@/hooks/useConsulta';
-import { liberadoNoPlano, listarConteudos } from '@/services/conteudos';
+import { liberadoNoPlano, listarConteudos, listarJornadas } from '@/services/conteudos';
 import type { Categoria as TipoCategoria, Conteudo, ModuloConteudo } from '@/types';
 import { formatarDuracaoCurta } from '@/utils/formatacao';
 
-const VOLTAR: Partial<Record<ModuloConteudo, string>> = { espiritualidade: '/app/espiritualidade', mente: '/app/mente', pausa: '/app/pausa' };
+const VOLTAR: Partial<Record<ModuloConteudo, string>> = { espiritualidade: '/app/espiritualidade', mente: '/app/mente', pausa: '/app/pausa', explorar: '/app/explorar', escola: '/app/escola' };
 
-/** A28 e A49: página de categoria, a mesma para todos os módulos. */
+/** A28, A49 e temas do Explorar e da Escola: página de categoria, a mesma para todos os módulos. */
 export function Categoria({ modulo }: { modulo: ModuloConteudo }) {
   const { slug } = useParams();
   const categorias = useCategorias();
@@ -39,6 +40,8 @@ export function Categoria({ modulo }: { modulo: ModuloConteudo }) {
   return (
     <div className="flex flex-col gap-8">
       <CabecalhoPagina titulo={categoria.nome} descricao={categoria.descricao ?? undefined} icone={iconeDe(categoria.icone, modulo)} sobretitulo={modulo === 'pausa' ? 'Preciso de uma Pausa' : undefined} antes={voltar} />
+      <Subtemas categoria={categoria} todas={categorias.dados ?? []} modulo={modulo} />
+      <ColecoesDaCategoria categoria={categoria} />
       <ConteudosDaCategoria categoria={categoria} modulo={modulo} />
       {relacionada && (
         <section aria-labelledby="titulo-continuar-cuidando">
@@ -48,6 +51,47 @@ export function Categoria({ modulo }: { modulo: ModuloConteudo }) {
       )}
       {(modulo === 'mente' || modulo === 'pausa') && <AvisoCuidado />}
     </div>
+  );
+}
+
+const BASE_TEMA: Partial<Record<ModuloConteudo, string>> = { explorar: '/app/explorar/tema', escola: '/app/escola/tema' };
+
+/** Subcategorias cadastradas (RN-03.4), como atalhos. */
+function Subtemas({ categoria, todas, modulo }: { categoria: TipoCategoria; todas: TipoCategoria[]; modulo: ModuloConteudo }) {
+  const filhas = todas.filter((c) => c.paiId === categoria.id && c.ativa);
+  const base = BASE_TEMA[modulo];
+  if (!base || filhas.length === 0) return null;
+  return (
+    <nav aria-label={`Subtemas de ${categoria.nome}`}>
+      <ul className="flex flex-wrap gap-2">
+        {filhas.map((c) => (
+          <li key={c.id}>
+            <Link to={`${base}/${c.slug}`} className="inline-flex toque-minimo items-center rounded-total border-[1.5px] border-borda-controle px-4 font-semibold foco-visivel pressionavel hover:bg-card-selecionado">
+              {c.nome}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Séries, cursos e Travessias classificados neste tema. */
+function ColecoesDaCategoria({ categoria }: { categoria: TipoCategoria }) {
+  const consulta = useConsulta(() => listarJornadas(), []);
+  const lista = (consulta.dados ?? []).filter((j) => j.categoriaId === categoria.id);
+  if (lista.length === 0) return null;
+  return (
+    <section aria-labelledby="titulo-colecoes-tema">
+      <CabecalhoSecao id="titulo-colecoes-tema" titulo="Séries e jornadas" />
+      <ul className="flex flex-col gap-4">
+        {lista.map((j) => (
+          <li key={j.id}>
+            <CardJornada jornada={j} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

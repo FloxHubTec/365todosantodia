@@ -71,14 +71,17 @@ export const Botao = forwardRef<HTMLButtonElement, BotaoProps>(function Botao(
 
 export interface BotaoLinkProps extends LinkProps, Aparencia {
   icone?: LucideIcon;
+  /** Ícone depois do texto, para "Próxima aula" e similares. */
+  iconeDireita?: LucideIcon;
 }
 
 /** Link com aparência de botão (navegação). Para ações, use Botao. */
-export function BotaoLink({ variante, tamanho = 'app', larguraTotal, icone: Icone, className, children, ...resto }: BotaoLinkProps) {
+export function BotaoLink({ variante, tamanho = 'app', larguraTotal, icone: Icone, iconeDireita: IconeDireita, className, children, ...resto }: BotaoLinkProps) {
   return (
     <Link className={cx(classesBotao({ variante, tamanho, larguraTotal }), className)} {...resto}>
       {Icone && <Icone aria-hidden size={tamanhoIcone(tamanho)} strokeWidth={1.75} />}
       <span>{children as ReactNode}</span>
+      {IconeDireita && <IconeDireita aria-hidden size={tamanhoIcone(tamanho)} strokeWidth={1.75} />}
     </Link>
   );
 }

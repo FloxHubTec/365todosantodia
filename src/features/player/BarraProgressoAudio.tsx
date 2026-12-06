@@ -5,6 +5,8 @@ interface Props {
   posicao: number;
   duracao: number;
   aoBuscar: (segundos: number) => void;
+  /** Nome falado do controle. O mesmo componente serve ao áudio e ao vídeo. */
+  rotulo?: string;
 }
 
 const falado = (s: number) => {
@@ -15,13 +17,13 @@ const falado = (s: number) => {
 };
 
 /** Controle deslizante acessível (setas avançam 5 s). Não é a única forma de navegar: há os botões de 15 s. */
-export function BarraProgressoAudio({ posicao, duracao, aoBuscar }: Props) {
+export function BarraProgressoAudio({ posicao, duracao, aoBuscar, rotulo = 'Posição do áudio' }: Props) {
   const id = useId();
   const total = Math.max(duracao, 0);
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="sr-only">
-        Posição do áudio
+        {rotulo}
       </label>
       <input
         id={id}

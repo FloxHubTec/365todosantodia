@@ -78,6 +78,11 @@
   --text-corpo--line-height: 1.55;
   --text-leitura: 1.1875rem;
   --text-leitura--line-height: 1.7;
+  /* Leitor (A31): o assinante amplia o texto sem sair da leitura. */
+  --text-leitura-grande: 1.375rem;
+  --text-leitura-grande--line-height: 1.7;
+  --text-leitura-maior: 1.625rem;
+  --text-leitura-maior--line-height: 1.65;
   --text-apoio: 1rem;
   --text-apoio--line-height: 1.45;
   --text-legenda: 0.9375rem;
@@ -278,6 +283,10 @@
 @utility acima-navegacao {
   /* Logo acima da navegação inferior (4rem + borda + área segura). */
   bottom: calc(4rem + 1px + var(--area-segura-base));
+}
+/* Área do leitor de PDF: alta o bastante para ler, sem esconder os botões de página. */
+@utility altura-leitor {
+  height: min(75dvh, 60rem);
 }
 @utility botao-reproduzir {
   width: 4.5rem;

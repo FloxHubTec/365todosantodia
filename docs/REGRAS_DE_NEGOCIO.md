@@ -36,11 +36,16 @@ Na Fase 1 todas as regras são simuladas no frontend. Na Fase 2 a autoridade de 
 |---|---|---|
 | RN-03.1 | Todo conteúdo tem identificador único e os campos: título, autor, descrição, categoria, subcategoria, palavras-chave, tipo de mídia, arquivo, duração, data de produção, data de publicação, tipo de conteúdo, elegibilidade, planos autorizados, permissão de reutilização, validade e status editorial | [C] |
 | RN-03.2 | Classificação temporal: `atemporal`, `sazonal`, `data_especifica`, `sequencial`, `exclusivo` | [C] |
-| RN-03.3 | Status editorial proposto: `rascunho`, `em_revisao`, `aprovado`, `agendado`, `publicado`, `arquivado` | [P] |
+| RN-03.3 | Status editorial (PROMPT 06): `rascunho`, `incompleto`, `aguardando_publicacao`, `programado` (com data e hora de publicação), `publicado`, `despublicado`, `arquivado`. O assinante vê só `publicado` e `programado` com data alcançada, em listas, busca, vitrine e endereço direto. Substitui a proposta anterior (`em_revisao`, `aprovado`, `agendado`) | [P] |
 | RN-03.4 | Categorias e subcategorias são dados, nunca fixas no código | [C] |
 | RN-03.5 | Download só é oferecido para conteúdos com permissão de download e para assinantes elegíveis | [C] |
 | RN-03.6 | O autor exibido é o cadastrado no conteúdo. A plataforma admite outros autores além do Padre Alex | [C] |
 | RN-03.7 | A data de produção de conteúdos atemporais não é exibida ao assinante | [C] |
+| RN-03.8 | Um conteúdo tem uma categoria principal e pode ter categorias secundárias e várias bibliotecas do Explorar. Aparecer em vários lugares nunca duplica o cadastro nem o arquivo ([MATRIZ_DE_CONTEUDOS](MATRIZ_DE_CONTEUDOS.md) seção 1) | [P] |
+| RN-03.9 | Conteúdo marcado "só em coleção" aparece apenas dentro da série, Travessia ou retiro, nunca solto em listas e busca | [P] |
+| RN-03.10 | Liberação das etapas de coleções: imediata, sequencial, diária (a partir do início da pessoa), por datas ou calendário coletivo. Etapa fechada mostra quando abre, nunca um erro | [P] |
+| RN-03.11 | Conclusão de coleção conta só as etapas incluídas no plano da pessoa; a data da primeira conclusão de cada etapa não muda. Concluir uma etapa vale para aquela coleção | [P] |
+| RN-03.12 | Acesso a conteúdo e coleção: plano, indisponibilidade temporária, validade, período (antes, durante, depois) e acesso após o período por edição. Mensagens em linguagem simples; sem oferta de venda na Fase 1 | [P] |
 
 ## RN-04 Motor de Distribuição Inteligente 365
 

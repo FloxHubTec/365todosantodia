@@ -1,0 +1,109 @@
+# Matriz de conteúdos
+
+Criada no PROMPT 06 (06/12/2026). Fonte oficial sobre **formatos, coleções, onde cada coisa aparece, como abre, o que conta como concluído e qual módulo administrativo cuida dela**. Regras de negócio em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md); entidades em [MODELO_DE_DADOS.md](MODELO_DE_DADOS.md); telas em [MAPA_DE_TELAS.md](MAPA_DE_TELAS.md).
+
+## 1. Princípio
+
+Um item é cadastrado **uma vez** e aparece em vários lugares por referência, sem cópia:
+
+- o **arquivo** fica na biblioteca de mídias (`ArquivoMidia`); o conteúdo aponta para ele por `midiaId`;
+- o **conteúdo** tem uma categoria principal e categorias secundárias, e pode estar em várias bibliotecas do Explorar;
+- a **coleção** (série, curso, treinamento, Travessia, retiro) aponta para conteúdos nas etapas.
+
+Exemplo da demonstração: o áudio "O perdão como caminho" (`cont-perdao`) aparece em Minha Espiritualidade (categoria principal), em Minha Mente (categoria secundária Perdão), na Biblioteca de Áudios, na série "Fé no meio da rotina" (aula 3) e na "Travessia do perdão" (etapa 1). É um registro só, e o arquivo `midia-amanhecer` também serve a outros conteúdos.
+
+## 2. Formatos
+
+| Formato (`tipoMidia`) | Abre com | Download | Progresso guardado | Conta como concluído | Biblioteca padrão |
+|---|---|---|---|---|---|
+| Áudio | Player de áudio (A18) e mini player | Sim, com tamanho | Posição em segundos | 90% ouvido (DT-043, PD-094) | Áudios |
+| Vídeo | Player de vídeo (`PlayerVideo`) dentro do detalhe ou da aula | Sim, com tamanho | Posição em segundos, a cada 5 s, ao pausar e ao terminar | Fim do vídeo (PD-108) | Vídeos |
+| Texto | Detalhe (A30) e leitor com letra ajustável (A31) | Não se aplica | Fração lida | Toque em "Marcar como lido" | Leituras |
+| PDF e e-book | Leitor de PDF do navegador (A31) ou leitor do aparelho | Sim, com tamanho | Página atual | Toque em "Marcar como lido" | E-books |
+| Exercício (roteiro) | Roteiro guiado no detalhe | Não | Etapa do roteiro | Toque em "Concluir exercício" | Ferramentas |
+| Exercício (checklist) | Checklist interativo no detalhe | Não | Itens marcados, neste aparelho | Todos os itens marcados | Ferramentas |
+
+Áudio e vídeo nunca tocam juntos: começar um pausa o outro (DT-051).
+
+## 3. Coleções
+
+Todas usam a mesma estrutura `Jornada` e a mesma página (`DetalheJornada`, `PaginaEtapa`), com vocabulário próprio (DT-049).
+
+| Tipo | Onde aparece | Etapa se chama | Rota da coleção | Rota da etapa |
+|---|---|---|---|---|
+| Série | Escola da Vida, Explorar, busca | Aula | `/app/escola/series/:slug` | `/app/escola/aulas/:etapaId` |
+| Curso | Escola da Vida, busca | Aula | `/app/escola/series/:slug` | `/app/escola/aulas/:etapaId` |
+| Treinamento | Minha Mente e Escola da Vida (o mesmo registro) | Aula | `/app/mente/treinamentos/:slug` ou `/app/escola/series/:slug` | `/app/escola/aulas/:etapaId` |
+| Travessia | Travessias, Explorar, busca | Etapa | `/app/travessias/:slug` | `/app/travessias/:slug/etapa/:numero` |
+| Retiro | Minha Espiritualidade, Travessias (atalho), busca | Etapa | `/app/espiritualidade/retiros/:slug` | `/app/espiritualidade/retiros/:slug/etapa/:numero` |
+
+Uma coleção pode ter módulos (agrupamento de aulas), materiais complementares, plano próprio, período (`janela`) e edição.
+
+### 3.1 Liberação de etapas
+
+| Modo | Regra | Demonstração |
+|---|---|---|
+| `imediata` | Tudo aberto | "Conversar melhor em família" |
+| `sequencial` | A próxima abre quando a anterior é concluída | "Fé no meio da rotina", "Travessia do perdão", Fortemente |
+| `diaria` | Uma por dia, contando do dia em que **a pessoa** começou | "7 dias de gratidão" |
+| `datas` | Cada etapa abre na data cadastrada | "Caminho do Advento" |
+| `calendario_coletivo` | Todos começam juntos numa data; uma etapa por dia | Retiro de Advento, Retiro Quaresmal |
+
+Etapa fechada nunca é erro: a tela diz quando abre ("Esta etapa fica disponível em 13 de dezembro.").
+
+### 3.2 Conclusão da coleção
+
+Conta só as etapas incluídas no plano da pessoa. Concluir uma etapa vale para aquela coleção: concluir a aula 3 da série não marca a etapa 1 da Travessia, mesmo que usem o mesmo áudio. Na Fase 2 o servidor confirma (PD-109).
+
+## 4. Acesso
+
+Calculado por `services/elegibilidade.ts`, igual em cartão, detalhe e etapa:
+
+| Situação | O que a pessoa vê |
+|---|---|
+| Liberado | O conteúdo |
+| Outro plano | "Disponível em outro plano" e "Ver minha assinatura" (sem venda nesta fase) |
+| Indisponível (marcado pela equipe ou licença vencida) | "Temporariamente indisponível" |
+| Antes do período | "Começa em 10 de fevereiro" |
+| Período encerrado | "Esta edição foi encerrada" (ou aberto, se `acessoAposPeriodo`) |
+| Sem internet e sem download | "Disponível quando a internet voltar" |
+
+Ocultar na interface não é segurança: na Fase 2 o servidor nega o arquivo (SEGURANCA_E_PRIVACIDADE).
+
+## 5. Estados editoriais
+
+`rascunho`, `incompleto`, `aguardando_publicacao`, `programado`, `publicado`, `despublicado`, `arquivado` (RN-03.3). O assinante vê só `publicado` e `programado` com data alcançada, em lista, busca, vitrine e endereço direto. A pré-visualização da administração usa as mesmas telas com `incluirNaoPublicados` (PROMPTS 10 e 14).
+
+## 6. Explorar
+
+| Área | Origem | Rota |
+|---|---|---|
+| Destaques, recomendados, novidades | `VitrineExplorar` (referências editoriais; item não publicado é descartado) | `/app/explorar` |
+| 7 áreas | `VitrineExplorar.areas` (título, descrição, ícone, destino, ordem, ativa) | `/app/explorar` |
+| Busca | Título, palavras-chave, categoria e subcategoria, coleção, autor, descrição; sem acento e sem diferença de maiúsculas | `/app/explorar/busca?q=&tipo=&ordem=` |
+| Bibliotecas | `Conteudo.bibliotecas` | `/app/explorar/biblioteca/:tipo` |
+| Temas | Categorias `explorar` e `escola` com subcategorias | `/app/explorar/tema/:slug`, `/app/escola/tema/:slug` |
+| Continuar de onde parei | Progresso e participações da própria pessoa | Explorar e Escola |
+
+A Biblioteca de Áudios mostra também os áudios do dia já recebidos, para ouvir de novo. Isso não altera a distribuição: o áudio do dia continua sem repetir (RN-04).
+
+## 7. Correspondência administrativa
+
+Todo item acima tem módulo de gestão (diretriz de gestão integral; MAPA_DE_TELAS, correspondência editorial):
+
+| Item | Gestão | Prompt |
+|---|---|---|
+| Conteúdos, formatos, arquivos, legendas, bibliotecas, categorias secundárias | Conteúdos e Biblioteca de mídias | 10 |
+| Séries, cursos, treinamentos, módulos e aulas | Escola da Vida | 10 |
+| Travessias e retiros, modos de liberação, edições e períodos | Jornadas | 10 |
+| Vitrine do Explorar (áreas, destaques, recomendados, novidades) | Explorar | 10 |
+| Estados editoriais e programação | Publicação | 10 e 14 |
+| Ocorrências técnicas e diagnóstico ("por que não abre") | Central de suporte do ADM Master | 14 |
+
+## 8. Privacidade
+
+Anotações das aulas ficam só no aparelho, fora da sincronização, e nunca entram em diagnóstico, relatório ou log. O diagnóstico registra apenas tipo, código, identificadores, plano e se havia internet.
+
+## 9. Acervo de demonstração
+
+Todo o material é fictício, feito pela equipe do aplicativo, sem voz e sem atribuição ao Padre Alex. Áudios: sons ambientes (PROMPT 05). Vídeo: `video-escola-demo.webm` (36 s, sem narração) com legenda `pt-BR`. PDFs: `ebook-oracao-pessoal-demo.pdf` (6 páginas) e `ficha-planejar-semana-demo.pdf` (2 páginas). Gerados por `scripts/gerar-video-demo.mjs` e `scripts/gerar-materiais-demo.mjs`.

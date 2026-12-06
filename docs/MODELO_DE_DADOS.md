@@ -35,10 +35,13 @@ Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integ
 | `autores` | id, nome, foto_url, bio | Padre Alex e futuros autores |
 | `categorias` | id, modulo, nome, pai_id, ordem, ativa | Subcategorias via pai_id |
 | `conteudos` | id, titulo, autor_id, descricao, categoria_id, palavras_chave, tipo_midia, arquivo_url, duracao_seg, data_producao, data_publicacao, classificacao_temporal, janela_inicio, janela_fim, data_especifica, planos_autorizados, reutilizavel, permite_download, validade, status_editorial | Campos de RN-03.1 |
-| `series` | id, titulo, tipo (série, treinamento, curso), categoria_id, capa_url | |
-| `aulas` | id, serie_id, modulo, ordem, conteudo_id | |
-| `jornadas` | id, tipo (travessia, retiro), titulo, descricao, capa_url, autor_id, categoria_id, duracao_dias, criterio_liberacao, planos_autorizados | Duração é dado (RF-167) |
-| `jornada_etapas` | jornada_id, numero, conteudos, liberacao_regra | |
+| `midias` | id, tipo (audio, video, pdf, legenda), url, formato, tamanho_bytes, duracao_seg, paginas, permite_download | Biblioteca de mídias (DT-053). `conteudos.midia_id` aponta para cá; um arquivo serve a vários conteúdos |
+| `conteudos` (PROMPT 06) | + categorias_secundarias, midia_id, formato, tamanho_bytes, paginas, legendas (midia_id, idioma, rotulo), fonte, checklist, materiais, bibliotecas, somente_em_colecao, publicar_em, indisponivel; status_editorial com os 7 estados de RN-03.3 | |
+| `vitrine_explorar` | areas (titulo, descricao, icone, destino, ordem, ativa), destaques, recomendados, novidades (referências a conteúdo ou jornada) | Gestão no PROMPT 10 |
+| `series` | Unificada em `jornadas` no PROMPT 06 (DT-049) | Série, curso e treinamento são `jornadas.tipo` |
+| `aulas` | Unificada em `jornada_etapas` (DT-049) | Aula é etapa de série, curso ou treinamento |
+| `jornadas` | id, tipo (serie, curso, treinamento, travessia, retiro), modulo, slug, titulo, subtitulo, descricao, finalidade, capa_url, autor_id, apresentador_id, categoria_id, duracao_dias, duracao_estimada_min, modulos (id, titulo, descricao), materiais, liberacao_modo, inicio_coletivo, janela_inicio, janela_fim, edicao, acesso_apos_periodo, planos_autorizados, palavras_chave, status_editorial, publicar_em, ordem | Duração é dado (RF-167). Uma estrutura para todas as coleções |
+| `jornada_etapas` | id, jornada_id, numero, modulo_id, titulo, descricao, texto, conteudo_ids, pergunta, materiais, libera_em, planos_autorizados, permite_anotacoes | |
 | `calendario_editorial` | data, espaco (audio_do_dia...), conteudo_id, observacao | |
 | `perguntas_diario` | id, texto, data_sugerida, ativa | |
 | `modelos_planner` | id, tipo, titulo, estrutura | |
@@ -47,8 +50,11 @@ Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integ
 
 | Entidade | Campos principais | Observações |
 |---|---|---|
-| `progresso` | assinante_id, alvo_tipo, alvo_id, posicao_seg, percentual, concluido_em | |
-| `favoritos` | assinante_id, conteudo_id | |
+| `progresso` | assinante_id, alvo_tipo, alvo_id, posicao_seg, percentual, pagina_atual, fracao_leitura, concluido_em | Página e fração de leitura no PROMPT 06 |
+| `participacoes_jornada` | assinante_id, jornada_id, iniciada_em, atualizado_em, ultima_etapa_id, etapas_concluidas (etapa_id, data), concluida_em | DT-050 |
+| `anotacoes_aula` | assinante_id, etapa_id, texto, atualizado_em | Privado do titular. Fase 1: só no aparelho (PD-110) |
+| `ocorrencias_tecnicas` | assinante_id, tipo, codigo, conteudo_id, jornada_id, plano_id, online, ocorrida_em | Sem conteúdo pessoal. Só o ADM Master (DT-055) |
+| `favoritos` | assinante_id, item_id, tipo (conteudo, jornada) | Coleções favoritas no PROMPT 06 |
 | `downloads` | assinante_id, conteudo_id, dispositivo_id, baixado_em, expira_em | Metadados. Arquivo fica no dispositivo |
 | `distribuicoes_conteudo` | id, assinante_id, data, espaco, conteudo_id, regra_aplicada, criada_em | Único por (assinante_id, data, espaco) (RN-04.9) |
 | `ocorrencias_sem_inedito` | assinante_id, data, espaco | Alimenta a Central inteligente |

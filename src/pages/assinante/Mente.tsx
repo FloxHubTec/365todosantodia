@@ -17,7 +17,7 @@ const combina = (c: Conteudo, termo: string) => normalizar([c.titulo, c.descrica
 /** A27. Conteúdo educativo e de acolhimento. Não diagnostica e não substitui cuidado profissional. */
 export function Mente() {
   const [termo, setTermo] = useState('');
-  const treinamentos = useConsulta(async () => (await listarJornadas('mente')).filter((j) => j.tipo === 'treinamento'), []);
+  const treinamentos = useConsulta(() => listarJornadas({ modulo: 'mente', tipos: ['treinamento'] }), []);
   const busca = useConsulta(async () => (termo ? (await listarConteudos({ modulo: 'mente' })).filter((c) => combina(c, termo)) : []), [termo]);
   return (
     <div className="flex flex-col gap-8">

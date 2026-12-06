@@ -1,4 +1,4 @@
-import { CircleCheck, Lock, Maximize2 } from 'lucide-react';
+import { BookOpenText, CircleCheck, Maximize2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { Botao, BotaoLink } from '@/components/ui/Botao';
 import { CabecalhoSecao } from '@/components/ui/Cabecalhos';
@@ -6,43 +6,71 @@ import { useBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
 import { useSessao } from '@/contexts/SessaoContext';
 import { AvisoDemonstracao } from '@/features/acesso/AvisoDemonstracao';
 import { ControlesPlayer } from '@/features/player/ControlesPlayer';
+import { PlayerVideo } from '@/features/player/PlayerVideo';
 import { useConsulta } from '@/hooks/useConsulta';
-import { liberadoNoPlano, listarConteudos } from '@/services/conteudos';
+import { listarConteudos, listarJornadas } from '@/services/conteudos';
+import { acessoAoConteudo } from '@/services/elegibilidade';
+import { cx } from '@/utils/classes';
 import type { Conteudo } from '@/types';
 import { dataCivil, formatarData, formatarDuracaoCurta } from '@/utils/formatacao';
+import { formatarTamanho, minutosDeLeitura } from '@/utils/texto';
 import { AutorConteudo } from './AutorConteudo';
+import { AvisoAcesso } from './AvisoAcesso';
 import { AvisoCuidado } from './AvisoCuidado';
 import { BotaoDownload } from './BotaoDownload';
 import { BotaoFavorito } from './BotaoFavorito';
 import { CapaConteudo } from './CapaConteudo';
+import { ChecklistInterativo } from './ChecklistInterativo';
+import { iconeDoConteudo, ICONE_JORNADA } from './icones';
+import { rotaDaJornada } from './jornadas';
 import { ListaConteudos } from './ListaConteudos';
+import { MateriaisComplementares } from './MateriaisComplementares';
 import { RoteiroGuiado } from './RoteiroGuiado';
-import { ICONE_MODULO } from './icones';
-import { TIPO_MIDIA } from './rotulos';
+import { TIPO_MIDIA, VOCABULARIO } from './rotulos';
 import { useAutores } from './useAcervo';
 import { useModuloDe } from './useModuloDe';
 
+const AVISO_DEMO: Record<Conteudo['tipoMidia'], string> = {
+  audio: 'Texto escrito pela equipe do aplicativo como exemplo. O áudio é uma trilha instrumental de exemplo, sem voz.',
+  video: 'Vídeo de exemplo feito pela equipe do aplicativo, com música instrumental e sem narração. A legenda descreve o que se ouve.',
+  pdf: 'Material escrito pela equipe do aplicativo como exemplo.',
+  texto: 'Texto escrito pela equipe do aplicativo como exemplo.',
+  exercicio: 'Exercício escrito pela equipe do aplicativo como exemplo.',
+};
+
 /**
- * Detalhe de qualquer conteúdo (A30), reutilizado pelas orações e pelo exame. Abrir a
- * página não conclui nada: concluir exige ouvir até o limite ou um toque explícito.
+ * Detalhe de qualquer conteúdo (A30): áudio, vídeo, texto, PDF, exercício ou checklist. Abrir
+ * a página não conclui nada: concluir exige ouvir ou assistir até o limite, ou um toque.
  */
-export function DetalheConteudo({ conteudo: c, sobretitulo, nivelTitulo = 1 }: { conteudo: Conteudo; sobretitulo?: string; nivelTitulo?: 1 | 2 }) {
+/**
+ * `tituloOculto`: na aula cujo título repete o do conteúdo, o título fica só para leitores de
+ * tela, sem aparecer duas vezes na tela.
+ */
+export function DetalheConteudo({ conteudo: c, sobretitulo, nivelTitulo = 1, emColecao = false, tituloOculto = false }: { conteudo: Conteudo; sobretitulo?: string; nivelTitulo?: 1 | 2 | 3; emColecao?: boolean; tituloOculto?: boolean }) {
   const { assinatura } = useSessao();
   const biblioteca = useBibliotecaPessoal();
   const autores = useAutores();
   const moduloDe = useModuloDe();
   const modulo = moduloDe(c);
-  const liberado = liberadoNoPlano(c, assinatura?.planoId ?? null);
-  const salvo = biblioteca.progresso.get(c.id);
   const hoje = dataCivil();
+  const acesso = acessoAoConteudo(c, { planoId: assinatura?.planoId ?? null, hoje });
+  const salvo = biblioteca.progresso.get(c.id);
   const praticasDoTipo = c.pratica ? biblioteca.praticas.filter((p) => p.tipo === c.pratica) : [];
   const feitaHoje = praticasDoTipo.some((p) => p.data === hoje);
-  const Titulo = nivelTitulo === 1 ? 'h1' : 'h2';
-  const detalhes = [TIPO_MIDIA[c.tipoMidia], c.duracaoSegundos ? formatarDuracaoCurta(c.duracaoSegundos) : null].filter(Boolean).join(' · ');
+  const Titulo = (['h1', 'h2', 'h3'] as const)[nivelTitulo - 1] ?? 'h2';
+  const detalhes = [
+    TIPO_MIDIA[c.tipoMidia],
+    c.duracaoSegundos ? formatarDuracaoCurta(c.duracaoSegundos) : null,
+    c.texto && c.tipoMidia === 'texto' ? `${minutosDeLeitura(c.texto)} min de leitura` : null,
+    c.paginas ? `${c.paginas} páginas` : null,
+    c.tipoMidia === 'pdf' && c.tamanhoBytes ? formatarTamanho(c.tamanhoBytes) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const concluirLeitura = () => {
     const agora = new Date().toISOString();
-    biblioteca.salvarProgresso({ conteudoId: c.id, posicaoSegundos: salvo?.posicaoSegundos ?? 0, duracaoSegundos: salvo?.duracaoSegundos ?? c.duracaoSegundos ?? 0, iniciadoEm: salvo?.iniciadoEm ?? agora, atualizadoEm: agora, concluidoEm: salvo?.concluidoEm ?? agora });
+    biblioteca.salvarProgresso({ ...salvo, conteudoId: c.id, posicaoSegundos: salvo?.posicaoSegundos ?? 0, duracaoSegundos: salvo?.duracaoSegundos ?? c.duracaoSegundos ?? 0, iniciadoEm: salvo?.iniciadoEm ?? agora, atualizadoEm: agora, concluidoEm: salvo?.concluidoEm ?? agora });
   };
   const registrar = async () => {
     if (c.pratica) await biblioteca.registrarPratica(c.pratica, c.id);
@@ -52,29 +80,22 @@ export function DetalheConteudo({ conteudo: c, sobretitulo, nivelTitulo = 1 }: {
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-4">
-        <CapaConteudo url={c.capaUrl} icone={ICONE_MODULO[modulo]} proporcao="larga" noite={c.pratica === 'oracao_noite'} />
+        {nivelTitulo === 1 && <CapaConteudo url={c.capaUrl} icone={iconeDoConteudo(c.tipoMidia, modulo)} proporcao="larga" noite={c.pratica === 'oracao_noite'} />}
         <div className="flex flex-col gap-2">
           {sobretitulo && <p className="sobretitulo text-sobretitulo text-destaque">{sobretitulo}</p>}
-          <Titulo className="hyphens-auto break-words font-titulo text-titulo-tela font-semibold">{c.titulo}</Titulo>
+          <Titulo className={tituloOculto ? 'sr-only' : cx('hyphens-auto break-words font-titulo font-semibold', nivelTitulo === 1 ? 'text-titulo-tela' : 'text-titulo-secao')}>{c.titulo}</Titulo>
           <p className="text-apoio text-texto-secundario">{detalhes}</p>
           {c.descricao && <p className="text-texto-secundario">{c.descricao}</p>}
         </div>
-        <AutorConteudo autor={autores.get(c.autorId)} />
+        {!emColecao && <AutorConteudo autor={autores.get(c.autorId)} />}
       </header>
 
-      {!liberado ? (
-        <div className="flex flex-col items-start gap-3 rounded-grande border border-borda bg-card p-5">
-          <p className="inline-flex items-center gap-2 font-semibold">
-            <Lock aria-hidden size={20} className="text-destaque" /> Disponível em outros planos
-          </p>
-          <p className="text-texto-secundario">Este conteúdo faz parte de um plano diferente do seu. Você pode ver os detalhes da sua assinatura no perfil.</p>
-          <BotaoLink to="/app/perfil/assinatura" variante="secundario" tamanho="compacto">
-            Ver minha assinatura
-          </BotaoLink>
-        </div>
+      {acesso.situacao !== 'liberado' ? (
+        <AvisoAcesso acesso={acesso} item="este conteúdo" conteudoId={c.id} />
       ) : (
         <>
-          {c.arquivoUrl && (
+          {c.tipoMidia === 'video' && <PlayerVideo conteudo={c} />}
+          {c.arquivoUrl && c.tipoMidia === 'audio' && (
             <section aria-label="Áudio" className="flex flex-col gap-3">
               <ControlesPlayer conteudo={c} />
               <Link to={`/app/ouvir/${c.id}`} className="inline-flex toque-minimo items-center gap-2 self-start rounded-medio font-semibold text-link underline-offset-4 foco-visivel hover:underline">
@@ -82,20 +103,40 @@ export function DetalheConteudo({ conteudo: c, sobretitulo, nivelTitulo = 1 }: {
               </Link>
             </section>
           )}
-          <div className="flex flex-wrap gap-3">
+          {c.tipoMidia === 'pdf' && (
+            <div className="flex flex-col items-start gap-3">
+              <BotaoLink to={`/app/conteudo/${c.id}/ler`} icone={BookOpenText}>
+                {salvo?.paginaAtual && salvo.paginaAtual > 1 ? `Continuar na página ${salvo.paginaAtual}` : 'Ler o material'}
+              </BotaoLink>
+              {salvo?.concluidoEm && (
+                <p className="inline-flex items-center gap-2 font-semibold text-sucesso">
+                  <CircleCheck aria-hidden size={20} /> Você concluiu esta leitura.
+                </p>
+              )}
+            </div>
+          )}
+          <div className="flex flex-wrap items-start gap-3">
             <BotaoFavorito conteudoId={c.id} titulo={c.titulo} />
             <BotaoDownload conteudo={c} />
           </div>
 
-          {c.roteiro?.length ? (
+          {c.checklist?.length ? (
+            <ChecklistInterativo conteudo={c} aoConcluir={concluirLeitura} concluido={Boolean(salvo?.concluidoEm)} />
+          ) : c.roteiro?.length ? (
             <RoteiroGuiado conteudo={c} aoConcluir={registrar} textoConcluir={c.pratica ? 'Concluir prática' : 'Concluir exercício'} />
           ) : c.texto?.length ? (
             <section aria-label="Texto" className="flex flex-col gap-4">
               {c.texto.map((p) => (
-                <p key={p} className="text-leitura">
+                <p key={p} className="max-w-leitura text-leitura">
                   {p}
                 </p>
               ))}
+              {c.fonte && <p className="text-apoio text-texto-secundario">Fonte: {c.fonte}</p>}
+              {c.tipoMidia === 'texto' && (
+                <Link to={`/app/conteudo/${c.id}/ler`} className="inline-flex toque-minimo items-center gap-2 self-start rounded-medio font-semibold text-link underline underline-offset-4 foco-visivel">
+                  <BookOpenText aria-hidden size={18} /> Ler com letra maior
+                </Link>
+              )}
               {c.pratica ? (
                 feitaHoje ? (
                   <p className="inline-flex items-center gap-2 font-semibold text-sucesso" role="status">
@@ -131,17 +172,42 @@ export function DetalheConteudo({ conteudo: c, sobretitulo, nivelTitulo = 1 }: {
               </Link>
             </section>
           )}
+          {!emColecao && <MateriaisComplementares ids={c.materiais} id={`materiais-${c.id}`} />}
         </>
       )}
 
-      {(modulo === 'mente' || modulo === 'pausa') && <AvisoCuidado />}
-      {c.demonstrativo && (
-        <AvisoDemonstracao titulo="Conteúdo de demonstração">
-          Texto escrito pela equipe do aplicativo como exemplo. O áudio é uma trilha instrumental de exemplo, sem voz. Os conteúdos oficiais substituem este material.
-        </AvisoDemonstracao>
-      )}
-      <Relacionados conteudo={c} />
+      {!emColecao && (modulo === 'mente' || modulo === 'pausa') && <AvisoCuidado />}
+      {!emColecao && c.demonstrativo && <AvisoDemonstracao titulo="Conteúdo de demonstração">{AVISO_DEMO[c.tipoMidia]} Os conteúdos oficiais substituem este material.</AvisoDemonstracao>}
+      {!emColecao && <TambemEm conteudo={c} />}
+      {!emColecao && <Relacionados conteudo={c} />}
     </article>
+  );
+}
+
+/** O mesmo conteúdo em séries e jornadas: mesmo id, mesmo arquivo, sem cópia (PROMPT 06, seção 6). */
+function TambemEm({ conteudo }: { conteudo: Conteudo }) {
+  const consulta = useConsulta(async () => (await listarJornadas()).filter((j) => j.etapas.some((e) => e.conteudoIds.includes(conteudo.id))), [conteudo.id]);
+  const lista = consulta.dados ?? [];
+  if (lista.length === 0) return null;
+  return (
+    <section aria-labelledby="titulo-tambem-em">
+      <CabecalhoSecao id="titulo-tambem-em" titulo="Também faz parte de" />
+      <ul className="flex flex-col gap-2">
+        {lista.map((j) => {
+          const Icone = ICONE_JORNADA[j.tipo];
+          return (
+            <li key={j.id}>
+              <Link to={rotaDaJornada(j)} className="flex toque-minimo items-center gap-3 rounded-medio px-1 font-semibold text-link underline-offset-4 foco-visivel hover:underline">
+                <Icone aria-hidden size={20} className="shrink-0 text-destaque" />
+                <span>
+                  {VOCABULARIO[j.tipo].tipo}: {j.titulo}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

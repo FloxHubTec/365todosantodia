@@ -8,6 +8,7 @@ const percentual = new Intl.NumberFormat(LOCALIDADE, { style: 'percent', maximum
 const data = new Intl.DateTimeFormat(LOCALIDADE, { timeZone: FUSO_HORARIO, day: '2-digit', month: '2-digit', year: 'numeric' });
 const hora = new Intl.DateTimeFormat(LOCALIDADE, { timeZone: FUSO_HORARIO, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const dataExtenso = new Intl.DateTimeFormat(LOCALIDADE, { timeZone: FUSO_HORARIO, weekday: 'long', day: 'numeric', month: 'long' });
+const diaMes = new Intl.DateTimeFormat(LOCALIDADE, { timeZone: FUSO_HORARIO, day: 'numeric', month: 'long' });
 const mesAno = new Intl.DateTimeFormat(LOCALIDADE, { timeZone: FUSO_HORARIO, month: 'long', year: 'numeric' });
 const horaNumerica = new Intl.DateTimeFormat(LOCALIDADE, { timeZone: FUSO_HORARIO, hour: 'numeric', hourCycle: 'h23' });
 const civil = new Intl.DateTimeFormat('en-CA', { timeZone: FUSO_HORARIO, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -34,6 +35,9 @@ export const dataCivil = (agora: Date = new Date()): DataCivil => civil.format(a
 export const deDataCivil = (data: DataCivil) => new Date(`${data}T12:00:00-03:00`);
 
 /** "sábado, 5 de dezembro" */
+/** "13 de dezembro": datas próximas, sem o ano. Recebe data civil. */
+export const formatarDiaMes = (data: DataCivil) => diaMes.format(deDataCivil(data));
+
 export const formatarDataExtenso = (iso: DataISO | Date) => dataExtenso.format(new Date(iso));
 
 /** "dezembro de 2026" */

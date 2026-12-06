@@ -14,6 +14,8 @@ Totais: **Ambiente 01: 81 telas. Ambiente 02: 50 telas. Ambiente 03: 32 telas. T
 
 Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Minha Espiritualidade em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
 
+Implementadas no PROMPT 06: A31 (`/conteudo/:id/ler`), A50 a A59. Rotas reais com prefixo `/app`: série em `/escola/series/:slug` e aula em `/escola/aulas/:etapaId` (identificador da etapa); Travessia em `/travessias/:slug` e etapa em `/travessias/:slug/etapa/:numero`. Variações: etapa de retiro em `/espiritualidade/retiros/:slug/etapa/:numero` (catálogo A25E, mesmo componente de A59), temas em `/explorar/tema/:slug` e `/escola/tema/:slug` (A54T e A50T, mesmo componente de A28). Escola da Vida deixou de mostrar "em preparação". Formatos, coleções e gestão correspondente em [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md).
+
 ---
 
 ## Ambiente 01 · Aplicativo do Assinante
