@@ -44,6 +44,7 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Data | Prompt | Testes executados | Resultado |
 |---|---|---|---|
 | 05/12/2026 | Servidor local | `tsc -b`, `vite build`, servidor HTTP 200, atualização automática | Aprovado |
+| 06/12/2026 | Diretriz 12.2 | `npm run typecheck`; `npm run lint`; `npm run test` (17 arquivos, 233 testes); Playwright (321 verificações no Chrome, com contraste recalculado nas capas e no cartão da pausa diária) | Aprovado |
 | 06/12/2026 | 06 | `npm run typecheck`; `npm run lint`; `npm run test` (17 arquivos, 233 testes); `vite build` (482 kB no pacote principal, 150 kB comprimido); Playwright (321 verificações no Chrome, com 4 processos); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 05 | `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (15 arquivos, 176 testes); `npm run build` (444 kB no pacote principal, 139 kB comprimido); `npm run test:visual` (215 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 04 | `npm run typecheck`; `npm run lint`; `npm run test` (12 arquivos, 123 testes); `npm run build`; `npm run test:visual` (111 verificações no Chrome); `npm audit` (0 vulnerabilidades); varredura do build de produção sem ferramentas de desenvolvimento | Aprovado. Detalhes abaixo |

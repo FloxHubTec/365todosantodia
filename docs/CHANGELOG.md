@@ -2,6 +2,13 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 06/12/2026 · Diretriz permanente: sem efeitos decorativos
+
+- DESIGN_SYSTEM 12.2 (nova) e CLAUDE.md: proibidos blur, vidro, glow, halos, pontos luminosos, degradês decorativos, luz sobre ícones, sombras luminosas e fundos abstratos artificiais. Seções 7, 13.2 e 13.3 ajustadas; DESIGN_COMPONENTES (CardPausaDiaria).
+- Correção centralizada: capas sem fotografia passaram a superfície sólida com borda (áudios, vídeos, séries, cursos, jornadas, retiros, materiais, áreas do Explorar); cartão da pausa diária sem véu em degradê; botões de reproduzir e mini player sem sombra; halo do tutorial virou contorno sólido; vídeo de demonstração refeito com fundo sólido.
+- Pendência PD-112 (logotipo com dourado metálico). Funcionalidades, navegação e regras de negócio sem alteração.
+- Testes: 233 automatizados e 321 verificações visuais no Chrome, todos aprovados.
+
 ## 06/12/2026 · PROMPT 06
 
 - Explorar (A54) com busca, continuar de onde parei, 7 áreas, destaques, recomendados, novidades e temas, tudo vindo da vitrine cadastrável. Busca (A55) sem acento, com filtros por tipo e ordenação no endereço. Bibliotecas (A56) de áudios, vídeos, leituras, e-books e ferramentas, com filtros e os áudios do dia já recebidos.

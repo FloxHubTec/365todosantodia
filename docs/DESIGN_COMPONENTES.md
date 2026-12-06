@@ -70,7 +70,7 @@ Legenda da coluna **Prompt**: em qual etapa o componente é implementado pela pr
 
 | Componente | Especificação essencial | Estados e acessibilidade | Prompt |
 |---|---|---|---|
-| **CardPausaDiaria** | Imagem 16:9 com véu, "SUA PAUSA DIÁRIA", título (Lora 20), autor e duração ("Padre Alex · 4 min"), botão "Ouvir áudio de hoje" | Antes, em andamento ("Continuar ouvindo", progresso), concluído ("Ouvido hoje"), sem conteúdo inédito (mensagem de PD-030), offline (selo) | 05 |
+| **CardPausaDiaria** | Fotografia autorizada 16:9 com véu uniforme ou, sem ela, faixa sólida (DESIGN_SYSTEM 12.2), "SUA PAUSA DIÁRIA", título (Lora 20), autor e duração ("Padre Alex · 4 min"), botão "Ouvir áudio de hoje" | Antes, em andamento ("Continuar ouvindo", progresso), concluído ("Ouvido hoje"), sem conteúdo inédito (mensagem de PD-030), offline (selo) | 05 |
 | **CardModulo** | Ícone 32 dourado, título 18, descrição 16; altura mínima 96; grade 2 colunas | Link; nome acessível = título + descrição | 05 |
 | **CardJornada** (Travessia, retiro) | Capa 4:3, título, duração ("21 dias"), autor, progresso ("Dia 5 de 21") | Não iniciada, em andamento, concluída, indisponível no plano | 06 |
 | **CardSerie** | Capa 16:9, título, número de aulas, progresso | | 06 |

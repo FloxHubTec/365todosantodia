@@ -9,7 +9,7 @@
 | Fase | 1 (frontend demonstrativo) |
 | Prompt atual | 06 concluído, aguardando validação |
 | Prompts concluídos | 01, 01-A, 02, 03, 04, 05 e 06 (05 e 06 aguardando validação) |
-| Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1) |
+| Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1); sem efeitos decorativos (06/12/2026, DESIGN_SYSTEM 12.2) |
 | Última entrega validada pela responsável | Nenhuma ainda |
 | Próxima etapa | PROMPT 07, Diário e Planner. **Não autorizado ainda** |
 
@@ -129,4 +129,5 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 - Decisões financeiras abertas (PD-050 a PD-054) afetam os PROMPTS 12 e 13.
 - Prompt 05: Fortemente sem classificação definitiva (PD-098); limiar de conclusão (PD-094); contatos de apoio não verificados, por isso a tela não mostra números (PD-095); ícone de Minha Mente aguarda confirmação (PD-099).
 - Prompt 06: vídeos e legendas oficiais (PD-101, PD-102), vídeo no iPhone (PD-103), PDF no Android (PD-104), calendário dos retiros (PD-105), edições anteriores (PD-106), coleções de exemplo (PD-107), critério de conclusão (PD-108), nomes das áreas do Explorar (PD-111).
+- Logotipo com dourado metálico em degradê, mantido por ser identidade (PD-112).
 - Pendências abertas no total: ver [PENDENCIAS.md](PENDENCIAS.md).

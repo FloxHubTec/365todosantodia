@@ -53,6 +53,7 @@ Proibido na Fase 1: conectar Supabase, backend real, gateways reais, pagamentos 
 - Assinante: tom acolhedor, sem infantilizar. Administração: tom profissional e objetivo.
 - Erros claros, educativos e sem jargão técnico.
 - Nomenclatura dos módulos padronizada conforme [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) seção 17.2.
+- Proibidos efeitos decorativos (DESIGN_SYSTEM seção 12.2): blur, vidro, glow, halos, pontos ou círculos luminosos, degradês decorativos, luz sobre ícones, sombras luminosas, fundos abstratos artificiais. Usar cores sólidas, dourado fosco, bordas discretas e fotografias naturais autorizadas; sem fotografia, superfície sólida com ícone discreto. Efeito só com finalidade funcional. Vale para todos os prompts e para a auditoria final.
 - Proibida estética associada à inteligência artificial: sem sparkles, brilhos mágicos, robôs, circuitos, visual futurista, imagens com cara de arte gerada ou textos genéricos de IA. Na dúvida, o ícone sóbrio, claro e humano. Regras em [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) seção 12.1.
 - Estilos só por tokens: nenhuma cor, tamanho ou espaço literal em componente. Antes de criar componente, verificar [docs/DESIGN_COMPONENTES.md](docs/DESIGN_COMPONENTES.md).
 - "Ajuda com o aplicativo" (suporte técnico) é diferente de "Preciso de uma pausa" (acolhimento). Nunca prometer atendimento psicológico.

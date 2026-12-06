@@ -1,6 +1,6 @@
 /**
- * Gera o VÍDEO de demonstração do PROMPT 06: imagem própria (um nascer do sol desenhado em
- * canvas), trilha instrumental sintetizada, sem voz e sem obras de terceiros. Também grava
+ * Gera o VÍDEO de demonstração do PROMPT 06: imagem própria (superfície sólida com título,
+ * desenhada em canvas), trilha instrumental sintetizada, sem voz e sem obras de terceiros. Também grava
  * a legenda em WebVTT, que descreve o que se ouve (não há fala).
  * Uso: node scripts/gerar-video-demo.mjs   (grava em public/midias-demo/)
  * Os vídeos oficiais substituem este arquivo sem mudar as telas (PD-093).
@@ -48,18 +48,16 @@ const resultado = await pagina.evaluate(async (segundos) => {
   const desenhar = () => {
     const t = Math.min((performance.now() - inicio) / 1000, segundos);
     const p = t / segundos;
-    const ceu = g.createLinearGradient(0, 0, 0, altura);
-    ceu.addColorStop(0, `hsl(${215 - p * 25} 35% ${18 + p * 20}%)`);
-    ceu.addColorStop(1, `hsl(${30 + p * 8} 45% ${30 + p * 25}%)`);
-    g.fillStyle = ceu;
+    // Superfície sólida (verde-900), filete dourado fosco e barra de tempo. Sem degradê,
+    // brilho ou ponto luminoso (DESIGN_SYSTEM 12.2).
+    g.fillStyle = '#082b20';
     g.fillRect(0, 0, largura, altura);
-    // Sol subindo devagar atrás do horizonte.
-    g.fillStyle = 'hsl(42 70% 70%)';
-    g.beginPath();
-    g.arc(largura * 0.72, altura * (0.95 - p * 0.35), 38, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = 'hsl(150 22% 16%)';
-    g.fillRect(0, altura * 0.78, largura, altura * 0.22);
+    g.fillStyle = '#a8812f';
+    g.fillRect(40, 124, 64, 2);
+    g.fillStyle = '#163d30';
+    g.fillRect(40, altura - 56, largura - 80, 4);
+    g.fillStyle = '#d8b878';
+    g.fillRect(40, altura - 56, (largura - 80) * p, 4);
     g.fillStyle = 'hsl(40 40% 94%)';
     g.font = '600 30px Georgia, serif';
     g.fillText('Escola da Vida', 40, 70);

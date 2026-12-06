@@ -66,6 +66,7 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-109 | Fase 2: liberação e conclusão de etapas validadas no servidor, com proteção dos arquivos (endereço assinado) | Aberta, Fase 2 |
 | PD-110 | Anotações das aulas ficam só no aparelho. Devem acompanhar a pessoa em outros aparelhos (com criptografia, como o diário)? | Aberta, com o PROMPT 07 |
 | PD-111 | Área "E-books" e "Biblioteca de Vídeos" acrescentadas às 5 áreas do DESIGN_SYSTEM 18.2. Confirmar nomes e ordem | Aberta |
+| PD-112 | O logotipo oficial (ícone do aplicativo e cabeçalho) tem dourado metálico em degradê, o que destoa da diretriz de 06/12/2026 contra efeitos decorativos (DESIGN_SYSTEM 12.2). Por ser identidade da marca, não foi alterado. Avaliar uma versão em dourado fosco chapado | Aberta, decisão da responsável |
 
 ## Privacidade e segurança
 

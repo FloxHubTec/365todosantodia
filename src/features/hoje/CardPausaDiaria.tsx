@@ -56,8 +56,8 @@ export function CardPausaDiaria({ situacao, conteudo, autor, aoTentarNovamente }
 
   return (
     <section aria-labelledby={titulo} className="overflow-hidden rounded-grande border border-borda bg-card">
-      <div className="capa-editorial relative">
-        <div className="vinheta-capa flex min-h-40 flex-col justify-end gap-2 p-5">
+      <div className="relative border-b border-borda bg-card-selecionado">
+        <div className="flex min-h-40 flex-col justify-end gap-2 p-5">
           <p className="sobretitulo text-sobretitulo text-destaque">Sua pausa diária</p>
           <h2 id={titulo} className="hyphens-auto break-words font-titulo text-titulo-tela font-semibold text-texto">
             {conteudo.titulo}

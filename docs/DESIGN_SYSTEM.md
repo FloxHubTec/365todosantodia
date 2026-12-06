@@ -172,7 +172,7 @@ Sequência categórica de gráficos (todas com ≥ 3:1 sobre branco): `#1F6B4F` 
 | `texto` | `#FFFFFF` |
 | `texto-secundario` e `texto-apoio` | `#E4EAE6` |
 | `destaque` | `#F0D49C` |
-| Imagens de fundo | Recebem véu escuro de 70% ou são ocultadas atrás de texto |
+| Imagens de fundo | Recebem véu escuro uniforme de 70% (sem degradê) ou são ocultadas atrás de texto |
 
 ### 3.6 Contrastes verificados
 
@@ -550,6 +550,26 @@ A linguagem visual é premium, humana, sóbria, acolhedora, espiritual, editoria
 
 Revisão de 06/12/2026: `sparkles` saiu de "Conteúdos espirituais" (agora `book-heart`) e do botão final do tutorial (agora `check`); `brain` (Minha Mente) virou `flower-2`; `fingerprint` (Identidade) virou `user-round`; `scan-heart` (Exame) virou `clipboard-check`; `battery-low` (Cansaço emocional) virou `bed`.
 
+### 12.2 Sem efeitos decorativos
+
+Diretriz permanente de 06/12/2026, complemento da 12.1. Vale para todas as telas e componentes, para os próximos prompts e para a auditoria final.
+
+Proibido usar como decoração:
+- desfoque (`blur`, `backdrop-filter`) e efeito de vidro (glassmorphism);
+- pontos luminosos, círculos luminosos desfocados, halos e glow;
+- degradês decorativos (`linear-gradient`, `radial-gradient`, `conic-gradient`) em fundos, capas, botões, ícones ou textos;
+- efeitos de luz sobre ícones e sombras luminosas ou coloridas;
+- fundos abstratos com aparência artificial e composições genéricas típicas de interfaces geradas por IA;
+- ícones associados à inteligência artificial (12.1).
+
+Priorizar cores sólidas, dourado fosco (`#D8B878` chapado), fotografias naturais e autorizadas, composições editoriais, bordas discretas, tipografia elegante, iconografia vetorial limpa, hierarquia visual e contraste adequado.
+
+Exceções só com finalidade funcional: véu uniforme sobre fotografia para garantir o contraste do texto (13.2); contorno de foco e de destaque sólidos; sombra neutra de elevação em sobreposições do tema claro (seção 7). O tema escuro segue sem sombras.
+
+Sem fotografia oficial: superfície sólida com iconografia discreta (13.3), nunca fundo luminoso artificial. Mídias de demonstração seguem a mesma regra (o vídeo do PROMPT 06 usa fundo sólido, filete dourado e barra de tempo).
+
+Revisão de 06/12/2026: as capas `capa-editorial` e `capa-editorial-noite` perderam o degradê, o sol e a lua luminosos e passaram a superfície sólida com borda; o véu em degradê do cartão da pausa diária (`vinheta-capa`) foi removido; botões de reproduzir e o mini player perderam a sombra; o halo translúcido do tutorial virou contorno sólido; o vídeo de demonstração foi refeito sem céu em degradê nem sol. Correções feitas nos componentes reutilizáveis (`CapaConteudo`, `CardPausaDiaria`, `ControlesPlayer`, `PlayerVideo`, `MiniPlayer`, utilitários em `global.css`), o que cobre capas de áudios, vídeos, cursos, séries, jornadas, retiros, materiais e as áreas do Explorar. O logotipo oficial mantém o arquivo original (PD-112).
+
 ## 13. Imagens
 
 ### 13.1 Critérios
@@ -562,7 +582,7 @@ Evitar: aparência gerada artificialmente, brilho solar exagerado, símbolos rel
 
 | Uso | Proporção | Tratamento |
 |---|---|---|
-| Card da pausa diária | 16:9 (recorte à direita no celular) | Véu verde-900 da esquerda (90%) para a direita (0%) para garantir o contraste do texto |
+| Card da pausa diária | 16:9 (recorte à direita no celular) | Com fotografia autorizada: véu verde-900 uniforme sob o texto, sem degradê. Sem fotografia: faixa em `card-selecionado` sólido com divisor inferior |
 | Capa de áudio | 1:1 | Sem texto na imagem |
 | Miniatura de lista (Explorar) | 4:3 | Raio igual ao do card no lado esquerdo |
 | Série e aula | 16:9 | |
@@ -572,7 +592,7 @@ Evitar: aparência gerada artificialmente, brilho solar exagerado, símbolos rel
 
 ### 13.3 Sem imagem
 
-Placeholder: superfície `card` com o ícone do módulo centralizado em `destaque` a 60% e textura nenhuma. Avatar sem foto: iniciais (até 2 letras) em Lora sobre verde-600 com texto dourado. Autor sem foto: ícone `user` neutro. Nunca gerar ou inventar fotografia do Padre Alex.
+Placeholder: superfície sólida `card-selecionado` (na oração da noite, `fundo-secundario`), borda `borda` de 1 px e o ícone do formato ou do módulo centralizado em `destaque`. Sem degradê, brilho, ponto luminoso ou textura (12.2). Avatar sem foto: iniciais (até 2 letras) em Lora sobre verde-600 com texto dourado. Autor sem foto: ícone `user` neutro. Nunca gerar ou inventar fotografia do Padre Alex.
 
 ### 13.4 Otimização
 

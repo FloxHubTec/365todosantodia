@@ -49,7 +49,7 @@ export function ControlesPlayer({ conteudo }: { conteudo: Conteudo }) {
           onClick={() => (tocando ? player.pausar() : player.ouvir(conteudo, { doInicio: player.terminou }))}
           className="flex flex-col items-center gap-1 font-semibold foco-visivel rounded-medio"
         >
-          <span className={cx('botao-reproduzir inline-flex items-center justify-center rounded-total bg-primaria text-texto-sobre-primaria pressionavel shadow-elevacao-2')}>
+          <span className={cx('botao-reproduzir inline-flex items-center justify-center rounded-total bg-primaria text-texto-sobre-primaria pressionavel')}>
             {tocando ? <Pause aria-hidden size={32} fill="currentColor" /> : <Play aria-hidden size={32} fill="currentColor" className="translate-x-0.5" />}
           </span>
           <span>{tocando ? 'Pausar' : player.terminou ? 'Ouvir de novo' : 'Continuar'}</span>

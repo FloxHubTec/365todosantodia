@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { cx } from '@/utils/classes';
 
 interface Props {
-  /** Somente imagem autorizada. Sem imagem, superfície editorial com o ícone (DESIGN_SYSTEM 13.3). */
+  /** Somente imagem autorizada. Sem imagem, superfície sólida com o ícone, sem efeitos (DESIGN_SYSTEM 12.2 e 13.3). */
   url: string | null;
   icone: LucideIcon;
   proporcao?: 'quadrada' | 'larga';

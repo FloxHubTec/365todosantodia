@@ -26,7 +26,7 @@ function Exemplo({ children }: { children: ReactNode }) {
 
 function BotaoExemplo({ icone: Icone, texto }: { icone: LucideIcon; texto: string }) {
   return (
-    <span className="inline-flex items-center gap-2 self-start rounded-medio bg-primaria px-5 py-3 font-semibold text-texto-sobre-primaria ring-4 ring-destaque/40">
+    <span className="inline-flex items-center gap-2 self-start rounded-medio bg-primaria px-5 py-3 font-semibold text-texto-sobre-primaria outline-2 outline-offset-2 outline-destaque">
       <Icone aria-hidden size={22} /> {texto}
     </span>
   );

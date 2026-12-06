@@ -14,7 +14,7 @@ export function MiniPlayer() {
   const tocando = player.situacao === 'tocando' || player.situacao === 'carregando';
   const pct = player.duracao > 0 ? Math.min(100, (player.posicao / player.duracao) * 100) : 0;
   return (
-    <section aria-label="Áudio em reprodução" className="camada-mini-player fixed inset-x-0 acima-navegacao border-t border-borda bg-fundo-secundario shadow-elevacao-2">
+    <section aria-label="Áudio em reprodução" className="camada-mini-player fixed inset-x-0 acima-navegacao border-t border-borda bg-fundo-secundario">
       <div aria-hidden className="h-1 bg-card">
         <div className="h-full bg-destaque" style={{ width: `${pct}%` }} />
       </div>

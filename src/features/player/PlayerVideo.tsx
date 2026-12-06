@@ -230,7 +230,7 @@ export function PlayerVideo({ conteudo: c }: { conteudo: Conteudo }) {
               Voltar 15 s
             </button>
             <button type="button" onClick={() => (tocando ? video.current?.pause() : tocar())} className="flex flex-col items-center gap-1 rounded-medio font-semibold foco-visivel">
-              <span className="botao-reproduzir inline-flex items-center justify-center rounded-total bg-primaria text-texto-sobre-primaria pressionavel shadow-elevacao-2">
+              <span className="botao-reproduzir inline-flex items-center justify-center rounded-total bg-primaria text-texto-sobre-primaria pressionavel">
                 {tocando ? <Pause aria-hidden size={32} fill="currentColor" /> : <Play aria-hidden size={32} fill="currentColor" className="translate-x-0.5" />}
               </span>
               <span>{tocando ? 'Pausar' : terminou ? 'Assistir de novo' : posicao > 0 ? 'Continuar' : 'Assistir'}</span>
