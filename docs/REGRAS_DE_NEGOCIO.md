@@ -1,0 +1,205 @@
+# Regras de negócio
+
+Legenda: **[C]** confirmado pela responsável no PROMPT 01. **[P]** proposta técnica, depende de validação. **[PD-xxx]** pendência registrada em [PENDENCIAS.md](PENDENCIAS.md).
+
+Na Fase 1 todas as regras são simuladas no frontend. Na Fase 2 a autoridade de cada regra é o backend.
+
+## RN-01 Identificação do assinante
+
+| ID | Regra | |
+|---|---|---|
+| RN-01.1 | Cada assinante tem um UUID interno (técnico) e um número público exclusivo | [C] |
+| RN-01.2 | Formato do número público: `365-XXXXXXXX`, com 8 dígitos aleatórios, sem sequência de cadastro | [C] |
+| RN-01.3 | Na Fase 2 o número é gerado no backend, com verificação de unicidade e nova tentativa em caso de colisão | [C] |
+| RN-01.4 | O número nunca muda: renovação, troca de plano, cancelamento, expiração e reativação preservam o número | [C] |
+| RN-01.5 | O número não é senha nem prova de autorização. Nenhuma ação sensível pode ser liberada só com ele | [C] |
+| RN-01.6 | Na Fase 1 os números são fictícios e únicos dentro dos dados simulados | [C] |
+| RN-01.7 | Propõe-se que o primeiro dígito não seja zero, para evitar perda em planilhas | [P] |
+
+## RN-02 Assinatura e acesso
+
+| ID | Regra | |
+|---|---|---|
+| RN-02.1 | Planos, preços, duração em meses e benefícios são configuráveis. Nenhum valor comercial definitivo está aprovado | [C] |
+| RN-02.2 | Estados propostos da assinatura: `pendente`, `ativa`, `em_atraso`, `expirada`, `cancelada`, `suspensa` | [P] |
+| RN-02.3 | Cancelamento: proposta de manter acesso até o fim do período já pago | [P] [PD-020] |
+| RN-02.4 | Período de carência após o vencimento antes de `expirada`: a definir | [PD-021] |
+| RN-02.5 | Reativação mantém número, histórico, diário, planner, progresso e histórico de distribuição | [C] |
+| RN-02.6 | Troca de plano: regra de proporcionalidade (pro rata) a definir | [PD-022] |
+| RN-02.7 | Confirmação de pagamento só vale quando validada pelo backend (webhook do gateway). A interface nunca libera acesso por conta própria na Fase 2 | [C] |
+| RN-02.8 | Diário e planner continuam acessíveis ao assinante com assinatura expirada? A definir. Proposta: sim, em modo leitura e exportação, porque são dados do próprio titular | [P] [PD-023] |
+| RN-02.9 | Conteúdo fora do plano mostra tela de acesso restrito com caminho para conhecer os planos, sem linguagem de cobrança agressiva | [P] |
+
+## RN-03 Conteúdos
+
+| ID | Regra | |
+|---|---|---|
+| RN-03.1 | Todo conteúdo tem identificador único e os campos: título, autor, descrição, categoria, subcategoria, palavras-chave, tipo de mídia, arquivo, duração, data de produção, data de publicação, tipo de conteúdo, elegibilidade, planos autorizados, permissão de reutilização, validade e status editorial | [C] |
+| RN-03.2 | Classificação temporal: `atemporal`, `sazonal`, `data_especifica`, `sequencial`, `exclusivo` | [C] |
+| RN-03.3 | Status editorial proposto: `rascunho`, `em_revisao`, `aprovado`, `agendado`, `publicado`, `arquivado` | [P] |
+| RN-03.4 | Categorias e subcategorias são dados, nunca fixas no código | [C] |
+| RN-03.5 | Download só é oferecido para conteúdos com permissão de download e para assinantes elegíveis | [C] |
+| RN-03.6 | O autor exibido é o cadastrado no conteúdo. A plataforma admite outros autores além do Padre Alex | [C] |
+| RN-03.7 | A data de produção de conteúdos atemporais não é exibida ao assinante | [C] |
+
+## RN-04 Motor de Distribuição Inteligente 365
+
+Objetivo: reutilizar o acervo sem apresentar como novo um áudio diário que o assinante já recebeu.
+
+### Regras confirmadas [C]
+
+| ID | Regra |
+|---|---|
+| RN-04.1 | Verificar elegibilidade do assinante (plano, situação da assinatura, validade do conteúdo) |
+| RN-04.2 | Consultar o histórico individual de distribuição antes de escolher |
+| RN-04.3 | Não repetir involuntariamente um conteúdo já distribuído ao mesmo assinante |
+| RN-04.4 | Permitir distribuir um conteúdo antigo a quem ainda não o recebeu |
+| RN-04.5 | Respeitar calendário religioso, datas específicas, sequência das jornadas e restrições do plano |
+| RN-04.6 | Diferenciar data de produção e data de disponibilização |
+| RN-04.7 | O assinante pode ouvir voluntariamente conteúdos antigos pela biblioteca, sem que isso conte como distribuição nova |
+| RN-04.8 | O histórico individual é preservado em renovação e reativação |
+| RN-04.9 | Não gerar duas distribuições para o mesmo evento (chave única: assinante + data + tipo de espaço, por exemplo "áudio do dia") |
+| RN-04.10 | Quando não houver conteúdo inédito elegível: sinalizar à administração e **não repetir automaticamente** |
+| RN-04.11 | Modo inicial: distribuição híbrida (calendário atual combinado com histórico individual), mantido configurável |
+
+### Ordem de decisão proposta para o áudio do dia [P]
+
+Para o assinante S no dia D (fuso America/Recife):
+
+1. Se já existe distribuição de S para D, devolver a mesma (idempotência).
+2. Conteúdo de `data_especifica` marcado para D (ex.: Natal, Sexta-feira Santa), elegível e não recebido por S.
+3. Conteúdo programado no calendário editorial para D, elegível e não recebido por S.
+4. Conteúdo `sazonal` cuja janela inclui D (ex.: Quaresma, Advento), elegível e não recebido, pela ordem editorial.
+5. Conteúdo `atemporal` com reutilização permitida, elegível e não recebido, pela ordem editorial definida (proposta: mais antigo primeiro, para aproveitar o acervo).
+6. Nada encontrado: registrar ocorrência "sem conteúdo inédito elegível" para S em D, exibir à administração e mostrar ao assinante uma mensagem acolhedora com sugestão da biblioteca. Texto exato a validar [PD-030].
+
+Conteúdos `sequencial` pertencem a Travessias e retiros e seguem a etapa do assinante, não o áudio do dia. Conteúdos `exclusivo` só entram para planos autorizados.
+
+### Itens administrativos do motor [C]
+
+Biblioteca centralizada, calendário editorial, publicações programadas, conteúdos disponíveis para reutilização, cobertura editorial (quantos dias de inéditos restam por perfil de assinante), necessidade de produção, categorias com poucos conteúdos, assinantes sem inéditos elegíveis, prévia da distribuição, histórico e sugestões editoriais.
+
+## RN-05 Privacidade do diário e dados emocionais
+
+| ID | Regra | |
+|---|---|---|
+| RN-05.1 | Registros do diário, humor e sentimentos são privados do titular | [C] |
+| RN-05.2 | Esse conteúdo nunca aparece em telas administrativas, relatórios, CRM, marketing, automações ou logs, para nenhum perfil, incluindo ADM Master | [C] |
+| RN-05.3 | Logs podem registrar apenas o fato técnico (ex.: "registro criado", sem texto e sem humor) quando necessário para sincronização | [P] |
+| RN-05.4 | Indicadores agregados de uso do diário (ex.: quantidade de assinantes que usaram o diário na semana) dependem de decisão. Proposta: permitidos somente agregados, sem conteúdo e sem humor | [P] [PD-031] |
+| RN-05.5 | O assinante pode exportar e excluir os próprios registros | [C] |
+
+## RN-06 Dashboards e indicadores
+
+| ID | Regra | |
+|---|---|---|
+| RN-06.1 | Todo indicador tem detalhamento correspondente e é clicável quando relevante | [C] |
+| RN-06.2 | O total exibido é igual ao total da lista detalhada com o mesmo filtro | [C] |
+| RN-06.3 | Listas de detalhamento têm filtros, busca, paginação e exportação quando autorizada | [C] |
+| RN-06.4 | Proibido indicador decorativo ou com número desconectado de dados | [C] |
+| RN-06.5 | Indicador e lista usam a mesma função de consulta, para garantir RN-06.2 | [P] |
+
+## RN-07 Automações e comunicação
+
+| ID | Regra | |
+|---|---|---|
+| RN-07.1 | Cada automação tem: nome, gatilho, público, canal, mensagem, agendamento, frequência, condições, status, histórico, resultado, tratamento de falhas e controle de duplicidade | [C] |
+| RN-07.2 | Gatilhos previstos: boas-vindas, orientação de instalação, confirmação de assinatura, liberação de acesso, distribuição de conteúdo, nova jornada, lembrete de vencimento, assinatura expirada, renovação, reativação, confirmação de pagamento, relacionamento | [C] |
+| RN-07.3 | Canais: notificação no app, WhatsApp e e-mail (os dois últimos na Fase 2) | [C] |
+| RN-07.4 | Prazos configuráveis (ex.: lembrete X dias antes do vencimento) | [C] |
+| RN-07.5 | Comunicações de cobrança são canceladas automaticamente quando a assinatura é regularizada | [C] |
+| RN-07.6 | Respeitar consentimento e preferências de comunicação de cada assinante por canal | [C] |
+| RN-07.7 | Nenhum envio real na Fase 1 | [C] |
+| RN-07.8 | Chave de duplicidade proposta: automação + assinante + evento de origem | [P] |
+| RN-07.9 | Proibido usar diário ou dados emocionais como gatilho ou segmentação | [C] |
+
+## RN-08 Governança administrativa
+
+| ID | Regra | |
+|---|---|---|
+| RN-08.1 | A FloxHub é o ADM Master e autoridade máxima | [C] |
+| RN-08.2 | Somente a FloxHub cria administradores e funções, concede e revoga permissões, suspende administradores, define módulos acessíveis, configura integrações e beneficiários, altera o split e consulta logs | [C] |
+| RN-08.3 | Funções são dinâmicas. Permissões por administrador, função, módulo, ação e escopo de dados | [C] |
+| RN-08.4 | Nenhum administrador subordinado eleva as próprias permissões ou altera o ADM Master | [C] |
+| RN-08.5 | A Central de Logs e Auditoria não é delegável, nem por função personalizada | [C] |
+| RN-08.6 | Ocultar elemento na interface não é segurança | [C] |
+
+Detalhamento em [PERMISSOES.md](PERMISSOES.md).
+
+## RN-09 Logs e auditoria
+
+| ID | Regra | |
+|---|---|---|
+| RN-09.1 | Exclusivo do ADM Master | [C] |
+| RN-09.2 | Registros imutáveis, sem edição manual. Inclui as ações do próprio ADM Master | [C] |
+| RN-09.3 | Nunca registrar senhas, tokens, credenciais, chaves privadas, número completo de cartão, CVV, conteúdo do diário ou registros emocionais | [C] |
+| RN-09.4 | Minimização de dados e política de retenção a definir | [C] [PD-040] |
+| RN-09.5 | Toda exportação de logs gera um novo registro de log | [P] |
+
+## RN-10 Financeiro
+
+| ID | Regra | |
+|---|---|---|
+| RN-10.1 | Distinguir: valor contratado, valor bruto pago, valor líquido, valor a receber, valor disponível, valor transferido, tarifas, ajustes e devoluções | [C] |
+| RN-10.2 | Valores em centavos inteiros | [C] |
+| RN-10.3 | Sem custódia própria: a movimentação é feita pelo provedor de pagamento | [C] |
+| RN-10.4 | Carteira no gateway é diferente de conta bancária de destino | [C] |
+| RN-10.5 | Nenhuma empresa saca recursos da outra | [C] |
+| RN-10.6 | Confirmação de pagamento validada somente pelo backend | [C] |
+| RN-10.7 | Nenhuma cobrança real e nenhum número real de cartão na Fase 1 | [C] |
+
+## RN-11 Split financeiro
+
+Beneficiárias iniciais: **FloxHub** e **365 Todo Santo Dia**. [C]
+
+### Fórmula [C]
+
+```
+repasse_bruto_floxhub = valor_por_mes_floxhub × meses_contratados
+repasse_bruto_365     = valor_bruto_assinatura − repasse_bruto_floxhub
+```
+
+Com `valor_por_mes_floxhub` = R$ 45,00 (4500 centavos) na regra vigente inicial.
+
+### Exemplos demonstrativos (não são preços comerciais) [C]
+
+| Plano | Meses | Valor bruto | FloxHub | 365 |
+|---|---|---|---|---|
+| Mensal | 1 | R$ 120,00 | R$ 45,00 | R$ 75,00 |
+| Trimestral | 3 | R$ 300,00 | R$ 135,00 | R$ 165,00 |
+| Anual | 12 | R$ 1.440,00 | R$ 540,00 | R$ 900,00 |
+
+Valores brutos, sem tarifas.
+
+### Regras complementares
+
+| ID | Regra | |
+|---|---|---|
+| RN-11.1 | O valor por mês da FloxHub é parametrizável somente pelo ADM Master | [C] |
+| RN-11.2 | Cada regra de split tem versão, data de início e data de fim de vigência | [C] |
+| RN-11.3 | A transação guarda a versão da regra aplicada. Novas regras nunca recalculam transações passadas | [C] |
+| RN-11.4 | Preparar para pagamento à vista, parcelado, recorrente, liquidação proporcional, tarifas, antecipações, reembolsos, estornos e contestações | [C] |
+| RN-11.5 | Responsável por tarifas, estornos e antecipações: a definir. Não assumir que uma empresa arca com tudo | [C] [PD-050] |
+| RN-11.6 | Se o valor bruto de um plano for menor que `45 × meses`, o sistema bloqueia o cadastro do plano com aviso. Comportamento final a validar | [P] [PD-051] |
+| RN-11.7 | Cupons e descontos: a definir se reduzem só a parte do 365 ou ambas | [PD-052] |
+| RN-11.8 | Parcelamento: proposta de distribuir cada parcela na proporção do total (FloxHub/total), com arredondamento em centavos e a diferença de arredondamento ajustada na última parcela | [P] [PD-053] |
+| RN-11.9 | Reembolso parcial: regra de rateio a definir | [PD-054] |
+| RN-11.10 | O cálculo é demonstrado no frontend na Fase 1. Na Fase 2 o split é configurado no gateway pelo backend | [C] |
+
+## RN-12 Transparência financeira
+
+| ID | Regra | |
+|---|---|---|
+| RN-12.1 | As duas empresas veem todas as vendas, assinantes, planos, valores brutos, distribuição por venda, tarifas pertinentes e situação das transações | [C] |
+| RN-12.2 | O administrador financeiro do 365 pode: consultar vendas e divisão, ver saldo, extrato e recebimentos futuros da própria conta, solicitar e consultar saques próprios, exportar relatórios da própria conta e demonstrativos gerais de vendas | [C] |
+| RN-12.3 | A FloxHub tem visão consolidada | [C] |
+| RN-12.4 | A equipe do 365 não acessa credenciais, saldos privados externos ou movimentações particulares da FloxHub | [C] |
+
+## RN-13 Offline
+
+| ID | Regra | |
+|---|---|---|
+| RN-13.1 | Acesso offline não é apresentado como acesso a todo o acervo, apenas ao que foi baixado ou preparado | [C] |
+| RN-13.2 | Política de expiração de downloads offline definida na Fase 2 | [C] [PD-060] |
+| RN-13.3 | Não guardar credenciais, dados financeiros sensíveis ou dados privados desnecessários no dispositivo | [C] |
+| RN-13.4 | Operações offline entram em fila com identificador, data e versão. Conflitos: proposta de "último a gravar vence" para planner e de manter as duas versões para o diário, pedindo escolha ao titular | [P] [PD-061] |

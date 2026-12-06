@@ -1,0 +1,93 @@
+# CLAUDE.md · 365 Todo Santo Dia
+
+Diretrizes permanentes para qualquer agente que trabalhe neste projeto. Leia antes de cada prompt.
+
+## Projeto
+
+- Produto: 365 Todo Santo Dia. "Um lugar para cuidar da vida enquanto ela acontece."
+- Pilares: espiritualidade, saúde emocional, vida cotidiana.
+- Desenvolvimento e gestão tecnológica: FloxHub. Responsável: Luciana Delavec.
+- Conteúdos: Padre Alex. A marca tem identidade própria e não depende da imagem dele.
+- Domínio: 365todosantodia.com.br. Idioma pt-BR. Fuso America/Recife. Moeda BRL.
+- Formato: aplicação web responsiva, instalável como PWA.
+
+## Fase atual
+
+FASE 1, frontend demonstrativo com dados fictícios. Ver [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md) e [docs/ROADMAP.md](docs/ROADMAP.md).
+
+Proibido na Fase 1: conectar Supabase, backend real, gateways reais, pagamentos reais, envio real de mensagens, streaming ao vivo, deploy, pedir credenciais ou tokens, usar dados pessoais reais.
+
+## Metodologia obrigatória de cada prompt
+
+1. Ler este arquivo e os documentos relacionados ao prompt.
+2. Verificar o estado atual do projeto.
+3. Identificar dependências.
+4. Preservar o que já foi aprovado.
+5. Executar somente o escopo autorizado. Não avançar para o próximo prompt sem autorização.
+6. Testar o que for aplicável. Nunca declarar teste não executado.
+7. Corrigir inconsistências.
+8. Atualizar documentação, [CHANGELOG](docs/CHANGELOG.md) e [STATUS](docs/STATUS_DO_PROJETO.md).
+9. Entregar relatório de conclusão.
+
+## Regras que nunca mudam sem autorização da responsável
+
+- Não alterar regras de negócio, identidade visual ou módulos aprovados.
+- Não remover funcionalidades. Não trocar módulos por soluções genéricas.
+- Não criar botão sem comportamento. Não criar indicador desconectado dos dados.
+- Não executar comandos destrutivos, não sobrescrever arquivos sem análise, não fazer git push.
+- Não expor textos técnicos ao assinante.
+- Ocultar na interface não é segurança. Autorização real só no backend (Fase 2).
+- Conteúdo do diário e registros emocionais nunca aparecem em administração, relatórios, marketing ou logs.
+- Central de Logs e Auditoria é exclusiva do ADM Master FloxHub e não é delegável.
+- Valores monetários sempre em centavos inteiros. Regras financeiras versionadas; nunca recalcular histórico.
+- Não inventar referências visuais nem declarar análise de arquivos inexistentes.
+
+## Comunicação e UX writing (requisito permanente de qualidade)
+
+- Linguagem natural, humana, profissional, em português brasileiro correto.
+- Proibido travessão (—) em qualquer texto visível: títulos, botões, menus, mensagens, tutoriais.
+- Sem emojis decorativos. Exceção: registro de humor.
+- Sem clichês, frases genéricas, tom excessivamente motivacional ou textos longos sem necessidade.
+- Assinante: tom acolhedor, sem infantilizar. Administração: tom profissional e objetivo.
+- Erros claros, educativos e sem jargão técnico.
+- Nomenclatura dos módulos padronizada conforme [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+- "Ajuda com o aplicativo" (suporte técnico) é diferente de "Preciso de uma pausa" (acolhimento). Nunca prometer atendimento psicológico.
+
+## Acessibilidade
+
+WCAG 2.2 AA. Público prioritário: adultos e idosos. Toque mínimo de 48 px, ícone sempre com texto, ajuste de tamanho de fonte, sem áudio automático, sem gesto complexo como única via. Facilidade de uso vence sofisticação visual.
+
+## Stack planejada
+
+React, TypeScript, Vite, Tailwind CSS, React Router, Lucide Icons, PWA (manifest e service worker), IndexedDB. Toda dependência nova é registrada em [docs/DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md) com sua finalidade.
+
+Camadas separadas: páginas e componentes não chamam provedores externos. Usam `services/`, que usam `adapters/` (mock na Fase 1, Supabase e gateways na Fase 2).
+
+## Eficiência de contexto
+
+Obrigatório seguir [docs/TOKEN_EFFICIENCY.md](docs/TOKEN_EFFICIENCY.md). Em resumo: consultar [docs/INDICE.md](docs/INDICE.md) e [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md) primeiro, ler só as seções necessárias, uma fonte oficial por assunto, editar trechos em vez de reescrever, relatórios objetivos. Qualidade e segurança sempre vêm antes da economia.
+
+## Mapa da documentação
+
+Índice completo com seções e IDs: [docs/INDICE.md](docs/INDICE.md).
+
+| Assunto | Documento |
+|---|---|
+| Arquitetura e camadas | [docs/ARQUITETURA.md](docs/ARQUITETURA.md) |
+| Requisitos funcionais e não funcionais | [docs/REQUISITOS.md](docs/REQUISITOS.md) |
+| Regras de negócio (split, distribuição, identificação) | [docs/REGRAS_DE_NEGOCIO.md](docs/REGRAS_DE_NEGOCIO.md) |
+| Telas e rotas | [docs/MAPA_DE_TELAS.md](docs/MAPA_DE_TELAS.md) |
+| Funções, permissões, escopos | [docs/PERMISSOES.md](docs/PERMISSOES.md) |
+| Identidade visual e UX writing | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) |
+| Entidades e contratos | [docs/MODELO_DE_DADOS.md](docs/MODELO_DE_DADOS.md) |
+| Segurança e LGPD | [docs/SEGURANCA_E_PRIVACIDADE.md](docs/SEGURANCA_E_PRIVACIDADE.md) |
+| Integrações da Fase 2 | [docs/INTEGRACOES_FUTURAS.md](docs/INTEGRACOES_FUTURAS.md) |
+| Decisões técnicas | [docs/DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md) |
+| Testes e homologação | [docs/TESTES.md](docs/TESTES.md) |
+| Pendências | [docs/PENDENCIAS.md](docs/PENDENCIAS.md) |
+| Roadmap dos 16 prompts | [docs/ROADMAP.md](docs/ROADMAP.md) |
+| Histórico | [docs/CHANGELOG.md](docs/CHANGELOG.md) |
+| Situação atual | [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md) |
+| Eficiência de tokens | [docs/TOKEN_EFFICIENCY.md](docs/TOKEN_EFFICIENCY.md) |
+| Índice central | [docs/INDICE.md](docs/INDICE.md) |
+| Referências visuais | [referencias/README.md](referencias/README.md) |

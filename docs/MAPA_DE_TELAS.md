@@ -1,0 +1,291 @@
+# Mapa de telas
+
+Situação: **todas planejadas, nenhuma implementada.** Rotas são propostas e serão confirmadas no PROMPT 03.
+
+Colunas: **ID**, **Tela**, **Rota proposta**, **Finalidade e funcionalidades**, **Dependências** (entidades, serviços ou telas), **Prompt** em que será construída.
+
+Toda tela listada deve ter, quando aplicável: estado de carregamento, estado vazio, mensagem de erro compreensível e retorno claro.
+
+Totais: **Ambiente 01: 81 telas. Ambiente 02: 50 telas. Ambiente 03: 30 telas. Total: 161.**
+
+---
+
+## Ambiente 01 · Aplicativo do Assinante
+
+Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje** (`/hoje`), **Explorar** (`/explorar`), **Diário** (`/diario`), **Perfil** (`/perfil`). Telas de acesso não exibem a navegação inferior.
+
+### Acesso e apresentação (15)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A01 | Abertura | `/` | Marca 365, redireciona para Hoje (com sessão) ou Apresentação (sem sessão) | Sessão | 04 |
+| A02 | Apresentação inicial | `/boas-vindas` | 3 a 4 passos curtos sobre os pilares, botões Entrar e Criar conta | Conteúdo institucional | 04 |
+| A03 | Entrar | `/entrar` | Login, mostrar senha, link para recuperar | Auth (mock) | 04 |
+| A04 | Criar conta | `/cadastro` | Nome, telefone, e-mail, senha, com validação clara | Auth, Usuário | 04 |
+| A05 | Foto do perfil | `/cadastro/foto` | Enviar ou tirar foto do próprio assinante, opção de pular | Perfil, armazenamento | 04 |
+| A06 | Termos e privacidade | `/cadastro/termos` | Aceite com registro da versão aceita | AceiteTermos | 04 |
+| A07 | Recuperar senha | `/recuperar-senha` | Informar e-mail, confirmação de envio (simulado) | Auth | 04 |
+| A08 | Criar nova senha | `/redefinir-senha` | Nova senha e confirmação | Auth | 04 |
+| A09 | Recuperar acesso | `/recuperar-acesso` | Para quem não lembra o e-mail: orientação e contato com a Ajuda | Ajuda | 04 |
+| A10 | Tutorial | `/tutorial` | Passo a passo interativo, narração opcional, pular e rever | Preferências | 04 |
+| A11 | Instalar no celular | `/instalar` | Instruções separadas para Android e iPhone, detecção do sistema | PWA | 04, 15 |
+| A12 | Ajuda com o aplicativo | `/ajuda` | Tópicos de dúvidas, abrir pedido de ajuda | Suporte | 04 |
+| A13 | Tópico de ajuda | `/ajuda/:topico` | Explicação passo a passo, "Isso resolveu?" | Suporte | 04 |
+| A14 | Termos de uso | `/termos` | Leitura do documento vigente | Documentos legais | 04 |
+| A15 | Política de privacidade | `/privacidade` | Leitura do documento vigente | Documentos legais | 04 |
+
+### Hoje (4)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A16 | Hoje | `/hoje` | Data, saudação com nome, mensagem de acolhimento, pausa diária, áudio do dia (título, duração, "Ouvir áudio de hoje"), registro de humor, 6 módulos de acesso rápido, acesso às notificações | Motor de distribuição, Conteúdo, Humor | 05 |
+| A17 | Notificações | `/notificacoes` | Lista, marcar como lida, abrir destino | Notificação | 05 |
+| A18 | Player | `/ouvir/:conteudoId` | Player em tela cheia: progresso, pausar, voltar e avançar 15 s, velocidade, favoritar, baixar se autorizado, autor | Conteúdo, Progresso, Download | 05 |
+| A19 | Como você está hoje | `/hoje/humor` | Registro de humor (painel inferior), com emojis permitidos aqui | Humor (privado) | 05 |
+
+### Minha Espiritualidade (7)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A20 | Minha Espiritualidade | `/espiritualidade` | Entrada do módulo: Evangelho, orações, exame, retiros, conteúdos | Conteúdo, Categoria | 05 |
+| A21 | Evangelho do dia | `/espiritualidade/evangelho` | Leitura do dia e reflexão, áudio quando houver | Conteúdo | 05 |
+| A22 | Oração | `/espiritualidade/oracao/:momento` | Oração da manhã ou da noite, texto e áudio | Conteúdo | 05 |
+| A23 | Exame de consciência | `/espiritualidade/exame` | Roteiro guiado em etapas, sem gravar respostas fora do dispositivo | Conteúdo | 05 |
+| A24 | Retiros digitais | `/espiritualidade/retiros` | Lista de retiros, incluindo Retiro Quaresmal, com elegibilidade | Jornada | 05 |
+| A25 | Retiro | `/espiritualidade/retiros/:id` | Etapas, progresso, continuar | Jornada, Progresso | 05 |
+| A26 | Minhas práticas | `/espiritualidade/historico` | Histórico de práticas realizadas | Progresso | 05 |
+
+### Minha Mente (3)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A27 | Minha Mente | `/mente` | Categorias dinâmicas, aviso de finalidade educativa | Categoria, Conteúdo | 05 |
+| A28 | Categoria | `/mente/:categoria` | Subcategorias e conteúdos | Categoria, Conteúdo | 05 |
+| A29 | Treinamento | `/mente/treinamentos/:id` | Treinamentos como Fortemente: módulos, progresso | Série, Progresso | 05 |
+
+### Conteúdo comum (3)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A30 | Conteúdo | `/conteudo/:id` | Detalhe de qualquer conteúdo: autor, duração, descrição, ações (ouvir, assistir, ler, favoritar, baixar) | Conteúdo | 05, 06 |
+| A31 | Leitura | `/conteudo/:id/ler` | Leitor de texto e PDF com ajuste de fonte | Conteúdo, Download | 06 |
+| A32 | Exercício | `/conteudo/:id/exercicio` | Exercício de reflexão guiado, respostas só no dispositivo (privadas) | Conteúdo | 05, 06 |
+
+### Meu Diário (5)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A33 | Meu Diário | `/diario` | Pergunta do dia, escrever, lista por data | RegistroDiario, PerguntaDiario | 07 |
+| A34 | Escrever | `/diario/novo` e `/diario/:id/editar` | Escrita livre, tipo (pensamento, sentimento, anotação, reflexão), salvamento automático local | RegistroDiario, IndexedDB | 07 |
+| A35 | Registro | `/diario/:id` | Leitura, editar, excluir com confirmação | RegistroDiario | 07 |
+| A36 | Calendário emocional | `/diario/calendario` | Mês com humores registrados, abrir dia | Humor, RegistroDiario | 07 |
+| A37 | Exportar meus registros | `/diario/exportar` | Escolher período e formato, gerar arquivo no dispositivo | RegistroDiario | 07 |
+
+### Meu Planner (10)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A38 | Meu Planner | `/planner` | Visão do dia: prioridades, tarefas, hábitos | Planner | 07 |
+| A39 | Semana | `/planner/semana` | Planejamento semanal | Planner | 07 |
+| A40 | Mês | `/planner/mes` | Calendário mensal | Planner | 07 |
+| A41 | Tarefa | `/planner/tarefas/nova` e `/planner/tarefas/:id` | Criar e editar tarefa, checklist, prioridade, data | Tarefa | 07 |
+| A42 | Metas | `/planner/metas` | Lista de metas e andamento | Meta | 07 |
+| A43 | Meta | `/planner/metas/:id` | Etapas e acompanhamento | Meta | 07 |
+| A44 | Hábitos | `/planner/habitos` | Hábitos e marcação diária, sem linguagem punitiva | Habito | 07 |
+| A45 | Gratidão | `/planner/gratidao` | Registro de gratidão (privado) | RegistroGratidao | 07 |
+| A46 | Lembretes | `/planner/lembretes` | Criar e gerenciar lembretes | Lembrete | 07 |
+| A47 | Histórico | `/planner/historico` | Atividades concluídas | Planner | 07 |
+
+### Preciso de uma Pausa (2)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A48 | Preciso de uma pausa | `/pausa` | Escolha de categoria, aviso de que é conteúdo de acolhimento | CategoriaPausa | 05 |
+| A49 | Pausa por tema | `/pausa/:categoria` | Áudios sugeridos, player, favoritar, baixar | Conteúdo | 05 |
+
+### Escola da Vida (4)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A50 | Escola da Vida | `/escola` | Categorias, séries, continuar de onde parou | Série, Progresso | 06 |
+| A51 | Série | `/escola/series/:id` | Módulos e aulas, progresso, materiais | Série, Aula | 06 |
+| A52 | Aula | `/escola/aulas/:id` | Vídeo ou áudio, materiais complementares, marcar como concluída | Aula, Progresso | 06 |
+| A53 | Meu progresso | `/escola/progresso` | Séries em andamento e concluídas | Progresso | 06 |
+
+### Explorar e Travessias (6)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A54 | Explorar | `/explorar` | Busca, destaques, recomendados, travessias, bibliotecas, ferramentas | Conteúdo, Categoria | 06 |
+| A55 | Resultados da busca | `/explorar/busca` | Busca por título, categoria, assunto e palavra-chave, filtros simples | Conteúdo | 06 |
+| A56 | Biblioteca | `/explorar/biblioteca/:tipo` | Áudios, vídeos, leituras e reflexões, e-books e materiais, ferramentas práticas (exercícios, checklists, guias) | Conteúdo | 06 |
+| A57 | Travessias | `/travessias` | Jornadas temáticas disponíveis e em andamento | Jornada | 06 |
+| A58 | Travessia | `/travessias/:id` | Capa, autor, duração, etapas, elegibilidade, começar ou continuar | Jornada, Progresso | 06 |
+| A59 | Etapa da travessia | `/travessias/:id/etapa/:numero` | Conteúdo do dia da jornada, concluir etapa | Jornada, Progresso | 06 |
+
+### Perfil, assinatura e pagamentos (19)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A60 | Perfil | `/perfil` | Foto, nome, número 365-XXXXXXXX, ingresso, plano, situação, vencimento, atalhos | Assinante, Assinatura | 08 |
+| A61 | Meus dados | `/perfil/editar` | Editar nome, telefone, e-mail, foto | Perfil | 08 |
+| A62 | Minha Jornada 365 | `/perfil/jornada` | Progresso pessoal e histórico de participação | Progresso | 08 |
+| A63 | Meus favoritos | `/perfil/favoritos` | Lista de favoritos por tipo | Favorito | 08 |
+| A64 | Meus downloads | `/perfil/downloads` | Itens baixados, espaço usado, remover | Download, PWA | 08, 15 |
+| A65 | Minha assinatura | `/perfil/assinatura` | Plano, benefícios, vigência, renovar, trocar, cancelar | Assinatura | 08 |
+| A66 | Planos | `/planos` | Comparação de planos configuráveis | Plano | 08 |
+| A67 | Pagamento | `/checkout/:planoId` | Resumo do plano e escolha entre PIX e cartão | Checkout (mock) | 08 |
+| A68 | Pagar com PIX | `/checkout/:pedidoId/pix` | QR Code e código copia e cola fictícios, prazo, aguardando confirmação | Checkout (mock) | 08 |
+| A69 | Pagar com cartão | `/checkout/:pedidoId/cartao` | Formulário demonstrativo, sem aceitar número real | Checkout (mock) | 08 |
+| A70 | Resultado do pagamento | `/checkout/:pedidoId/resultado` | Confirmado, recusado, expirado ou pendente, com próximo passo | Transação | 08 |
+| A71 | Cancelar assinatura | `/perfil/assinatura/cancelar` | Explicação do que acontece, confirmação | Assinatura | 08 |
+| A72 | Meus pagamentos | `/perfil/pagamentos` | Histórico com status | Transação | 08 |
+| A73 | Comprovante | `/perfil/pagamentos/:id` | Detalhe e download do comprovante | Transação | 08 |
+| A74 | Notificações | `/perfil/notificacoes` | Preferências por tipo e canal, consentimento | Preferências | 08 |
+| A75 | Visualização | `/perfil/visualizacao` | Tamanho do texto, contraste reforçado, reduzir animações | Preferências | 08 |
+| A76 | Configurações | `/perfil/configuracoes` | Senha, dispositivos conectados, rever tutorial, instalar | Sessão, Dispositivo | 08 |
+| A77 | Privacidade | `/perfil/privacidade` | Termos aceitos, exportar meus dados, pedir exclusão de conta | Documentos legais | 08 |
+| A78 | Sair | diálogo em `/perfil` | Confirmação de saída e aviso sobre dados offline | Sessão | 08 |
+
+### Estados do sistema (3)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| A79 | Sem conexão | `/offline` e estado global | Explica o que funciona offline e mostra downloads | PWA | 15 |
+| A80 | Página não encontrada | `*` | Mensagem simples e botão para Hoje | | 03 |
+| A81 | Conteúdo indisponível no plano | estado em `/conteudo/:id` e outras | Explica o motivo (plano ou assinatura vencida) e mostra caminho | Assinatura | 08 |
+
+---
+
+## Ambiente 02 · Administração 365 Todo Santo Dia
+
+Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas permissões do administrador. Indicadores dos dashboards abrem a lista do módulo correspondente com o filtro aplicado na URL (ex.: `/admin/assinaturas?situacao=expirada`), sem telas de detalhe decorativas.
+
+### Acesso (3)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| B01 | Entrar | `/admin/entrar` | Login administrativo | Auth | 09 |
+| B02 | Recuperar senha | `/admin/recuperar-senha` | Recuperação | Auth | 09 |
+| B03 | Minha conta | `/admin/minha-conta` | Dados do administrador, senha, permissões que possui (somente leitura) | Administrador | 09 |
+
+### Visão geral e assinantes (8)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| B04 | Dashboard | `/admin` | Total de assinantes, ativas, próximos vencimentos, expiradas, vendas por plano, conteúdos publicados, falhas de automação. Todos clicáveis | Indicadores (mesma consulta das listas) | 09 |
+| B05 | Assinantes | `/admin/assinantes` | Lista com filtros, busca por nome, e-mail, telefone e número, paginação, exportação autorizada | Assinante | 09 |
+| B06 | Ficha do assinante | `/admin/assinantes/:id` | Abas: dados, assinatura e renovações, pagamentos, dispositivos, engajamento permitido, jornadas, conteúdos disponibilizados, relacionamento, comunicações, alterações administrativas. Sem diário e sem dados emocionais | Assinante, CRM | 09 |
+| B07 | Cadastro manual de assinante | `/admin/assinantes/novo` | Cadastro assistido, quando permitido | Assinante | 09 |
+| B08 | CRM de assinantes | `/admin/crm` | Segmentos, etapas de relacionamento, tarefas da equipe | CRM | 09 |
+| B09 | Planos | `/admin/planos` | Lista de planos, benefícios, meses, preço (configurável) | Plano | 09 |
+| B10 | Editar plano | `/admin/planos/:id` | Nome, meses, preço, benefícios, módulos e conteúdos incluídos, prévia do split (somente leitura) | Plano, RegraSplit | 09 |
+| B11 | Assinaturas | `/admin/assinaturas` | Lista por situação, vencimentos, renovações, cancelamentos | Assinatura | 09 |
+
+### Acessos (1)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| B12 | Gestão de acessos | `/admin/acessos` | Liberação manual, cortesia, bloqueio, com motivo obrigatório e registro | Assinatura, Log | 09 |
+
+### Conteúdos (15)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| B13 | Áudios diários | `/admin/conteudos/audios-diarios` | Acervo de áudios do dia, cobertura, programação | Conteúdo, Distribuição | 10 |
+| B14 | Biblioteca de conteúdos | `/admin/conteudos` | Biblioteca central. Visões pré-filtradas: Biblioteca de áudios, Biblioteca de vídeos, Leituras e reflexões, E-books e materiais, Ferramentas práticas | Conteúdo | 10 |
+| B15 | Editor de conteúdo | `/admin/conteudos/:id` | Todos os campos de RN-03.1, envio de arquivo (simulado), status editorial, prévia | Conteúdo, Categoria, Plano | 10 |
+| B16 | Minha Espiritualidade | `/admin/modulos/espiritualidade` | Organização do módulo: Evangelho, orações, exame, destaques | Conteúdo | 10 |
+| B17 | Minha Mente | `/admin/modulos/mente` | Organização por categorias, treinamentos (Fortemente) | Conteúdo, Série | 10 |
+| B18 | Escola da Vida | `/admin/modulos/escola` | Organização do módulo e destaques | Série | 10 |
+| B19 | Séries e aulas | `/admin/series` | Lista de séries, treinamentos e cursos | Série | 10 |
+| B20 | Editor de série | `/admin/series/:id` | Módulos, aulas, materiais, ordem | Série, Aula | 10 |
+| B21 | Travessias | `/admin/travessias` | Lista de jornadas temáticas | Jornada | 10 |
+| B22 | Editor de travessia | `/admin/travessias/:id` | Dados, duração, etapas por dia, critérios de liberação, elegibilidade | Jornada, Etapa | 10 |
+| B23 | Jornadas e retiros | `/admin/retiros` | Retiros digitais, incluindo Retiro Quaresmal | Jornada | 10 |
+| B24 | Editor de retiro | `/admin/retiros/:id` | Mesma estrutura do editor de travessia, com período litúrgico | Jornada | 10 |
+| B25 | Categorias e subcategorias | `/admin/categorias` | Árvore por módulo, incluindo categorias da Pausa | Categoria | 10 |
+| B26 | Perguntas do diário | `/admin/diario/perguntas` | Banco de perguntas e calendário de uso. Sem acesso às respostas | PerguntaDiario | 10 |
+| B27 | Modelos do planner | `/admin/planner/modelos` | Modelos e exercícios do planner | ModeloPlanner | 10 |
+
+### Editorial e distribuição (4)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| B28 | Calendário editorial | `/admin/editorial/calendario` | Mês com publicações programadas, datas litúrgicas, lacunas | Conteúdo, CalendarioEditorial | 10 |
+| B29 | Central inteligente de conteúdos | `/admin/editorial/central` | Cobertura editorial, reutilizáveis, necessidade de produção, categorias com poucos conteúdos, assinantes sem inéditos, sugestões | Motor de distribuição | 11 |
+| B30 | Prévia da distribuição | `/admin/editorial/previa` | Simular o que cada grupo ou assinante receberá em uma data | Motor de distribuição | 11 |
+| B31 | Histórico de distribuição | `/admin/editorial/historico` | Distribuições realizadas por data, conteúdo e assinante | DistribuicaoConteudo | 11 |
+
+### Relacionamento (5)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| B32 | Automações | `/admin/automacoes` | Lista com status, último resultado, falhas | Automação | 11 |
+| B33 | Editor de automação | `/admin/automacoes/:id` | Nome, gatilho, público, canal, mensagem, agendamento, frequência, condições, duplicidade | Automação | 11 |
+| B34 | Execuções da automação | `/admin/automacoes/:id/execucoes` | Histórico, resultado e falhas (somente dados autorizados) | ExecucaoAutomacao | 11 |
+| B35 | Notificações | `/admin/notificacoes` | Criar e agendar notificação no app (simulado) | Notificação | 11 |
+| B36 | Marketing e relacionamento | `/admin/relacionamento` | Campanhas e segmentos por dados permitidos (sem dados emocionais) | Campanha, Segmento | 11 |
+
+### Financeiro (10)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| B37 | Central financeira | `/admin/financeiro` | Indicadores clicáveis: vendas, confirmados, pendentes, recusados, saldo da conta própria | Transação, Carteira | 12 |
+| B38 | Todas as vendas | `/admin/financeiro/vendas` | Lista completa com plano, assinante, bruto, distribuição, tarifas, situação | Transação | 12 |
+| B39 | Venda | `/admin/financeiro/vendas/:id` | Detalhe: valores (contratado, bruto, líquido), parcelas, divisão por beneficiária, versão da regra | Transação, DistribuicaoFinanceira | 12 |
+| B40 | Distribuição financeira | `/admin/financeiro/distribuicao` | Divisão das vendas por período e beneficiária | DistribuicaoFinanceira | 13 |
+| B41 | Minha carteira | `/admin/financeiro/carteira` | Saldo disponível, a receber, transferido da conta 365 | Carteira | 13 |
+| B42 | Extrato | `/admin/financeiro/extrato` | Movimentações da conta 365 | Lançamento | 13 |
+| B43 | Recebimentos futuros | `/admin/financeiro/recebimentos-futuros` | Valores a liberar por data | Lançamento | 13 |
+| B44 | Saques | `/admin/financeiro/saques` | Histórico de saques próprios e status | Saque | 13 |
+| B45 | Solicitar saque | `/admin/financeiro/saques/novo` | Valor, conta de destino cadastrada, confirmação (simulado) | Saque, Beneficiário | 13 |
+| B46 | Relatórios | `/admin/relatorios` | Relatórios de assinantes, vendas, conteúdos, exportação autorizada | Vários | 12 |
+
+### Suporte e estados (4)
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| B47 | Suporte | `/admin/suporte` | Pedidos de "Ajuda com o aplicativo" | Chamado | 09 |
+| B48 | Pedido de ajuda | `/admin/suporte/:id` | Conversa, status, resolução | Chamado | 09 |
+| B49 | Sem permissão | `/admin/sem-permissao` | Explica que o acesso não foi concedido e orienta procurar a FloxHub | Permissões | 09 |
+| B50 | Não encontrado | `/admin/*` | Retorno ao Dashboard | | 09 |
+
+---
+
+## Ambiente 03 · ADM Master FloxHub
+
+Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas do Ambiente 02. As telas abaixo são exclusivas.
+
+| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| C01 | Entrar | `/master/entrar` | Login com segundo fator previsto para a Fase 2 | Auth | 14 |
+| C02 | Painel consolidado | `/master` | Visão geral da operação, financeiro consolidado, saúde das integrações, alertas | Vários | 14 |
+| C03 | Administradores | `/master/administradores` | Lista, situação, funções | Administrador | 14 |
+| C04 | Administrador | `/master/administradores/:id` | Funções, permissões individuais e especiais, suspender, revogar, histórico | Administrador, Permissão | 14 |
+| C05 | Novo administrador | `/master/administradores/novo` | Convite e atribuição inicial | Administrador | 14 |
+| C06 | Funções | `/master/funcoes` | Funções dinâmicas | Função | 14 |
+| C07 | Editor de função | `/master/funcoes/:id` | Matriz módulo × ação × escopo | Função, Permissão | 14 |
+| C08 | Módulos da plataforma | `/master/modulos` | Ativar e desativar módulos para a Administração 365 | Módulo | 14 |
+| C09 | Usuários | `/master/usuarios` | Visão global de contas (assinantes e administradores) | Usuário | 14 |
+| C10 | Configurações gerais | `/master/configuracoes` | Parâmetros da plataforma, fuso, documentos legais vigentes | Configuração | 14 |
+| C11 | Integrações | `/master/integracoes` | Situação de cada integração | Integração | 14 |
+| C12 | Pagamentos | `/master/integracoes/pagamentos` | Provedor (Asaas ou Mercado Pago), ambiente de testes ou produção, status, webhooks, prazos. Nenhum campo de credencial na Fase 1 | Integração | 13, 14 |
+| C13 | Canais de comunicação | `/master/integracoes/comunicacao` | WhatsApp e e-mail: situação e configuração prevista | Integração | 14 |
+| C14 | Beneficiários | `/master/financeiro/beneficiarios` | FloxHub e 365 Todo Santo Dia | Beneficiário | 13 |
+| C15 | Beneficiário | `/master/financeiro/beneficiarios/:id` | Razão social, CNPJ, responsável, carteira no gateway, conta bancária, PIX, administradores financeiros, histórico | Beneficiário | 13 |
+| C16 | Regras de split | `/master/financeiro/regras` | Versões, vigência, valor por mês | RegraSplit | 13 |
+| C17 | Nova versão de regra | `/master/financeiro/regras/nova` | Criar versão com data de início, simulação, confirmação | RegraSplit | 13 |
+| C18 | Financeiro consolidado | `/master/financeiro` | Visão das duas beneficiárias, tarifas, projeções | Transação | 12 |
+| C19 | Conciliação | `/master/financeiro/conciliacao` | Comparar transações internas com o provedor | Transação | 12 |
+| C20 | Todos os saques | `/master/financeiro/saques` | Saques das duas empresas, saques FloxHub | Saque | 13 |
+| C21 | Ocorrências financeiras | `/master/financeiro/ocorrencias` | Reembolsos, estornos, chargebacks, contestações | Transação | 12 |
+| C22 | Motor de distribuição | `/master/distribuicao` | Modo (híbrido, calendário, histórico), prioridades, ordem de reutilização | ConfiguracaoDistribuicao | 11, 14 |
+| C23 | Logs e Auditoria | `/master/auditoria` | Busca e filtros por usuário, número, perfil, período, data, horário, categoria, módulo, ação, dispositivo, resultado | Log | 14 |
+| C24 | Registro de log | `/master/auditoria/:id` | Detalhe imutável | Log | 14 |
+| C25 | Linha do tempo | `/master/auditoria/linha-do-tempo/:usuarioId` | Atividades de um usuário em ordem | Log | 14 |
+| C26 | Exportações de auditoria | `/master/auditoria/exportacoes` | Gerar Excel, CSV, PDF (cada exportação é registrada) | Log | 14 |
+| C27 | Infraestrutura | `/master/infraestrutura` | Situação de serviços, backups, versões | Infra | 14 |
+| C28 | Privacidade e LGPD | `/master/privacidade` | Pedidos de titulares, retenção, documentos legais | Privacidade | 14 |
+| C29 | Minha conta Master | `/master/minha-conta` | Segurança da conta, sessões | Administrador | 14 |
+| C30 | Sem permissão e não encontrado | `/master/*` | Estados de erro | | 14 |
