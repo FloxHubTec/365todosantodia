@@ -7,10 +7,10 @@
 | Item | Valor |
 |---|---|
 | Fase | 1 (frontend demonstrativo) |
-| Prompt atual | 01 e 01-A concluídos, aguardando validação |
-| Prompts concluídos | 01, 01-A |
+| Prompt atual | 02 concluído, aguardando validação |
+| Prompts concluídos | 01, 01-A, 02 |
 | Última entrega validada pela responsável | Nenhuma ainda |
-| Próxima etapa | PROMPT 02, Design System Premium e acessibilidade. **Não autorizado ainda** |
+| Próxima etapa | PROMPT 03, Fundação e estrutura do frontend. **Não autorizado ainda** |
 
 ## 2. Implementação
 
@@ -33,7 +33,7 @@
 
 ## 5. Estruturas reutilizáveis
 
-Índice a preencher a partir do PROMPT 02. Formato: nome, caminho, finalidade.
+Especificados (não implementados) em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela lista só o que já existe no código. Formato: nome, caminho, finalidade.
 
 | Tipo | Nome | Caminho | Finalidade |
 |---|---|---|---|
@@ -49,7 +49,7 @@
 
 ## 7. Problemas e riscos abertos
 
-- Referências visuais incompletas: só há um logotipo candidato (PD-001 a PD-004). O PROMPT 02 depende delas.
+- Validações de identidade pendentes: logotipo (PD-001), vetor (PD-004), paleta e fontes (PD-017), divergências das referências (PD-007, PD-008, PD-009, PD-014, PD-015), padrões do admin sem referência (PD-016).
 - Limite de monitoramento de arquivos da máquina (PD-081), contornado por polling.
 - Decisões financeiras abertas (PD-050 a PD-054) afetam os PROMPTS 12 e 13.
 - Pendências abertas no total: ver [PENDENCIAS.md](PENDENCIAS.md).

@@ -142,7 +142,7 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 | A72 | Meus pagamentos | `/perfil/pagamentos` | Histórico com status | Transação | 08 |
 | A73 | Comprovante | `/perfil/pagamentos/:id` | Detalhe e download do comprovante | Transação | 08 |
 | A74 | Notificações | `/perfil/notificacoes` | Preferências por tipo e canal, consentimento | Preferências | 08 |
-| A75 | Visualização | `/perfil/visualizacao` | Tamanho do texto, contraste reforçado, reduzir animações | Preferências | 08 |
+| A75 | Ajustar visualização | `/perfil/visualizacao` | Tamanho do texto (normal, grande, extra grande), contraste ampliado, reduzir animações, com prévia ao vivo (DESIGN_SYSTEM 8.2) | Preferências | 08 |
 | A76 | Configurações | `/perfil/configuracoes` | Senha, dispositivos conectados, rever tutorial, instalar | Sessão, Dispositivo | 08 |
 | A77 | Privacidade | `/perfil/privacidade` | Termos aceitos, exportar meus dados, pedir exclusão de conta | Documentos legais | 08 |
 | A78 | Sair | diálogo em `/perfil` | Confirmação de saída e aviso sobre dados offline | Sessão | 08 |

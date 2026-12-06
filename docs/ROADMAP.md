@@ -6,8 +6,8 @@ Cada prompt só começa com autorização expressa da responsável. Situação a
 
 | Prompt | Escopo | Telas (ver MAPA_DE_TELAS) | Situação |
 |---|---|---|---|
-| 01 | Diretrizes permanentes, arquitetura e documentação (inclui 01-A, eficiência de tokens) | nenhuma | Concluído, aguardando validação |
-| 02 | Design System Premium e acessibilidade | nenhuma (tokens e componentes base) | Aguardando autorização |
+| 01 | Diretrizes permanentes, arquitetura e documentação (inclui 01-A, eficiência de tokens) | nenhuma | Concluído |
+| 02 | Design System Premium e acessibilidade | nenhuma (especificação de tokens e componentes) | Concluído, aguardando validação |
 | 03 | Fundação e estrutura do frontend | A80 e estrutura de rotas | Planejado |
 | 04 | Login, cadastro, tutorial e navegação | A01 a A15 | Planejado |
 | 05 | Hoje, espiritualidade e saúde emocional | A16 a A30, A32, A48, A49 | Planejado |

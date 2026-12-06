@@ -7,10 +7,13 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | ID | Pendência | Bloqueia | Situação |
 |---|---|---|---|
 | PD-001 | Confirmar se `referencias/logotipo/logotipo-dourado-365-todo-santo-dia.png` é o logotipo aprovado | PROMPT 02 | Aberta |
-| PD-002 | Enviar imagens originais do aplicativo para `referencias/imagens-do-aplicativo/` | PROMPT 02 | Aberta |
-| PD-003 | Paleta oficial, fontes e manual de marca, se existirem | PROMPT 02 | Aberta |
+| PD-002 | Enviar imagens originais do aplicativo para `referencias/imagens-do-aplicativo/` | PROMPT 02 | **Resolvida 05/12/2026**: 5 imagens encontradas em Downloads, copiadas e analisadas |
+| PD-003 | Paleta oficial, fontes e manual de marca, se existirem | PROMPT 02 | Parcial: paleta e fontes definidas no Design System a partir das referências; validar com a responsável. Manual de marca não recebido |
 | PD-004 | Logotipo em vetor (SVG ou PDF) e versão simplificada para ícone pequeno | PROMPT 02 e 15 | Aberta |
 | PD-005 | Fotografia autorizada do Padre Alex como autor | PROMPT 05 | Aberta |
+| PD-007 | A referência do Perfil usa a foto do Padre Alex como assinante. O Design System substituiu pela foto do próprio assinante (RF-185). Confirmar | PROMPT 08 | Aberta |
+| PD-008 | Métricas de "Minha Jornada 365": a referência mostra "73%", "267 dias de caminhada" e "12 sequências de constância" sem definição. Definir quais métricas existem e evitar pressão por sequência | PROMPT 08 | Aberta |
+| PD-009 | Texto de privacidade do Diário. A referência diz "100% privado. Só você tem acesso ao que escreve."; o Design System usa provisoriamente "Só você vê o que escreve aqui." Validar com a responsável e com assessoria jurídica | PROMPT 07 | Aberta |
 | PD-006 | Confirmar se `Consultoria Venda 365.pdf` e a planilha de calendário de 365 dias em Downloads devem ser usados como referência | PROMPT 10 | Aberta |
 
 ## Produto e acesso
@@ -21,6 +24,10 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-011 | Modalidade definitiva de autenticação (e-mail e senha, código por WhatsApp, link mágico) | Aberta (Fase 2) |
 | PD-012 | Planos, preços e benefícios comerciais | Aberta |
 | PD-013 | Textos dos termos de uso e política de privacidade | Aberta |
+| PD-014 | Nome da área no Explorar: "Travessias" (documentação e visão geral) ou "Jornadas Temáticas" (tela Explorar). Adotado "Travessias" com a descrição "Jornadas temáticas com começo, meio e fim" | Aberta |
+| PD-015 | Remoção do menu de três linhas do cabeçalho do app (presente nas referências), para não esconder funções essenciais | Aberta |
+| PD-016 | Não há referências visuais da Administração e do ADM Master. Os padrões propostos no Design System precisam de validação | Aberta |
+| PD-017 | Confirmar a paleta (seção 3) e a dupla tipográfica Lora e Source Sans 3 | Aberta |
 
 ## Assinatura
 

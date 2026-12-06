@@ -50,7 +50,8 @@ Proibido na Fase 1: conectar Supabase, backend real, gateways reais, pagamentos 
 - Sem clichês, frases genéricas, tom excessivamente motivacional ou textos longos sem necessidade.
 - Assinante: tom acolhedor, sem infantilizar. Administração: tom profissional e objetivo.
 - Erros claros, educativos e sem jargão técnico.
-- Nomenclatura dos módulos padronizada conforme [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+- Nomenclatura dos módulos padronizada conforme [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) seção 17.2.
+- Estilos só por tokens: nenhuma cor, tamanho ou espaço literal em componente. Antes de criar componente, verificar [docs/DESIGN_COMPONENTES.md](docs/DESIGN_COMPONENTES.md).
 - "Ajuda com o aplicativo" (suporte técnico) é diferente de "Preciso de uma pausa" (acolhimento). Nunca prometer atendimento psicológico.
 
 ## Acessibilidade
@@ -78,7 +79,8 @@ Obrigatório seguir [docs/TOKEN_EFFICIENCY.md](docs/TOKEN_EFFICIENCY.md). Em res
 | Regras de negócio (split, distribuição, identificação) | [docs/REGRAS_DE_NEGOCIO.md](docs/REGRAS_DE_NEGOCIO.md) |
 | Telas e rotas | [docs/MAPA_DE_TELAS.md](docs/MAPA_DE_TELAS.md) |
 | Funções, permissões, escopos | [docs/PERMISSOES.md](docs/PERMISSOES.md) |
-| Identidade visual e UX writing | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) |
+| Identidade visual, tokens e UX writing | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) |
+| Componentes | [docs/DESIGN_COMPONENTES.md](docs/DESIGN_COMPONENTES.md) |
 | Entidades e contratos | [docs/MODELO_DE_DADOS.md](docs/MODELO_DE_DADOS.md) |
 | Segurança e LGPD | [docs/SEGURANCA_E_PRIVACIDADE.md](docs/SEGURANCA_E_PRIVACIDADE.md) |
 | Integrações da Fase 2 | [docs/INTEGRACOES_FUTURAS.md](docs/INTEGRACOES_FUTURAS.md) |

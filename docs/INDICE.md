@@ -13,7 +13,8 @@ Consultar este índice antes de abrir qualquer documento. Cada assunto tem **uma
 | Regras de negócio | [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) | RN-01 Identificação, RN-02 Assinatura, RN-03 Conteúdos, RN-04 Distribuição, RN-05 Diário, RN-06 Indicadores, RN-07 Automações, RN-08 Governança, RN-09 Logs, RN-10 Financeiro, RN-11 Split, RN-12 Transparência, RN-13 Offline |
 | Telas, rotas e prompt de construção | [MAPA_DE_TELAS.md](MAPA_DE_TELAS.md) | A01 a A81, B01 a B50, C01 a C30 |
 | Perfis, módulos, ações, escopos, bloqueios | [PERMISSOES.md](PERMISSOES.md) | 1 a 5 |
-| Identidade visual, acessibilidade de projeto, nomenclatura, UX writing | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | 1 a 5 |
+| Identidade visual, cores, tipografia, tokens, ambientes, acessibilidade de projeto, player, offline, ícones, imagens, dados e finanças, responsividade, UX writing, telas conceituais | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | 1 Referências, 3 Cores, 4 Tipografia, 5 Espaço, 6 Tokens, 7 Ambientes, 8 Acessibilidade, 9 Estados, 10 Mídia, 11 Offline, 12 Ícones, 13 Imagens, 14 Dados, 15 Responsividade, 17 UX writing, 18 Telas |
+| Especificação de componentes | [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md) | 1 Arquitetura, 2 Primitivas, 3 Navegação, 4 Assinante, 5 Admin, 6 Ordem |
 | Entidades e campos | [MODELO_DE_DADOS.md](MODELO_DE_DADOS.md) | por domínio |
 | Controles de segurança e LGPD | [SEGURANCA_E_PRIVACIDADE.md](SEGURANCA_E_PRIVACIDADE.md) | 1 a 3 |
 | Integrações da Fase 2 e contrato de pagamento | [INTEGRACOES_FUTURAS.md](INTEGRACOES_FUTURAS.md) | |
@@ -33,7 +34,8 @@ Consultar este índice antes de abrir qualquer documento. Cada assunto tem **uma
 | Construir telas administrativas | MAPA_DE_TELAS ambiente 02 ou 03, PERMISSOES, RN-06 |
 | Qualquer coisa financeira | RN-10, RN-11, RN-12, MODELO_DE_DADOS seção Financeiro |
 | Distribuição de conteúdo | RN-03, RN-04, MODELO_DE_DADOS seção Uso do assinante |
-| Textos visíveis | DESIGN_SYSTEM seções 4 e 5 |
+| Textos visíveis | DESIGN_SYSTEM seção 17 |
+| Criar ou alterar componente | DESIGN_COMPONENTES (linha do componente) e DESIGN_SYSTEM seções 6 e 9 |
 | Offline e PWA | ARQUITETURA seção 5, RF-200 a RF-207, RN-13 |
 
 ## Redundâncias tratadas
@@ -43,3 +45,4 @@ Consultar este índice antes de abrir qualquer documento. Cada assunto tem **uma
 - Privacidade do diário: oficial em RN-05; SEGURANCA_E_PRIVACIDADE traz só os controles técnicos.
 - Roadmap: oficial em ROADMAP; STATUS e CLAUDE apenas apontam para ele.
 - UX writing aparece resumido no CLAUDE.md por exigência do prompt; a versão completa é a do DESIGN_SYSTEM.
+- Especificações de componentes ficam só em DESIGN_COMPONENTES; o DESIGN_SYSTEM traz regras gerais e não repete componentes (exceto o player, descrito como padrão de experiência).
