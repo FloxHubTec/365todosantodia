@@ -1,6 +1,8 @@
 # Mapa de telas
 
-Situação: **visualizações da fundação (PROMPT 03)** para A01, A03, A16, A33, A54, A60, A75, A80, B04, B05, C02 e C23; as versões completas seguem o prompt indicado em cada linha. Demais telas planejadas.
+Situação: **PROMPT 04 implementado** para A01 a A15 e para a parte de leitura de A65 (Minha assinatura, sem contratação) e a foto de A61 (`/app/perfil/foto`); também `/visualizacao`, versão pública de A75. **Visualizações da fundação (PROMPT 03)** para A16, A33, A54, A60, A75, A80, B04, B05, C02 e C23; as versões completas seguem o prompt indicado em cada linha. Demais telas planejadas.
+
+**Rotas efetivas do PROMPT 04:** A06 (termos e privacidade) é a etapa 3 de `/cadastro`, com os documentos abertos em diálogo, em vez de `/cadastro/termos`; A65 está em `/app/perfil/assinatura` e a foto em `/app/perfil/foto`; Ajuda também existe dentro do app em `/app/ajuda`.
 
 **Rotas (PROMPT 03, DT-024):** no Ambiente 01, as telas autenticadas recebem o prefixo `/app` (por exemplo, `/hoje` passa a `/app/hoje` e `/perfil/visualizacao` passa a `/app/perfil/visualizacao`). As telas públicas de acesso ficam na raiz (`/`, `/entrar`). Os ambientes 02 e 03 mantêm `/admin` e `/master`. O catálogo vivo de rotas está em `src/config/rotas.ts`.
 
@@ -8,7 +10,7 @@ Colunas: **ID**, **Tela**, **Rota proposta**, **Finalidade e funcionalidades**, 
 
 Toda tela listada deve ter, quando aplicável: estado de carregamento, estado vazio, mensagem de erro compreensível e retorno claro.
 
-Totais: **Ambiente 01: 81 telas. Ambiente 02: 50 telas. Ambiente 03: 30 telas. Total: 161.**
+Totais: **Ambiente 01: 81 telas. Ambiente 02: 50 telas. Ambiente 03: 32 telas. Total: 163.** (C31 e C32 incluídas pela diretriz de 06/12/2026.)
 
 ---
 
@@ -291,3 +293,32 @@ Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas
 | C28 | Privacidade e LGPD | `/master/privacidade` | Pedidos de titulares, retenção, documentos legais | Privacidade | 14 |
 | C29 | Minha conta Master | `/master/minha-conta` | Segurança da conta, sessões | Administrador | 14 |
 | C30 | Sem permissão e não encontrado | `/master/*` | Estados de erro | | 14 |
+| C31 | Central de suporte | `/master/suporte` [P] | Buscar usuário por nome, e-mail ou número; diagnóstico: situação da assinatura, conteúdos disponibilizados, falhas de acesso, erros de reprodução, dispositivo, conexão, downloads e sincronização; atalhos para a funcionalidade administrativa de correção | Usuário, Assinatura, Log, Diagnóstico | 14 |
+| C32 | Sessão de suporte (visualizar como) | `/master/suporte/sessao/:id` [P] | Abre as telas reais do assinante ou da Administração 365 em modo somente leitura, com faixa fixa "Sessão de suporte" e botão Encerrar; simular permissões; pré-visualizar conteúdos. Diário, registros emocionais, senhas, credenciais e dados financeiros protegidos ficam ocultos | Sessão de suporte, Log | 14 |
+
+---
+
+## Correspondência editorial: tela do assinante, conteúdo dinâmico e módulo responsável
+
+Diretriz permanente de 06/12/2026 (RF-321). Toda área alimentada editorialmente tem gestão administrativa: cadastrar, editar, organizar, programar, publicar, despublicar e arquivar, sem alterar o código. A Central de Gestão Editorial (RF-322, telas B28 e B29) acompanha cada linha: cadastrado, publicado, programado, incompleto, ausente e necessidade de produção. Módulos conforme `src/config/modulos.ts`.
+
+| Telas do assinante | Conteúdo dinâmico | Módulo administrativo | Prompt da gestão |
+|---|---|---|---|
+| A16 a A19 Hoje | Áudio do dia, reflexão, sugestões do dia, avisos | `audios_diarios`, `distribuicao`, `editorial`, `notificacoes` | 10, 11 |
+| A20 a A26 Minha Espiritualidade | Evangelho do dia, orações, exame de consciência, retiros | `conteudos`, `jornadas`, `categorias`, `editorial` | 10 |
+| A27 a A29 Minha Mente | Áudios, exercícios, leituras | `conteudos`, `categorias` | 10 |
+| A30 a A32 Conteúdo comum | Player, leitura, materiais | `conteudos` | 10 |
+| A33 a A37 Meu Diário | Perguntas sugeridas (nunca as respostas) | `perguntas_diario` | 10 |
+| A38 a A47 Meu Planner | Modelos e exercícios | `modelos_planner` | 10 |
+| A48, A49 Preciso de uma Pausa | Pausas guiadas | `conteudos` | 10 |
+| A50 a A53 Escola da Vida | Séries e aulas | `jornadas`, `conteudos` | 10 |
+| A54 a A59 Explorar e Travessias | Travessias, jornadas, retiros, bibliotecas, categorias | `jornadas`, `conteudos`, `categorias` | 10 |
+| A65, A66 Minha assinatura e Planos | Planos, preços e benefícios | `planos` | 09 |
+| A17, A74 Notificações | Avisos e campanhas | `notificacoes`, `marketing`, `automacoes` | 11 |
+| A12, A13 Ajuda com o aplicativo | Tópicos de ajuda e canais de suporte. Na Fase 1 estão em `src/features/ajuda/topicos.ts` e `src/config/suporte.ts` | `suporte` | 09 |
+| A10 Tutorial | Textos das etapas e narrações gravadas. Na Fase 1 em `src/features/tutorial/` | `conteudos` [P] | 10 |
+| A14, A15 Termos e privacidade | Versões vigentes dos documentos legais | `governanca` (C10, C28, exclusivo do Master) | 14 |
+| A02 Boas-vindas | Frase-conceito e pilares | Fixo de marca, alteração só com autorização da responsável | não se aplica |
+
+Na Fase 1 os textos acima ficam em código ou em dados simulados. A gestão administrativa é construída no prompt indicado, sem antecipação.
+

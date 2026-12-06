@@ -23,4 +23,6 @@ export interface Assinatura {
   vencimento: DataISO;
   recorrente: boolean;
   canceladaEm: DataISO | null;
+  /** Preenchida quando uma assinatura expirada ou cancelada volta a valer (RN-02.5). */
+  reativadaEm: DataISO | null;
 }

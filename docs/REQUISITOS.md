@@ -5,7 +5,7 @@ Legenda da coluna **Fase**:
 - **F2**: funcionamento real depende do backend e integrações.
 - **F1/F2**: interface na Fase 1, efetivação na Fase 2.
 
-Legenda da coluna **Origem**: **C** confirmado pela responsável (PROMPT 01). **P** proposta técnica a validar.
+Legenda da coluna **Origem**: **C** confirmado pela responsável (PROMPT 01). **D** diretriz permanente da responsável (06/12/2026, gestão integral, visão global e suporte do ADM Master). **P** proposta técnica a validar.
 
 Todos os requisitos abaixo estão **documentados, não implementados**.
 
@@ -180,6 +180,8 @@ Todos os requisitos abaixo estão **documentados, não implementados**.
 | RF-318 | Suporte (chamados de "Ajuda com o aplicativo") | F1/F2 | C |
 | RF-319 | Módulos visíveis conforme permissões concedidas pela FloxHub | F1/F2 | C |
 | RF-320 | Listas de detalhamento com filtros, busca, paginação e exportação autorizada | F1 | C |
+| RF-321 | Gestão integral: toda área do aplicativo que depende de alimentação editorial tem módulo administrativo correspondente para cadastrar, editar, organizar, programar, publicar, despublicar e arquivar, sem alterar o código-fonte. Correspondência em MAPA_DE_TELAS, seção "Correspondência editorial" | F1/F2 | D |
+| RF-322 | Central de Gestão Editorial: conteúdos cadastrados, publicados, programados, incompletos, ausentes e necessidades futuras de produção, por tela do assinante (complementa RF-311 e RF-312) | F1/F2 | D |
 
 ## 3. Requisitos funcionais do ADM Master FloxHub
 
@@ -195,6 +197,13 @@ Todos os requisitos abaixo estão **documentados, não implementados**.
 | RF-407 | Central de Logs e Auditoria com filtros, detalhe, linha do tempo e exportação Excel, CSV e PDF | F1/F2 | C |
 | RF-408 | Configuração do Motor de Distribuição (modo híbrido configurável) | F1/F2 | C |
 | RF-409 | Infraestrutura, backups e solicitações de titulares (LGPD) | F2 | C |
+| RF-410 | Visão global: acesso a todos os ambientes, módulos, configurações e ferramentas administrativas, respeitando a privacidade (PERMISSOES seções 4 e 6) | F1/F2 | D |
+| RF-411 | Visualizar como assinante e como administrador 365, reutilizando as interfaces reais do aplicativo (sem versões paralelas), em sessão de suporte somente leitura | F1/F2 | D |
+| RF-412 | Simular permissões de uma função ou de um administrador antes de aplicar | F1/F2 | D |
+| RF-413 | Pré-visualizar conteúdos como o assinante verá, inclusive programados | F1/F2 | D |
+| RF-414 | Consultar a experiência de um usuário específico: situação da assinatura, conteúdos disponibilizados, falhas de acesso, erros de reprodução | F1/F2 | D |
+| RF-415 | Consultar informações técnicas disponíveis: dispositivo, conexão, downloads e sincronização | F1/F2 | D |
+| RF-416 | Ferramentas de correção: abrir a funcionalidade administrativa autorizada correspondente ao problema diagnosticado (a correção nunca é feita pela sessão de visualização) | F1/F2 | D |
 
 ## 4. Requisitos não funcionais
 

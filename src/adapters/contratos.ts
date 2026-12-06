@@ -5,6 +5,10 @@
  */
 import type {
   Administrador,
+  CredenciaisEntrada,
+  DadosCadastro,
+  ResultadoRestauracao,
+  SolicitacaoRecuperacao,
   Assinante,
   Assinatura,
   Categoria,
@@ -19,13 +23,22 @@ import type {
   Usuario,
 } from '@/types';
 
+/**
+ * Erros de acesso são lançados como ErroAcesso (types/erros), com motivo e mensagem simples.
+ * Fase 2: Supabase Auth implementa este contrato; as telas não mudam.
+ */
 export interface AutenticacaoAdapter {
-  /** Perfis de demonstração disponíveis (somente Fase 1). */
-  listarPerfisDemonstracao(): Promise<Usuario[]>;
-  /** Inicia sessão demonstrativa. Não valida credenciais. */
-  entrarDemonstracao(usuarioId: string): Promise<Sessao>;
-  restaurarSessao(): Promise<Sessao | null>;
+  entrar(credenciais: CredenciaisEntrada): Promise<Sessao>;
+  /** Cria a conta e já inicia a sessão. Conta criada não significa assinatura ativa. */
+  cadastrar(dados: DadosCadastro): Promise<Sessao>;
+  /** Não revela se o e-mail tem conta: a resposta é sempre a mesma. */
+  solicitarRecuperacao(email: string): Promise<SolicitacaoRecuperacao>;
+  redefinirSenha(codigo: string, novaSenha: string): Promise<void>;
+  restaurarSessao(): Promise<ResultadoRestauracao>;
   sair(): Promise<void>;
+  /** Somente Fase 1: perfis de demonstração e entrada sem senha para testes. */
+  listarPerfisDemonstracao(): Promise<Usuario[]>;
+  entrarDemonstracao(usuarioId: string): Promise<Sessao>;
 }
 
 export interface FiltroAssinantes {
@@ -46,6 +59,8 @@ export interface AssinantesRepository {
   /** A mesma consulta alimenta listas e indicadores (RN-06.5). */
   listar(filtro: FiltroAssinantes, paginacao: Paginacao): Promise<Pagina<AssinanteResumo>>;
   obter(id: string): Promise<AssinanteResumo | null>;
+  /** Fase 1: imagem já reduzida, guardada só no aparelho. Fase 2: Supabase Storage. */
+  atualizarFoto(assinanteId: string, fotoUrl: string | null): Promise<void>;
 }
 
 export interface PlanosRepository {

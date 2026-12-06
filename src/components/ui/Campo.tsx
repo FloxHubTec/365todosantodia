@@ -12,6 +12,8 @@ interface BaseProps {
   tamanho?: TamanhoCampo;
   /** Oculta o rótulo visualmente mantendo-o para leitores de tela. Evite no app do assinante. */
   rotuloOculto?: boolean;
+  /** Mostra "(obrigatório)" junto ao rótulo e informa leitores de tela. */
+  obrigatorio?: boolean;
 }
 
 interface EnvolturaProps extends BaseProps {
@@ -21,11 +23,12 @@ interface EnvolturaProps extends BaseProps {
 }
 
 /** Estrutura comum: rótulo acima, ajuda e erro abaixo, ligados por aria-describedby. */
-function Envoltura({ id, rotulo, ajuda, erro, tamanho = 'app', rotuloOculto, children, className }: EnvolturaProps) {
+function Envoltura({ id, rotulo, ajuda, erro, tamanho = 'app', rotuloOculto, obrigatorio, children, className }: EnvolturaProps) {
   return (
     <div className={cx('flex flex-col gap-1.5', className)}>
       <label htmlFor={id} className={cx(rotuloOculto && 'sr-only', 'font-semibold', tamanho === 'app' ? 'text-corpo' : 'text-admin-rotulo')}>
         {rotulo}
+        {obrigatorio && <span className="font-normal text-texto-secundario"> (obrigatório)</span>}
       </label>
       {children}
       {ajuda && (
@@ -56,26 +59,30 @@ export const classesControle = (tamanho: TamanhoCampo, comErro: boolean) =>
 
 export interface CampoProps extends BaseProps, Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   icone?: LucideIcon;
+  /** Elemento à direita, dentro do campo (por exemplo, mostrar senha). */
+  acessorio?: ReactNode;
 }
 
 export const Campo = forwardRef<HTMLInputElement, CampoProps>(function Campo(
-  { rotulo, ajuda, erro, tamanho = 'app', rotuloOculto, icone: Icone, className, id, ...resto },
+  { rotulo, ajuda, erro, tamanho = 'app', rotuloOculto, obrigatorio, icone: Icone, acessorio, className, id, ...resto },
   ref,
 ) {
   const gerado = useId();
   const campoId = id ?? gerado;
   return (
-    <Envoltura id={campoId} rotulo={rotulo} ajuda={ajuda} erro={erro} tamanho={tamanho} rotuloOculto={rotuloOculto} className={className}>
+    <Envoltura id={campoId} rotulo={rotulo} ajuda={ajuda} erro={erro} tamanho={tamanho} rotuloOculto={rotuloOculto} obrigatorio={obrigatorio} className={className}>
       <div className="relative">
         {Icone && <Icone aria-hidden size={20} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-texto-apoio" />}
         <input
           ref={ref}
           id={campoId}
           aria-invalid={erro ? true : undefined}
+          aria-required={obrigatorio || undefined}
           aria-describedby={descritores(campoId, ajuda, erro)}
-          className={cx(classesControle(tamanho, Boolean(erro)), Icone && 'pl-11')}
+          className={cx(classesControle(tamanho, Boolean(erro)), Icone && 'pl-11', acessorio ? 'pr-28' : null)}
           {...resto}
         />
+        {acessorio && <div className="absolute inset-y-0 right-1 flex items-center">{acessorio}</div>}
       </div>
     </Envoltura>
   );

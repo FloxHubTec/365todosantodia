@@ -24,15 +24,29 @@ export interface EntradaCatalogo {
 export const CATALOGO_ROTAS: EntradaCatalogo[] = [
   // Público
   { id: 'A01', titulo: 'Abertura', caminho: '/', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A02', titulo: 'Boas-vindas', caminho: '/boas-vindas', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
   { id: 'A03', titulo: 'Entrar', caminho: '/entrar', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
-  { id: 'A04', titulo: 'Criar conta', caminho: '/cadastro', ambiente: 'publico', situacao: 'planejada', prompt: '04' },
-  { id: 'A09', titulo: 'Recuperar acesso', caminho: '/recuperar-acesso', ambiente: 'publico', situacao: 'planejada', prompt: '04' },
+  { id: 'A04', titulo: 'Criar conta', caminho: '/cadastro', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A05', titulo: 'Foto do perfil no cadastro', caminho: '/cadastro/foto', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A06', titulo: 'Termos e privacidade (etapa do cadastro)', caminho: '/cadastro', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A07', titulo: 'Recuperar senha', caminho: '/recuperar-senha', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A08', titulo: 'Criar nova senha', caminho: '/redefinir-senha', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A09', titulo: 'Recuperar acesso', caminho: '/recuperar-acesso', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A10', titulo: 'Conheça o aplicativo', caminho: '/tutorial', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A11', titulo: 'Instalar no celular', caminho: '/instalar', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A12', titulo: 'Ajuda com o aplicativo', caminho: '/ajuda', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A13', titulo: 'Tópico de ajuda', caminho: '/ajuda/:topico', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A75P', titulo: 'Ajustar visualização (antes de entrar)', caminho: '/visualizacao', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A14', titulo: 'Termos de uso', caminho: '/termos', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A15', titulo: 'Política de privacidade', caminho: '/privacidade', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
 
   // Assinante
   { id: 'A16', titulo: 'Hoje', caminho: '/app/hoje', ambiente: 'assinante', situacao: 'fundacao', prompt: '05' },
   { id: 'A54', titulo: 'Explorar', caminho: '/app/explorar', ambiente: 'assinante', situacao: 'fundacao', prompt: '06' },
   { id: 'A33', titulo: 'Diário', caminho: '/app/diario', ambiente: 'assinante', situacao: 'fundacao', prompt: '07' },
   { id: 'A60', titulo: 'Perfil', caminho: '/app/perfil', ambiente: 'assinante', situacao: 'fundacao', prompt: '08' },
+  { id: 'A65', titulo: 'Minha assinatura', caminho: '/app/perfil/assinatura', ambiente: 'assinante', situacao: 'fundacao', prompt: '04' },
+  { id: 'A61', titulo: 'Alterar foto', caminho: '/app/perfil/foto', ambiente: 'assinante', situacao: 'fundacao', prompt: '04' },
   { id: 'A75', titulo: 'Ajustar visualização', caminho: '/app/perfil/visualizacao', ambiente: 'assinante', situacao: 'fundacao', prompt: '03' },
 
   // Administração 365

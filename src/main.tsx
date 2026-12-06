@@ -4,6 +4,9 @@ import '@fontsource-variable/lora';
 import '@fontsource-variable/source-sans-3';
 import './styles/global.css';
 import { App } from './app/App';
+import { iniciarConviteInstalacao } from './features/instalacao/convite';
+
+iniciarConviteInstalacao();
 
 const raiz = document.getElementById('root');
 if (!raiz) throw new Error('Elemento #root ausente em index.html');

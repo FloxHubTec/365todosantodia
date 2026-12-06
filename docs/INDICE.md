@@ -11,12 +11,12 @@ Consultar este índice antes de abrir qualquer documento. Cada assunto tem **uma
 | Camadas, pastas, offline técnico, datas e moeda | [ARQUITETURA.md](ARQUITETURA.md) | 1 a 8 |
 | Requisitos funcionais e não funcionais, fora do escopo | [REQUISITOS.md](REQUISITOS.md) | RF-001 a RF-409, RNF-001 a RNF-060 |
 | Regras de negócio | [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) | RN-01 Identificação, RN-02 Assinatura, RN-03 Conteúdos, RN-04 Distribuição, RN-05 Diário, RN-06 Indicadores, RN-07 Automações, RN-08 Governança, RN-09 Logs, RN-10 Financeiro, RN-11 Split, RN-12 Transparência, RN-13 Offline |
-| Telas, rotas e prompt de construção | [MAPA_DE_TELAS.md](MAPA_DE_TELAS.md) | A01 a A81, B01 a B50, C01 a C30 |
-| Perfis, módulos, ações, escopos, bloqueios | [PERMISSOES.md](PERMISSOES.md) | 1 a 5 |
+| Telas, rotas e prompt de construção | [MAPA_DE_TELAS.md](MAPA_DE_TELAS.md) | A01 a A81, B01 a B50, C01 a C32; correspondência editorial ao final |
+| Perfis, módulos, ações, escopos, bloqueios, sessão de suporte do Master | [PERMISSOES.md](PERMISSOES.md) | 1 a 6 |
 | Identidade visual, cores, tipografia, tokens, ambientes, acessibilidade de projeto, player, offline, ícones, imagens, dados e finanças, responsividade, UX writing, telas conceituais | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | 1 Referências, 3 Cores, 4 Tipografia, 5 Espaço, 6 Tokens, 7 Ambientes, 8 Acessibilidade, 9 Estados, 10 Mídia, 11 Offline, 12 Ícones, 13 Imagens, 14 Dados, 15 Responsividade, 17 UX writing, 18 Telas |
 | Especificação de componentes | [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md) | 1 Arquitetura, 2 Primitivas, 3 Navegação, 4 Assinante, 5 Admin, 6 Ordem |
 | Entidades e campos | [MODELO_DE_DADOS.md](MODELO_DE_DADOS.md) | por domínio |
-| Controles de segurança e LGPD | [SEGURANCA_E_PRIVACIDADE.md](SEGURANCA_E_PRIVACIDADE.md) | 1 a 3 |
+| Controles de segurança e LGPD | [SEGURANCA_E_PRIVACIDADE.md](SEGURANCA_E_PRIVACIDADE.md) | 1, 1.1, 2, 3 |
 | Integrações da Fase 2 e contrato de pagamento | [INTEGRACOES_FUTURAS.md](INTEGRACOES_FUTURAS.md) | |
 | Decisões técnicas e dependências | [DECISOES_TECNICAS.md](DECISOES_TECNICAS.md) | DT-001 em diante |
 | Estratégia de testes, casos e homologação | [TESTES.md](TESTES.md) | 1 a 4 |
@@ -37,6 +37,9 @@ Consultar este índice antes de abrir qualquer documento. Cada assunto tem **uma
 | Textos visíveis | DESIGN_SYSTEM seção 17 |
 | Criar ou alterar componente | DESIGN_COMPONENTES (linha do componente) e DESIGN_SYSTEM seções 6 e 9 |
 | Offline e PWA | ARQUITETURA seção 5, RF-200 a RF-207, RN-13 |
+| Gestão de conteúdos, Central Editorial | MAPA_DE_TELAS correspondência editorial, RF-321, RF-322 |
+| Suporte, visualizar como, diagnóstico | PERMISSOES seção 6, RF-410 a RF-416, MAPA_DE_TELAS C31 e C32 |
+| Entrada do assinante (login, cadastro, tutorial, acesso por assinatura) | DT-033 a DT-040, RN-01, RN-02, MAPA_DE_TELAS A01 a A15 |
 
 ## Redundâncias tratadas
 

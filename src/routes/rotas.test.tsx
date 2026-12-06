@@ -8,14 +8,16 @@ const titulo = (nome: string | RegExp) => screen.findByRole('heading', { level: 
 describe('rotas e proteção demonstrativa', () => {
   it('sem sessão, a área do assinante leva para Entrar', async () => {
     const { roteador } = renderizarApp('/app/hoje');
-    await titulo('Entrar');
+    await titulo('Entrar na minha conta');
     expect(roteador.state.location.pathname).toBe('/entrar');
     expect(roteador.state.location.state).toEqual({ de: '/app/hoje' });
   });
 
-  it('sem sessão, a abertura mostra a marca e o botão Entrar', async () => {
-    renderizarApp('/');
-    expect(await screen.findByRole('link', { name: 'Entrar' })).toBeInTheDocument();
+  it('sem sessão, a abertura leva às boas-vindas com Entrar e Criar conta', async () => {
+    const { roteador } = renderizarApp('/');
+    expect(await screen.findByRole('link', { name: 'Entrar na minha conta' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Criar minha conta' })).toBeInTheDocument();
+    expect(roteador.state.location.pathname).toBe('/boas-vindas');
   });
 
   it('com sessão, a abertura leva ao início do perfil', async () => {
@@ -90,7 +92,8 @@ describe('rotas e proteção demonstrativa', () => {
 
   it('troca de perfil pela demonstração leva ao destino pedido', async () => {
     const { roteador } = renderizarApp('/admin/assinantes');
-    await titulo('Entrar');
+    await titulo('Entrar na minha conta');
+    await userEvent.click(screen.getByText(/Acesso de demonstração/));
     const opcao = await screen.findByRole('button', { name: /Carla Mendes/ });
     await userEvent.click(opcao);
     await waitFor(() => expect(roteador.state.location.pathname).toBe('/admin/assinantes'));

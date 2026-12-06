@@ -21,9 +21,9 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | ID | Pendência | Situação |
 |---|---|---|
 | PD-010 | Produção: subdomínios (app, admin, master) ou mesmo domínio com rotas | Aberta (Fase 2) |
-| PD-011 | Modalidade definitiva de autenticação (e-mail e senha, código por WhatsApp, link mágico) | Aberta (Fase 2) |
+| PD-011 | Modalidade definitiva de autenticação (e-mail e senha, código por WhatsApp, link mágico). Fase 1 usa só e-mail e senha, com contrato preparado para outras modalidades | Aberta (Fase 2) |
 | PD-012 | Planos, preços e benefícios comerciais | Aberta |
-| PD-013 | Textos dos termos de uso e política de privacidade | Aberta |
+| PD-013 | Textos dos termos de uso e política de privacidade. Fase 1 mostra textos demonstrativos identificados como tal, versão `demonstracao-0` | Aberta |
 | PD-014 | Nome da área no Explorar: "Travessias" (documentação e visão geral) ou "Jornadas Temáticas" (tela Explorar). Adotado "Travessias" com a descrição "Jornadas temáticas com começo, meio e fim" | Aberta |
 | PD-015 | Remoção do menu de três linhas do cabeçalho do app (presente nas referências), para não esconder funções essenciais | Aberta |
 | PD-016 | Não há referências visuais da Administração e do ADM Master. Os padrões propostos no Design System precisam de validação | Aberta |
@@ -33,10 +33,12 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 
 | ID | Pendência | Situação |
 |---|---|---|
-| PD-020 | Cancelamento mantém acesso até o fim do período pago? | Aberta |
-| PD-021 | Carência após vencimento | Aberta |
+| PD-020 | Cancelamento mantém acesso até o fim do período pago? Fase 1 aplica a proposta (sim) | Aberta |
+| PD-021 | Carência após vencimento. Fase 1: `em_atraso` mantém o acesso com aviso | Aberta |
 | PD-022 | Proporcionalidade na troca de plano | Aberta |
-| PD-023 | Acesso ao diário e planner com assinatura expirada | Aberta |
+| PD-023 | Acesso ao diário e planner com assinatura expirada. Fase 1: Diário aberto, Hoje e Explorar restritos | Aberta |
+| PD-087 | Momento de atribuir o número do assinante: na criação da conta (adotado na Fase 1, DT-036) ou no primeiro pagamento confirmado | Aberta, validar com a responsável |
+| PD-092 | Política de acesso de quem tem conta sem assinatura ou aguardando pagamento (hoje: só Diário, Perfil e Ajuda) e prazo do aviso de vencimento (hoje: 7 dias) | Aberta, validar com a responsável |
 
 ## Conteúdo e distribuição
 
@@ -80,6 +82,8 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 |---|---|---|
 | PD-070 | Provedor de WhatsApp | Aberta (Fase 2) |
 | PD-071 | Provedor de e-mail | Aberta (Fase 2) |
+| PD-088 | Canais oficiais de "Ajuda com o aplicativo" (e-mail, WhatsApp, horários). Lista vazia em `src/config/suporte.ts`; a tela informa que os canais serão divulgados | Aberta, a responsável informa |
+| PD-089 | Gravações autorizadas da narração do tutorial (voz humana, sem imitar o Padre Alex) e legendas WebVTT. Sem gravação o botão "Ouvir esta explicação" não aparece | Aberta |
 
 ## Infraestrutura do repositório
 
@@ -92,3 +96,11 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-084 | Validar o prefixo `/app` nas rotas autenticadas do assinante (DT-024) | Aberta, validar com a responsável |
 | PD-085 | Pacote JavaScript principal com 375 kB (118 kB comprimido). Avaliar divisão adicional (ícones, roteador) | Aberta, PROMPT 15 ou 16 |
 | PD-086 | O e-mail configurado no git desta máquina parece provisório. Os commits locais saem com ele. Confirmar o e-mail correto do autor antes do primeiro envio ao GitHub | Aberta |
+
+## Suporte do ADM Master
+
+| ID | Pendência | Situação |
+|---|---|---|
+| PD-090 | Partes da Central de suporte (C31) podem ser delegadas a administradores 365, por exemplo para atendimento de primeiro nível? Hoje: exclusiva do ADM Master | Aberta, decidir antes do PROMPT 14 |
+| PD-091 | Transparência ao titular sobre sessões de suporte (aviso nos termos, consulta pelo próprio assinante) e prazo de retenção desses registros | Aberta, com PD-013 |
+

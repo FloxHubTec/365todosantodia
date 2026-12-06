@@ -1,19 +1,34 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { AppLayout } from '@/layouts/AppLayout';
 import { PainelLayout } from '@/layouts/PainelLayout';
 import { PublicoLayout } from '@/layouts/PublicoLayout';
 import { ErroRota } from '@/pages/publico/ErroRota';
 import NaoEncontradaPublica, { NaoEncontrada } from '@/pages/publico/NaoEncontrada';
-import { ExigirAmbiente, ExigirModulo } from './guardas';
+import { ExigirAcessoConteudo, ExigirAmbiente, ExigirModulo } from './guardas';
 
 /** Carrega uma página nomeada sob demanda (uma parte do pacote por tela). */
-function sobDemanda<M extends Record<string, unknown>, K extends keyof M>(carregar: () => Promise<M>, nome: K) {
-  return lazy(async () => ({ default: (await carregar())[nome] as React.ComponentType }));
+// A assinatura de React.lazy exige ComponentType<any>; as props reais seguem tipadas por M[K].
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function sobDemanda<M extends Record<K, ComponentType<any>>, K extends keyof M>(carregar: () => Promise<M>, nome: K) {
+  return lazy<M[K]>(async () => ({ default: (await carregar())[nome] }));
 }
 
 const Abertura = sobDemanda(() => import('@/pages/publico/Abertura'), 'Abertura');
 const Entrar = sobDemanda(() => import('@/pages/publico/Entrar'), 'Entrar');
+const BoasVindas = sobDemanda(() => import('@/pages/publico/BoasVindas'), 'BoasVindas');
+const Cadastro = sobDemanda(() => import('@/pages/publico/Cadastro'), 'Cadastro');
+const CadastroFoto = sobDemanda(() => import('@/pages/publico/CadastroFoto'), 'CadastroFoto');
+const RecuperarSenha = sobDemanda(() => import('@/pages/publico/RecuperarSenha'), 'RecuperarSenha');
+const RedefinirSenha = sobDemanda(() => import('@/pages/publico/RedefinirSenha'), 'RedefinirSenha');
+const RecuperarAcesso = sobDemanda(() => import('@/pages/publico/RecuperarAcesso'), 'RecuperarAcesso');
+const Tutorial = sobDemanda(() => import('@/pages/publico/Tutorial'), 'Tutorial');
+const Instalar = sobDemanda(() => import('@/pages/publico/Instalar'), 'Instalar');
+const Ajuda = sobDemanda(() => import('@/pages/publico/Ajuda'), 'Ajuda');
+const TopicoAjuda = sobDemanda(() => import('@/pages/publico/TopicoAjuda'), 'TopicoAjuda');
+const DocumentoLegal = sobDemanda(() => import('@/pages/publico/DocumentoLegal'), 'DocumentoLegal');
+const MinhaAssinatura = sobDemanda(() => import('@/pages/assinante/MinhaAssinatura'), 'MinhaAssinatura');
+const AlterarFoto = sobDemanda(() => import('@/pages/assinante/AlterarFoto'), 'AlterarFoto');
 const Hoje = sobDemanda(() => import('@/pages/assinante/Hoje'), 'Hoje');
 const Explorar = sobDemanda(() => import('@/pages/assinante/Explorar'), 'Explorar');
 const Diario = sobDemanda(() => import('@/pages/assinante/Diario'), 'Diario');
@@ -58,8 +73,28 @@ export const definicoesRotas: RouteObject[] = [
         element: <PublicoLayout />,
         children: [
           { index: true, element: <Abertura /> },
+          { path: 'boas-vindas', element: <BoasVindas /> },
           { path: 'entrar', element: <Entrar /> },
           { path: 'login', element: <Navigate to="/entrar" replace /> },
+          { path: 'cadastro', element: <Cadastro /> },
+          {
+            path: 'cadastro/foto',
+            element: (
+              <ExigirAmbiente ambiente="assinante">
+                <CadastroFoto />
+              </ExigirAmbiente>
+            ),
+          },
+          { path: 'recuperar-senha', element: <RecuperarSenha /> },
+          { path: 'redefinir-senha', element: <RedefinirSenha /> },
+          { path: 'recuperar-acesso', element: <RecuperarAcesso /> },
+          { path: 'tutorial', element: <Tutorial /> },
+          { path: 'instalar', element: <Instalar /> },
+          { path: 'ajuda', element: <Ajuda /> },
+          { path: 'ajuda/:topico', element: <TopicoAjuda /> },
+          { path: 'visualizacao', element: <AjustarVisualizacao voltarPara="/boas-vindas" /> },
+          { path: 'termos', element: <DocumentoLegal tipo="termos" /> },
+          { path: 'privacidade', element: <DocumentoLegal tipo="privacidade" /> },
         ],
       },
       {
@@ -71,11 +106,16 @@ export const definicoesRotas: RouteObject[] = [
         ),
         children: [
           { index: true, element: <Navigate to="hoje" replace /> },
-          { path: 'hoje', element: <Hoje /> },
-          { path: 'explorar', element: <Explorar /> },
+          { path: 'hoje', element: <ExigirAcessoConteudo><Hoje /></ExigirAcessoConteudo> },
+          { path: 'explorar', element: <ExigirAcessoConteudo><Explorar /></ExigirAcessoConteudo> },
+          // Diário fica aberto mesmo sem assinatura: proposta RN-02.8, a validar (PD-023).
           { path: 'diario', element: <Diario /> },
           { path: 'perfil', element: <Perfil /> },
+          { path: 'perfil/assinatura', element: <MinhaAssinatura /> },
+          { path: 'perfil/foto', element: <AlterarFoto /> },
           { path: 'perfil/visualizacao', element: <AjustarVisualizacao /> },
+          { path: 'ajuda', element: <Ajuda /> },
+          { path: 'ajuda/:topico', element: <TopicoAjuda /> },
           { path: '*', element: <NaoEncontrada variante="app" /> },
         ],
       },

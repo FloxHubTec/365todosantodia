@@ -1,0 +1,34 @@
+import { Mail, MessageCircle, Phone } from 'lucide-react';
+import { Card } from '@/components/ui/Card';
+import { CANAIS_SUPORTE, type CanalSuporte } from '@/config/suporte';
+
+const ICONES: Record<CanalSuporte['tipo'], typeof Mail> = { whatsapp: MessageCircle, email: Mail, telefone: Phone };
+
+/**
+ * Contato com o suporte técnico. Mostra só canais oficiais configurados; nenhum pedido é
+ * enviado pelo aplicativo na Fase 1.
+ */
+export function ContatoSuporte() {
+  return (
+    <Card>
+      <h2 className="text-titulo-item font-semibold">Falar com o suporte</h2>
+      {CANAIS_SUPORTE.length === 0 ? (
+        <p className="mt-2 text-texto-secundario">Os canais de atendimento ainda estão sendo definidos e aparecerão aqui.</p>
+      ) : (
+        <ul className="mt-3 flex flex-col gap-3">
+          {CANAIS_SUPORTE.map((c) => {
+            const Icone = ICONES[c.tipo];
+            return (
+              <li key={c.endereco}>
+                <a href={c.endereco} className="inline-flex items-center gap-2 font-semibold text-link underline underline-offset-4 foco-visivel rounded-pequeno toque-minimo">
+                  <Icone aria-hidden size={20} /> {c.rotulo}
+                </a>
+                {c.horario && <p className="text-apoio text-texto-secundario">{c.horario}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+  );
+}

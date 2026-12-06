@@ -16,8 +16,20 @@ async function violacoes(container: HTMLElement) {
 }
 
 const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> = [
-  ['abertura', '/', undefined, /cuidar da vida/],
-  ['entrar', '/entrar', undefined, 'Entrar'],
+  ['boas-vindas', '/boas-vindas', undefined, /cuidar da vida/],
+  ['entrar', '/entrar', undefined, 'Entrar na minha conta'],
+  ['cadastro', '/cadastro', undefined, 'Seus dados'],
+  ['recuperar senha', '/recuperar-senha', undefined, 'Recuperar minha senha'],
+  ['recuperar acesso', '/recuperar-acesso', undefined, 'Não lembro meu e-mail'],
+  ['tutorial', '/tutorial', undefined, /./],
+  ['instalar', '/instalar', undefined, 'Instalar no celular'],
+  ['ajuda', '/ajuda', undefined, 'Ajuda com o aplicativo'],
+  ['tópico de ajuda', '/ajuda/senha', undefined, /./],
+  ['visualização pública', '/visualizacao', undefined, 'Ajustar visualização'],
+  ['termos', '/termos', undefined, /Termos/],
+  ['privacidade', '/privacidade', undefined, /privacidade/i],
+  ['minha assinatura', '/app/perfil/assinatura', 'assinante', 'Minha assinatura'],
+  ['alterar foto', '/app/perfil/foto', 'assinante', 'Minha foto'],
   ['hoje', '/app/hoje', 'assinante', /Maria/],
   ['perfil', '/app/perfil', 'assinante', 'Meu Perfil'],
   ['ajustar visualização', '/app/perfil/visualizacao', 'assinante', 'Ajustar visualização'],

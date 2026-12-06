@@ -40,6 +40,8 @@ Proibido na Fase 1: conectar Supabase, backend real, gateways reais, pagamentos 
 - Conteúdo do diário e registros emocionais nunca aparecem em administração, relatórios, marketing ou logs.
 - Central de Logs e Auditoria é exclusiva do ADM Master FloxHub e não é delegável.
 - Valores monetários sempre em centavos inteiros. Regras financeiras versionadas; nunca recalcular histórico.
+- Gestão integral: todo conteúdo dinâmico do assinante tem módulo administrativo correspondente (cadastrar, editar, organizar, programar, publicar, despublicar, arquivar), sem alterar código. Correspondência em MAPA_DE_TELAS.
+- Visão global do ADM Master: "visualizar como" reutiliza as telas reais, é somente leitura, identificada como sessão de suporte, nunca pede senha do usuário, nunca mostra diário, registros emocionais, senhas, credenciais ou finanças protegidas, e é registrada na auditoria. Regras em PERMISSOES seção 6.
 - Não inventar referências visuais nem declarar análise de arquivos inexistentes.
 
 ## Comunicação e UX writing (requisito permanente de qualidade)

@@ -15,11 +15,12 @@ const TAMANHOS: Array<{ valor: TamanhoTexto; texto: string; descricao: string }>
 ];
 
 /** A75: Ajustar visualização (DESIGN_SYSTEM 8.2). Funcional desde a fundação. */
-export function AjustarVisualizacao() {
+/** `voltarPara`: destino do Voltar quando não há histórico (perfil no app; boas-vindas fora dele). */
+export function AjustarVisualizacao({ voltarPara = '/app/perfil' }: { voltarPara?: string }) {
   const { preferencias, atualizar, restaurarPadrao, persistida } = usePreferencias();
   return (
     <>
-      <CabecalhoPagina antes={<BotaoVoltar destinoPadrao="/app/perfil" />} titulo="Ajustar visualização" descricao="As mudanças valem na hora para todo o aplicativo." />
+      <CabecalhoPagina antes={<BotaoVoltar destinoPadrao={voltarPara} />} titulo="Ajustar visualização" descricao="As mudanças valem na hora para todo o aplicativo." />
 
       {!persistida && (
         <Alerta tom="atencao" titulo="Sua escolha vale só nesta visita" className="mb-6">

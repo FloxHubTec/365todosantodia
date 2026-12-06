@@ -13,6 +13,10 @@ Regras de negócio de privacidade (diário, logs, transparência) estão em [REG
 | Pagamento | Não aceitar número real de cartão. Campos de cartão com dados de teste e aviso na homologação |
 | Armazenamento local | Ver [ARQUITETURA.md](ARQUITETURA.md) seção 5 |
 
+## 1.1 Sessão de suporte do ADM Master
+
+Regras em [PERMISSOES.md](PERMISSOES.md) seção 6. Na Fase 1, simulada (PROMPT 14). Na Fase 2: sessão com escopo e prazo definidos no servidor, somente leitura imposta pelo banco (RLS), dados íntimos e financeiros protegidos nunca retornados à sessão, registro imutável de início, fim e ações. Transparência ao titular: PD-091.
+
 ## 2. Fase 2 (produção)
 
 | Área | Controle planejado |

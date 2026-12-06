@@ -130,6 +130,7 @@ PRIMEIROS.forEach((primeiro, i) => {
     vencimento,
     recorrente: planoId === IDS.planoMensal,
     canceladaEm: situacao === 'cancelada' ? adicionarDias(vencimento, -15) : null,
+    reativadaEm: null,
   });
 });
 

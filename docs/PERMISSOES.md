@@ -88,3 +88,18 @@ Apenas dados fictícios de demonstração. As funções reais serão criadas pel
 | Relacionamento | assinantes (visualizar), CRM, notificações, automações, suporte |
 | Financeiro 365 | financeiro (`conta_365`), saques, relatórios |
 | Coordenação 365 | dashboard e visualização de todos os módulos delegáveis |
+
+## 6. Sessão de suporte do ADM Master (diretriz de 06/12/2026)
+
+A FloxHub, como ADM Master e responsável pelo suporte tecnológico, tem visão global de ambientes, módulos, configurações e ferramentas (RF-410 a RF-416). Regras:
+
+1. **Somente leitura** no início. A sessão é identificada na tela como "Sessão de suporte" e pode ser encerrada a qualquer momento.
+2. **Mesmas interfaces**: visualizar como assinante ou como administrador 365 reutiliza as telas reais, com os dados daquele usuário. Nenhuma versão paralela.
+3. **Sem senha do usuário**: o diagnóstico nunca pede nem usa a senha de quem está sendo atendido.
+4. **Dados que continuam bloqueados** mesmo na sessão de suporte: diário, humor, gratidão e respostas de exercícios (bloqueio 2 da seção 4), registros emocionais sensíveis, senhas, credenciais e informações financeiras protegidas. Na tela aparecem como "Conteúdo privado do assinante".
+5. **Auditoria**: início, encerramento e ações relevantes da sessão vão para a Central de Logs e Auditoria (C23), com quem atendeu, quem foi atendido, horário e motivo.
+6. **Correções** só pelas funcionalidades administrativas autorizadas (por exemplo, Gestão de acessos), nunca editando dados pela visualização.
+7. Fase 1: simulado com dados fictícios (PROMPT 14). Fase 2: autorização efetiva no servidor, diagnóstico real e auditoria imutável.
+
+Delegação de partes da Central de suporte a administradores 365 depende de decisão (PD-090).
+

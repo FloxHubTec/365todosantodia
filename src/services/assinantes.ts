@@ -27,3 +27,5 @@ export async function carregarTotaisAssinantes(): Promise<TotaisAssinantes> {
   const [total, ativa, em_atraso, pendente] = await Promise.all([contarAssinantes(), porSituacao('ativa'), porSituacao('em_atraso'), porSituacao('pendente')]);
   return { total, ativa, em_atraso, pendente };
 }
+
+export const atualizarFoto = (assinanteId: string, fotoUrl: string | null) => repositorios.assinantes.atualizarFoto(assinanteId, fotoUrl);

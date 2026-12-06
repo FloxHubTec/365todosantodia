@@ -1,25 +1,32 @@
-import { useId, type InputHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { cx } from '@/utils/classes';
 
 type Tamanho = 'app' | 'admin';
 const texto = (t: Tamanho) => (t === 'app' ? 'text-corpo' : 'text-admin-corpo');
 
 export interface CaixaSelecaoProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
-  rotulo: string;
+  rotulo: ReactNode;
   descricao?: string;
   tamanho?: Tamanho;
+  /** Mensagem junto à caixa, ligada por ARIA. */
+  erro?: string;
+  obrigatorio?: boolean;
 }
 
 /** Checkbox nativo com área de toque de 48 px no app. */
-export function CaixaSelecao({ rotulo, descricao, tamanho = 'app', className, id, ...resto }: CaixaSelecaoProps) {
+export function CaixaSelecao({ rotulo, descricao, tamanho = 'app', erro, obrigatorio, className, id, ...resto }: CaixaSelecaoProps) {
   const gerado = useId();
   const campoId = id ?? gerado;
+  const descritores = [descricao && `${campoId}-desc`, erro && `${campoId}-erro`].filter(Boolean).join(' ') || undefined;
   return (
     <div className={cx('flex items-start gap-3', tamanho === 'app' && 'min-h-12 py-1', className)}>
       <input
         id={campoId}
         type="checkbox"
-        aria-describedby={descricao ? `${campoId}-desc` : undefined}
+        aria-describedby={descritores}
+        aria-invalid={erro ? true : undefined}
+        aria-required={obrigatorio || undefined}
         className="mt-0.5 size-6 shrink-0 accent-destaque foco-visivel cursor-pointer disabled:cursor-not-allowed"
         {...resto}
       />
@@ -30,6 +37,12 @@ export function CaixaSelecao({ rotulo, descricao, tamanho = 'app', className, id
         {descricao && (
           <span id={`${campoId}-desc`} className="text-texto-apoio text-legenda">
             {descricao}
+          </span>
+        )}
+        {erro && (
+          <span id={`${campoId}-erro`} className="flex items-start gap-1.5 text-legenda font-semibold text-erro">
+            <CircleAlert aria-hidden size={18} className="mt-0.5 shrink-0" />
+            {erro}
           </span>
         )}
       </span>

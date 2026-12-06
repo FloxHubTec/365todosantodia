@@ -44,7 +44,15 @@ async function executar<R>(operacao: () => Promise<R>, descricao: string): Promi
   }
 }
 
-export function criarRepositorioLocal<T>(colecao: string): RepositorioLocal<T> {
+export interface OpcoesRepositorio {
+  /**
+   * Falso para dados que nunca vão ao servidor por esta via (por exemplo, a base de
+   * contas demonstrativas da Fase 1). Padrão: verdadeiro.
+   */
+  sincronizar?: boolean;
+}
+
+export function criarRepositorioLocal<T>(colecao: string, { sincronizar = true }: OpcoesRepositorio = {}): RepositorioLocal<T> {
   return {
     obter: (id) =>
       executar(async () => {
@@ -70,10 +78,10 @@ export function criarRepositorioLocal<T>(colecao: string): RepositorioLocal<T> {
           versao: (anterior?.versao ?? 0) + 1,
           atualizadoEm: new Date().toISOString(),
           // Fase 1: sem servidor. O registro fica "pendente" até existir sincronização real.
-          sincronizacao: 'pendente',
+          sincronizacao: sincronizar ? 'pendente' : 'local',
         };
         await tx.objectStore('registros').put(registro);
-        await tx.objectStore('fila_sincronizacao').add({
+        if (sincronizar) await tx.objectStore('fila_sincronizacao').add({
           colecao,
           registroId: id,
           tipo: 'salvar',
@@ -92,7 +100,7 @@ export function criarRepositorioLocal<T>(colecao: string): RepositorioLocal<T> {
         const tx = db.transaction(['registros', 'fila_sincronizacao'], 'readwrite');
         const anterior = await tx.objectStore('registros').get([colecao, id]);
         await tx.objectStore('registros').delete([colecao, id]);
-        await tx.objectStore('fila_sincronizacao').add({
+        if (sincronizar) await tx.objectStore('fila_sincronizacao').add({
           colecao,
           registroId: id,
           tipo: 'remover',

@@ -25,6 +25,8 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Indicadores (RN-06) | Total do card igual ao total da lista com o mesmo filtro |
 | Permissões | Administrador 365 nunca acessa auditoria, governança, split, integrações, mesmo com função personalizada |
 | Privacidade (RN-05) | Nenhuma tela administrativa exibe dados de diário ou humor |
+| Sessão de suporte (PERMISSOES seção 6), PROMPTS 14 e 16 | Somente leitura; não pede senha do usuário; diário, registros emocionais, senhas, credenciais e dados financeiros protegidos ocultos; início, fim e ações registrados na auditoria; telas reais reutilizadas |
+| Correspondência editorial (MAPA_DE_TELAS), PROMPTS 10 e 16 | Cada tela com conteúdo dinâmico tem módulo que cadastra, edita, organiza, programa, publica, despublica e arquiva; a Central de Gestão Editorial aponta ausentes e incompletos |
 
 ## 3. Critérios de homologação
 
@@ -42,7 +44,23 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Data | Prompt | Testes executados | Resultado |
 |---|---|---|---|
 | 05/12/2026 | Servidor local | `tsc -b`, `vite build`, servidor HTTP 200, atualização automática | Aprovado |
+| 06/12/2026 | 04 | `npm run typecheck`; `npm run lint`; `npm run test` (12 arquivos, 123 testes); `npm run build`; `npm run test:visual` (111 verificações no Chrome); `npm audit` (0 vulnerabilidades); varredura do build de produção sem ferramentas de desenvolvimento | Aprovado. Detalhes abaixo |
 | 05/12/2026 | 03 | `npm install`; `npm audit` (0 vulnerabilidades); `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (8 arquivos, 57 testes); `npm run build`; `npm run test:visual` (51 verificações no Chrome); servidor local HTTP 200 | Aprovado. Detalhes abaixo |
+
+### PROMPT 04 · o que foi coberto
+
+| Área | Como | Arquivo |
+|---|---|---|
+| Validações (nome, e-mail, celular, senha), máscara de celular ao digitar e colar; número do assinante (formato, primeiro dígito, mil números distintos, nova tentativa em colisão, limite de tentativas) | Vitest | `src/utils/validacao.test.ts` |
+| Acesso por situação: sem assinatura, aguardando pagamento, ativa, próxima do vencimento, em atraso, expirada, cancelada, cancelada com período vigente, suspensa, reativada | Vitest | `src/services/acessoAssinatura.test.ts` |
+| Cadastro válido, incompleto, sem aceites, e-mail repetido; senha só como derivação; número igual após sair, entrar e mudar a assinatura; perfil fixo; mesmo erro para senha errada e e-mail inexistente; manter conectado (`localStorage`) e só nesta aba (`sessionStorage`); sair; sessão inválida ou corrompida; recuperação sem revelar conta, link de uso único; foto adicionada, trocada e removida | Vitest + fake-indexeddb | `src/adapters/mock/autenticacao.test.ts` |
+| Telas: Entrar (vazio, dados errados, mostrar senha, sucesso, sem internet); cadastro em 3 etapas com voltar sem perder dados, máscara, aceites obrigatórios, comunicações desmarcadas, foto opcional e tutorial; e-mail repetido; cadastro sem internet; recuperação; tutorial de 9 etapas (avançar, voltar, retomar, pular, concluir, sem botão de áudio sem gravação); Hoje bloqueado com assinatura vencida e caminho para Minha assinatura; Diário aberto sem assinatura; aviso de vencimento; foto e iniciais; sair; 12 tópicos de ajuda; nenhum contato inventado | Testing Library | `src/pages/publico/entrada.test.tsx` |
+| Acessibilidade automática de 23 telas, incluindo 13 novas | axe-core em jsdom | `src/tests/acessibilidade.test.tsx` |
+| 18 telas em 5 larguras sem rolagem horizontal, com capturas; texto extra grande em 320 px em 10 telas; contraste calculado pelo navegador nas 18 telas | Playwright + Chrome | `tests-visuais/responsividade.spec.ts` |
+
+Problemas encontrados e corrigidos no PROMPT 04: `autocomplete="username email"` inválido no login (agora `username`); elemento de áudio da narração sem legenda (agora exige faixa WebVTT); rolagem horizontal com texto extra grande em 320 px no tutorial e nas abas de instalação (abas do app agora quebram linha); texto técnico ("PROMPT 08") visível ao assinante em Minha assinatura.
+
+Não verificado no PROMPT 04: câmera e galeria em aparelho físico, convite de instalação real (depende do service worker do PROMPT 15), leitor de tela real, Firefox e Safari. Ficam para os PROMPTS 15 e 16.
 
 ### PROMPT 03 · o que foi coberto
 

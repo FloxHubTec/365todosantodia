@@ -4,7 +4,7 @@
  */
 import { Suspense, useState } from 'react';
 import { Bell, BookOpen, Compass, House, User, type LucideIcon } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 import { listarNotificacoes } from '@/services/notificacoes';
 import { IndicadorConexao } from '@/components/feedback/IndicadorConexao';
 import { Carregando } from '@/components/ui/Carregando';
@@ -42,12 +42,12 @@ export function AppLayout() {
       <PularParaConteudo />
       <header className="camada-cabecalho sticky top-0 border-b border-divisor bg-fundo pt-area-segura">
         <div className="mx-auto flex w-full max-w-app items-center justify-between gap-3 px-5 py-2 celular:px-6">
-          <p className="flex items-baseline gap-2">
-            <span className="sr-only">365 Todo Santo Dia</span>
+          <Link to="/app/hoje" className="flex items-baseline gap-2 rounded-medio foco-visivel toque-minimo">
+            <span className="sr-only">365 Todo Santo Dia, voltar ao início</span>
             <span aria-hidden className="font-titulo text-titulo-destaque font-semibold">365</span>
             <span aria-hidden className="text-destaque">·</span>
             <span aria-hidden className="sobretitulo text-legenda text-destaque">Todo Santo Dia</span>
-          </p>
+          </Link>
           <button
             type="button"
             onClick={() => setAvisosAbertos(true)}

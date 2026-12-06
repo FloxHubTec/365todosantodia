@@ -6,7 +6,7 @@ Plataforma web responsiva, instalável como aplicativo (PWA), que reúne espirit
 
 ## Situação
 
-Fase 1, fundação do frontend concluída (PROMPT 03), com dados fictícios e sessão demonstrativa. A documentação de arquitetura, requisitos, regras de negócio e telas está em [docs/](docs/). A situação detalhada fica em [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md).
+Fase 1, entrada do assinante concluída (PROMPT 04): login, cadastro, tutorial e navegação, com dados fictícios e sessão demonstrativa. A documentação de arquitetura, requisitos, regras de negócio e telas está em [docs/](docs/). A situação detalhada fica em [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md).
 
 ## Ambientes
 
@@ -44,15 +44,21 @@ Endereços locais:
 
 | Endereço | Conteúdo |
 |---|---|
-| `/` | Abertura |
-| `/entrar` | Entrar; em desenvolvimento, escolha de perfil de demonstração |
+| `/` | Abertura (leva a Boas-vindas ou ao início do perfil) |
+| `/boas-vindas` | Boas-vindas, com Entrar e Criar conta |
+| `/entrar` | Entrar com e-mail e senha; em desenvolvimento, acesso de demonstração recolhido no fim da tela |
+| `/cadastro` | Criar conta em 3 etapas, depois foto opcional e tutorial |
+| `/recuperar-senha`, `/recuperar-acesso` | Recuperação simulada (nenhum e-mail é enviado) |
+| `/tutorial` | Apresentação em 9 etapas |
+| `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade` | Instalação, Ajuda, visualização, documentos demonstrativos |
+| `/app/perfil/assinatura`, `/app/perfil/foto` | Minha assinatura e Minha foto |
 | `/app/hoje`, `/app/explorar`, `/app/diario`, `/app/perfil` | Aplicativo do assinante |
 | `/app/perfil/visualizacao` | Ajustar visualização (tamanho do texto, contraste, animações) |
 | `/admin`, `/admin/assinantes` | Administração 365 |
 | `/master`, `/master/auditoria` | ADM Master FloxHub |
 | `/dev/design-system` | Catálogo do Design System (só em desenvolvimento) |
 
-Em desenvolvimento, o botão "Desenvolvimento" troca o perfil (assinante, administrador, Master) e simula falta de internet. Nada disso existe no build de produção. A sessão é demonstrativa e não é segurança: a autorização real chega na Fase 2.
+Perfis de demonstração entram com a senha `demonstracao365` (por exemplo, `maria.aparecida.souza@exemplo.invalid`). Contas criadas em `/cadastro` ficam só neste navegador. Em desenvolvimento, o botão "Desenvolvimento" troca o perfil (assinante, administrador, Master), simula a situação da assinatura e simula falta de internet. Nada disso existe no build de produção. A sessão é demonstrativa e não é segurança: a autorização real chega na Fase 2.
 
 Repositório: https://github.com/FloxHubTec/365todosantodia
 

@@ -18,7 +18,17 @@ const PASTA = process.env.CAPTURAS ?? 'test-results/capturas';
 const LARGURAS = [320, 390, 768, 1024, 1440] as const;
 
 const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
-  { nome: 'abertura', caminho: '/' },
+  { nome: 'boas-vindas', caminho: '/boas-vindas' },
+  { nome: 'entrar', caminho: '/entrar' },
+  { nome: 'cadastro', caminho: '/cadastro' },
+  { nome: 'recuperar-senha', caminho: '/recuperar-senha' },
+  { nome: 'tutorial', caminho: '/tutorial' },
+  { nome: 'instalar', caminho: '/instalar' },
+  { nome: 'ajuda', caminho: '/ajuda' },
+  { nome: 'ajuda-topico', caminho: '/ajuda/instalar' },
+  { nome: 'termos', caminho: '/termos' },
+  { nome: 'minha-assinatura', caminho: '/app/perfil/assinatura', perfil: 'assinante' },
+  { nome: 'minha-foto', caminho: '/app/perfil/foto', perfil: 'assinante' },
   { nome: 'hoje', caminho: '/app/hoje', perfil: 'assinante' },
   { nome: 'perfil', caminho: '/app/perfil', perfil: 'assinante' },
   { nome: 'visualizacao', caminho: '/app/perfil/visualizacao', perfil: 'assinante' },
@@ -76,7 +86,7 @@ for (const largura of LARGURAS) {
 test('texto extra grande em 320px não gera rolagem horizontal', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
-  for (const caminho of ['/app/hoje', '/app/perfil', '/app/perfil/visualizacao']) {
+  for (const caminho of ['/app/hoje', '/app/perfil', '/app/perfil/visualizacao', '/app/perfil/assinatura', '/boas-vindas', '/entrar', '/cadastro', '/tutorial', '/ajuda', '/instalar']) {
     await page.goto(caminho);
     await aguardarTela(page);
     expect(await page.evaluate(() => document.documentElement.dataset.texto)).toBe('extra');

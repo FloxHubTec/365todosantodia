@@ -190,6 +190,18 @@
   transition-property: transform, background-color, border-color, color;
   transition-duration: var(--duracao-rapida);
 }
+/* Entrada discreta (abertura, troca de etapa). Zerada com movimento reduzido. */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@utility entrada-suave {
+  animation: aparecer var(--duracao-lenta) var(--ease-padrao) both;
+}
+
 @utility foco-visivel {
   &:focus-visible {
     outline: var(--foco-largura) solid var(--cor-foco);

@@ -36,6 +36,14 @@ Registro de decisões (ADR resumido). Toda nova dependência entra aqui com fina
 | DT-030 | 05/12/2026 | ESLint com `typescript-eslint` strict, `react-hooks` 7 e `jsx-a11y`, mais regra que impede importar `src/adapters` fora de `src/services` | Acessibilidade e separação de camadas verificadas automaticamente. Prettier não foi adotado (PD-083) | Confirmada |
 | DT-031 | 05/12/2026 | Verificação de tipos em dois projetos: `tsconfig.json` (app, tipos de navegador) e `tsconfig.node.json` (Vite, Playwright e testes visuais, tipos Node) | Impede uso acidental de APIs Node no código do aplicativo | Confirmada |
 | DT-032 | 05/12/2026 | Favicon (64 px), ícone Apple (180 px) e cópia WebP de 256 px gerados a partir do logotipo candidato; original intacto | Uso provisório até o logotipo aprovado e o vetor (PD-001, PD-004) | Provisória |
+| DT-033 | 06/12/2026 | Cadastro e login demonstrativos numa base local (IndexedDB) que faz o papel do servidor: contas, senhas, fotos e situações simuladas. Coleções de demonstração ficam fora da fila de sincronização (opção `sincronizar: false` em `criarRepositorioLocal`) | Permite testar os fluxos completos sem backend. Fase 2 troca o adaptador por Supabase Auth mantendo os contratos | Confirmada para a Fase 1 |
+| DT-034 | 06/12/2026 | Senhas das contas de demonstração guardadas só como derivação PBKDF2-SHA256 (100 mil iterações, sal aleatório), nunca em texto. Perfis fixos usam a senha pública `demonstracao365`, que existe só no adaptador simulado | Cumpre "não armazenar senhas reais". Exceção da Fase 1 à ARQUITETURA seção 5, porque a base local substitui o servidor. Não é segurança real | Confirmada para a Fase 1 |
+| DT-035 | 06/12/2026 | Sessão demonstrativa: "Manter minha conta conectada" grava o identificador em `localStorage`; desmarcado, em `sessionStorage` (some ao fechar o navegador). Sessão com usuário inexistente, inativo ou valor corrompido é encerrada com aviso | Comportamento esperado pelo assinante. Fase 2 usa os tokens do Supabase Auth | Confirmada para a Fase 1 |
+| DT-036 | 06/12/2026 | Número público gerado na criação da conta, com `crypto.getRandomValues`, nova tentativa em colisão e sem relação com data ou ordem. Conta e assinatura são separadas: conta nova nasce sem assinatura | RN-01.2 e RN-01.4. Momento da atribuição a validar (PD-087) | Proposta |
+| DT-037 | 06/12/2026 | Regras de acesso por situação da assinatura numa função pura (`services/acessoAssinatura.ts`), usada pela guarda `ExigirAcessoConteudo` em Hoje e Explorar. Diário fica aberto (proposta RN-02.8) | Fonte única para guardas, avisos e Minha assinatura. Fase 2: o servidor decide (RN-02.7) | Proposta (PD-020, PD-021, PD-023) |
+| DT-038 | 06/12/2026 | Formulários do PROMPT 04 com estado React e validações próprias em `utils/validacao.ts`; `react-hook-form` e `zod` (previstos na tabela abaixo) não foram instalados | Poucos campos, mensagens específicas em pt-BR e nenhuma dependência nova. Reavaliar nos formulários administrativos (PROMPTS 09 e 10) | Confirmada |
+| DT-039 | 06/12/2026 | Foto do perfil reduzida no aparelho para 384 px em JPEG (canvas) e guardada no IndexedDB, entrando na fila de sincronização. Sem foto, iniciais | Arquivo pequeno, pronto para o Supabase Storage na Fase 2. Nunca usa foto do Padre Alex | Confirmada para a Fase 1 |
+| DT-040 | 06/12/2026 | Convite de instalação: o evento `beforeinstallprompt` é guardado e só usado quando a pessoa toca em "Instalar no meu celular". Instalação só é declarada após `appinstalled` ou modo aplicativo | Evita afirmar instalação sem confirmação técnica. O evento só ocorre após manifest e service worker (PROMPT 15) | Confirmada |
 
 ## Dependências instaladas no PROMPT 03
 
@@ -63,7 +71,7 @@ Somente se houver necessidade comprovada no prompt correspondente:
 |---|---|---|
 | Geração do service worker e manifest | `vite-plugin-pwa` (Workbox) | 15 |
 | Acesso a IndexedDB | `idb` 8.0, **instalada no PROMPT 03** (DT-026) | 03 |
-| Formulários e validação | `react-hook-form` e `zod` | 04 |
+| Formulários e validação | `react-hook-form` e `zod`. **Não instalados no PROMPT 04** (DT-038) | 09 e 10 |
 | Gráficos dos dashboards | a definir (Recharts ou similar) | 09 |
 | Testes | Vitest, Testing Library, Playwright, axe-core, **instalados no PROMPT 03** (DT-029) | 03 e 16 |
 | Exportação Excel e PDF | a definir | 12 e 14 |

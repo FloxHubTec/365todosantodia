@@ -36,7 +36,7 @@ export function Abas({ rotulo, abas, variante = 'app', abaInicial }: Props) {
       <div
         role="tablist"
         aria-label={rotulo}
-        className={cx('flex gap-1', app ? 'rounded-medio border border-borda bg-fundo-secundario p-1' : 'border-b border-divisor gap-4')}
+        className={cx('flex gap-1', app ? 'flex-wrap rounded-medio border border-borda bg-fundo-secundario p-1' : 'border-b border-divisor gap-4')}
       >
         {abas.map((aba, i) => {
           const selecionada = aba.id === ativa;

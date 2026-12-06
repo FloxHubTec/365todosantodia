@@ -79,7 +79,7 @@ O código de `/admin` e `/master` é carregado sob demanda (lazy loading), para 
 - IndexedDB para: rascunhos e registros do diário, planner, progresso, fila de sincronização, metadados de downloads.
 - Cache Storage (service worker) para: arquivos estáticos do app e mídias baixadas com autorização.
 - `localStorage` apenas para preferências não sensíveis (tamanho de fonte, tutorial concluído).
-- Nunca armazenar no dispositivo: senhas, tokens além do necessário à sessão, dados de cartão, chaves.
+- Nunca armazenar no dispositivo: senhas, tokens além do necessário à sessão, dados de cartão, chaves. Exceção só da Fase 1: derivação PBKDF2 das senhas das contas de demonstração (DT-034).
 - Fila de sincronização com identificador de operação, carimbo de tempo e versão do registro, preparada para resolução de conflitos na Fase 2. Detalhes em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md), seção Offline.
 
 ## 6. Datas, moeda e fuso
@@ -108,16 +108,16 @@ src/
 ├── routes/       rotas.tsx (árvore única, telas sob demanda), guardas.tsx, destinos.ts
 ├── layouts/      AppLayout, PainelLayout (admin e master), PublicoLayout
 ├── pages/        publico/, assinante/, admin/, master/, dev/ (só desenvolvimento)
-├── features/     assinantes/, assinaturas/, notificacoes/, dev/
+├── features/     acesso/, ajuda/, assinantes/, assinaturas/, instalacao/, legal/, notificacoes/, perfil/, tutorial/, dev/
 ├── components/   ui/ (primitivas) e feedback/ (avisos, conexão)
 ├── hooks/        useConsulta, usePermissao, useAmbienteVisual
 ├── contexts/     Sessao, Preferencias, Conexao
-├── services/     permissoes, assinantes, autenticacao, administracao, notificacoes
-├── adapters/     contratos.ts, mock/, index.ts (ponto único de troca de provedor)
-├── storage/      bancoLocal (IndexedDB versionado), repositorioLocal, filaSincronizacao, preferenciasLocais
-├── config/       ambiente, modulos, rotas (catálogo)
+├── services/     permissoes, acessoAssinatura, assinantes, autenticacao, demonstracao, administracao, notificacoes
+├── adapters/     contratos.ts, mock/ (index, baseLocal, demonstracao), index.ts (ponto único de troca de provedor)
+├── storage/      bancoLocal (IndexedDB versionado), repositorioLocal, filaSincronizacao, preferenciasLocais, sessaoLocal
+├── config/       ambiente, modulos, rotas (catálogo), suporte (canais)
 ├── types/        entidades e contratos
-├── utils/        formatacao (pt-BR, Recife, centavos), assinante, classes
+├── utils/        formatacao (pt-BR, Recife, centavos), assinante, validacao, classes
 ├── mocks/        dados.ts (fonte única de dados fictícios)
 ├── styles/       tokens.css, global.css
 ├── assets/       logotipo em WebP

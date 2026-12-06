@@ -2,12 +2,19 @@
 import { useState } from 'react';
 import { Wrench } from 'lucide-react';
 import { Link } from 'react-router';
+import { Botao } from '@/components/ui/Botao';
+import { Seletor } from '@/components/ui/Campo';
 import { Interruptor } from '@/components/ui/Escolhas';
 import { Dialogo } from '@/components/ui/Sobreposicao';
 import { useConexao } from '@/contexts/ConexaoContext';
+import { useSessao } from '@/contexts/SessaoContext';
+import { CENARIOS, simularAssinatura, type CenarioAssinatura } from '@/services/demonstracao';
 import { SeletorPerfilDemo } from './SeletorPerfilDemo';
 
 const ATALHOS = [
+  ['Boas-vindas', '/boas-vindas'],
+  ['Tutorial', '/tutorial'],
+  ['Minha assinatura', '/app/perfil/assinatura'],
   ['Assinante', '/app/hoje'],
   ['Administração 365', '/admin'],
   ['ADM Master', '/master'],
@@ -33,6 +40,7 @@ export default function PainelDesenvolvimento() {
           <h3 className="font-semibold">Perfil de demonstração</h3>
           <SeletorPerfilDemo aoEscolher={() => setAberto(false)} />
         </section>
+        <SimuladorAssinatura />
         <section className="mt-6 flex flex-col gap-3 border-t border-divisor pt-4">
           <h3 className="font-semibold">Conexão</h3>
           <Interruptor rotulo="Simular sem internet" descricao="Mostra os estados offline sem desligar a rede." ligado={simulandoOffline} aoMudar={simularOffline} tamanho="admin" />
@@ -51,5 +59,41 @@ export default function PainelDesenvolvimento() {
         </section>
       </Dialogo>
     </>
+  );
+}
+
+/** Troca a situação da assinatura do assinante conectado para ver cada fluxo (RN-02). */
+function SimuladorAssinatura() {
+  const { sessao, recarregar } = useSessao();
+  const [cenario, setCenario] = useState<CenarioAssinatura>('ativa');
+  const [aplicando, setAplicando] = useState(false);
+  const assinanteId = sessao?.assinante?.id;
+  if (!assinanteId) return null;
+
+  const aplicar = async () => {
+    setAplicando(true);
+    try {
+      await simularAssinatura(assinanteId, cenario);
+      await recarregar();
+    } finally {
+      setAplicando(false);
+    }
+  };
+
+  return (
+    <section className="mt-6 flex flex-col gap-3 border-t border-divisor pt-4">
+      <h3 className="font-semibold">Situação da assinatura</h3>
+      <Seletor
+        rotulo="Simular situação"
+        ajuda="Vale só para este aparelho. O número do assinante não muda."
+        tamanho="admin"
+        opcoes={CENARIOS}
+        value={cenario}
+        onChange={(e) => setCenario(e.target.value as CenarioAssinatura)}
+      />
+      <Botao variante="secundario" tamanho="compacto" carregando={aplicando} onClick={() => void aplicar()}>
+        Aplicar situação
+      </Botao>
+    </section>
   );
 }

@@ -1,36 +1,46 @@
 /**
- * Adaptadores simulados da Fase 1. Leem a base central (mocks/dados) e respondem com
- * latência curta para exercitar os estados de carregamento. Não executam nada real.
+ * Adaptadores simulados da Fase 1. Leem a base demonstrativa (dados fixos e contas criadas
+ * neste aparelho) e respondem com latência curta. Não executam nada real: nenhum e-mail,
+ * nenhuma mensagem, nenhuma autenticação de verdade.
  */
 import { latenciaSimuladaMs } from '@/config/ambiente';
 import * as dados from '@/mocks/dados';
-import { lerPreferencia, removerPreferencia, salvarPreferencia } from '@/storage/preferenciasLocais';
-import type { Sessao, Usuario } from '@/types';
+import { ErroArmazenamento } from '@/storage/erros';
+import { lerSessaoLocal, limparSessaoLocal, salvarSessaoLocal } from '@/storage/sessaoLocal';
+import type { AceiteDocumento, Sessao, Usuario } from '@/types';
+import { ErroAcesso } from '@/types/erros';
+import { gerarNumeroPublico } from '@/utils/assinante';
+import { normalizarEmail, validarCelular, validarEmail, validarNome, validarSenhaNova } from '@/utils/validacao';
 import type { AssinanteResumo, Repositorios } from '../contratos';
+import { carregarBase, conferirSenha, contasLocais, credenciaisLocais, criarCredencial, fotosLocais, type Base } from './baseLocal';
 
 const esperar = <T,>(valor: T): Promise<T> =>
   new Promise((resolver) => setTimeout(() => resolver(structuredClone(valor)), latenciaSimuladaMs));
 
-const CHAVE_SESSAO = 'sessao-demonstrativa';
+/** Versões dos documentos aceitos. Demonstrativas até existirem os textos oficiais (PD-013). */
+export const VERSOES_DOCUMENTOS = { termos_uso: 'demonstracao-0', politica_privacidade: 'demonstracao-0' } as const;
+
 const perfisDemonstracao: readonly string[] = [dados.IDS.usuarioAssinanteDemo, dados.IDS.usuarioAdminDemo, dados.IDS.usuarioMasterDemo];
 const notificacoesLidas = new Set<string>();
+/** Códigos de recuperação simulados (memória). Na Fase 2 o link vem do serviço de autenticação. */
+const codigosRecuperacao = new Map<string, string>();
 
-function montarSessao(usuario: Usuario): Sessao {
+function montarSessao(usuario: Usuario, base: Base): Sessao {
   return {
     usuario,
     perfil: usuario.tipo,
-    assinante: dados.assinantes.find((a) => a.usuarioId === usuario.id) ?? null,
+    assinante: base.assinantes.find((a) => a.usuarioId === usuario.id) ?? null,
     administrador: dados.administradores.find((a) => a.usuarioId === usuario.id) ?? null,
     iniciadaEm: new Date().toISOString(),
     demonstrativa: true,
   };
 }
 
-function resumo(assinanteId: string): AssinanteResumo | null {
-  const assinante = dados.assinantes.find((a) => a.id === assinanteId);
+function resumo(base: Base, assinanteId: string): AssinanteResumo | null {
+  const assinante = base.assinantes.find((a) => a.id === assinanteId);
   if (!assinante) return null;
-  const usuario = dados.usuarios.find((u) => u.id === assinante.usuarioId);
-  const assinatura = dados.assinaturas.find((s) => s.assinanteId === assinanteId) ?? null;
+  const usuario = base.usuarios.find((u) => u.id === assinante.usuarioId);
+  const assinatura = base.assinaturas.get(assinanteId) ?? null;
   return {
     assinante,
     email: usuario?.email ?? '',
@@ -42,29 +52,121 @@ function resumo(assinanteId: string): AssinanteResumo | null {
 
 const normalizar = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+/** Converte falhas de armazenamento em mensagem simples. */
+async function comArmazenamento<T>(operacao: () => Promise<T>): Promise<T> {
+  try {
+    return await operacao();
+  } catch (erro) {
+    if (erro instanceof ErroAcesso) throw erro;
+    if (erro instanceof ErroArmazenamento) throw new ErroAcesso('armazenamento', { cause: erro });
+    throw new ErroAcesso('desconhecido', { cause: erro });
+  }
+}
+
 export const repositoriosMock: Repositorios = {
   autenticacao: {
+    async entrar({ email, senha, manterConectado }) {
+      if (!email.trim() || !senha) throw new ErroAcesso('dados_invalidos');
+      const base = await carregarBase();
+      const usuario = base.usuarios.find((u) => u.email === normalizarEmail(email));
+      if (!usuario || !(await conferirSenha(usuario.id, senha))) {
+        await esperar(undefined);
+        throw new ErroAcesso('credenciais');
+      }
+      salvarSessaoLocal(usuario.id, manterConectado);
+      return esperar(montarSessao(usuario, base));
+    },
+
+    cadastrar(d) {
+      return comArmazenamento(async () => {
+        const invalido =
+          validarNome(d.nome) ?? validarEmail(d.email) ?? validarCelular(d.telefone) ?? validarSenhaNova(d.senha) ?? (!d.aceitouTermos || !d.cienciaPrivacidade ? 'aceites' : null);
+        if (invalido) throw new ErroAcesso('dados_invalidos');
+        const base = await carregarBase();
+        const email = normalizarEmail(d.email);
+        if (base.usuarios.some((u) => u.email === email)) throw new ErroAcesso('email_em_uso');
+
+        const agora = new Date().toISOString();
+        const usuario: Usuario = {
+          id: crypto.randomUUID(),
+          tipo: 'assinante',
+          nome: d.nome.trim().replace(/\s+/g, ' '),
+          email,
+          telefone: d.telefone.replace(/\D/g, ''),
+          situacao: 'ativo',
+          fotoUrl: null,
+          criadoEm: agora,
+        };
+        // Número atribuído na criação da conta e nunca mais alterado (RN-01.4, PD-087).
+        const numeroPublico = gerarNumeroPublico((n) => base.assinantes.some((a) => a.numeroPublico === n));
+        const aceites: AceiteDocumento[] = [
+          { documento: 'termos_uso', versao: VERSOES_DOCUMENTOS.termos_uso, tipo: 'aceite', em: agora },
+          { documento: 'politica_privacidade', versao: VERSOES_DOCUMENTOS.politica_privacidade, tipo: 'ciencia', em: agora },
+        ];
+        await contasLocais.salvar(usuario.id, {
+          usuario,
+          assinante: { id: crypto.randomUUID(), usuarioId: usuario.id, numeroPublico, nome: usuario.nome, fotoUrl: null, dataIngresso: agora },
+          aceites,
+          aceitaComunicacoes: d.aceitaComunicacoes,
+        });
+        await credenciaisLocais.salvar(usuario.id, await criarCredencial(d.senha));
+        salvarSessaoLocal(usuario.id, true);
+        return esperar(montarSessao(usuario, await carregarBase()));
+      });
+    },
+
+    async solicitarRecuperacao(email) {
+      const base = await carregarBase();
+      const usuario = base.usuarios.find((u) => u.email === normalizarEmail(email));
+      const codigo = crypto.randomUUID();
+      if (usuario) codigosRecuperacao.set(codigo, usuario.id);
+      return esperar({ simulada: true as const, codigoDemonstracao: codigo });
+    },
+
+    redefinirSenha(codigo, novaSenha) {
+      return comArmazenamento(async () => {
+        if (validarSenhaNova(novaSenha)) throw new ErroAcesso('dados_invalidos');
+        const usuarioId = codigosRecuperacao.get(codigo);
+        if (!usuarioId) throw new ErroAcesso('link_invalido');
+        await credenciaisLocais.salvar(usuarioId, await criarCredencial(novaSenha));
+        codigosRecuperacao.delete(codigo);
+        await esperar(undefined);
+      });
+    },
+
+    async restaurarSessao() {
+      const { usuarioId, corrompida } = lerSessaoLocal();
+      if (!usuarioId) {
+        if (corrompida) limparSessaoLocal();
+        return { sessao: null, invalida: corrompida };
+      }
+      const base = await carregarBase();
+      const usuario = base.usuarios.find((u) => u.id === usuarioId);
+      if (!usuario || usuario.situacao !== 'ativo') {
+        limparSessaoLocal();
+        return { sessao: null, invalida: true };
+      }
+      return { sessao: montarSessao(usuario, base), invalida: false };
+    },
+
+    async sair() {
+      limparSessaoLocal();
+    },
+
     listarPerfisDemonstracao: () => esperar(dados.usuarios.filter((u) => perfisDemonstracao.includes(u.id))),
     async entrarDemonstracao(usuarioId) {
       const usuario = dados.usuarios.find((u) => u.id === usuarioId && perfisDemonstracao.includes(u.id));
-      if (!usuario) throw new Error('Perfil de demonstração inexistente.');
-      salvarPreferencia(CHAVE_SESSAO, usuario.id);
-      return esperar(montarSessao(usuario));
-    },
-    async restaurarSessao() {
-      const id = lerPreferencia<string>(CHAVE_SESSAO, (v): v is string => typeof v === 'string');
-      const usuario = id ? dados.usuarios.find((u) => u.id === id) : undefined;
-      return usuario ? montarSessao(usuario) : null;
-    },
-    async sair() {
-      removerPreferencia(CHAVE_SESSAO);
+      if (!usuario) throw new ErroAcesso('credenciais');
+      salvarSessaoLocal(usuario.id, true);
+      return esperar(montarSessao(usuario, await carregarBase()));
     },
   },
   assinantes: {
-    listar(filtro, { pagina, tamanho }) {
+    async listar(filtro, { pagina, tamanho }) {
+      const base = await carregarBase();
       const busca = filtro.busca ? normalizar(filtro.busca.trim()) : '';
-      const todos = dados.assinantes
-        .flatMap((a) => resumo(a.id) ?? [])
+      const todos = base.assinantes
+        .flatMap((a) => resumo(base, a.id) ?? [])
         .filter((r) => !filtro.situacao || r.assinatura?.situacao === filtro.situacao)
         .filter((r) => !filtro.planoId || r.plano?.id === filtro.planoId)
         .filter(
@@ -79,10 +181,23 @@ export const repositoriosMock: Repositorios = {
       const inicio = (pagina - 1) * tamanho;
       return esperar({ itens: todos.slice(inicio, inicio + tamanho), total: todos.length, pagina, tamanho });
     },
-    obter: (id) => esperar(resumo(id)),
+    async obter(id) {
+      return esperar(resumo(await carregarBase(), id));
+    },
+    atualizarFoto(assinanteId, fotoUrl) {
+      return comArmazenamento(async () => {
+        if (fotoUrl) await fotosLocais.salvar(assinanteId, { fotoUrl });
+        else await fotosLocais.remover(assinanteId);
+        await esperar(undefined);
+      });
+    },
   },
   planos: { listar: () => esperar(dados.planos) },
-  assinaturas: { obterAtual: (id) => esperar(dados.assinaturas.find((s) => s.assinanteId === id) ?? null) },
+  assinaturas: {
+    async obterAtual(id) {
+      return esperar((await carregarBase()).assinaturas.get(id) ?? null);
+    },
+  },
   administracao: {
     obterAdministrador: (usuarioId) => esperar(dados.administradores.find((a) => a.usuarioId === usuarioId) ?? null),
     listarFuncoes: () => esperar(dados.funcoes),
