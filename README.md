@@ -49,7 +49,7 @@ Repositório: https://github.com/FloxHubTec/365todosantodia
 ├── README.md
 ├── docs/              Documentação do projeto
 ├── src/               Código (hoje, só o painel provisório)
-├── _redirects         Regra de SPA para hospedagem (Netlify)
+├── public/            Arquivos copiados como estão no build (inclui _redirects do Netlify)
 └── referencias/       Logotipo e referências visuais autorizadas
 ```
 

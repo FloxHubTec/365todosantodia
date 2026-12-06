@@ -8,6 +8,7 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 - Criados `.gitignore`, `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.tsx`, `src/PainelAcompanhamento.tsx`.
 - Instaladas as dependências base (DT-012). `npm audit`: 0 vulnerabilidades.
 - Servidor local em http://127.0.0.1:5173 com painel provisório de acompanhamento.
+- `_redirects` movido da raiz para `public/`, para entrar no build do Vite (PD-082).
 
 ## 05/12/2026 · PROMPT 01-A (complementar)
 

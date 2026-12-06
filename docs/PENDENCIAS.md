@@ -80,4 +80,4 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 |---|---|---|
 | PD-080 | A pasta do projeto não tem repositório git próprio: o git encontrado é o da pasta pessoal inteira (`/home/lucianadelavec`). Recomenda-se `git init` dentro de `365TODOSANTODIA` no PROMPT 03, com autorização | **Resolvida 05/12/2026**: repositório próprio criado e ligado a github.com/FloxHubTec/365todosantodia |
 | PD-081 | Limite de monitoramento de arquivos da máquina esgotado (`fs.inotify.max_user_watches` = 65536). Solução definitiva exige sudo; hoje contornado por polling (DT-013) | Aberta |
-| PD-082 | `_redirects` (enviado ao GitHub pela FloxHub) está na raiz. Num build Vite ele só chega ao `dist/` se ficar em `public/`. Mover quando o deploy for definido | Aberta |
+| PD-082 | `_redirects` (enviado ao GitHub pela FloxHub) está na raiz. Num build Vite ele só chega ao `dist/` se ficar em `public/`. Mover quando o deploy for definido | **Resolvida 05/12/2026**: movido para `public/_redirects` a pedido da responsável |
