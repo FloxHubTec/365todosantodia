@@ -1,6 +1,8 @@
 # Mapa de telas
 
-Situação: **todas planejadas, nenhuma implementada.** Rotas são propostas e serão confirmadas no PROMPT 03.
+Situação: **visualizações da fundação (PROMPT 03)** para A01, A03, A16, A33, A54, A60, A75, A80, B04, B05, C02 e C23; as versões completas seguem o prompt indicado em cada linha. Demais telas planejadas.
+
+**Rotas (PROMPT 03, DT-024):** no Ambiente 01, as telas autenticadas recebem o prefixo `/app` (por exemplo, `/hoje` passa a `/app/hoje` e `/perfil/visualizacao` passa a `/app/perfil/visualizacao`). As telas públicas de acesso ficam na raiz (`/`, `/entrar`). Os ambientes 02 e 03 mantêm `/admin` e `/master`. O catálogo vivo de rotas está em `src/config/rotas.ts`.
 
 Colunas: **ID**, **Tela**, **Rota proposta**, **Finalidade e funcionalidades**, **Dependências** (entidades, serviços ou telas), **Prompt** em que será construída.
 
@@ -12,7 +14,7 @@ Totais: **Ambiente 01: 81 telas. Ambiente 02: 50 telas. Ambiente 03: 30 telas. T
 
 ## Ambiente 01 · Aplicativo do Assinante
 
-Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje** (`/hoje`), **Explorar** (`/explorar`), **Diário** (`/diario`), **Perfil** (`/perfil`). Telas de acesso não exibem a navegação inferior.
+Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje** (`/app/hoje`), **Explorar** (`/app/explorar`), **Diário** (`/app/diario`), **Perfil** (`/app/perfil`). Telas de acesso não exibem a navegação inferior.
 
 ### Acesso e apresentação (15)
 

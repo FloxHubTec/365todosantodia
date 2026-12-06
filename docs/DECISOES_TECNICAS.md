@@ -15,15 +15,45 @@ Registro de decisões (ADR resumido). Toda nova dependência entra aqui com fina
 | DT-009 | 05/12/2026 | Distribuição híbrida como modo inicial, configurável | Definida pela responsável | Confirmada |
 | DT-010 | 05/12/2026 | Asaas como preferência inicial de gateway, com contrato que permite Mercado Pago | Definida pela responsável, sujeita a validação | Confirmada com ressalva |
 | DT-011 | 05/12/2026 | Nomes de entidades e rotas em português | Coerência com o domínio e a equipe | Proposta |
-| DT-012 | 05/12/2026 | Dependências base: react e react-dom 19.3, vite 8.4, @vitejs/plugin-react 6.3, typescript 7.0, @types/react, @types/react-dom, @types/node | Servidor local pedido pela responsável antes do PROMPT 03. @types/node atende ao `vite.config.ts` | Confirmada |
+| DT-012 | 05/12/2026 | Dependências base: react e react-dom 19.3, vite 8.4, @vitejs/plugin-react 6.3, typescript 7.0, @types/react, @types/react-dom, @types/node | Servidor local pedido pela responsável antes do PROMPT 03. @types/node atende ao `vite.config.ts` | Revista no PROMPT 03: TypeScript passou para 6.0 (DT-022) |
 | DT-013 | 05/12/2026 | Monitoramento de arquivos do Vite por polling (300 ms), desligável com `VITE_POLLING=0` | A máquina atingiu o limite de inotify (ENOSPC) e sem isso a página não atualiza sozinha | Provisória (PD-081) |
-| DT-014 | 05/12/2026 | Painel provisório em `src/PainelAcompanhamento.tsx` lendo ROADMAP e STATUS por import `?raw` | Acompanhamento sem duplicar dados. Removido no PROMPT 03 | Provisória |
+| DT-014 | 05/12/2026 | Painel provisório em `src/PainelAcompanhamento.tsx` lendo ROADMAP e STATUS por import `?raw` | Acompanhamento sem duplicar dados. Removido no PROMPT 03 | Encerrada: arquivo removido no PROMPT 03 |
 | DT-015 | 05/12/2026 | Tipografia: Lora (títulos) e Source Sans 3 (texto e interface), variáveis, auto-hospedadas via `@fontsource-variable`, subconjunto latino | Proximidade com as referências, legibilidade, licença OFL, funcionamento offline | Proposta (PD-017) |
 | DT-016 | 05/12/2026 | Paleta em 3 camadas (base, semântica, componente) com 48 pares de contraste verificados | Acessibilidade AA e fidelidade às referências | Proposta (PD-017) |
 | DT-017 | 05/12/2026 | Tokens em variáveis CSS lidas pelo Tailwind; temas e preferências por atributos `data-ambiente`, `data-texto`, `data-contraste`, `data-movimento` | Uma única fonte de estilo para três ambientes e para Ajustar visualização | Proposta |
 | DT-018 | 05/12/2026 | App do assinante com tema escuro; Admin e Master com tema claro, diferenciados pela cor do menu lateral (verde-900 e grafite-900) | Leitura prolongada no admin sem perder a marca; identificação clara do Master | Proposta (PD-016) |
 | DT-019 | 05/12/2026 | Sem biblioteca de componentes visuais pronta. Primitivas acessíveis próprias; uma biblioteca de primitivas sem estilo (diálogo, menu) pode ser avaliada no PROMPT 03 | Evitar aparência genérica e peso | Proposta |
 | DT-020 | 05/12/2026 | Elemento de áudio no layout do app, fora das páginas, com Media Session API | Continuidade da reprodução durante a navegação | Proposta |
+| DT-021 | 05/12/2026 | Tailwind CSS 4.3 via `@tailwindcss/vite`, configuração no CSS (`@theme inline`) lendo `src/styles/tokens.css`. Paleta, fontes, raios, sombras e pontos de quebra padrão do Tailwind foram zerados | Só existem classes geradas a partir dos tokens; cor ou tamanho fora do Design System não compila em classe | Confirmada |
+| DT-022 | 05/12/2026 | TypeScript ~6.0.3 (em vez de 7.0) e ESLint ~9.39 (em vez de 10) | `typescript-eslint` exige TypeScript abaixo de 6.1 e `eslint-plugin-jsx-a11y` ainda não aceita ESLint 10. Rever quando os plugins acompanharem | Confirmada |
+| DT-023 | 05/12/2026 | `react-router` 8.5 (pacote único), `createBrowserRouter`, árvore única em `src/routes/rotas.tsx`, cada tela carregada sob demanda. Catálogo descritivo das rotas (título, módulo, prompt) em `src/config/rotas.ts`, usado pelo menu | Uma fonte para rotas e outra para menu sem repetir regras de permissão | Confirmada |
+| DT-024 | 05/12/2026 | Telas autenticadas do assinante com prefixo `/app` (`/app/hoje`, `/app/explorar`, `/app/diario`, `/app/perfil`). Telas públicas ficam na raiz (`/`, `/entrar`) | Separa público e protegido por prefixo, simplifica a guarda e evita colisão com rotas públicas futuras | Proposta (PD-084) |
+| DT-025 | 05/12/2026 | Diálogos e gavetas com `<dialog>` nativo (`showModal`), devolução de foco implementada no componente | Foco preso, Esc e camada superior nativos, sem dependência | Confirmada |
+| DT-026 | 05/12/2026 | IndexedDB via `idb` 8.0, com migrações versionadas, repositório local genérico por coleção e fila de sincronização. `localStorage` com prefixo `365tsd.v1.` só para preferências e o identificador da sessão demonstrativa | Base offline única para diário, planner e progresso; sem dado sensível em `localStorage` | Confirmada |
+| DT-027 | 05/12/2026 | Estado com Context e hooks nativos (sessão, preferências, conexão, avisos) e hook `useConsulta` para carregamento com estados explícitos | Proporcional à Fase 1; sem biblioteca de estado ou cache | Confirmada |
+| DT-028 | 05/12/2026 | Ferramentas internas (perfis de demonstração, simulação offline, catálogo `/dev/design-system`) condicionadas diretamente a `import.meta.env.DEV` | Verificado no PROMPT 03: o build de produção não contém esses módulos | Confirmada |
+| DT-029 | 05/12/2026 | Testes: Vitest 5, jsdom, Testing Library, fake-indexeddb, axe-core. Testes visuais com Playwright 1.65 usando o Chrome instalado no sistema (`channel: 'chrome'`), sem baixar navegadores | Cobertura de regras, componentes, rotas, acessibilidade e responsividade sem dependências pesadas | Confirmada |
+| DT-030 | 05/12/2026 | ESLint com `typescript-eslint` strict, `react-hooks` 7 e `jsx-a11y`, mais regra que impede importar `src/adapters` fora de `src/services` | Acessibilidade e separação de camadas verificadas automaticamente. Prettier não foi adotado (PD-083) | Confirmada |
+| DT-031 | 05/12/2026 | Verificação de tipos em dois projetos: `tsconfig.json` (app, tipos de navegador) e `tsconfig.node.json` (Vite, Playwright e testes visuais, tipos Node) | Impede uso acidental de APIs Node no código do aplicativo | Confirmada |
+| DT-032 | 05/12/2026 | Favicon (64 px), ícone Apple (180 px) e cópia WebP de 256 px gerados a partir do logotipo candidato; original intacto | Uso provisório até o logotipo aprovado e o vetor (PD-001, PD-004) | Provisória |
+
+## Dependências instaladas no PROMPT 03
+
+| Pacote | Versão | Tipo | Finalidade |
+|---|---|---|---|
+| `react-router` | 8.5 | aplicação | Rotas, guardas e carregamento sob demanda (DT-023) |
+| `lucide-react` | 1.88 | aplicação | Ícones (DESIGN_SYSTEM seção 12) |
+| `idb` | 8.0 | aplicação | IndexedDB com promessas (DT-026) |
+| `@fontsource-variable/lora`, `@fontsource-variable/source-sans-3` | 5.3 | aplicação | Fontes auto-hospedadas, funcionam offline (DT-015) |
+| `tailwindcss`, `@tailwindcss/vite` | 4.3 | desenvolvimento | Estilos a partir dos tokens (DT-021) |
+| `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `globals` | 9.39, 8.74, 7.1, 6.10 | desenvolvimento | Lint de código, hooks, acessibilidade e camadas (DT-030) |
+| `vitest`, `jsdom` | 5.1, 31 | desenvolvimento | Testes unitários e de componentes |
+| `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom` | 16.3, 14.6, 8.0 | desenvolvimento | Testes pelo ponto de vista da pessoa usuária |
+| `fake-indexeddb` | 6.2 | desenvolvimento | IndexedDB em memória para testes |
+| `axe-core` | 4.14 | desenvolvimento | Verificação automática WCAG |
+| `@playwright/test` | 1.65 | desenvolvimento | Testes visuais e responsivos com o Chrome do sistema (DT-029) |
+
+`npm audit` em 05/12/2026: ver registro em [TESTES.md](TESTES.md) seção 4.
 
 ## Dependências complementares a avaliar (não instaladas)
 
@@ -31,10 +61,10 @@ Somente se houver necessidade comprovada no prompt correspondente:
 
 | Necessidade | Opção a avaliar | Prompt |
 |---|---|---|
-| Geração do service worker e manifest | `vite-plugin-pwa` (Workbox) | 03 ou 15 |
-| Acesso a IndexedDB | `idb` (pequena) ou Dexie | 03 ou 07 |
+| Geração do service worker e manifest | `vite-plugin-pwa` (Workbox) | 15 |
+| Acesso a IndexedDB | `idb` 8.0, **instalada no PROMPT 03** (DT-026) | 03 |
 | Formulários e validação | `react-hook-form` e `zod` | 04 |
 | Gráficos dos dashboards | a definir (Recharts ou similar) | 09 |
-| Testes | Vitest, Testing Library, Playwright, axe-core | 03 e 16 |
+| Testes | Vitest, Testing Library, Playwright, axe-core, **instalados no PROMPT 03** (DT-029) | 03 e 16 |
 | Exportação Excel e PDF | a definir | 12 e 14 |
-| Fontes | `@fontsource-variable/lora` 5.3.0 e `@fontsource-variable/source-sans-3` 5.3.1 (DT-015) | 03 |
+| Fontes | `@fontsource-variable/lora` 5.3.0 e `@fontsource-variable/source-sans-3` 5.3.1 (DT-015), **instaladas no PROMPT 03** | 03 |

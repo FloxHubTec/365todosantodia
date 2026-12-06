@@ -88,3 +88,7 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-080 | A pasta do projeto não tem repositório git próprio: o git encontrado é o da pasta pessoal inteira (`/home/lucianadelavec`). Recomenda-se `git init` dentro de `365TODOSANTODIA` no PROMPT 03, com autorização | **Resolvida 05/12/2026**: repositório próprio criado e ligado a github.com/FloxHubTec/365todosantodia |
 | PD-081 | Limite de monitoramento de arquivos da máquina esgotado (`fs.inotify.max_user_watches` = 65536). Solução definitiva exige sudo; hoje contornado por polling (DT-013) | Aberta |
 | PD-082 | `_redirects` (enviado ao GitHub pela FloxHub) está na raiz. Num build Vite ele só chega ao `dist/` se ficar em `public/`. Mover quando o deploy for definido | **Resolvida 05/12/2026**: movido para `public/_redirects` a pedido da responsável |
+| PD-083 | Prettier não foi configurado no PROMPT 03 (ARQUITETURA seção 8 previa). Lint e revisão mantêm o estilo; decidir se adota formatação automática | Aberta |
+| PD-084 | Validar o prefixo `/app` nas rotas autenticadas do assinante (DT-024) | Aberta, validar com a responsável |
+| PD-085 | Pacote JavaScript principal com 375 kB (118 kB comprimido). Avaliar divisão adicional (ícones, roteador) | Aberta, PROMPT 15 ou 16 |
+| PD-086 | O e-mail configurado no git desta máquina parece provisório. Os commits locais saem com ele. Confirmar o e-mail correto do autor antes do primeiro envio ao GitHub | Aberta |

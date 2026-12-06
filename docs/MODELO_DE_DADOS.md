@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Status: **modelo conceitual**. Nenhuma tabela foi criada e nenhuma migração executada. Tipos TypeScript serão criados no PROMPT 03 a partir deste documento. Nomes em português, `snake_case` no banco e `camelCase` no TypeScript [P].
+Status: **modelo conceitual**. Nenhuma tabela foi criada e nenhuma migração executada. Tipos TypeScript da fundação criados no PROMPT 03 em `src/types/` (comum, identidade, permissões, assinatura, conteúdo, notificação, sessão, preferências, conexão); os demais domínios entram nos prompts dos respectivos módulos. Dados locais: `RegistroArmazenado` e `OperacaoFila` em `src/storage/bancoLocal.ts`. Nomes em português, `snake_case` no banco e `camelCase` no TypeScript [P].
 
 Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integer`/`bigint` com sufixo `_centavos`; `criado_em`, `atualizado_em` em todas as tabelas.
 

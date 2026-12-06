@@ -1,0 +1,195 @@
+/*
+ * Tokens do Design System 365 Todo Santo Dia (docs/DESIGN_SYSTEM.md, seções 3 a 6).
+ * Fonte única de valores visuais. Componentes usam apenas as classes geradas a partir
+ * da camada semântica (bg-fundo, text-texto...). Nunca hexadecimais soltos.
+ *
+ * Camada 1: base · Camada 2: semântica (troca por data-ambiente e data-contraste)
+ */
+
+:root {
+  /* Camada 1: paleta base */
+  --verde-950: #05211a;
+  --verde-900: #082b20;
+  --verde-800: #0f3528;
+  --verde-700: #163d30;
+  --verde-600: #1f4c3c;
+  --verde-500: #2c5a48;
+  --verde-400: #1f5c46;
+  --verde-300: #7e978a;
+  --dourado-300: #f0d49c;
+  --dourado-400: #e4c98f;
+  --dourado-500: #d8b878;
+  --dourado-600: #a8812f;
+  --dourado-700: #7a5a1e;
+  --marfim-50: #faf7f1;
+  --marfim-100: #f5f0e6;
+  --marfim-200: #eae2d3;
+  --grafite-900: #262d29;
+  --grafite-700: #4f5953;
+  --grafite-600: #5e6862;
+  --grafite-500: #8a938d;
+  --neutro-claro-1: #c8d3cc;
+  --neutro-claro-2: #a9b8af;
+  --branco: #ffffff;
+
+  --sucesso-escuro: #8fd6a8;
+  --atencao-escuro: #f2be6b;
+  --erro-escuro: #f5a99f;
+  --informacao-escuro: #a3cbea;
+  --sucesso-claro: #1e6b43;
+  --atencao-claro: #8a5a00;
+  --erro-claro: #b3261e;
+  --informacao-claro: #1f5f8b;
+
+  --grafico-1: #1f6b4f;
+  --grafico-2: #a8812f;
+  --grafico-3: #3a6ea5;
+  --grafico-4: #b4583a;
+  --grafico-5: #7a4e8c;
+  --grafico-6: #6b736e;
+
+  /* Tamanho da raiz (Ajustar visualização, seção 8.2) */
+  --raiz-texto: 100%;
+
+  /* Durações (seção 6.1) */
+  --duracao-rapida: 120ms;
+  --duracao-base: 200ms;
+  --duracao-lenta: 320ms;
+
+  /* Foco */
+  --foco-largura: 3px;
+  --foco-afastamento: 2px;
+
+  /* Áreas seguras */
+  --area-segura-topo: env(safe-area-inset-top, 0px);
+  --area-segura-base: env(safe-area-inset-bottom, 0px);
+}
+
+/* Camada 2: tema escuro do assinante (padrão) */
+:root,
+[data-ambiente='assinante'] {
+  color-scheme: dark;
+  --cor-fundo: var(--verde-900);
+  --cor-fundo-secundario: var(--verde-950);
+  --cor-superficie: var(--verde-800);
+  --cor-card: var(--verde-700);
+  --cor-card-selecionado: var(--verde-600);
+  --cor-superficie-clara: var(--marfim-100);
+  --cor-texto: var(--marfim-100);
+  --cor-texto-secundario: var(--neutro-claro-1);
+  --cor-texto-apoio: var(--neutro-claro-2);
+  --cor-texto-sobre-claro: var(--grafite-900);
+  --cor-texto-sobre-destaque: var(--verde-900);
+  --cor-destaque: var(--dourado-500);
+  --cor-destaque-forte: var(--dourado-400);
+  --cor-destaque-sobre-claro: var(--dourado-700);
+  --cor-primaria: var(--dourado-500);
+  --cor-primaria-hover: var(--dourado-400);
+  --cor-texto-sobre-primaria: var(--verde-900);
+  --cor-link: var(--dourado-500);
+  --cor-borda: var(--verde-500);
+  --cor-borda-controle: var(--verde-300);
+  --cor-divisor: color-mix(in srgb, var(--verde-500) 60%, transparent);
+  --cor-foco: var(--dourado-400);
+  --cor-desabilitado-texto: var(--verde-300);
+  --cor-desabilitado-fundo: var(--verde-800);
+  --cor-selecionado-fundo: var(--verde-600);
+  --cor-sucesso: var(--sucesso-escuro);
+  --cor-atencao: var(--atencao-escuro);
+  --cor-erro: var(--erro-escuro);
+  --cor-informacao: var(--informacao-escuro);
+  --cor-menu: var(--verde-900);
+  --cor-menu-texto: var(--marfim-100);
+  --cor-menu-ativo: var(--dourado-500);
+  --cor-veu: rgb(3 20 14 / 0.6);
+  --cor-esqueleto: var(--verde-600);
+}
+
+/* Camada 2: tema claro da Administração 365 */
+[data-ambiente='admin'],
+[data-ambiente='master'] {
+  color-scheme: light;
+  --cor-fundo: var(--marfim-50);
+  --cor-fundo-secundario: var(--marfim-100);
+  --cor-superficie: var(--branco);
+  --cor-card: var(--branco);
+  --cor-card-selecionado: #e7efea;
+  --cor-superficie-clara: var(--marfim-100);
+  --cor-texto: var(--grafite-900);
+  --cor-texto-secundario: var(--grafite-700);
+  --cor-texto-apoio: var(--grafite-600);
+  --cor-texto-sobre-claro: var(--grafite-900);
+  --cor-texto-sobre-destaque: var(--branco);
+  --cor-destaque: var(--verde-700);
+  --cor-destaque-forte: var(--verde-900);
+  --cor-destaque-sobre-claro: var(--dourado-700);
+  --cor-primaria: var(--verde-700);
+  --cor-primaria-hover: var(--verde-900);
+  --cor-texto-sobre-primaria: var(--branco);
+  --cor-link: var(--verde-400);
+  --cor-borda: var(--marfim-200);
+  --cor-borda-controle: var(--grafite-500);
+  --cor-divisor: var(--marfim-200);
+  --cor-foco: var(--verde-700);
+  --cor-desabilitado-texto: var(--grafite-500);
+  --cor-desabilitado-fundo: var(--marfim-100);
+  --cor-selecionado-fundo: #e7efea;
+  --cor-sucesso: var(--sucesso-claro);
+  --cor-atencao: var(--atencao-claro);
+  --cor-erro: var(--erro-claro);
+  --cor-informacao: var(--informacao-claro);
+  --cor-menu: var(--verde-900);
+  --cor-menu-texto: var(--marfim-100);
+  --cor-menu-ativo: var(--dourado-500);
+  --cor-veu: rgb(3 20 14 / 0.6);
+  --cor-esqueleto: var(--marfim-200);
+  --foco-largura: 2px;
+}
+
+/* ADM Master: mesmo tema, menu grafite (seção 7.3) */
+[data-ambiente='master'] {
+  --cor-menu: var(--grafite-900);
+}
+
+/* Contraste ampliado (seção 3.5): só no app do assinante */
+[data-contraste='ampliado'][data-ambiente='assinante'],
+[data-contraste='ampliado'] [data-ambiente='assinante'] {
+  --cor-fundo: #03140e;
+  --cor-fundo-secundario: #03140e;
+  --cor-superficie: #0c2a20;
+  --cor-card: #0c2a20;
+  --cor-card-selecionado: #143a2d;
+  --cor-texto: var(--branco);
+  --cor-texto-secundario: #e4eae6;
+  --cor-texto-apoio: #e4eae6;
+  --cor-destaque: var(--dourado-300);
+  --cor-primaria: var(--dourado-300);
+  --cor-primaria-hover: var(--marfim-100);
+  --cor-link: var(--dourado-300);
+  --cor-borda: #e4eae6;
+  --cor-borda-controle: #e4eae6;
+  --cor-divisor: #e4eae6;
+  --cor-foco: var(--dourado-300);
+}
+
+/* Tamanho do texto (seção 8.2) */
+[data-texto='grande'] {
+  --raiz-texto: 118.75%;
+}
+[data-texto='extra'] {
+  --raiz-texto: 137.5%;
+}
+
+/* Movimento reduzido: preferência do app ou do sistema */
+[data-movimento='reduzido'] {
+  --duracao-rapida: 0ms;
+  --duracao-base: 0ms;
+  --duracao-lenta: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracao-rapida: 0ms;
+    --duracao-base: 0ms;
+    --duracao-lenta: 0ms;
+  }
+}

@@ -2,6 +2,18 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 05/12/2026 · PROMPT 03
+
+- Fundação do frontend: Tailwind CSS 4 a partir dos tokens, React Router com telas sob demanda, Lucide, idb, fontes auto-hospedadas, ESLint e ferramentas de teste (DT-021 a DT-032).
+- Estrutura `src/` por camadas: app, routes, layouts, pages, features, components, hooks, contexts, services, adapters, storage, types, utils, mocks, styles, config, tests.
+- Tokens do Design System em `src/styles/tokens.css` e `global.css`; temas assinante, admin e master; contraste ampliado, três tamanhos de texto e redução de movimento.
+- 35 componentes de interface reutilizáveis (lista em STATUS seção 5), três layouts, guardas por ambiente e por módulo, sessão demonstrativa com três perfis e autorização centralizada (auditoria exclusiva do Master).
+- Armazenamento local: IndexedDB versionado com fila de sincronização; preferências em `localStorage`.
+- Visualizações iniciais: abertura, entrar, Hoje, Explorar, Diário, Perfil, Ajustar visualização, painel e assinantes da Administração 365, Painel Master, Logs e auditoria, páginas de acesso negado e não encontrada. Catálogo interno em `/dev/design-system` (só desenvolvimento).
+- Removido o painel provisório `src/PainelAcompanhamento.tsx` (DT-014). Favicon e ícone Apple provisórios a partir do logotipo candidato.
+- Testes: 57 automatizados e 51 verificações visuais no Chrome (TESTES seção 4).
+- Pendências PD-083 a PD-086.
+
 ## 05/12/2026 · PROMPT 02
 
 - 5 imagens de referência das telas encontradas em Downloads, copiadas para `referencias/imagens-do-aplicativo/` e analisadas.

@@ -347,6 +347,16 @@ Nomenclatura: prefixos `--cor-`, `--fonte-`, `--texto-`, `--esp-`, `--raio-`, `-
 | Breakpoints | `compacto` 0 a 359, `celular` 360, `tablet` 768, `notebook` 1024, `desktop` 1280, `amplo` 1440 (seção 15) |
 | Foco | `foco-largura` 3 px no app e 2 px no admin, `foco-afastamento` 2 px |
 
+### 6.2 Implementação (PROMPT 03)
+
+- Arquivos: `src/styles/tokens.css` (camadas 1 e 2, temas e preferências) e `src/styles/global.css` (ponte com o Tailwind em `@theme inline`, utilitários e base). DT-021.
+- Paleta, fontes, raios, sombras e pontos de quebra padrão do Tailwind foram removidos: só existem as classes dos tokens (`bg-fundo`, `text-destaque`, `rounded-grande`, `shadow-elevacao-2`, `tablet:`, `notebook:`).
+- Espaço: a escala `esp-N` corresponde à escala numérica do Tailwind (unidade 0.25 rem). `p-4` equivale a `esp-4`, `gap-6` a `esp-6`.
+- Tipografia: `text-saudacao`, `text-titulo-tela`, `text-titulo-secao`, `text-titulo-destaque`, `text-titulo-item`, `text-sobretitulo`, `text-corpo`, `text-leitura`, `text-apoio`, `text-legenda`, `text-numero-destaque` e a série `text-admin-*`. Famílias `font-titulo` (Lora) e `font-texto` (Source Sans 3).
+- Utilitários próprios: `altura-botao`, `altura-botao-compacto`, `altura-campo`, `altura-botao-admin`, `altura-campo-admin`, `toque-minimo`, `camada-*`, `transicao-base`, `transicao-rapida`, `pressionavel`, `foco-visivel`, `numeros-tabulares`, `sobretitulo`, `pt-area-segura`, `pb-area-segura`.
+- O contraste ampliado vale só no tema do assinante; Admin e Master já usam tema claro de alto contraste.
+- Catálogo vivo em `/dev/design-system`, disponível só em desenvolvimento.
+
 ## 7. Os três ambientes
 
 ### 7.1 Aplicativo do assinante

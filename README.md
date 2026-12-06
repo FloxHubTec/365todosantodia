@@ -6,7 +6,7 @@ Plataforma web responsiva, instalável como aplicativo (PWA), que reúne espirit
 
 ## Situação
 
-Projeto em planejamento. Nenhuma tela foi implementada até o momento. A documentação de arquitetura, requisitos, regras de negócio e telas está em [docs/](docs/). A situação detalhada fica em [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md).
+Fase 1, fundação do frontend concluída (PROMPT 03), com dados fictícios e sessão demonstrativa. A documentação de arquitetura, requisitos, regras de negócio e telas está em [docs/](docs/). A situação detalhada fica em [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md).
 
 ## Ambientes
 
@@ -21,9 +21,9 @@ Projeto em planejamento. Nenhuma tela foi implementada até o momento. A documen
 1. **Fase 1, frontend:** todas as telas, navegação e fluxos com dados fictícios e armazenamento local.
 2. **Fase 2, backend e integrações:** Supabase, PostgreSQL, autenticação, permissões reais, mídias, gateway de pagamento com split, WhatsApp, e-mail, automações e sincronização.
 
-## Stack planejada
+## Stack
 
-React, TypeScript, Vite, Tailwind CSS, React Router, Lucide Icons, PWA com service worker e IndexedDB.
+React 19, TypeScript 6, Vite 8, Tailwind CSS 4, React Router 8, Lucide, idb (IndexedDB). PWA com service worker previsto para o PROMPT 15. Versões e finalidades em [docs/DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md).
 
 ## Executar localmente
 
@@ -33,10 +33,26 @@ Requisitos: Node 24 e npm 11.
 npm install
 npm run dev        # http://127.0.0.1:5173
 npm run typecheck  # verificação de tipos
+npm run lint       # lint, acessibilidade e camadas
+npm run test       # testes automatizados
 npm run build      # build de produção
+npm run verificar  # tudo acima, em sequência
+npm run test:visual # testes visuais com o Chrome instalado (usa o servidor local)
 ```
 
-Por enquanto o endereço local mostra apenas um painel provisório de acompanhamento, que lê `docs/ROADMAP.md` e `docs/STATUS_DO_PROJETO.md`. O aplicativo começa no PROMPT 03.
+Endereços locais:
+
+| Endereço | Conteúdo |
+|---|---|
+| `/` | Abertura |
+| `/entrar` | Entrar; em desenvolvimento, escolha de perfil de demonstração |
+| `/app/hoje`, `/app/explorar`, `/app/diario`, `/app/perfil` | Aplicativo do assinante |
+| `/app/perfil/visualizacao` | Ajustar visualização (tamanho do texto, contraste, animações) |
+| `/admin`, `/admin/assinantes` | Administração 365 |
+| `/master`, `/master/auditoria` | ADM Master FloxHub |
+| `/dev/design-system` | Catálogo do Design System (só em desenvolvimento) |
+
+Em desenvolvimento, o botão "Desenvolvimento" troca o perfil (assinante, administrador, Master) e simula falta de internet. Nada disso existe no build de produção. A sessão é demonstrativa e não é segurança: a autorização real chega na Fase 2.
 
 Repositório: https://github.com/FloxHubTec/365todosantodia
 
@@ -48,7 +64,8 @@ Repositório: https://github.com/FloxHubTec/365todosantodia
 ├── CLAUDE.md          Diretrizes permanentes para agentes
 ├── README.md
 ├── docs/              Documentação do projeto
-├── src/               Código (hoje, só o painel provisório)
+├── src/               Código do aplicativo (camadas em docs/ARQUITETURA.md seção 9)
+├── tests-visuais/     Testes visuais e responsivos (Playwright)
 ├── public/            Arquivos copiados como estão no build (inclui _redirects do Netlify)
 └── referencias/       Logotipo e referências visuais autorizadas
 ```

@@ -1,0 +1,62 @@
+/** Chaves de módulo (docs/PERMISSOES.md, seção 3). */
+export type ModuloChave =
+  | 'dashboard'
+  | 'assinantes'
+  | 'crm'
+  | 'planos'
+  | 'acessos'
+  | 'audios_diarios'
+  | 'conteudos'
+  | 'jornadas'
+  | 'categorias'
+  | 'perguntas_diario'
+  | 'modelos_planner'
+  | 'editorial'
+  | 'distribuicao'
+  | 'automacoes'
+  | 'notificacoes'
+  | 'marketing'
+  | 'financeiro'
+  | 'saques'
+  | 'relatorios'
+  | 'suporte'
+  | 'governanca'
+  | 'integracoes'
+  | 'split'
+  | 'config_distribuicao'
+  | 'auditoria'
+  | 'infraestrutura';
+
+export type Acao =
+  | 'visualizar'
+  | 'criar'
+  | 'editar'
+  | 'excluir'
+  | 'publicar'
+  | 'agendar'
+  | 'aprovar'
+  | 'exportar'
+  | 'autorizar'
+  | 'gerenciar';
+
+export type Escopo = 'todos' | 'proprios' | 'conta_365' | 'agregado';
+
+export interface Permissao {
+  modulo: ModuloChave;
+  acao: Acao;
+  escopo: Escopo;
+}
+
+export interface Funcao {
+  id: string;
+  nome: string;
+  descricao: string;
+  ativa: boolean;
+  permissoes: Permissao[];
+}
+
+/** Permissão especial atribuída diretamente a um administrador. Negação vence concessão. */
+export interface PermissaoIndividual extends Permissao {
+  tipo: 'concessao' | 'negacao';
+  motivo: string;
+}

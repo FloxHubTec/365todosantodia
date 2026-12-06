@@ -1,6 +1,6 @@
 # Componentes do Design System
 
-Especificações para implementação. Tokens, cores, tipografia e estados gerais estão em [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) e não são repetidos. Situação: **especificados, não implementados.**
+Especificações para implementação. Tokens, cores, tipografia e estados gerais estão em [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) e não são repetidos. Situação: **primitivas e navegação implementadas no PROMPT 03**; a lista do que existe no código, com caminhos, está em [STATUS_DO_PROJETO.md](STATUS_DO_PROJETO.md) seção 5. Os demais componentes seguem especificados.
 
 ## 1. Arquitetura de componentes
 

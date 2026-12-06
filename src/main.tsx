@@ -1,9 +1,15 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PainelAcompanhamento } from './PainelAcompanhamento';
+import '@fontsource-variable/lora';
+import '@fontsource-variable/source-sans-3';
+import './styles/global.css';
+import { App } from './app/App';
 
-createRoot(document.getElementById('root')!).render(
+const raiz = document.getElementById('root');
+if (!raiz) throw new Error('Elemento #root ausente em index.html');
+
+createRoot(raiz).render(
   <StrictMode>
-    <PainelAcompanhamento />
+    <App />
   </StrictMode>,
 );

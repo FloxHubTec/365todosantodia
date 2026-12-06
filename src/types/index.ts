@@ -1,0 +1,9 @@
+export type * from './comum';
+export type * from './permissoes';
+export type * from './identidade';
+export type * from './assinatura';
+export type * from './conteudo';
+export type * from './notificacao';
+export type * from './sessao';
+export type * from './preferencias';
+export type * from './conexao';

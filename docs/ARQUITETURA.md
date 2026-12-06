@@ -1,6 +1,6 @@
 # Arquitetura
 
-Status: **proposta técnica aprovada para planejamento** (PROMPT 01). A estrutura de pastas definitiva será implementada no PROMPT 03.
+Status: **implementada na fundação** (PROMPT 03). Estrutura real na seção 9.
 
 ## 1. Visão geral
 
@@ -11,8 +11,8 @@ Uma única aplicação React (SPA) com três ambientes separados por rota, layou
 │                         Navegador / PWA                        │
 │                                                                │
 │  Ambiente 01 Assinante   Ambiente 02 Admin 365   Ambiente 03   │
-│  rotas /                 rotas /admin            Master        │
-│  AppLayout (mobile)      AdminLayout (desktop)   rotas /master │
+│  rotas /app              rotas /admin            Master        │
+│  AppLayout (mobile)      PainelLayout (desktop)  rotas /master │
 │        │                        │                     │        │
 │        └──────────── pages / features ────────────────┘        │
 │                              │                                 │
@@ -67,9 +67,10 @@ A seleção do adaptador acontece em um único ponto (`src/adapters/index.ts`), 
 
 | Ambiente | Prefixo de rota | Layout | Guarda (Fase 1) | Guarda (Fase 2) |
 |---|---|---|---|---|
-| Assinante | `/` | `AppLayout` com navegação inferior: Hoje, Explorar, Diário, Perfil | Sessão simulada | Supabase Auth |
-| Administração 365 | `/admin` | `AdminLayout` com menu lateral filtrado por permissões | Perfil simulado e matriz de permissões simulada | Supabase Auth, claims, RLS e verificação no servidor |
-| ADM Master | `/master` | `MasterLayout` | Perfil simulado | Autenticação com segundo fator, RLS, verificação no servidor |
+| Público | `/`, `/entrar` | `PublicoLayout` | Nenhuma | Nenhuma |
+| Assinante | `/app` (DT-024) | `AppLayout` com navegação inferior: Hoje, Explorar, Diário, Perfil | Sessão simulada | Supabase Auth |
+| Administração 365 | `/admin` | `PainelLayout` (ambiente admin) com menu lateral filtrado por permissões | Perfil simulado e matriz de permissões simulada | Supabase Auth, claims, RLS e verificação no servidor |
+| ADM Master | `/master` | `PainelLayout` (ambiente master, menu grafite) | Perfil simulado | Autenticação com segundo fator, RLS, verificação no servidor |
 
 O código de `/admin` e `/master` é carregado sob demanda (lazy loading), para não pesar no aplicativo do assinante. A decisão entre subdomínios ou builds separados para produção está em [PENDENCIAS.md](PENDENCIAS.md) (PD-010).
 
@@ -96,5 +97,35 @@ O código de `/admin` e `/master` é carregado sob demanda (lazy loading), para 
 ## 8. Qualidade
 
 - TypeScript em modo estrito.
-- ESLint e Prettier (configurados no PROMPT 03).
+- ESLint configurado no PROMPT 03 (DT-030), com regra que impede importar adaptadores fora de `services/`. Prettier pendente (PD-083).
 - Testes unitários para serviços de regra de negócio, testes de componentes para fluxos críticos. Ver [TESTES.md](TESTES.md).
+
+## 9. Estrutura implementada (PROMPT 03)
+
+```
+src/
+├── app/          App (provedores e roteador) e LimiteErro
+├── routes/       rotas.tsx (árvore única, telas sob demanda), guardas.tsx, destinos.ts
+├── layouts/      AppLayout, PainelLayout (admin e master), PublicoLayout
+├── pages/        publico/, assinante/, admin/, master/, dev/ (só desenvolvimento)
+├── features/     assinantes/, assinaturas/, notificacoes/, dev/
+├── components/   ui/ (primitivas) e feedback/ (avisos, conexão)
+├── hooks/        useConsulta, usePermissao, useAmbienteVisual
+├── contexts/     Sessao, Preferencias, Conexao
+├── services/     permissoes, assinantes, autenticacao, administracao, notificacoes
+├── adapters/     contratos.ts, mock/, index.ts (ponto único de troca de provedor)
+├── storage/      bancoLocal (IndexedDB versionado), repositorioLocal, filaSincronizacao, preferenciasLocais
+├── config/       ambiente, modulos, rotas (catálogo)
+├── types/        entidades e contratos
+├── utils/        formatacao (pt-BR, Recife, centavos), assinante, classes
+├── mocks/        dados.ts (fonte única de dados fictícios)
+├── styles/       tokens.css, global.css
+├── assets/       logotipo em WebP
+└── tests/        setup, auxiliares, acessibilidade
+tests-visuais/    Playwright (responsividade, contraste no navegador, offline)
+```
+
+- Ordem de provedores: LimiteErro > Preferências > Conexão > Sessão > Avisos > Roteador.
+- Autorização: `services/permissoes.ts` decide; menus e guardas só consultam. Ordem: ação inexistente, Master, administrador ativo, módulo não delegável, negação individual, concessão individual, funções ativas.
+- Proteção demonstrativa: esconder ou bloquear na interface não é segurança (RN-08.6). A Fase 2 valida no servidor.
+- Ferramentas internas só existem no pacote de desenvolvimento (DT-028).
