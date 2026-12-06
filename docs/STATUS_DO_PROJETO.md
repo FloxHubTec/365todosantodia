@@ -22,7 +22,7 @@
 | Sessão | Demonstrativa. Cadastro e login com e-mail e senha numa base local (DT-033 a DT-035); 3 perfis fixos com a senha `demonstracao365`. Em desenvolvimento: troca de perfil e simulação da situação da assinatura pelo botão "Desenvolvimento" |
 | Dependências | DECISOES_TECNICAS, seção "Dependências instaladas no PROMPT 03" |
 | Integrações | Nenhuma |
-| Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Commits locais ainda não enviados |
+| Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 04 (06/12/2026) |
 | Servidor local | `npm run dev`, http://127.0.0.1:5173 |
 
 Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
@@ -105,7 +105,7 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 - Validações de identidade pendentes: logotipo (PD-001), vetor (PD-004), paleta e fontes (PD-017), divergências das referências (PD-007, PD-008, PD-009, PD-014, PD-015), padrões do admin sem referência (PD-016).
 - Limite de monitoramento de arquivos da máquina (PD-081), contornado por polling.
 - Prefixo `/app` nas rotas do assinante precisa de validação (PD-084).
-- E-mail do autor dos commits locais parece provisório (PD-086); os commits locais a partir do PROMPT 02 ainda não foram enviados ao GitHub.
+- E-mail do autor dos commits locais parece provisório (PD-086). Os commits até o PROMPT 04 já foram enviados com esse e-mail.
 - Decisões de acesso e assinatura a validar: momento do número (PD-087), política de acesso (PD-020, PD-021, PD-023, PD-092). Canais de suporte (PD-088) e narração do tutorial (PD-089) dependem da responsável.
 - Diretriz de suporte do Master: delegação (PD-090) e transparência ao titular (PD-091) antes do PROMPT 14.
 - Decisões financeiras abertas (PD-050 a PD-054) afetam os PROMPTS 12 e 13.
