@@ -1,0 +1,210 @@
+/**
+ * Assinatura e pagamentos simulados (PROMPT 08). Faz o papel do servidor e do provedor de
+ * pagamento só para demonstração: nenhuma cobrança real, nenhum PIX pagável, nenhum número
+ * de cartão. A confirmação simulada atualiza a assinatura como o webhook fará na Fase 2.
+ */
+import { VALIDADE_PIX_MINUTOS } from '@/config/comercial';
+import * as dados from '@/mocks/dados';
+import { criarRepositorioLocal } from '@/storage/repositorioLocal';
+import type { Assinatura, EventoAssinatura, Pagamento } from '@/types';
+import { ErroAcesso } from '@/types/erros';
+import { montarCondicoes, novaVigencia, operacaoPara } from '@/utils/comercial';
+import type { CartaoDemonstracao, PagamentosRepository, PrivacidadeRepository, SolicitacaoExclusao } from '../contratos';
+import { assinaturasSimuladas, carregarBase } from './baseLocal';
+import { esperar } from './latencia';
+
+const pagamentosLocais = criarRepositorioLocal<Pagamento>('demo_pagamentos', { sincronizar: false });
+const eventosLocais = criarRepositorioLocal<EventoAssinatura>('demo_eventos_assinatura', { sincronizar: false });
+const exclusoesLocais = criarRepositorioLocal<SolicitacaoExclusao>('demo_exclusao_conta', { sincronizar: false });
+
+const CARTOES: CartaoDemonstracao[] = [
+  { id: 'aprovado', final: '0001', descricao: 'O banco aprova o pagamento' },
+  { id: 'recusado', final: '0002', descricao: 'O banco recusa o pagamento' },
+  { id: 'falha', final: '0003', descricao: 'A comunicação com o banco falha' },
+];
+
+const agoraIso = () => new Date().toISOString();
+
+/** PIX vencido deixa de valer na leitura, sem depender de tarefa em segundo plano. */
+function atualizarValidade(p: Pagamento): Pagamento {
+  if (p.situacao === 'aguardando' && p.expiraEm && new Date(p.expiraEm).getTime() <= Date.now()) return { ...p, situacao: 'expirado', atualizadoEm: p.expiraEm };
+  return p;
+}
+
+async function todosPagamentos(assinanteId: string): Promise<Pagamento[]> {
+  const locais = (await pagamentosLocais.listar().catch(() => [])).map((r) => r.dados);
+  const porId = new Map([...dados.pagamentos, ...locais].filter((p) => p.assinanteId === assinanteId).map((p) => [p.id, p]));
+  return [...porId.values()].map(atualizarValidade).sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
+}
+
+async function obterDoTitular(assinanteId: string, id: string): Promise<Pagamento> {
+  const p = (await todosPagamentos(assinanteId)).find((x) => x.id === id);
+  if (!p) throw new ErroAcesso('desconhecido');
+  return p;
+}
+
+const salvarPagamento = (p: Pagamento) => pagamentosLocais.salvar(p.id, { ...p, atualizadoEm: agoraIso() }).then((r) => r.dados);
+
+async function registrarEvento(e: Omit<EventoAssinatura, 'id' | 'em'>) {
+  const id = crypto.randomUUID();
+  await eventosLocais.salvar(id, { ...e, id, em: agoraIso() });
+}
+
+async function assinaturaAtual(assinanteId: string): Promise<Assinatura | null> {
+  return (await carregarBase()).assinaturas.get(assinanteId) ?? null;
+}
+
+const gravarAssinatura = (assinanteId: string, assinatura: Assinatura) => assinaturasSimuladas.salvar(assinanteId, { assinatura });
+
+/**
+ * Confirmação simulada (o que o webhook fará na Fase 2): atualiza a assinatura conforme a
+ * operação. Número, histórico e registros pessoais não são tocados (RN-02.5).
+ */
+async function confirmar(p: Pagamento): Promise<Pagamento> {
+  const confirmado = await salvarPagamento({ ...p, situacao: 'confirmado', confirmadoEm: agoraIso() });
+  const atual = await assinaturaAtual(p.assinanteId);
+  const agora = new Date();
+  const { inicio, vencimento } = novaVigencia(p.operacao, atual, p.condicoes.meses, agora);
+  const base = { planoDe: atual?.planoId ?? null, planoPara: p.condicoes.planoId, pagamentoId: p.id, assinanteId: p.assinanteId };
+
+  if (p.operacao === 'alteracao' && atual) {
+    await gravarAssinatura(p.assinanteId, { ...atual, mudancaProgramada: { planoId: p.condicoes.planoId, aPartirDe: inicio, pagamentoId: p.id, condicoes: p.condicoes } });
+    await registrarEvento({ ...base, tipo: 'alteracao_programada' });
+    return confirmado;
+  }
+  const renovaSozinha = p.condicoes.cobranca === 'recorrente' && (p.operacao === 'renovacao' ? (atual?.recorrente ?? false) : false);
+  const nova: Assinatura = {
+    id: atual?.id ?? crypto.randomUUID(),
+    assinanteId: p.assinanteId,
+    planoId: p.condicoes.planoId,
+    situacao: 'ativa',
+    inicio: p.operacao === 'renovacao' && atual ? atual.inicio : inicio,
+    vencimento,
+    recorrente: renovaSozinha,
+    canceladaEm: null,
+    reativadaEm: p.operacao === 'reativacao' ? agora.toISOString() : (atual?.reativadaEm ?? null),
+    condicoes: p.condicoes,
+    mudancaProgramada: null,
+  };
+  await gravarAssinatura(p.assinanteId, nova);
+  await registrarEvento({ ...base, tipo: p.operacao === 'alteracao' ? 'alteracao_aplicada' : p.operacao });
+  return confirmado;
+}
+
+export const pagamentosMock: PagamentosRepository = {
+  listar: async (assinanteId) => esperar(await todosPagamentos(assinanteId)),
+
+  obter: async (assinanteId, id) => esperar((await todosPagamentos(assinanteId)).find((p) => p.id === id) ?? null),
+
+  async iniciar({ assinanteId, planoId, operacao, metodo, parcelas, chaveIdempotencia }) {
+    const existentes = await todosPagamentos(assinanteId);
+    const repetido = existentes.find((p) => p.chaveIdempotencia === chaveIdempotencia);
+    if (repetido) return esperar(repetido);
+    // Cobrança igual ainda em aberto é reaproveitada: voltar e confirmar de novo não cria outra (seção 23).
+    const emAberto = existentes.find((p) => p.situacao === 'aguardando' && p.condicoes.planoId === planoId && p.operacao === operacao && p.metodo === metodo && p.parcelas === parcelas);
+    if (emAberto) return esperar(emAberto);
+    const plano = dados.planos.find((p) => p.id === planoId);
+    if (!plano) throw new ErroAcesso('dados_invalidos');
+    const atual = await assinaturaAtual(assinanteId);
+    // A operação é recalculada aqui (como fará o servidor): a tela não decide sozinha.
+    if (operacaoPara(atual, planoId) !== operacao) throw new ErroAcesso('dados_invalidos');
+    let condicoes;
+    try {
+      condicoes = montarCondicoes(plano, metodo, parcelas);
+    } catch (erro) {
+      throw new ErroAcesso('dados_invalidos', { cause: erro });
+    }
+    const agora = new Date();
+    const id = crypto.randomUUID();
+    const novo: Pagamento = {
+      id,
+      codigo: `DEMO-${id.replace(/\D/g, '').slice(0, 8).padEnd(8, '0')}`,
+      assinanteId,
+      operacao,
+      condicoes,
+      metodo,
+      parcelas,
+      valorCentavos: condicoes.valorCentavos,
+      situacao: 'aguardando',
+      criadoEm: agora.toISOString(),
+      atualizadoEm: agora.toISOString(),
+      confirmadoEm: null,
+      expiraEm: metodo === 'pix' ? new Date(agora.getTime() + VALIDADE_PIX_MINUTOS * 60_000).toISOString() : null,
+      chaveIdempotencia,
+      cartaoFinal: null,
+      motivoRecusa: null,
+      reembolso: null,
+      idExterno: null,
+    };
+    // Primeira contratação: a assinatura fica aguardando o pagamento, sem dar acesso (seção 16).
+    if (!atual && operacao === 'contratacao')
+      await gravarAssinatura(assinanteId, { id: crypto.randomUUID(), assinanteId, planoId, situacao: 'pendente', inicio: novo.criadoEm, vencimento: novo.criadoEm, recorrente: false, canceladaEm: null, reativadaEm: null, condicoes, mudancaProgramada: null });
+    return esperar(await salvarPagamento(novo));
+  },
+
+  listarCartoesDemonstracao: () => esperar(CARTOES),
+
+  async pagarComCartao(assinanteId, id, cartao) {
+    const p = await obterDoTitular(assinanteId, id);
+    if (p.metodo !== 'cartao') throw new ErroAcesso('dados_invalidos');
+    if (p.situacao !== 'aguardando') return esperar({ pagamento: p, resultado: p.situacao === 'confirmado' ? 'aprovado' : 'recusado' });
+    const final = CARTOES.find((c) => c.id === cartao)?.final ?? null;
+    await esperar(undefined);
+    if (cartao === 'falha') return { pagamento: await salvarPagamento({ ...p, cartaoFinal: final }), resultado: 'falha' };
+    if (cartao === 'recusado') return { pagamento: await salvarPagamento({ ...p, situacao: 'recusado', cartaoFinal: final, motivoRecusa: 'O banco não autorizou o pagamento.' }), resultado: 'recusado' };
+    return { pagamento: await confirmar({ ...p, cartaoFinal: final }), resultado: 'aprovado' };
+  },
+
+  async simularRetornoPix(assinanteId, id, resultado) {
+    const p = await obterDoTitular(assinanteId, id);
+    if (p.metodo !== 'pix' || p.situacao !== 'aguardando') return esperar(p);
+    if (resultado === 'expirado') return esperar(await salvarPagamento({ ...p, situacao: 'expirado', expiraEm: agoraIso() }));
+    return esperar(await confirmar(p));
+  },
+
+  async solicitarReembolso(assinanteId, id, motivo) {
+    const p = await obterDoTitular(assinanteId, id);
+    if (p.situacao !== 'confirmado') throw new ErroAcesso('dados_invalidos');
+    if (p.reembolso) return esperar(p);
+    return esperar(await salvarPagamento({ ...p, reembolso: { solicitadaEm: agoraIso(), motivo: motivo?.trim() || null, situacao: 'em_analise' } }));
+  },
+};
+
+export const operacoesAssinaturaMock = {
+  async listarEventos(assinanteId: string): Promise<EventoAssinatura[]> {
+    const locais = (await eventosLocais.listar().catch(() => [])).map((r) => r.dados);
+    return esperar([...dados.eventosAssinatura, ...locais].filter((e) => e.assinanteId === assinanteId).sort((a, b) => b.em.localeCompare(a.em)));
+  },
+
+  async cancelar(assinanteId: string, motivo: string | null): Promise<Assinatura> {
+    const atual = await assinaturaAtual(assinanteId);
+    if (!atual || !['ativa', 'em_atraso'].includes(atual.situacao)) throw new ErroAcesso('dados_invalidos');
+    const cancelada: Assinatura = { ...atual, situacao: 'cancelada', canceladaEm: agoraIso(), recorrente: false, mudancaProgramada: null };
+    await gravarAssinatura(assinanteId, cancelada);
+    await registrarEvento({ assinanteId, tipo: 'cancelamento', planoDe: atual.planoId, planoPara: null, pagamentoId: null, motivo: motivo?.trim() || null });
+    return esperar(cancelada);
+  },
+
+  async definirRenovacaoAutomatica(assinanteId: string, ligada: boolean): Promise<Assinatura> {
+    const atual = await assinaturaAtual(assinanteId);
+    if (!atual || atual.situacao !== 'ativa' || atual.condicoes?.cobranca !== 'recorrente') throw new ErroAcesso('dados_invalidos');
+    if (atual.recorrente === ligada) return esperar(atual);
+    const nova = { ...atual, recorrente: ligada };
+    await gravarAssinatura(assinanteId, nova);
+    await registrarEvento({ assinanteId, tipo: ligada ? 'renovacao_automatica_ligada' : 'renovacao_automatica_desligada', planoDe: atual.planoId, planoPara: atual.planoId, pagamentoId: null });
+    return esperar(nova);
+  },
+};
+
+export const privacidadeMock: PrivacidadeRepository = {
+  obterSolicitacaoExclusao: async (usuarioId) => esperar((await exclusoesLocais.obter(usuarioId).catch(() => null))?.dados ?? null),
+  async solicitarExclusao(usuarioId) {
+    const pedido: SolicitacaoExclusao = { solicitadaEm: agoraIso(), situacao: 'registrada' };
+    await exclusoesLocais.salvar(usuarioId, pedido);
+    return esperar(pedido);
+  },
+  async desistirExclusao(usuarioId) {
+    await exclusoesLocais.remover(usuarioId);
+    await esperar(undefined);
+  },
+};

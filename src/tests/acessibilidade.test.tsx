@@ -1,7 +1,10 @@
 import axe from 'axe-core';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { IDS, pagamentos } from '@/mocks/dados';
 import { renderizarApp, type PerfilTeste } from './auxiliares';
+
+const COMPROVANTE = pagamentos.find((p) => p.assinanteId === IDS.assinanteDemo && p.situacao === 'confirmado')?.id ?? '';
 
 /**
  * Verificação automática com axe-core (regras WCAG A e AA). jsdom não calcula
@@ -90,6 +93,21 @@ const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> =
   ['perfil do administrador', '/app/perfil', 'administrador', 'Meu Perfil'],
   ['perfil do ADM Master', '/app/perfil', 'master', 'Meu Perfil'],
   ['assinatura da equipe', '/app/perfil/assinatura', 'administrador', 'Minha assinatura'],
+  // PROMPT 08: perfil, jornada, conteúdos, assinatura, checkout, pagamentos e conta.
+  ['editar meus dados', '/app/perfil/editar', 'assinante', 'Editar meus dados'],
+  ['minha jornada 365', '/app/perfil/jornada', 'assinante', 'Minha Jornada 365'],
+  ['meu progresso', '/app/perfil/progresso', 'assinante', 'Meu progresso'],
+  ['meu histórico', '/app/perfil/historico', 'assinante', 'Meu histórico'],
+  ['meus favoritos', '/app/perfil/favoritos', 'assinante', 'Meus favoritos'],
+  ['meus downloads', '/app/perfil/downloads', 'assinante', 'Meus downloads'],
+  ['planos', '/app/planos', 'assinante', 'Planos disponíveis'],
+  ['checkout', `/app/checkout/${IDS.planoAnual}`, 'assinante', 'Anual'],
+  ['gerenciar renovação', '/app/perfil/assinatura/renovacao', 'assinante', 'Gerenciar renovação'],
+  ['cancelar assinatura', '/app/perfil/assinatura/cancelar', 'assinante', 'Cancelar assinatura'],
+  ['meus pagamentos', '/app/perfil/pagamentos', 'assinante', 'Meus pagamentos'],
+  ['comprovante', `/app/perfil/pagamentos/${COMPROVANTE}`, 'assinante', 'Comprovante'],
+  ['notificações', '/app/perfil/notificacoes', 'assinante', 'Preferências de notificações'],
+  ['segurança e privacidade', '/app/perfil/seguranca', 'assinante', 'Segurança e privacidade'],
   ['Hoje do ADM Master', '/app/hoje', 'master', /, Operação!$/],
   ['painel administrativo', '/admin', 'administrador', 'Painel'],
   ['assinantes', '/admin/assinantes', 'administrador', 'Assinantes'],

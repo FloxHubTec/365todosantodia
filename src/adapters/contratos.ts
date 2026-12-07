@@ -48,6 +48,10 @@ import type {
   RegistroDiario,
   Tarefa,
   Notificacao,
+  EventoAssinatura,
+  MetodoPagamento,
+  OperacaoAssinatura,
+  Pagamento,
   Pagina,
   Paginacao,
   Plano,
@@ -69,6 +73,8 @@ export interface AutenticacaoAdapter {
   redefinirSenha(codigo: string, novaSenha: string): Promise<void>;
   restaurarSessao(): Promise<ResultadoRestauracao>;
   sair(): Promise<void>;
+  /** Confere a senha atual antes de trocar. A senha nunca é guardada nem registrada. */
+  alterarSenha(usuarioId: string, senhaAtual: string, novaSenha: string): Promise<void>;
   /** Somente Fase 1: perfis de demonstração e entrada sem senha para testes. */
   listarPerfisDemonstracao(): Promise<Usuario[]>;
   entrarDemonstracao(usuarioId: string): Promise<Sessao>;
@@ -94,14 +100,74 @@ export interface AssinantesRepository {
   obter(id: string): Promise<AssinanteResumo | null>;
   /** Fase 1: imagem já reduzida, guardada só no aparelho. Fase 2: Supabase Storage. */
   atualizarFoto(assinanteId: string, fotoUrl: string | null): Promise<void>;
+  /** Nome, e-mail e telefone da conta. O número de assinante nunca muda (RN-01.4). */
+  atualizarDados(usuarioId: string, dados: DadosPessoais): Promise<void>;
+}
+
+export interface DadosPessoais {
+  nome: string;
+  email: string;
+  telefone: string;
 }
 
 export interface PlanosRepository {
+  /** Planos com status comercial ativo e inativo; a tela de contratação mostra só os ativos. */
   listar(): Promise<Plano[]>;
 }
 
 export interface AssinaturasRepository {
   obterAtual(assinanteId: string): Promise<Assinatura | null>;
+  listarEventos(assinanteId: string): Promise<EventoAssinatura[]>;
+  /** Encerra a renovação e marca o cancelamento; o acesso segue até o vencimento (RN-02.3, PD-020). */
+  cancelar(assinanteId: string, motivo: string | null): Promise<Assinatura>;
+  definirRenovacaoAutomatica(assinanteId: string, ligada: boolean): Promise<Assinatura>;
+}
+
+export interface NovoPagamento {
+  assinanteId: string;
+  planoId: string;
+  operacao: OperacaoAssinatura;
+  metodo: MetodoPagamento;
+  parcelas: number;
+  /** A mesma chave devolve o mesmo pagamento: toques repetidos não duplicam. */
+  chaveIdempotencia: string;
+}
+
+export type ResultadoCartao = 'aprovado' | 'recusado' | 'falha';
+
+/** Cartões fictícios da Fase 1. Nenhum número de cartão é digitado ou guardado. */
+export interface CartaoDemonstracao {
+  id: ResultadoCartao;
+  final: string;
+  descricao: string;
+}
+
+/**
+ * Pagamentos do assinante. Fase 1: simulados no aparelho. Fase 2: o servidor cria a cobrança
+ * no provedor e confirma pelo webhook (RN-10.6); as telas não mudam.
+ */
+export interface PagamentosRepository {
+  listar(assinanteId: string): Promise<Pagamento[]>;
+  obter(assinanteId: string, id: string): Promise<Pagamento | null>;
+  iniciar(pedido: NovoPagamento): Promise<Pagamento>;
+  listarCartoesDemonstracao(): Promise<CartaoDemonstracao[]>;
+  pagarComCartao(assinanteId: string, id: string, cartao: ResultadoCartao): Promise<{ pagamento: Pagamento; resultado: ResultadoCartao }>;
+  /** Somente Fase 1: resposta simulada do banco ao PIX. */
+  simularRetornoPix(assinanteId: string, id: string, resultado: 'confirmado' | 'expirado'): Promise<Pagamento>;
+  /** Registra o pedido. A análise e a devolução são do PROMPT 12 e da Fase 2. */
+  solicitarReembolso(assinanteId: string, id: string, motivo: string | null): Promise<Pagamento>;
+}
+
+/** Pedido de exclusão da conta: diferente de cancelar a assinatura (PROMPT 08, seção 37). */
+export interface SolicitacaoExclusao {
+  solicitadaEm: string;
+  situacao: 'registrada';
+}
+
+export interface PrivacidadeRepository {
+  obterSolicitacaoExclusao(usuarioId: string): Promise<SolicitacaoExclusao | null>;
+  solicitarExclusao(usuarioId: string): Promise<SolicitacaoExclusao>;
+  desistirExclusao(usuarioId: string): Promise<void>;
 }
 
 export interface AdministracaoRepository {
@@ -258,6 +324,8 @@ export interface Repositorios {
   assinantes: AssinantesRepository;
   planos: PlanosRepository;
   assinaturas: AssinaturasRepository;
+  pagamentos: PagamentosRepository;
+  privacidade: PrivacidadeRepository;
   administracao: AdministracaoRepository;
   notificacoes: NotificacoesRepository;
   categorias: CategoriasRepository;

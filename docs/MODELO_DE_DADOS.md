@@ -24,9 +24,11 @@ Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integ
 
 | Entidade | Campos principais | Observações |
 |---|---|---|
-| `planos` | id, nome, meses, preco_centavos, beneficios, modulos_incluidos, ativo | Configurável |
-| `assinaturas` | id, assinante_id, plano_id, situação, inicio, vencimento, recorrente, cancelada_em | Estados em RN-02.2 |
-| `historico_assinaturas` | assinatura_id, evento (renovação, troca, reativação...), de, para, em | |
+| `planos` | id, nome, descricao, meses, preco_centavos, beneficios, ativo (status comercial), ilustrativo, versao, cobranca (`recorrente` ou `unica`), metodos, parcelas_maximas, renovacao (texto) | Configurável (RN-02.1). Conteúdos incluídos vêm de `planos_autorizados` do acervo, não do plano |
+| `assinaturas` | id, assinante_id, plano_id, situação, inicio, vencimento, recorrente (renovação automática), cancelada_em, reativada_em, condicoes (JSON congelado), mudanca_programada (plano, a_partir_de, pagamento, condições) | Estados em RN-02.2; condições em RN-02.11 |
+| `historico_assinaturas` | id, assinante_id, tipo (contratação, renovação, troca programada, troca aplicada, reativação, cancelamento, renovação automática ligada ou desligada), em, plano_de, plano_para, pagamento_id, motivo (opcional, só no cancelamento) | Fase 1: `demo_eventos_assinatura` |
+| `pagamentos` | id, codigo (exibido), assinante_id, operacao, condicoes (JSON congelado), metodo, parcelas, valor_centavos, situação (iniciado, aguardando, processando, confirmado, recusado, expirado, cancelado, estornado, reembolsado, contestação), criado_em, atualizado_em, confirmado_em, expira_em, chave_idempotencia (única), cartao_final (só demonstração), motivo_recusa, reembolso (solicitado_em, motivo, situação), id_externo | Visão do assinante; na Fase 2 corresponde a `transacoes` (Financeiro), sem expor split, tarifas ou repasses. Fase 1: `demo_pagamentos` |
+| `solicitacoes_exclusao` | usuario_id, solicitada_em, situação | Pedido de exclusão da conta (PD-127). Fase 1: `demo_exclusao_conta` |
 
 ## Conteúdo
 

@@ -3,13 +3,15 @@
  * isso fica em "Preciso de uma Pausa". Textos curtos, um passo por item.
  * Funções ainda em construção são descritas pelo que a pessoa verá, sem prometer prazo.
  */
+import { VALIDADE_PIX_MINUTOS } from '@/config/comercial';
+
 export interface TopicoAjuda {
   id: string;
   titulo: string;
-  grupo: 'Conta e acesso' | 'Usar o aplicativo' | 'No seu celular';
+  grupo: (typeof GRUPOS_AJUDA)[number];
   passos: string[];
-  /** Link interno útil para o tópico (caminho público). */
-  atalho?: { texto: string; para: string };
+  /** Link interno útil para o tópico. `soNoApp`: caminho que só existe com a conta aberta. */
+  atalho?: { texto: string; para: string; soNoApp?: boolean };
 }
 
 export const TOPICOS_AJUDA: TopicoAjuda[] = [
@@ -79,10 +81,94 @@ export const TOPICOS_AJUDA: TopicoAjuda[] = [
     atalho: { texto: 'Abrir Ajustar visualização', para: '/visualizacao' },
   },
   {
+    id: 'foto',
+    titulo: 'Como adicionar, trocar ou remover minha foto',
+    grupo: 'Conta e acesso',
+    passos: ['Toque em Perfil, na barra de baixo.', 'Toque em Minha foto.', 'Toque em "Escolher da galeria" ou "Tirar uma foto" e confira como ficou.', 'Toque em "Salvar foto". Para tirar a foto do perfil, toque em "Remover foto".'],
+    atalho: { texto: 'Abrir Minha foto', para: '/app/perfil/foto', soNoApp: true },
+  },
+  {
+    id: 'dados',
+    titulo: 'Como atualizar meus dados',
+    grupo: 'Conta e acesso',
+    passos: ['Toque em Perfil e depois em "Editar meus dados".', 'Corrija o nome, o e-mail ou o celular.', 'Toque em "Salvar alterações".', 'Se trocar o e-mail ou o celular, confirme a troca na mensagem que aparece.'],
+    atalho: { texto: 'Abrir Editar meus dados', para: '/app/perfil/editar', soNoApp: true },
+  },
+  {
+    id: 'numero',
+    titulo: 'Onde encontro meu número de assinante',
+    grupo: 'Conta e acesso',
+    passos: ['Toque em Perfil, na barra de baixo.', 'O número aparece logo abaixo do seu nome, começando com 365.', 'Ele também aparece em Minha assinatura e nos comprovantes.', 'O número é sempre o mesmo, mesmo que você renove, troque de plano ou volte depois de um tempo.'],
+  },
+  {
     id: 'assinatura',
     titulo: 'Como consultar minha assinatura',
-    grupo: 'Conta e acesso',
-    passos: ['Toque em Perfil, na barra de baixo.', 'Toque em Minha assinatura.', 'Ali aparecem o plano, a situação e até quando a assinatura vale.'],
+    grupo: 'Assinatura e pagamentos',
+    passos: ['Toque em Perfil, na barra de baixo.', 'Toque em Minha assinatura.', 'Ali aparecem o plano, a situação, até quando a assinatura vale e o histórico de mudanças.'],
+    atalho: { texto: 'Abrir Minha assinatura', para: '/app/perfil/assinatura', soNoApp: true },
+  },
+  {
+    id: 'contratar',
+    titulo: 'Como contratar um plano',
+    grupo: 'Assinatura e pagamentos',
+    passos: ['Toque em Perfil e depois em "Planos disponíveis".', 'Compare o valor total, a duração e o que cada plano inclui.', 'Toque em "Escolher este plano".', 'Confira seus dados, escolha PIX ou cartão e leia o resumo.', 'Toque em "Confirmar" para ir ao pagamento. O acesso é liberado quando o pagamento for confirmado.'],
+    atalho: { texto: 'Ver planos disponíveis', para: '/app/planos', soNoApp: true },
+  },
+  {
+    id: 'pix',
+    titulo: 'Como pagar com PIX',
+    grupo: 'Assinatura e pagamentos',
+    passos: [
+      'Na tela de pagamento, escolha PIX e toque em "Confirmar e pagar com PIX".',
+      'Abra o aplicativo do seu banco e escolha pagar com PIX.',
+      'Leia a imagem do código ou toque em "Copiar código" e cole no banco.',
+      'Depois de pagar, volte ao 365 e toque em "Verificar pagamento".',
+      `O código vale por ${VALIDADE_PIX_MINUTOS} minutos. Se o prazo terminar, gere um novo código.`,
+    ],
+  },
+  {
+    id: 'cartao',
+    titulo: 'Como pagar com cartão de crédito',
+    grupo: 'Assinatura e pagamentos',
+    passos: ['Na tela de pagamento, escolha "Cartão de crédito".', 'Se o plano permitir, escolha em quantas vezes quer pagar.', 'Toque em "Confirmar e pagar com cartão" e siga os passos.', 'Parcelar não é mensalidade: é o valor total do plano dividido no cartão.'],
+  },
+  {
+    id: 'renovar',
+    titulo: 'Como renovar minha assinatura',
+    grupo: 'Assinatura e pagamentos',
+    passos: ['Toque em Perfil e depois em Minha assinatura.', 'Toque em "Renovar minha assinatura".', 'Escolha o plano e a forma de pagamento.', 'Se você renovar antes do vencimento, o novo período começa quando o atual terminar.'],
+  },
+  {
+    id: 'trocar-plano',
+    titulo: 'Como trocar de plano',
+    grupo: 'Assinatura e pagamentos',
+    passos: ['Em Minha assinatura, toque em "Alterar meu plano".', 'Compare os planos e toque em "Trocar para este plano".', 'O novo plano começa quando o período atual terminar.', 'Seu número, seu diário e seu histórico continuam os mesmos.'],
+  },
+  {
+    id: 'cancelar',
+    titulo: 'Como cancelar minha assinatura',
+    grupo: 'Assinatura e pagamentos',
+    passos: ['Em Minha assinatura, toque em "Solicitar cancelamento".', 'Leia o que acontece e, se quiser, conte o motivo.', 'Toque em "Cancelar minha assinatura".', 'Seu acesso continua até o fim do período já pago. Cancelar não exclui sua conta.'],
+  },
+  {
+    id: 'comprovantes',
+    titulo: 'Como ver meus pagamentos e comprovantes',
+    grupo: 'Assinatura e pagamentos',
+    passos: ['Toque em Perfil e depois em "Meus pagamentos".', 'Use a busca ou os filtros de período e situação.', 'Toque em um pagamento para ver os detalhes.', 'Nos pagamentos confirmados, toque em "Baixar comprovante".'],
+    atalho: { texto: 'Abrir Meus pagamentos', para: '/app/perfil/pagamentos', soNoApp: true },
+  },
+  {
+    id: 'favoritos',
+    titulo: 'Como usar meus favoritos',
+    grupo: 'Usar o aplicativo',
+    passos: ['Num conteúdo, toque em "Favoritar" para guardar.', 'Para ver todos, toque em Perfil e depois em "Meus favoritos".', 'Use a busca ou o filtro por tipo.', 'Para tirar da lista, toque em "Remover dos favoritos".'],
+    atalho: { texto: 'Abrir Meus favoritos', para: '/app/perfil/favoritos', soNoApp: true },
+  },
+  {
+    id: 'offline',
+    titulo: 'O que funciona sem internet',
+    grupo: 'No seu celular',
+    passos: ['Conteúdos baixados abrem em Perfil, "Meus downloads".', 'Diário e planner funcionam e ficam guardados no aparelho.', 'Contratar, pagar, renovar e trocar de plano precisam de internet.', 'Sem internet, as informações da assinatura podem não estar atualizadas.'],
   },
   {
     id: 'tutorial',
@@ -93,4 +179,4 @@ export const TOPICOS_AJUDA: TopicoAjuda[] = [
   },
 ];
 
-export const GRUPOS_AJUDA = ['Conta e acesso', 'Usar o aplicativo', 'No seu celular'] as const;
+export const GRUPOS_AJUDA = ['Conta e acesso', 'Assinatura e pagamentos', 'Usar o aplicativo', 'No seu celular'] as const;

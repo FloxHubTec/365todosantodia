@@ -2,6 +2,17 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 07/12/2026 · PROMPT 08
+
+- Perfil (A60) com identificação, atalhos da conta e da jornada; Editar perfil (A61) com nome, e-mail e celular, confirmação ao trocar e-mail ou celular.
+- Minha Jornada 365 (A62), Meu progresso e Meu histórico: indicadores que abrem a lista dos registros que os formam, todos de uma fonte (`montarRegistros`), período em data civil de Recife, sem percentuais sem base. Meus favoritos e Meus downloads (A63, A64) com conteúdos removidos identificados.
+- Minha assinatura (A65) com situação em detalhe, histórico, alertas de pagamento em aberto e de troca programada; Gerenciar renovação (só em plano recorrente, com confirmação ao ligar); Solicitar cancelamento com consequências claras, motivo opcional e sem obstáculos.
+- Planos (A66) e checkout demonstrativo (A67 a A70): contratação, renovação antecipada, troca de plano no fim do período e reativação; PIX com imagem ilustrativa, código não pagável, prazo de 30 minutos e simulação do banco; cartões de demonstração (aprovado, recusado, falha); resultado com comprovante. Condições congeladas e chave sem duplicidade.
+- Meus pagamentos e comprovantes (A71 a A73) com busca, período e situação, comprovante demonstrativo para baixar e pedido de reembolso em análise. Notificações (A74) por categoria e canal; Segurança e privacidade (A75, A76) com troca de senha, cópia dos dados e pedido de exclusão da conta.
+- Ajuda com 24 tópicos em quatro grupos (13 novos); aviso de conteúdo de outro plano leva a Planos.
+- Regras RN-02.11 a RN-02.17; decisões DT-063 a DT-067; pendências PD-122 a PD-129. MAPA_DE_TELAS, MATRIZ_DE_CONTEUDOS seção 11, MODELO_DE_DADOS, INTEGRACOES_FUTURAS, SEGURANCA_E_PRIVACIDADE e DESIGN_COMPONENTES atualizados. Versão 0.8.0. Nenhuma dependência nova.
+- Testes: 391 automatizados e 536 verificações visuais (TESTES seção 4). Testes visuais que percorrem várias telas ganharam limite de tempo próprio.
+
 ## 07/12/2026 · Diretriz de acesso unificado e registro dos PROMPTS 08 a 16
 
 - Login único: os três perfis entram e chegam a Hoje. Administrador 365 e ADM Master usam o aplicativo com a própria conta, com acesso institucional (RN-02.10): todos os planos liberados, sem assinatura, cobrança ou número de assinante, e fora das listas e indicadores de assinantes (RN-06.6).

@@ -29,7 +29,7 @@ export function AvisoAcesso({ acesso, item, conteudoId, jornadaId }: Props) {
   const Item = item.charAt(0).toUpperCase() + item.slice(1);
   const [Icone, titulo, texto] =
     acesso.situacao === 'outro_plano'
-      ? [Lock, 'Disponível em outro plano', `${Item} está disponível em outro plano. Você pode ver os detalhes da sua assinatura no perfil.`]
+      ? [Lock, 'Disponível em outro plano', `${Item} está disponível em outro plano. Veja quais planos incluem este conteúdo.`]
       : acesso.situacao === 'indisponivel'
         ? [Clock, 'Temporariamente indisponível', `${Item} está fora do ar por um tempo. Tente de novo mais tarde.`]
         : acesso.situacao === 'antes_do_periodo'
@@ -42,9 +42,14 @@ export function AvisoAcesso({ acesso, item, conteudoId, jornadaId }: Props) {
       </p>
       <p className="text-texto-secundario">{texto}</p>
       {acesso.situacao === 'outro_plano' && (
-        <BotaoLink to="/app/perfil/assinatura" variante="secundario" tamanho="compacto">
-          Ver minha assinatura
-        </BotaoLink>
+        <div className="flex flex-wrap gap-3">
+          <BotaoLink to="/app/planos" variante="secundario" tamanho="compacto">
+            Conhecer os planos
+          </BotaoLink>
+          <BotaoLink to="/app/perfil/assinatura" variante="terciario" tamanho="compacto">
+            Ver minha assinatura
+          </BotaoLink>
+        </div>
       )}
     </div>
   );

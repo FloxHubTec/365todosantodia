@@ -45,6 +45,7 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Data | Prompt | Testes executados | Resultado |
 |---|---|---|---|
 | 05/12/2026 | Servidor local | `tsc -b`, `vite build`, servidor HTTP 200, atualização automática | Aprovado |
+| 07/12/2026 | 08 | `npm run typecheck`; `npm run lint`; `npm run test` (25 arquivos, 391 testes); `vite build` (523,69 kB no pacote principal, 159,93 kB comprimido, com aviso de pacote acima de 500 kB, PD-129); Playwright (536 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 07/12/2026 | Diretriz de acesso unificado | `tsc`; `eslint src`; `npm run test` (21 arquivos, 318 testes antes dos casos de acessibilidade novos); `src/routes` (31 testes, 16 novos em `acessoUnificado.test.tsx`); axe em 4 telas novas (80 casos no arquivo); `npm run build` (504 kB no pacote principal, 155 kB comprimido, com aviso de pacote acima de 500 kB); Playwright em 6 telas a 320, 390 e 1024 px (18 verificações) | Aprovado |
 | 06/12/2026 | 07 | `npm run typecheck`; `npm run lint`; `npm run test` (20 arquivos, 302 testes); `vite build` (502 kB no pacote principal, 154 kB comprimido); Playwright (419 verificações no Chrome, com 4 processos); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | Diretriz 12.2 | `npm run typecheck`; `npm run lint`; `npm run test` (17 arquivos, 233 testes); Playwright (321 verificações no Chrome, com contraste recalculado nas capas e no cartão da pausa diária) | Aprovado |
@@ -52,6 +53,19 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | 06/12/2026 | 05 | `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (15 arquivos, 176 testes); `npm run build` (444 kB no pacote principal, 139 kB comprimido); `npm run test:visual` (215 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 04 | `npm run typecheck`; `npm run lint`; `npm run test` (12 arquivos, 123 testes); `npm run build`; `npm run test:visual` (111 verificações no Chrome); `npm audit` (0 vulnerabilidades); varredura do build de produção sem ferramentas de desenvolvimento | Aprovado. Detalhes abaixo |
 | 05/12/2026 | 03 | `npm install`; `npm audit` (0 vulnerabilidades); `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (8 arquivos, 57 testes); `npm run build`; `npm run test:visual` (51 verificações no Chrome); servidor local HTTP 200 | Aprovado. Detalhes abaixo |
+
+### PROMPT 08 · o que foi coberto
+
+| Área | Como | Arquivo |
+|---|---|---|
+| Parcelas em centavos sem perda, texto de parcelas, PIX à vista, equivalente por mês; condições congeladas e recusa de plano inativo, método ou parcelas fora do limite; operação (contratação, renovação, troca, reativação) e vigência (PD-123); troca aplicada só na data; código PIX não pagável | Vitest (funções puras) | `src/utils/comercial.test.ts` |
+| Pagamento sem duplicidade (mesma chave e cobrança em aberto reaproveitada); PIX que vence na leitura; cartões aprovado, recusado e falha; confirmação que atualiza a assinatura sem tocar número e histórico; renovação antecipada; troca programada; cancelamento e renovação automática; reembolso só de confirmado; pedido de exclusão | Vitest + fake-indexeddb | `src/adapters/mock/comercial.test.ts` |
+| Minha Jornada 365: indicadores iguais à contagem do histórico, conteúdo removido fora, período em data de Recife; frações só com base objetiva; tempo de participação | Vitest | `src/services/jornada365.test.ts` |
+| Perfil, editar dados com confirmação de troca, Minha Jornada e listas dos indicadores, favoritos e downloads, Minha assinatura e situação em detalhe, renovação automática, cancelamento, planos por operação, checkout PIX e cartão até o resultado, comprovante e reembolso, notificações, segurança, cópia dos dados e exclusão; nenhum termo interno (split, repasse, FloxHub) nas telas do assinante; conta da equipe sem contratação | Testing Library | `src/pages/assinante/prompt08.test.tsx` |
+| Acessibilidade automática (axe-core) em 14 telas novas | axe-core em jsdom | `src/tests/acessibilidade.test.tsx` |
+| 14 telas novas em 5 larguras sem rolagem horizontal; texto extra grande em 320 px em 10 telas; PIX e cartão demonstrativos de ponta a ponta em 320 e 1024 px; contraste no Chrome | Playwright + Chrome | `tests-visuais/responsividade.spec.ts` |
+
+Problemas encontrados e corrigidos no PROMPT 08: e-mail longo forçava rolagem horizontal a 320 px na lista de dados (valor agora quebra em qualquer ponto); comprovante com moldura dupla (variante `embutida`); rótulo "Situação em detalhe" repetido na seção e na lista; testes que consultavam a tela antes de os dados chegarem; dois testes antigos com o texto "Sair" e o total de tópicos de ajuda, atualizados para "Sair da conta" e 24 tópicos conforme o PROMPT 08. Na suíte visual completa, 6 testes que percorrem de 8 a 11 telas cada estouraram o limite padrão de 30 s com 4 processos em paralelo; isolados passaram em 28 s. Receberam limite de 120 s (`TEMPO_VARIAS_TELAS`), sem mudar nenhuma verificação, e a suíte completa passou. Não testado: aparelhos reais, leitor de tela real, provedor de pagamento real (não integrado na Fase 1).
 
 ### PROMPT 07 · o que foi coberto
 

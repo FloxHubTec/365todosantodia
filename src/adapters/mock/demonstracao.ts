@@ -2,7 +2,8 @@
  * SOMENTE DESENVOLVIMENTO E TESTES: muda a situação da assinatura de um assinante para
  * demonstrar os fluxos (RN-02). O número público nunca muda (RN-01.4).
  */
-import { IDS } from '@/mocks/dados';
+import { IDS, planos } from '@/mocks/dados';
+import { montarCondicoes } from '@/utils/comercial';
 import type { Assinatura } from '@/types';
 import { assinaturasSimuladas } from './baseLocal';
 
@@ -33,7 +34,10 @@ export function montarAssinatura(assinanteId: string, cenario: CenarioAssinatura
     recorrente: false,
     canceladaEm: null,
     reativadaEm: null,
+    condicoes: null,
   };
+  const anual = planos.find((p) => p.id === IDS.planoAnual);
+  if (anual) base.condicoes = montarCondicoes(anual, 'pix', 1, new Date(base.inicio));
   switch (cenario) {
     case 'pendente':
       return { ...base, situacao: 'pendente', inicio: agora.toISOString(), vencimento: dias(365, agora) };

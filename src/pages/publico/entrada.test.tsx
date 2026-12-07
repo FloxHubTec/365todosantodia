@@ -226,7 +226,7 @@ describe('Perfil', () => {
   it('sair encerra a sessão e volta às boas-vindas', async () => {
     const { roteador } = renderizarApp('/app/perfil', 'assinante');
     await titulo('Meu Perfil');
-    await userEvent.click(screen.getByRole('button', { name: 'Sair' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Sair da conta' }));
     const dialogo = await screen.findByRole('dialog');
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Sair' }));
     await waitFor(() => expect(roteador.state.location.pathname).not.toMatch(/^\/app/));
@@ -235,8 +235,9 @@ describe('Perfil', () => {
 });
 
 describe('Ajuda com o aplicativo', () => {
-  it('lista os 12 tópicos e abre um deles', async () => {
-    expect(TOPICOS_AJUDA).toHaveLength(12);
+  it('lista os 24 tópicos e abre um deles', async () => {
+    // PROMPT 08, seção 38: conta, assinatura, pagamentos, favoritos e uso sem internet.
+    expect(TOPICOS_AJUDA).toHaveLength(24);
     renderizarApp('/ajuda');
     await titulo('Ajuda com o aplicativo');
     for (const topico of TOPICOS_AJUDA) expect(screen.getByRole('link', { name: new RegExp(topico.titulo) })).toBeInTheDocument();

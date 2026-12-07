@@ -29,6 +29,24 @@ const TopicoAjuda = sobDemanda(() => import('@/pages/publico/TopicoAjuda'), 'Top
 const DocumentoLegal = sobDemanda(() => import('@/pages/publico/DocumentoLegal'), 'DocumentoLegal');
 const MinhaAssinatura = sobDemanda(() => import('@/pages/assinante/MinhaAssinatura'), 'MinhaAssinatura');
 const AlterarFoto = sobDemanda(() => import('@/pages/assinante/AlterarFoto'), 'AlterarFoto');
+const GerenciarRenovacao = sobDemanda(() => import('@/pages/assinante/MinhaAssinatura'), 'GerenciarRenovacao');
+const CancelarAssinatura = sobDemanda(() => import('@/pages/assinante/MinhaAssinatura'), 'CancelarAssinatura');
+const MinhaJornada = sobDemanda(() => import('@/pages/assinante/MinhaJornada'), 'MinhaJornada');
+const MeuHistorico = sobDemanda(() => import('@/pages/assinante/MinhaJornada'), 'MeuHistorico');
+const MeuProgresso = sobDemanda(() => import('@/pages/assinante/MinhaJornada'), 'MeuProgresso');
+const MeusFavoritos = sobDemanda(() => import('@/pages/assinante/MeusConteudos'), 'MeusFavoritos');
+const MeusDownloads = sobDemanda(() => import('@/pages/assinante/MeusConteudos'), 'MeusDownloads');
+const Planos = sobDemanda(() => import('@/pages/assinante/Planos'), 'Planos');
+const Checkout = sobDemanda(() => import('@/pages/assinante/Checkout'), 'Checkout');
+const PagamentoPix = sobDemanda(() => import('@/pages/assinante/Checkout'), 'PagamentoPix');
+const PagamentoCartao = sobDemanda(() => import('@/pages/assinante/Checkout'), 'PagamentoCartao');
+const ResultadoPagamento = sobDemanda(() => import('@/pages/assinante/Checkout'), 'ResultadoPagamento');
+const MeusPagamentos = sobDemanda(() => import('@/pages/assinante/Pagamentos'), 'MeusPagamentos');
+const ComprovantePagamento = sobDemanda(() => import('@/pages/assinante/Pagamentos'), 'ComprovantePagamento');
+const PedirReembolso = sobDemanda(() => import('@/pages/assinante/Pagamentos'), 'PedirReembolso');
+const MeusDados = sobDemanda(() => import('@/pages/assinante/Conta'), 'MeusDados');
+const PreferenciasNotificacoes = sobDemanda(() => import('@/pages/assinante/Conta'), 'PreferenciasNotificacoes');
+const SegurancaPrivacidade = sobDemanda(() => import('@/pages/assinante/Conta'), 'SegurancaPrivacidade');
 const Hoje = sobDemanda(() => import('@/pages/assinante/Hoje'), 'Hoje');
 const Explorar = sobDemanda(() => import('@/pages/assinante/Explorar'), 'Explorar');
 const Busca = sobDemanda(() => import('@/pages/assinante/Explorar'), 'Busca');
@@ -206,7 +224,26 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'diario/:id', element: <Registro /> },
           { path: 'diario/:id/editar', element: <EditarRegistro /> },
           { path: 'perfil', element: <Perfil /> },
+          { path: 'perfil/editar', element: <MeusDados /> },
+          { path: 'perfil/jornada', element: <MinhaJornada /> },
+          { path: 'perfil/progresso', element: <MeuProgresso /> },
+          { path: 'perfil/historico', element: <MeuHistorico /> },
+          { path: 'perfil/favoritos', element: <MeusFavoritos /> },
+          { path: 'perfil/downloads', element: <MeusDownloads /> },
+          // Assinatura, planos e pagamentos ficam abertos em qualquer situação: é por eles que se renova ou reativa.
           { path: 'perfil/assinatura', element: <MinhaAssinatura /> },
+          { path: 'perfil/assinatura/renovacao', element: <GerenciarRenovacao /> },
+          { path: 'perfil/assinatura/cancelar', element: <CancelarAssinatura /> },
+          { path: 'perfil/pagamentos', element: <MeusPagamentos /> },
+          { path: 'perfil/pagamentos/:id', element: <ComprovantePagamento /> },
+          { path: 'perfil/pagamentos/:id/reembolso', element: <PedirReembolso /> },
+          { path: 'perfil/notificacoes', element: <PreferenciasNotificacoes /> },
+          { path: 'perfil/seguranca', element: <SegurancaPrivacidade /> },
+          { path: 'planos', element: <Planos /> },
+          { path: 'checkout/:planoId', element: <Checkout /> },
+          { path: 'checkout/:pedidoId/pix', element: <PagamentoPix /> },
+          { path: 'checkout/:pedidoId/cartao', element: <PagamentoCartao /> },
+          { path: 'checkout/:pedidoId/resultado', element: <ResultadoPagamento /> },
           { path: 'perfil/foto', element: <AlterarFoto /> },
           { path: 'perfil/visualizacao', element: <AjustarVisualizacao /> },
           { path: 'ajuda', element: <Ajuda /> },

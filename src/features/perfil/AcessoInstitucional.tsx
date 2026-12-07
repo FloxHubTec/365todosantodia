@@ -3,10 +3,10 @@
  * sem número de assinante e atalhos para os painéis que a conta pode abrir.
  */
 import { ChevronRight, LayoutDashboard, ShieldCheck, type LucideIcon } from 'lucide-react';
-import { Link } from 'react-router';
 import { Avatar } from '@/components/ui/Avatar';
 import { CabecalhoSecao } from '@/components/ui/Cabecalhos';
 import { useSessao } from '@/contexts/SessaoContext';
+import { ListaAtalhos } from '@/features/perfil/Blocos';
 import { atalhosDeAmbiente, type AmbienteNavegacao } from '@/routes/destinos';
 import { podeAcessarAmbiente } from '@/services/permissoes';
 import type { TipoUsuario } from '@/types';
@@ -53,23 +53,7 @@ export function AreaAdministrativa() {
   return (
     <section aria-labelledby="titulo-area-administrativa" className="mt-8">
       <CabecalhoSecao id="titulo-area-administrativa" titulo="Área administrativa" descricao="Você continua conectado ao abrir os painéis." />
-      <ul className="flex flex-col divide-y divide-divisor rounded-grande border border-borda bg-card">
-        {atalhos.map(({ ambiente, para, texto }) => {
-          const Icone = ICONE[ambiente];
-          return (
-            <li key={para}>
-              <Link to={para} className="flex min-h-16 items-center gap-4 px-5 py-3 foco-visivel rounded-grande hover:bg-card-selecionado">
-                <Icone aria-hidden size={24} strokeWidth={1.75} className="shrink-0 text-destaque" />
-                <span className="flex flex-1 flex-col">
-                  <span className="text-titulo-item font-semibold">{texto}</span>
-                  {DESCRICAO[ambiente] && <span className="text-apoio text-texto-secundario">{DESCRICAO[ambiente]}</span>}
-                </span>
-                <ChevronRight aria-hidden size={22} className="shrink-0 text-destaque" />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <ListaAtalhos itens={atalhos.map(({ ambiente, para, texto }) => ({ para, titulo: texto, descricao: DESCRICAO[ambiente], icone: ICONE[ambiente] }))} />
     </section>
   );
 }

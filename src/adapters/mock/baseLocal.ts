@@ -7,6 +7,7 @@ import * as dados from '@/mocks/dados';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import type { AceiteDocumento, Assinante, Assinatura, Usuario } from '@/types';
 import { ACESSO_INSTITUCIONAL, temAcessoInstitucional } from '@/utils/acessoInstitucional';
+import { aplicarMudancaVencida } from '@/utils/comercial';
 
 export interface ContaLocal {
   usuario: Usuario;
@@ -26,6 +27,8 @@ export const credenciaisLocais = criarRepositorioLocal<CredencialLocal>('demo_cr
 export const assinaturasSimuladas = criarRepositorioLocal<{ assinatura: Assinatura | null }>('demo_assinaturas', { sincronizar: false });
 /** Fotos entram na fila de sincronização: na Fase 2 vão para o Supabase Storage. */
 export const fotosLocais = criarRepositorioLocal<{ fotoUrl: string }>('fotos_perfil');
+/** Nome, e-mail e telefone alterados em Meus dados (Fase 2: servidor, com confirmação real). */
+export const dadosPessoaisLocais = criarRepositorioLocal<{ nome: string; email: string; telefone: string }>('dados_pessoais');
 
 /** Senha única dos perfis fixos de demonstração. Não é credencial real. */
 export const SENHA_DEMONSTRACAO = 'demonstracao365';
@@ -46,25 +49,31 @@ async function seguro<T>(ler: () => Promise<T>, padrao: T): Promise<T> {
 }
 
 export async function carregarBase(): Promise<Base> {
-  const [contas, simuladas, fotos] = await Promise.all([
+  const [contas, simuladas, fotos, pessoais] = await Promise.all([
     seguro(() => contasLocais.listar(), []),
     seguro(() => assinaturasSimuladas.listar(), []),
     seguro(() => fotosLocais.listar(), []),
+    seguro(() => dadosPessoaisLocais.listar(), []),
   ]);
+  const dadosPorUsuario = new Map(pessoais.map((p) => [p.id, p.dados]));
   // Fotos por titular: id do assinante ou, nas contas administrativas, id do usuário.
   const fotoPorTitular = new Map(fotos.map((f) => [f.id, f.dados.fotoUrl]));
   const comFoto = <T extends { id: string; fotoUrl: string | null }>(item: T): T =>
     fotoPorTitular.has(item.id) ? { ...item, fotoUrl: fotoPorTitular.get(item.id) ?? null } : item;
-  const assinantes = [...dados.assinantes, ...contas.map((c) => c.dados.assinante)].map(comFoto);
+  const assinantes = [...dados.assinantes, ...contas.map((c) => c.dados.assinante)]
+    .map(comFoto)
+    .map((a) => (dadosPorUsuario.has(a.usuarioId) ? { ...a, nome: dadosPorUsuario.get(a.usuarioId)?.nome ?? a.nome } : a));
   const assinaturas = new Map<string, Assinatura | null>();
   for (const a of assinantes) assinaturas.set(a.id, dados.assinaturas.find((s) => s.assinanteId === a.id) ?? null);
   for (const s of simuladas) assinaturas.set(s.id, s.dados.assinatura);
-  return { usuarios: [...dados.usuarios, ...contas.map((c) => c.dados.usuario)].map(comFoto), assinantes, assinaturas };
+  for (const [id, a] of assinaturas) if (a) assinaturas.set(id, aplicarMudancaVencida(a));
+  const usuarios = [...dados.usuarios, ...contas.map((c) => c.dados.usuario)].map(comFoto).map((u) => ({ ...u, ...dadosPorUsuario.get(u.id) }));
+  return { usuarios, assinantes, assinaturas };
 }
 
 /**
  * Plano que vale para o titular dos registros pessoais: acesso institucional nas contas
- * administrativas autorizadas (RN-02.9), senão o plano da assinatura. Na Fase 2, servidor.
+ * administrativas autorizadas (RN-02.10), senão o plano da assinatura. Na Fase 2, servidor.
  */
 export async function planoDoTitular(titularId: string): Promise<string | null> {
   const base = await carregarBase();

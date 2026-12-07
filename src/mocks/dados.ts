@@ -8,12 +8,16 @@ import type {
   Assinante,
   Assinatura,
   Categoria,
+  EventoAssinatura,
   Funcao,
+  MetodoPagamento,
   Notificacao,
+  Pagamento,
   Plano,
   SituacaoAssinatura,
   Usuario,
 } from '@/types';
+import { montarCondicoes } from '@/utils/comercial';
 import { categoriasConteudo } from './conteudos';
 
 /** Data de referência dos dados simulados, para que a demonstração não mude com o tempo. */
@@ -35,10 +39,53 @@ export const IDS = {
 } as const;
 
 /** Planos ilustrativos (RN-11, exemplos demonstrativos). Não são preços comerciais. */
+const BENEFICIOS = ['Áudio do dia e orações', 'Minha Espiritualidade e Minha Mente', 'Escola da Vida e Travessias', 'Meu Diário e Meu Planner'];
 export const planos: Plano[] = [
-  { id: IDS.planoMensal, nome: 'Mensal', meses: 1, precoCentavos: 12000, beneficios: ['Acesso completo ao aplicativo'], ativo: true, ilustrativo: true },
-  { id: IDS.planoTrimestral, nome: 'Trimestral', meses: 3, precoCentavos: 30000, beneficios: ['Acesso completo ao aplicativo'], ativo: true, ilustrativo: true },
-  { id: IDS.planoAnual, nome: 'Anual', meses: 12, precoCentavos: 144000, beneficios: ['Acesso completo ao aplicativo'], ativo: true, ilustrativo: true },
+  {
+    id: IDS.planoMensal,
+    nome: 'Mensal',
+    descricao: 'Acesso por um mês. Você escolhe se quer renovação automática.',
+    meses: 1,
+    precoCentavos: 12000,
+    beneficios: BENEFICIOS,
+    ativo: true,
+    ilustrativo: true,
+    versao: 1,
+    cobranca: 'recorrente',
+    metodos: ['pix', 'cartao'],
+    parcelasMaximas: 1,
+    renovacao: 'Com a renovação automática ligada, a cobrança se repete a cada mês até você desligar. Desligada, o acesso termina no vencimento.',
+  },
+  {
+    id: IDS.planoTrimestral,
+    nome: 'Trimestral',
+    descricao: 'Acesso por três meses, com pagamento único.',
+    meses: 3,
+    precoCentavos: 30000,
+    beneficios: [...BENEFICIOS, 'Cursos da Escola da Vida deste plano'],
+    ativo: true,
+    ilustrativo: true,
+    versao: 1,
+    cobranca: 'unica',
+    metodos: ['pix', 'cartao'],
+    parcelasMaximas: 3,
+    renovacao: 'Não renova sozinho. Perto do vencimento, você escolhe se quer renovar.',
+  },
+  {
+    id: IDS.planoAnual,
+    nome: 'Anual',
+    descricao: 'Acesso por doze meses, com pagamento único à vista ou parcelado.',
+    meses: 12,
+    precoCentavos: 144000,
+    beneficios: [...BENEFICIOS, 'Treinamentos e conteúdos exclusivos do plano anual'],
+    ativo: true,
+    ilustrativo: true,
+    versao: 1,
+    cobranca: 'unica',
+    metodos: ['pix', 'cartao'],
+    parcelasMaximas: 12,
+    renovacao: 'Não renova sozinho. Perto do vencimento, você escolhe se quer renovar.',
+  },
 ];
 
 const PRIMEIROS = ['Maria', 'José', 'Ana', 'João', 'Francisca', 'Antônio', 'Luzia', 'Francisco', 'Rita', 'Paulo', 'Helena', 'Pedro', 'Teresa', 'Carlos', 'Aparecida', 'Sebastião', 'Lúcia', 'Raimundo', 'Cecília', 'Geraldo', 'Marta', 'Benedito', 'Inês', 'Joaquim'];
@@ -58,6 +105,10 @@ function adicionarMeses(iso: string, meses: number): string {
   const d = new Date(iso);
   d.setUTCMonth(d.getUTCMonth() + meses);
   return d.toISOString();
+}
+
+function adicionarMinutos(iso: string, minutos: number): string {
+  return new Date(new Date(iso).getTime() + minutos * 60_000).toISOString();
 }
 
 function adicionarDias(iso: string, dias: number): string {
@@ -98,6 +149,79 @@ function item<T>(lista: readonly T[], i: number): T {
   return valor;
 }
 
+function plano(id: string): Plano {
+  const p = planos.find((x) => x.id === id);
+  if (!p) throw new Error('Plano de exemplo inexistente.');
+  return p;
+}
+
+const metodoDe = (i: number): MetodoPagamento => (i % 2 === 0 ? 'pix' : 'cartao');
+const parcelasDe = (planoId: string, i: number) => (metodoDe(i) === 'cartao' ? plano(planoId).parcelasMaximas : 1);
+
+/**
+ * Pagamentos e histórico da assinatura (PROMPT 08, seção 44). Fictícios e coerentes com a
+ * situação: pendente aguarda o PIX; renovações, reativação e cancelamento em alguns casos.
+ */
+export const pagamentos: Pagamento[] = [];
+export const eventosAssinatura: EventoAssinatura[] = [];
+
+function semearHistorico(i: number, assinanteId: string, planoId: string, situacao: SituacaoAssinatura, inicio: string, vencimento: string) {
+  const p = plano(planoId);
+  const pagar = (n: number, operacao: Pagamento['operacao'], em: string, situacaoPagamento: Pagamento['situacao'], metodo = metodoDe(i), extra: Partial<Pagamento> = {}) => {
+    const parcelas = metodo === 'cartao' ? p.parcelasMaximas : 1;
+    const id = uuid('50000000', i * 10 + n);
+    pagamentos.push({
+      id,
+      codigo: `DEMO-${String(20000000 + i * 1103 + n * 97)}`,
+      assinanteId,
+      operacao,
+      condicoes: montarCondicoes(p, metodo, parcelas, new Date(em)),
+      metodo,
+      parcelas,
+      valorCentavos: p.precoCentavos,
+      situacao: situacaoPagamento,
+      criadoEm: em,
+      atualizadoEm: em,
+      confirmadoEm: situacaoPagamento === 'confirmado' ? em : null,
+      expiraEm: metodo === 'pix' ? adicionarMinutos(em, 30) : null,
+      chaveIdempotencia: `semente-${id}`,
+      cartaoFinal: metodo === 'cartao' ? '0001' : null,
+      motivoRecusa: null,
+      reembolso: null,
+      idExterno: null,
+      ...extra,
+    });
+    return id;
+  };
+  const evento = (n: number, tipo: EventoAssinatura['tipo'], em: string, pagamentoId: string | null, extra: Partial<EventoAssinatura> = {}) =>
+    eventosAssinatura.push({ id: uuid('60000000', i * 10 + n), assinanteId, tipo, em, planoDe: null, planoPara: planoId, pagamentoId, ...extra });
+
+  if (situacao === 'pendente') {
+    pagar(1, 'contratacao', DATA_REFERENCIA, 'aguardando', 'pix');
+    return;
+  }
+  if (i === 0) {
+    // Maria: uma tentativa recusada no cartão e o PIX confirmado no mesmo dia.
+    pagar(1, 'contratacao', adicionarMinutos(inicio, -10), 'recusado', 'cartao', { cartaoFinal: '0002', motivoRecusa: 'O banco não autorizou o pagamento.' });
+    evento(2, 'contratacao', inicio, pagar(2, 'contratacao', inicio, 'confirmado', 'pix'));
+    return;
+  }
+  if (i === 5) {
+    const antes = adicionarMeses(inicio, -p.meses * 2);
+    evento(1, 'contratacao', antes, pagar(1, 'contratacao', antes, 'confirmado'));
+    evento(2, 'reativacao', inicio, pagar(2, 'reativacao', inicio, 'confirmado'));
+    return;
+  }
+  if (i % 4 === 1) {
+    const antes = adicionarMeses(inicio, -p.meses);
+    evento(1, 'contratacao', antes, pagar(1, 'contratacao', antes, 'confirmado'));
+    evento(2, 'renovacao', inicio, pagar(2, 'renovacao', inicio, 'confirmado'));
+  } else {
+    evento(1, 'contratacao', inicio, pagar(1, 'contratacao', inicio, 'confirmado'));
+  }
+  if (situacao === 'cancelada') evento(3, 'cancelamento', adicionarDias(vencimento, -15), null, { motivo: null });
+}
+
 PRIMEIROS.forEach((primeiro, i) => {
   const ehDemo = i === 0;
   const usuarioId = ehDemo ? IDS.usuarioAssinanteDemo : uuid('01000000', i);
@@ -131,8 +255,10 @@ PRIMEIROS.forEach((primeiro, i) => {
     vencimento,
     recorrente: planoId === IDS.planoMensal,
     canceladaEm: situacao === 'cancelada' ? adicionarDias(vencimento, -15) : null,
-    reativadaEm: null,
+    reativadaEm: i === 5 ? inicio : null,
+    condicoes: montarCondicoes(plano(planoId), metodoDe(i), parcelasDe(planoId, i), new Date(inicio)),
   });
+  semearHistorico(i, assinanteId, planoId, situacao, inicio, vencimento);
 });
 
 export const funcoes: Funcao[] = [

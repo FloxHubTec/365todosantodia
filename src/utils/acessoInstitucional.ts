@@ -1,5 +1,5 @@
 /**
- * Acesso institucional (diretriz de acesso unificado, RN-02.9). Administradores 365 ativos e
+ * Acesso institucional (diretriz de acesso unificado, RN-02.10). Administradores 365 ativos e
  * o ADM Master usam o aplicativo com a própria conta, sem assinatura comercial. Não é um plano:
  * não gera assinatura, receita, venda, renovação nem distribuição financeira, e a conta não
  * entra na contagem de assinantes. Regra pura, usada por serviços e adaptadores.

@@ -23,7 +23,7 @@ interface ValorSessao {
    * conta só lê e grava os próprios registros (diretriz de acesso unificado).
    */
   titularId: string | null;
-  /** Administrador 365 ativo ou ADM Master: usa o app sem assinatura comercial (RN-02.9). */
+  /** Administrador 365 ativo ou ADM Master: usa o app sem assinatura comercial (RN-02.10). */
   acessoInstitucional: boolean;
   /** Plano usado nas regras de elegibilidade de conteúdo; ACESSO_INSTITUCIONAL nas contas administrativas. */
   planoAcesso: string | null;

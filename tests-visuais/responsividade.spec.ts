@@ -82,6 +82,20 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'checklist', caminho: '/app/conteudo/cont-checklist-noite', perfil: 'assinante' },
   { nome: 'perfil', caminho: '/app/perfil', perfil: 'assinante' },
   { nome: 'visualizacao', caminho: '/app/perfil/visualizacao', perfil: 'assinante' },
+  { nome: 'perfil-editar', caminho: '/app/perfil/editar', perfil: 'assinante' },
+  { nome: 'minha-jornada', caminho: '/app/perfil/jornada', perfil: 'assinante' },
+  { nome: 'meu-progresso', caminho: '/app/perfil/progresso', perfil: 'assinante' },
+  { nome: 'meu-historico', caminho: '/app/perfil/historico', perfil: 'assinante' },
+  { nome: 'meus-favoritos', caminho: '/app/perfil/favoritos', perfil: 'assinante' },
+  { nome: 'meus-downloads', caminho: '/app/perfil/downloads', perfil: 'assinante' },
+  { nome: 'planos', caminho: '/app/planos', perfil: 'assinante' },
+  { nome: 'checkout', caminho: '/app/checkout/30000000-0000-4000-8000-000000000012', perfil: 'assinante' },
+  { nome: 'gerenciar-renovacao', caminho: '/app/perfil/assinatura/renovacao', perfil: 'assinante' },
+  { nome: 'cancelar-assinatura', caminho: '/app/perfil/assinatura/cancelar', perfil: 'assinante' },
+  { nome: 'pagamentos', caminho: '/app/perfil/pagamentos', perfil: 'assinante' },
+  { nome: 'comprovante', caminho: '/app/perfil/pagamentos/50000000-0000-4000-8000-000000000002', perfil: 'assinante' },
+  { nome: 'notificacoes', caminho: '/app/perfil/notificacoes', perfil: 'assinante' },
+  { nome: 'seguranca', caminho: '/app/perfil/seguranca', perfil: 'assinante' },
   { nome: 'perfil-administrador', caminho: '/app/perfil', perfil: 'administrador' },
   { nome: 'perfil-master', caminho: '/app/perfil', perfil: 'master' },
   { nome: 'hoje-master', caminho: '/app/hoje', perfil: 'master' },
@@ -105,6 +119,9 @@ async function preparar(page: Page, perfil?: Perfil, extras: Record<string, unkn
     { usuario: perfil ? USUARIOS[perfil] : null, extras },
   );
 }
+
+/** Testes que percorrem várias telas em sequência precisam de mais tempo que o padrão de 30 s. */
+const TEMPO_VARIAS_TELAS = 120_000;
 
 async function aguardarTela(page: Page) {
   await page.locator('h1').first().waitFor();
@@ -140,6 +157,7 @@ for (const largura of LARGURAS) {
 }
 
 test('texto extra grande em 320px não gera rolagem horizontal', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
   await page.setViewportSize({ width: 320, height: 900 });
   await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
   for (const caminho of ['/app/hoje', '/app/perfil', '/app/perfil/visualizacao', '/app/perfil/assinatura', '/boas-vindas', '/entrar', '/cadastro', '/tutorial', '/ajuda', '/instalar']) {
@@ -152,6 +170,7 @@ test('texto extra grande em 320px não gera rolagem horizontal', async ({ page }
 });
 
 test('texto extra grande em 320px nas telas do PROMPT 05', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
   await page.setViewportSize({ width: 320, height: 900 });
   await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
   for (const caminho of ['/app/espiritualidade', '/app/espiritualidade/exame', '/app/mente', '/app/pausa', '/app/pausa/ansiedade', '/app/ouvir/cont-pausa-fe', '/app/conteudo/cont-oracao-noite', '/app/avisos']) {
@@ -163,6 +182,7 @@ test('texto extra grande em 320px nas telas do PROMPT 05', async ({ page }) => {
 });
 
 test('texto extra grande em 320px nas telas do PROMPT 06', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
   await page.setViewportSize({ width: 320, height: 900 });
   await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
   for (const caminho of ['/app/explorar', '/app/explorar/busca?q=perdao', '/app/explorar/biblioteca/audios', '/app/escola', '/app/escola/series/conversar-melhor-em-familia', '/app/escola/aulas/aula-familia-1', '/app/travessias', '/app/travessias/caminho-do-advento/etapa/3', '/app/conteudo/cont-leitura-tempo/ler', '/app/conteudo/cont-ebook-oracao/ler']) {
@@ -174,6 +194,7 @@ test('texto extra grande em 320px nas telas do PROMPT 06', async ({ page }) => {
 });
 
 test('texto extra grande em 320px nas telas do PROMPT 07', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
   await page.setViewportSize({ width: 320, height: 900 });
   await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
   for (const caminho of ['/app/diario', '/app/diario/escrever', '/app/diario/reflexoes?ver=calendario', '/app/diario/calendario', '/app/diario/exportar', '/app/planner?data=2026-12-06', '/app/planner/semana?data=2026-12-06', '/app/planner/mes?data=2026-12-06', '/app/planner/metas/meta-demo-1', '/app/planner/habitos', '/app/planner/lembretes']) {
@@ -183,6 +204,39 @@ test('texto extra grande em 320px nas telas do PROMPT 07', async ({ page }) => {
     await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
   }
 });
+
+test('texto extra grande em 320px nas telas do PROMPT 08', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of ['/app/perfil/jornada', '/app/perfil/favoritos', '/app/perfil/downloads', '/app/planos', '/app/checkout/30000000-0000-4000-8000-000000000012', '/app/perfil/pagamentos', '/app/perfil/pagamentos/50000000-0000-4000-8000-000000000002', '/app/perfil/assinatura/cancelar', '/app/perfil/notificacoes', '/app/perfil/seguranca']) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
+  }
+});
+
+for (const largura of [320, 1024] as const) {
+  test(`pagamento PIX e cartão demonstrativos em ${largura}px`, async ({ page }) => {
+    test.setTimeout(TEMPO_VARIAS_TELAS);
+    await page.setViewportSize({ width: largura, height: 900 });
+    await preparar(page, 'assinante');
+    await page.goto('/app/checkout/30000000-0000-4000-8000-000000000001');
+    await aguardarTela(page);
+    await page.getByRole('button', { name: 'Confirmar e pagar com PIX' }).click();
+    await expect(page.getByRole('img', { name: /Não serve para pagar/ })).toBeVisible();
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/pagar-pix-${largura}.png`, fullPage: true });
+    await page.goto('/app/checkout/30000000-0000-4000-8000-000000000003');
+    await aguardarTela(page);
+    await page.getByRole('radio', { name: /Cartão de crédito/ }).check();
+    await page.getByRole('button', { name: 'Confirmar e pagar com cartão' }).click();
+    await expect(page.getByRole('radio', { name: /final 0001/ })).toBeVisible();
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/pagar-cartao-${largura}.png`, fullPage: true });
+  });
+}
 
 test('calendário emocional anda pelos dias com o teclado', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });

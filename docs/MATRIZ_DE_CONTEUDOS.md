@@ -62,7 +62,7 @@ Calculado por `services/elegibilidade.ts`, igual em cartão, detalhe e etapa:
 | Situação | O que a pessoa vê |
 |---|---|
 | Liberado | O conteúdo |
-| Outro plano | "Disponível em outro plano" e "Ver minha assinatura" (sem venda nesta fase) |
+| Outro plano | "Disponível em outro plano", "Conhecer os planos" (A66, comparação sem venda agressiva) e "Ver minha assinatura" |
 | Indisponível (marcado pela equipe ou licença vencida) | "Temporariamente indisponível" |
 | Antes do período | "Começa em 10 de fevereiro" |
 | Período encerrado | "Esta edição foi encerrada" (ou aberto, se `acessoAposPeriodo`) |
@@ -144,3 +144,14 @@ Quatro classes, nunca misturadas. Só a primeira é conteúdo editorial: a admin
 - Usar um modelo cria uma cópia pessoal com a origem guardada (`origem`); mudar o modelo depois não altera a cópia.
 - A resposta guarda o texto da pergunta exibida; editar a pergunta depois não muda o contexto da resposta.
 - Conteúdos da Escola e das Travessias levam ao diário (reflexão da etapa) e ao planner (checklist vira tarefas), sempre na infraestrutura compartilhada e com o vínculo de origem.
+
+## 11. Perfil, Minha Jornada 365, favoritos e downloads (PROMPT 08)
+
+| Tela | Fonte | Regra |
+|---|---|---|
+| Minha Jornada 365 (A62) e Meu histórico (A62H) | Progresso, práticas e participações do titular (`services/jornada365.ts`) | Um indicador é a contagem do mesmo filtro usado no histórico (RN-06.5). Diário e registros emocionais não entram na contagem. Conteúdo que saiu do acervo não vira registro |
+| Meu progresso (A62P) | Progresso e participações | Fração só com base objetiva (tempo, página ou parte lida). Sem base, sem percentual |
+| Meus favoritos (A63) | Lista única de favoritos (DT-045) | Item que saiu do acervo aparece como "Conteúdo que não está mais disponível", com remoção; item de outro plano ou indisponível mostra o aviso |
+| Meus downloads (A64) | Downloads deste aparelho | Arquivo que sumiu do aparelho aparece como removido, com "Baixar de novo". Preferências de download ficam no aparelho |
+| Planos (A66) | `planosAutorizados` de jornadas e conteúdos | O que cada plano inclui é lido do acervo; Fortemente ou um retiro só aparecem no plano que os libera |
+

@@ -140,6 +140,12 @@ Legenda da coluna **Prompt**: em qual etapa o componente é implementado pela pr
 | Navegação do planner | `features/planner/Componentes.tsx` (VisaoPlanner, NavegarPeriodo) | Dia, semana e mês; anterior e próximo com texto |
 | Seletor de humor por data | `features/hoje/SeletorHumor.tsx` | Mesmo componente de Hoje, com `data` opcional |
 | Máscara de privacidade | `features/privacidade/ModoSuporte.tsx` (TextoPrivado) | "Conteúdo pessoal protegido" na sessão de suporte |
+| Lista de atalhos | `features/perfil/Blocos.tsx` (ListaAtalhos) | Linhas com ícone, título e descrição, toque de 64 px, seta à direita. Perfil, Área administrativa e Segurança e privacidade |
+| Lista de dados | `features/perfil/Blocos.tsx` (ListaDados) | Pares rótulo e valor (`dl`); itens falsos são ignorados; valores longos quebram sem rolagem lateral; variante `embutida` para dentro de cartões |
+| Indicador do aplicativo | `features/perfil/Blocos.tsx` (IndicadorApp) | Número e rótulo; com destino, vira link "N. Ver a lista" para os registros que formam o número |
+| Valores do plano | `features/comercial/Comercial.tsx` (ValoresPlano, textoCobranca) | Valor total em destaque, duração, equivalente mensal só para comparar e parcelas. Parcelar nunca aparece como mensalidade |
+| Imagem ilustrativa do PIX | `features/comercial/Comercial.tsx` (QrIlustrativo) | SVG com cores do tema, sem padrão QR, com selo "Demonstração: não serve para pagar" |
+| Acesso da equipe sem contratação | `features/comercial/Comercial.tsx` (SemContratacaoNaEquipe) | Cartão explicando que planos, pagamentos e comprovantes não se aplicam (RN-02.10) |
 
 ## 5. Componentes administrativos
 

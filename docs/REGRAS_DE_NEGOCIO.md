@@ -30,6 +30,13 @@ Na Fase 1 todas as regras são simuladas no frontend. Na Fase 2 a autoridade de 
 | RN-02.8 | Diário e planner continuam acessíveis ao assinante com assinatura expirada? A definir. Proposta: sim, em modo leitura e exportação, porque são dados do próprio titular | [P] [PD-023] |
 | RN-02.9 | Conteúdo fora do plano mostra tela de acesso restrito com caminho para conhecer os planos, sem linguagem de cobrança agressiva | [P] |
 | RN-02.10 | Acesso institucional: administrador 365 ativo e ADM Master usam o aplicativo com a própria conta sem assinatura comercial e com todos os planos liberados (plano de acesso `acesso-institucional`). Não recebem número de assinante, não geram assinatura, cobrança, venda, renovação, remuneração FloxHub nem distribuição financeira, e não entram em listas ou indicadores de assinantes. Administrador suspenso perde o acesso institucional. Diretriz de acesso unificado (PERMISSOES seção 7) | [C] |
+| RN-02.11 | Condições contratadas são congeladas na contratação: plano, versão do plano, duração, valor, benefícios, cobrança, método, parcelas e versão da regra financeira. Mudanças posteriores no catálogo nunca alteram contratações anteriores | [C] |
+| RN-02.12 | A operação (contratação, renovação, troca de plano, reativação) é decidida pela situação da assinatura e recalculada no servidor; a tela não decide sozinha. Iniciar um pagamento nunca ativa a assinatura: a primeira contratação fica `pendente` até a confirmação | [C] |
+| RN-02.13 | Vigência (proposta da Fase 1, PD-123): renovação antes do vencimento soma ao período restante; contratação e reativação começam na confirmação; troca de plano começa no fim do período atual, sem cobrança proporcional, crédito ou devolução automáticos | [P] [PD-022] [PD-123] |
+| RN-02.14 | Renovação automática só existe em plano de cobrança recorrente, começa desligada e só liga com confirmação da pessoa. Parcelar um plano de pagamento único não é recorrência | [C] |
+| RN-02.15 | Pagamento sem duplicidade: mesma chave devolve o mesmo pagamento e cobrança igual em aberto é reaproveitada. PIX demonstrativo vale 30 minutos (PD-122) e expira na leitura. Confirmado não é liquidado | [C] |
+| RN-02.16 | Cancelamento com motivo opcional, sem obstáculos; mantém acesso até o vencimento (PD-020) e desliga a renovação. Não devolve valores (reembolso é pedido à parte) e não exclui a conta | [P] [PD-020] |
+| RN-02.17 | Pedido de reembolso só para pagamento confirmado, fica em análise e nunca é aprovado automaticamente. Pedido de exclusão da conta é registrado e depende de nova confirmação; registros com obrigação legal de guarda seguem a política a definir (PD-127) | [P] [PD-124] [PD-127] |
 
 ## RN-03 Conteúdos
 

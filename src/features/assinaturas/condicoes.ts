@@ -16,7 +16,7 @@ export const CONDICOES: Record<CondicaoAcesso, { titulo: string; tom: TomStatus 
 
 const diasTexto = (d: number) => (d === 1 ? '1 dia' : `${d} dias`);
 
-/** Explicação curta, sem linguagem de cobrança agressiva (RN-02.9). */
+/** Explicação curta, sem linguagem de cobrança agressiva (RN-02.10). */
 export function explicarCondicao(s: SituacaoAcesso): string {
   switch (s.condicao) {
     case 'sem_assinatura':

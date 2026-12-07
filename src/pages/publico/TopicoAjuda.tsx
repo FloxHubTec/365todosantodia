@@ -20,7 +20,7 @@ export function TopicoAjuda() {
   const [resposta, setResposta] = useState<'sim' | 'nao' | null>(null);
   const item = TOPICOS_AJUDA.find((t) => t.id === topico);
   if (!item) return <NaoEncontrada />;
-  const atalho = item.atalho && base === '/app/ajuda' ? (ATALHOS_NO_APP[item.atalho.para] ?? item.atalho.para) : item.atalho?.para;
+  const atalho = item.atalho && base === '/app/ajuda' ? (ATALHOS_NO_APP[item.atalho.para] ?? item.atalho.para) : item.atalho?.soNoApp ? undefined : item.atalho?.para;
 
   return (
     <>

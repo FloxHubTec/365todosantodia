@@ -7,7 +7,7 @@
 import type { Conteudo, DataCivil, EtapaJornada, Jornada } from '@/types';
 import { planoLibera } from '@/utils/acessoInstitucional';
 
-/** Vazio = todos os planos. `planoId` pode ser o acesso institucional (RN-02.9). */
+/** Vazio = todos os planos. `planoId` pode ser o acesso institucional (RN-02.10). */
 export function liberadoNoPlano(item: { planosAutorizados: string[] }, planoId: string | null): boolean {
   return planoLibera(item.planosAutorizados, planoId);
 }

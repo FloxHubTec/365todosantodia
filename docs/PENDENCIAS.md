@@ -35,9 +35,9 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 
 | ID | Pendência | Situação |
 |---|---|---|
-| PD-020 | Cancelamento mantém acesso até o fim do período pago? Fase 1 aplica a proposta (sim) | Aberta |
+| PD-020 | Cancelamento mantém acesso até o fim do período pago? Fase 1 aplica a proposta (sim), também no fluxo de cancelamento do PROMPT 08 (A71) | Aberta |
 | PD-021 | Carência após vencimento. Fase 1: `em_atraso` mantém o acesso com aviso | Aberta |
-| PD-022 | Proporcionalidade na troca de plano | Aberta |
+| PD-022 | Proporcionalidade na troca de plano. Fase 1: troca programada para o fim do período, sem pro rata (RN-02.13, PD-123) | Aberta |
 | PD-023 | Acesso ao diário e planner com assinatura expirada. Fase 1: Diário aberto, Hoje e Explorar restritos | Aberta |
 | PD-087 | Momento de atribuir o número do assinante: na criação da conta (adotado na Fase 1, DT-036) ou no primeiro pagamento confirmado | Aberta, validar com a responsável |
 | PD-092 | Política de acesso de quem tem conta sem assinatura ou aguardando pagamento (hoje: só Diário, Perfil e Ajuda) e prazo do aviso de vencimento (hoje: 7 dias) | Aberta, validar com a responsável |
@@ -76,6 +76,14 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-119 | Calendário mensal abaixo de 360 px de largura: dias com cerca de 44 px de toque (meta do projeto: 48 px). A lista é sempre oferecida junto. Aceitar ou propor visão alternativa | Aberta |
 | PD-120 | Fora do escopo do PROMPT 07: no cabeçalho do aplicativo a 320 px com texto extra grande, o selo de Avisos sobrepõe "TODO SANTO DIA" (`src/layouts/AppLayout.tsx`). Revisão direcionada sugerida no PROMPT 08 | Aberta |
 | PD-121 | Diário com perguntas e modelos sem materiais relacionados oficiais; favoritos do diário listam exercícios, leituras e modelos. Confirmar o que deve aparecer em "Favoritos" do diário e em "Meus favoritos" do Perfil (PROMPT 08) | Aberta |
+| PD-122 | Validade do código PIX. Proposta da Fase 1: 30 minutos (`config/comercial.ts`), com "Gerar novo código" ao vencer | Aberta |
+| PD-123 | Política de vigência: renovação antecipada soma ao período restante; troca de plano no fim do período atual; contratação e reativação na confirmação (RN-02.13). Confirmar, junto com créditos, diferença de valores e migração de benefícios na troca (PD-022) | Aberta |
+| PD-124 | Política de reembolso: prazos, condições, direito de arrependimento e reembolso parcial, com assessoria jurídica. Hoje: pedido registrado no aparelho, em análise, sem aprovação automática | Aberta, PROMPT 12 |
+| PD-125 | Envio real de notificações por e-mail e WhatsApp: consentimento, descadastro e integração. Hoje: preferências guardadas no aparelho, nada é enviado | Aberta, PROMPT 11 e Fase 2 |
+| PD-126 | Validade do acesso sem internet e dos dados de assinatura guardados no aparelho. Hoje: aviso de que podem não estar atualizados; contratar, pagar, renovar e cancelar exigem conexão | Aberta, PROMPT 15 |
+| PD-127 | Exclusão da conta: confirmação de identidade, prazo, o que é apagado e o que fica guardado por obrigação legal (pagamentos). Hoje: pedido registrado no aparelho, nada é excluído | Aberta |
+| PD-128 | Troca de e-mail e celular com código de confirmação enviado ao novo contato. Hoje: confirmação demonstrativa na tela, sem envio e sem marcar como verificado | Aberta, Fase 2 |
+| PD-129 | Pacote principal acima de 500 kB depois do PROMPT 08 (523,69 kB, gzip 159,90 kB; base 504,26 kB). Separar dados demonstrativos e partes pesadas | Aberta, PROMPT 16 |
 
 ## Privacidade e segurança
 

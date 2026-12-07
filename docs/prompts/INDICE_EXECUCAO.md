@@ -17,8 +17,8 @@ Controle da execução contínua autorizada em [AUTORIZACAO_EXECUCAO_CONTINUA.md
 | Etapa | Arquivo | Status | Dependências | Último checkpoint |
 |---|---|---|---|---|
 | Correção de acesso unificado | [DIRETRIZ_ACESSO_UNIFICADO.md](DIRETRIZ_ACESSO_UNIFICADO.md) | concluída | PROMPTs 03, 04 e 07 concluídos | commit local de 07/12/2026 |
-| 08 Perfil, Minha Jornada 365, assinaturas e checkout | [PROMPT_08.md](PROMPT_08.md) | em andamento | correção de acesso unificado | |
-| 09 Dashboard administrativo, CRM e suporte técnico | [PROMPT_09.md](PROMPT_09.md) | aguardando | 08 | |
+| 08 Perfil, Minha Jornada 365, assinaturas e checkout | [PROMPT_08.md](PROMPT_08.md) | concluída | correção de acesso unificado | commit local de 07/12/2026 (391 testes, 536 verificações visuais) |
+| 09 Dashboard administrativo, CRM e suporte técnico | [PROMPT_09.md](PROMPT_09.md) | em andamento | 08 | |
 | 10 Central de gestão editorial | [PROMPT_10.md](PROMPT_10.md) | aguardando | 09 e diretriz de gestão de conteúdos | |
 | 11 Distribuição, automações e relacionamento | [PROMPT_11.md](PROMPT_11.md) | aguardando | 10 | |
 | 12 Central financeira, vendas e transações | [PROMPT_12.md](PROMPT_12.md) | aguardando | 11 | |
@@ -29,9 +29,9 @@ Controle da execução contínua autorizada em [AUTORIZACAO_EXECUCAO_CONTINUA.md
 
 ## Etapa atual
 
-- Etapa: PROMPT 08.
-- Concluído antes: correção de acesso unificado (tipos, lint, 318 testes, 16 novos de acesso, axe em 4 telas novas, build, 18 verificações visuais; documentação da seção 13 da diretriz).
-- Próxima ação: levantar o escopo do PROMPT 08 contra o que já existe (A60 a A78, A81) e implementar o que falta.
+- Etapa: PROMPT 09.
+- Concluído antes: PROMPT 08 (perfil, Minha Jornada 365, assinatura, planos, checkout PIX e cartão demonstrativos, pagamentos, comprovantes, conta e privacidade; 391 testes, 536 verificações visuais, build e `npm audit` aprovados).
+- Próxima ação: base administrativa compartilhada (indicadores, CRM, chamados, planos versionados), depois telas da Administração 365 e preparação do ADM Master.
 
 ## Continuidade e limites de uso
 

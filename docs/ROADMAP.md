@@ -13,7 +13,7 @@ Cada prompt só começa com autorização expressa da responsável. Situação a
 | 05 | Hoje, espiritualidade e saúde emocional | A16 a A30, A48, A49 (A31 e A32 no PROMPT 06) | Concluído, aguardando validação |
 | 06 | Explorar, Escola da Vida, Travessias e bibliotecas | A31, A50 a A59, etapa do retiro, temas | Concluído, aguardando validação |
 | 07 | Diário da Vida Real e Planner 365 | A33 a A47, Minhas reflexões, modelos | Concluído, aguardando validação |
-| 08 | Perfil, identificação, assinatura e checkout | A60 a A78, A81 | Autorizado, em execução contínua |
+| 08 | Perfil, identificação, assinatura e checkout | A60 a A78, A81 (com A61F, A62P, A62H, A65R, A73R) | Concluído em 07/12/2026, aguardando validação |
 | 09 | Dashboard administrativo e CRM | B02 a B12, B47 a B50 (B01 substituída pelo login único) | Autorizado |
 | 10 | Gestão de conteúdos e calendário editorial | B13 a B28 | Autorizado |
 | 11 | Distribuição inteligente, automações e relacionamento | B29 a B36, C22 | Autorizado |

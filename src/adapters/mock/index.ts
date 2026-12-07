@@ -12,7 +12,8 @@ import { gerarNumeroPublico } from '@/utils/assinante';
 import { normalizarEmail, validarCelular, validarEmail, validarNome, validarSenhaNova } from '@/utils/validacao';
 import type { AssinanteResumo, Repositorios } from '../contratos';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
-import { carregarBase, conferirSenha, contasLocais, credenciaisLocais, criarCredencial, fotosLocais, type Base } from './baseLocal';
+import { carregarBase, conferirSenha, contasLocais, credenciaisLocais, criarCredencial, dadosPessoaisLocais, fotosLocais, type Base } from './baseLocal';
+import { operacoesAssinaturaMock, pagamentosMock, privacidadeMock } from './comercial';
 import { conteudosMock, diagnosticoMock, distribuicaoMock, downloadsMock, usoMock } from './conteudos';
 import { diarioMock, plannerMock } from './pessoal';
 import { esperar } from './latencia';
@@ -154,6 +155,18 @@ export const repositoriosMock: Repositorios = {
       limparSessaoLocal();
     },
 
+    alterarSenha(usuarioId, senhaAtual, novaSenha) {
+      return comArmazenamento(async () => {
+        if (validarSenhaNova(novaSenha)) throw new ErroAcesso('dados_invalidos');
+        if (!(await conferirSenha(usuarioId, senhaAtual))) {
+          await esperar(undefined);
+          throw new ErroAcesso('credenciais');
+        }
+        await credenciaisLocais.salvar(usuarioId, await criarCredencial(novaSenha));
+        await esperar(undefined);
+      });
+    },
+
     listarPerfisDemonstracao: () => esperar(dados.usuarios.filter((u) => perfisDemonstracao.includes(u.id))),
     async entrarDemonstracao(usuarioId) {
       const usuario = dados.usuarios.find((u) => u.id === usuarioId && perfisDemonstracao.includes(u.id));
@@ -185,6 +198,17 @@ export const repositoriosMock: Repositorios = {
     async obter(id) {
       return esperar(resumo(await carregarBase(), id));
     },
+    atualizarDados(usuarioId, d) {
+      return comArmazenamento(async () => {
+        const invalido = validarNome(d.nome) ?? validarEmail(d.email) ?? validarCelular(d.telefone);
+        if (invalido) throw new ErroAcesso('dados_invalidos');
+        const base = await carregarBase();
+        const email = normalizarEmail(d.email);
+        if (base.usuarios.some((u) => u.email === email && u.id !== usuarioId)) throw new ErroAcesso('email_em_uso');
+        await dadosPessoaisLocais.salvar(usuarioId, { nome: d.nome.trim().replace(/\s+/g, ' '), email, telefone: d.telefone.replace(/\D/g, '') });
+        await esperar(undefined);
+      });
+    },
     atualizarFoto(assinanteId, fotoUrl) {
       return comArmazenamento(async () => {
         if (fotoUrl) await fotosLocais.salvar(assinanteId, { fotoUrl });
@@ -198,7 +222,10 @@ export const repositoriosMock: Repositorios = {
     async obterAtual(id) {
       return esperar((await carregarBase()).assinaturas.get(id) ?? null);
     },
+    ...operacoesAssinaturaMock,
   },
+  pagamentos: pagamentosMock,
+  privacidade: privacidadeMock,
   administracao: {
     obterAdministrador: (usuarioId) => esperar(dados.administradores.find((a) => a.usuarioId === usuarioId) ?? null),
     listarFuncoes: () => esperar(dados.funcoes),

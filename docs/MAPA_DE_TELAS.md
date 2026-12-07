@@ -10,7 +10,7 @@ Colunas: **ID**, **Tela**, **Rota proposta**, **Finalidade e funcionalidades**, 
 
 Toda tela listada deve ter, quando aplicável: estado de carregamento, estado vazio, mensagem de erro compreensível e retorno claro.
 
-Totais: **Ambiente 01: 81 telas. Ambiente 02: 50 telas. Ambiente 03: 32 telas. Total: 163.** (C31 e C32 incluídas pela diretriz de 06/12/2026.)
+Totais: **Ambiente 01: 86 telas. Ambiente 02: 50 telas. Ambiente 03: 32 telas. Total: 168.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08.)
 
 Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Minha Espiritualidade em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
 
@@ -133,29 +133,37 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 | A58 | Travessia | `/travessias/:id` | Capa, autor, duração, etapas, elegibilidade, começar ou continuar | Jornada, Progresso | 06 |
 | A59 | Etapa da travessia | `/travessias/:id/etapa/:numero` | Conteúdo do dia da jornada, concluir etapa | Jornada, Progresso | 06 |
 
-### Perfil, assinatura e pagamentos (19)
+### Perfil, assinatura e pagamentos (25)
+
+Implementadas no PROMPT 08. Rotas sob `/app`. Assinatura, planos, checkout e pagamentos ficam abertos em qualquer situação da assinatura, porque é por eles que a pessoa renova ou reativa. Contas da equipe veem "Acesso da equipe" no lugar de planos e pagamentos (RN-02.10).
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| A60 | Perfil | `/perfil` | Foto, nome, número 365-XXXXXXXX, ingresso, plano, situação, vencimento, atalhos. Em contas administrativas: identificação da equipe (sem número nem assinatura) e seção "Área administrativa" com os painéis autorizados | Assinante, Assinatura | 08 |
-| A61 | Meus dados | `/perfil/editar` | Editar nome, telefone, e-mail, foto | Perfil | 08 |
-| A62 | Minha Jornada 365 | `/perfil/jornada` | Progresso pessoal e histórico de participação | Progresso | 08 |
-| A63 | Meus favoritos | `/perfil/favoritos` | Lista de favoritos por tipo | Favorito | 08 |
-| A64 | Meus downloads | `/perfil/downloads` | Itens baixados, espaço usado, remover | Download, PWA | 08, 15 |
-| A65 | Minha assinatura | `/perfil/assinatura` | Plano, benefícios, vigência, renovar, trocar, cancelar | Assinatura | 08 |
-| A66 | Planos | `/planos` | Comparação de planos configuráveis | Plano | 08 |
-| A67 | Pagamento | `/checkout/:planoId` | Resumo do plano e escolha entre PIX e cartão | Checkout (mock) | 08 |
-| A68 | Pagar com PIX | `/checkout/:pedidoId/pix` | QR Code e código copia e cola fictícios, prazo, aguardando confirmação | Checkout (mock) | 08 |
-| A69 | Pagar com cartão | `/checkout/:pedidoId/cartao` | Formulário demonstrativo, sem aceitar número real | Checkout (mock) | 08 |
-| A70 | Resultado do pagamento | `/checkout/:pedidoId/resultado` | Confirmado, recusado, expirado ou pendente, com próximo passo | Transação | 08 |
-| A71 | Cancelar assinatura | `/perfil/assinatura/cancelar` | Explicação do que acontece, confirmação | Assinatura | 08 |
-| A72 | Meus pagamentos | `/perfil/pagamentos` | Histórico com status | Transação | 08 |
-| A73 | Comprovante | `/perfil/pagamentos/:id` | Detalhe e download do comprovante | Transação | 08 |
-| A74 | Notificações | `/perfil/notificacoes` | Preferências por tipo e canal, consentimento | Preferências | 08 |
-| A75 | Ajustar visualização | `/perfil/visualizacao` | Tamanho do texto (normal, grande, extra grande), contraste ampliado, reduzir animações, com prévia ao vivo (DESIGN_SYSTEM 8.2) | Preferências | 08 |
-| A76 | Configurações | `/perfil/configuracoes` | Senha, dispositivos conectados, rever tutorial, instalar | Sessão, Dispositivo | 08 |
-| A77 | Privacidade | `/perfil/privacidade` | Termos aceitos, exportar meus dados, pedir exclusão de conta | Documentos legais | 08 |
-| A78 | Sair | diálogo em `/perfil` | Confirmação de saída e aviso sobre dados offline | Sessão | 08 |
+| A60 | Meu Perfil | `/perfil` | Identificação (foto, nome, número, ingresso, plano, situação, vencimento) e grupos Minha caminhada, Meus conteúdos, Minha assinatura (só assinante, ações conforme a situação) e Minha conta. Em contas administrativas: identificação da equipe e "Área administrativa" | Assinante, Assinatura | 08 |
+| A61 | Editar meus dados | `/perfil/editar` | Nome, e-mail e celular; número visível e não editável; troca de e-mail ou celular com confirmação demonstrativa; atalho para a foto | Usuário | 08 |
+| A61F | Minha foto | `/perfil/foto` | Adicionar, trocar, remover e pré-visualizar | Assinante | 04 |
+| A62 | Minha Jornada 365 | `/perfil/jornada` | Tempo de participação e indicadores por período; cada número abre o histórico filtrado (RN-06.5) | Progresso, Prática, Participação | 08 |
+| A62P | Meu progresso | `/perfil/progresso` | Continuar de onde parei; jornadas por tipo; conteúdos em andamento e concluídos | Progresso | 08 |
+| A62H | Meu histórico | `/perfil/historico` | Registros por período e tipo, do mais recente ao mais antigo | Progresso, Prática, Participação | 08 |
+| A63 | Meus favoritos | `/perfil/favoritos` | Busca, filtro por tipo, baixar, remover; item que saiu do acervo continua listado | Favorito | 08 |
+| A64 | Meus downloads | `/perfil/downloads` | Espaço usado, situação de cada arquivo, abrir, cancelar, baixar de novo, remover; preferências de download | Download, PWA | 08, 15 |
+| A65 | Minha assinatura | `/perfil/assinatura` | Plano e condições contratadas, situação em detalhe (conta, assinatura, último pagamento, renovação, acesso), benefícios, pagamento em aberto, troca programada, ações conforme a situação e histórico | Assinatura, Evento, Pagamento | 08 |
+| A65R | Gerenciar renovação | `/perfil/assinatura/renovacao` | Renovação automática só em plano recorrente; confirmação ao ligar; próxima cobrança prevista | Assinatura | 08 |
+| A66 | Planos | `/planos` | Valor total, duração, cobrança, parcelas, equivalente mensal só para comparar, benefícios e jornadas incluídas lidas do acervo. `?acao=renovar` põe o plano atual primeiro | Plano, Jornada, Conteúdo | 08 |
+| A67 | Pagamento | `/checkout/:planoId` | O que está incluído, conferência dos dados, forma de pagamento, parcelas, resumo e vigência; cria a cobrança só ao confirmar, com chave única | Checkout (mock) | 08 |
+| A68 | Pagar com PIX | `/checkout/:pedidoId/pix` | Valor, identificação, imagem ilustrativa no lugar do QR Code, código fictício copia e cola, validade, Verificar pagamento, simulação do banco identificada, prazo encerrado | Checkout (mock) | 08 |
+| A69 | Pagar com cartão | `/checkout/:pedidoId/cartao` | Cartões de demonstração (aprovado, recusado, falha); nenhum número pedido | Checkout (mock) | 08 |
+| A70 | Resultado do pagamento | `/checkout/:pedidoId/resultado` | Confirmado ("Começar minha jornada"), recusado, expirado ou aguardando, com próximo passo | Pagamento | 08 |
+| A71 | Cancelar assinatura | `/perfil/assinatura/cancelar` | Consequências, diferença para renovação, reembolso e exclusão da conta, motivo opcional | Assinatura | 08 |
+| A72 | Meus pagamentos | `/perfil/pagamentos` | Busca, período e situação; `?situacao=confirmado` vira "Meus comprovantes" | Pagamento | 08 |
+| A73 | Comprovante | `/perfil/pagamentos/:id` | Detalhe e comprovante demonstrativo em texto, sem validade financeira e sem ser nota fiscal | Pagamento | 08 |
+| A73R | Pedir reembolso | `/perfil/pagamentos/:id/reembolso` | Pagamento confirmado, motivo opcional, pedido em análise sem aprovação automática | Pagamento | 08 |
+| A74 | Notificações | `/perfil/notificacoes` | Dez categorias por canal (aplicativo, e-mail, WhatsApp); avisos da conta sempre ligados no aplicativo; ofertas começam desligadas | Preferências | 08 |
+| A75 | Ajustar visualização | `/perfil/visualizacao` | Tamanho do texto (normal, grande, extra grande), contraste ampliado, reduzir animações, com prévia ao vivo (DESIGN_SYSTEM 8.2) | Preferências | 03 |
+| A76 | Segurança e privacidade | `/perfil/seguranca` | Alterar senha, informações da conta, sessão neste aparelho e sair, termos, política, privacidade do diário, cópia dos dados, pedido de exclusão da conta | Sessão, Usuário | 08 |
+| A77 | Privacidade | seção de `/perfil/seguranca` | Reunida em A76 (documentos, cópia dos dados, exclusão) para a pessoa achar tudo num só lugar | Documentos legais | 08 |
+| A78 | Sair | diálogo em `/perfil` e em A76 | Confirmação de saída e aviso sobre dados offline | Sessão | 08 |
+| A81 | Conteúdo em outro plano | estado em `/conteudo/:id` e outras | "Conhecer os planos" (A66) e "Ver minha assinatura" | Assinatura | 08 |
 
 ### Estados do sistema (3)
 
@@ -163,7 +171,7 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 |---|---|---|---|---|---|
 | A79 | Sem conexão | `/offline` e estado global | Explica o que funciona offline e mostra downloads | PWA | 15 |
 | A80 | Página não encontrada | `*` | Mensagem simples e botão para Hoje | | 03 |
-| A81 | Conteúdo indisponível no plano | estado em `/conteudo/:id` e outras | Explica o motivo (plano ou assinatura vencida) e mostra caminho | Assinatura | 08 |
+| A81 | Conteúdo indisponível no plano | estado em `/conteudo/:id` e outras | Explica o motivo (plano ou assinatura vencida) e mostra caminho para A66 e A65 | Assinatura | 08 |
 
 ---
 
@@ -319,7 +327,8 @@ Diretriz permanente de 06/12/2026 (RF-321). Toda área alimentada editorialmente
 | A48, A49 Preciso de uma Pausa | Pausas guiadas | `conteudos` | 10 |
 | A50 a A53 Escola da Vida | Séries e aulas | `jornadas`, `conteudos` | 10 |
 | A54 a A59 Explorar e Travessias | Travessias, jornadas, retiros, bibliotecas, categorias | `jornadas`, `conteudos`, `categorias` | 10 |
-| A65, A66 Minha assinatura e Planos | Planos, preços e benefícios | `planos` | 09 |
+| A65 a A73 Assinatura, planos e pagamentos | Planos (nome, descrição, valor, duração, cobrança, métodos, parcelas, benefícios, condições de renovação, status comercial, versão), cancelamentos, reembolsos e comprovantes. Na Fase 1 em `src/mocks/dados.ts` e `src/config/comercial.ts` | `planos`, `assinaturas`, `financeiro` | 09, 12 |
+| A74 Preferências de notificações | Categorias, canais e textos de finalidade. Na Fase 1 em `src/features/perfil/preferencias.ts` | `notificacoes`, `automacoes` | 11 |
 | A17, A74 Notificações | Avisos e campanhas | `notificacoes`, `marketing`, `automacoes` | 11 |
 | A12, A13 Ajuda com o aplicativo | Tópicos de ajuda e canais de suporte. Na Fase 1 estão em `src/features/ajuda/topicos.ts` e `src/config/suporte.ts` | `suporte` | 09 |
 | A10 Tutorial | Textos das etapas e narrações gravadas. Na Fase 1 em `src/features/tutorial/` | `conteudos` [P] | 10 |
