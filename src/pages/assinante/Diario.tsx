@@ -59,7 +59,7 @@ export function Diario() {
       <section aria-labelledby="titulo-pergunta" className="flex flex-col gap-4 rounded-grande bg-superficie-clara p-5 text-texto-sobre-claro">
         <p className="sobretitulo text-sobretitulo">Pergunta de hoje</p>
         {pergunta.situacao === 'carregando' && !pergunta.dados ? (
-          <Carregando />
+          <Carregando sobreClaro />
         ) : pergunta.dados?.atribuicao ? (
           <>
             <h2 id="titulo-pergunta" className="hyphens-auto break-words font-titulo text-titulo-destaque font-semibold">

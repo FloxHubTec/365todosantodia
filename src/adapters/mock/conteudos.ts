@@ -2,11 +2,13 @@
  * Adaptadores simulados do PROMPT 05: acervo, distribuição, uso pessoal e downloads.
  * Uso pessoal e downloads ficam no IndexedDB deste aparelho (DT-045).
  */
+import * as engajamentoSemente from '@/mocks/administracao';
 import * as acervo from '@/mocks/conteudos';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import type { AnotacaoAula, Conteudo, Distribuicao, DownloadConteudo, Jornada, OcorrenciaTecnica, ParticipacaoJornada, PraticaRealizada, ProgressoConteudo, ReferenciaItem, RegistroHumor, TipoFavorito } from '@/types';
 import type { ConteudosRepository, DiagnosticoRepository, DistribuicaoRepository, DownloadsRepository, OpcoesVisibilidade, UsoRepository } from '../contratos';
 import { planoDoTitular } from './baseLocal';
+import { acervoComVinculos } from './catalogo';
 import { esperar } from './latencia';
 import { decidirDistribuicao } from './motorDistribuicao';
 import { buscarNoAcervo } from './motorBusca';
@@ -17,8 +19,9 @@ import { dataCivil } from '@/utils/formatacao';
 /** Só o que o assinante pode ver hoje; a pré-visualização pede também o restante. */
 const visiveis = <T extends Conteudo | Jornada>(lista: T[], { incluirNaoPublicados }: OpcoesVisibilidade = {}) =>
   incluirNaoPublicados ? lista.filter((i) => i.statusEditorial !== 'arquivado') : lista.filter((i) => visivelAoAssinante(i));
-const publicados = (opcoes?: OpcoesVisibilidade) => visiveis(acervo.conteudos, opcoes);
-const jornadasVisiveis = (opcoes?: OpcoesVisibilidade) => visiveis(acervo.jornadas, opcoes);
+/** Acervo com os vínculos de plano definidos pela equipe (PROMPT 09): uma só fonte de elegibilidade. */
+const publicados = async (opcoes?: OpcoesVisibilidade) => visiveis((await acervoComVinculos()).conteudos, opcoes);
+const jornadasVisiveis = async (opcoes?: OpcoesVisibilidade) => visiveis((await acervoComVinculos()).jornadas, opcoes);
 
 /* Coleções locais. Chaves sempre começam pelo assinante. */
 const distribuicoes = criarRepositorioLocal<Distribuicao>('distribuicoes');
@@ -49,11 +52,11 @@ const sem = <T extends { assinanteId: string }>(registro: T): Omit<T, 'assinante
 };
 
 export const conteudosMock: ConteudosRepository = {
-  listar: ({ modulo, categoriaId, ids, biblioteca, incluirNaoPublicados }) => {
+  listar: async ({ modulo, categoriaId, ids, biblioteca, incluirNaoPublicados }) => {
     const categoriasDoModulo = modulo ? new Set(acervo.categoriasConteudo.filter((c) => c.modulo === modulo).map((c) => c.id)) : null;
     const categorias = (c: Conteudo) => [c.categoriaId, ...c.categoriasSecundarias];
     return esperar(
-      publicados({ incluirNaoPublicados }).filter(
+      (await publicados({ incluirNaoPublicados })).filter(
         (c) =>
           (ids ? ids.includes(c.id) : !c.somenteEmColecao) &&
           (!categoriasDoModulo || categorias(c).some((id) => categoriasDoModulo.has(id))) &&
@@ -62,21 +65,21 @@ export const conteudosMock: ConteudosRepository = {
       ),
     );
   },
-  obter: (id, opcoes) => esperar(publicados(opcoes).find((c) => c.id === id) ?? null),
+  obter: async (id, opcoes) => esperar((await publicados(opcoes)).find((c) => c.id === id) ?? null),
   listarAutores: () => esperar(acervo.autores),
-  listarJornadas: ({ modulo, tipos, incluirNaoPublicados } = {}) =>
-    esperar(jornadasVisiveis({ incluirNaoPublicados }).filter((j) => (!modulo || j.modulo === modulo) && (!tipos || tipos.includes(j.tipo))).sort((a, b) => a.ordem - b.ordem)),
-  obterJornada: (slug, opcoes) => esperar(jornadasVisiveis(opcoes).find((j) => j.slug === slug) ?? null),
-  obterEtapa: (etapaId, opcoes) => {
-    for (const jornada of jornadasVisiveis(opcoes)) {
+  listarJornadas: async ({ modulo, tipos, incluirNaoPublicados } = {}) =>
+    esperar((await jornadasVisiveis({ incluirNaoPublicados })).filter((j) => (!modulo || j.modulo === modulo) && (!tipos || tipos.includes(j.tipo))).sort((a, b) => a.ordem - b.ordem)),
+  obterJornada: async (slug, opcoes) => esperar((await jornadasVisiveis(opcoes)).find((j) => j.slug === slug) ?? null),
+  obterEtapa: async (etapaId, opcoes) => {
+    for (const jornada of await jornadasVisiveis(opcoes)) {
       const etapa = jornada.etapas.find((e) => e.id === etapaId);
       if (etapa) return esperar({ jornada, etapa });
     }
     return esperar(null);
   },
-  obterVitrine: () => {
-    const conteudos = new Set(publicados().map((c) => c.id));
-    const jornadas = new Set(jornadasVisiveis().map((j) => j.id));
+  obterVitrine: async () => {
+    const conteudos = new Set((await publicados()).map((c) => c.id));
+    const jornadas = new Set((await jornadasVisiveis()).map((j) => j.id));
     const visivel = (r: ReferenciaItem) => (r.tipo === 'conteudo' ? conteudos.has(r.id) : jornadas.has(r.id));
     const v = acervo.vitrineExplorar;
     return esperar({
@@ -86,7 +89,7 @@ export const conteudosMock: ConteudosRepository = {
       novidades: v.novidades.filter(visivel),
     });
   },
-  buscar: (consulta) => esperar(buscarNoAcervo({ conteudos: publicados(), jornadas: jornadasVisiveis(), categorias: acervo.categoriasConteudo.filter((c) => c.ativa), autores: acervo.autores }, consulta)),
+  buscar: async (consulta) => esperar(buscarNoAcervo({ conteudos: await publicados(), jornadas: await jornadasVisiveis(), categorias: acervo.categoriasConteudo.filter((c) => c.ativa), autores: acervo.autores }, consulta)),
   listarMidias: () => esperar(acervo.midias),
   obterEvangelho: (data) => esperar(acervo.evangelhos.find((e) => e.data === data) ?? null),
   obterMensagemDoDia: (data) => {
@@ -103,7 +106,7 @@ export const distribuicaoMock: DistribuicaoRepository = {
     const existente = historico.find((d) => d.data === data && d.espaco === espaco);
     if (existente) return esperar(existente);
     const planoId = await planoDoTitular(assinanteId);
-    const decisao = decidirDistribuicao({ assinanteId, data, espaco, planoId, conteudos: publicados(), historico, calendario: acervo.calendarioEditorial });
+    const decisao = decidirDistribuicao({ assinanteId, data, espaco, planoId, conteudos: await publicados(), historico, calendario: acervo.calendarioEditorial });
     const nova: Distribuicao = { assinanteId, data, espaco, conteudoId: decisao.conteudoId, regra: decisao.regra, criadaEm: new Date().toISOString() };
     await distribuicoes.salvar(chave(assinanteId, data, espaco), nova);
     // Sinaliza à administração (Central inteligente, PROMPT 11). Sem dados pessoais além do id.
@@ -128,7 +131,10 @@ export const usoMock: UsoRepository = {
     else await favoritos.remover(chave(assinanteId, itemId));
   },
   async listarParticipacoes(assinanteId) {
-    return esperar((await doAssinante(participacoes, assinanteId)).map(sem));
+    const locais = (await doAssinante(participacoes, assinanteId)).map(sem);
+    const ids = new Set(locais.map((p) => p.jornadaId));
+    // Engajamento de demonstração das outras pessoas da base (PROMPT 09); o que é deste aparelho prevalece.
+    return esperar([...(engajamentoSemente.participacoesSemente[assinanteId] ?? []).filter((p) => !ids.has(p.jornadaId)), ...locais]);
   },
   async salvarParticipacao(assinanteId, participacao) {
     await participacoes.salvar(chave(assinanteId, participacao.jornadaId), { ...participacao, assinanteId });
@@ -154,7 +160,9 @@ export const usoMock: UsoRepository = {
     });
   },
   async listarProgresso(assinanteId) {
-    return esperar((await doAssinante(progressos, assinanteId)).map(sem));
+    const locais = (await doAssinante(progressos, assinanteId)).map(sem);
+    const ids = new Set(locais.map((p) => p.conteudoId));
+    return esperar([...(engajamentoSemente.progressoSemente[assinanteId] ?? []).filter((p) => !ids.has(p.conteudoId)), ...locais]);
   },
   async salvarProgresso(assinanteId, progresso) {
     await progressos.salvar(chave(assinanteId, progresso.conteudoId), { ...progresso, assinanteId });

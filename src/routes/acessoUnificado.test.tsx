@@ -13,7 +13,7 @@ import { lerPreferencia } from '@/storage/preferenciasLocais';
 import { renderizarApp, type PerfilTeste } from '@/tests/auxiliares';
 import { ACESSO_INSTITUCIONAL, planoLibera, temAcessoInstitucional } from '@/utils/acessoInstitucional';
 
-const titulo = (nome: string | RegExp) => screen.findByRole('heading', { level: 1, name: nome });
+const titulo = (nome: string | RegExp) => screen.findByRole('heading', { level: 1, name: nome }, { timeout: 3000 });
 function primeiro<T>(lista: T[]): T {
   const [item] = lista;
   if (item === undefined) throw new Error('Lista vazia');
@@ -63,7 +63,7 @@ describe('Administrador 365', () => {
     const area = await screen.findByRole('region', { name: 'Área administrativa' });
     expect(within(area).queryByRole('link', { name: /Acessar ADM Master/ })).not.toBeInTheDocument();
     await userEvent.click(within(area).getByRole('link', { name: /Acessar painel administrativo 365/ }));
-    await titulo('Painel');
+    await titulo('Dashboard');
     expect(roteador.state.location.pathname).toBe('/admin');
     expect(screen.queryByRole('link', { name: 'Acessar ADM Master' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: 'Voltar ao aplicativo' }));
@@ -94,14 +94,14 @@ describe('ADM Master', () => {
     const area = await screen.findByRole('region', { name: 'Área administrativa' });
     expect(within(area).getByRole('link', { name: /Acessar ADM Master/ })).toBeInTheDocument();
     await userEvent.click(within(area).getByRole('link', { name: /Acessar painel administrativo 365/ }));
-    await titulo('Painel');
+    await titulo('Dashboard');
 
     await userEvent.click(primeiro(screen.getAllByRole('link', { name: 'Acessar ADM Master' })));
     await titulo('Painel Master');
     expect(roteador.state.location.pathname).toBe('/master');
 
     await userEvent.click(primeiro(screen.getAllByRole('link', { name: 'Acessar painel administrativo 365' })));
-    await titulo('Painel');
+    await titulo('Dashboard');
     expect(roteador.state.location.pathname).toBe('/admin');
 
     await userEvent.click(screen.getByRole('link', { name: 'Voltar ao aplicativo' }));

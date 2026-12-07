@@ -14,7 +14,7 @@ Cada prompt só começa com autorização expressa da responsável. Situação a
 | 06 | Explorar, Escola da Vida, Travessias e bibliotecas | A31, A50 a A59, etapa do retiro, temas | Concluído, aguardando validação |
 | 07 | Diário da Vida Real e Planner 365 | A33 a A47, Minhas reflexões, modelos | Concluído, aguardando validação |
 | 08 | Perfil, identificação, assinatura e checkout | A60 a A78, A81 (com A61F, A62P, A62H, A65R, A73R) | Concluído em 07/12/2026, aguardando validação |
-| 09 | Dashboard administrativo e CRM | B02 a B12, B47 a B50 (B01 substituída pelo login único) | Autorizado |
+| 09 | Dashboard administrativo e CRM | B04 a B06, B08 a B12, B36S, B46 a B51 (com B04E, B10N, B11V, B11R, B11C, B12D, B46D, B47S, B47H), A82 a A84 e parte de C31. B01 e B02 substituídas pelo login e pela recuperação de senha únicos (A03, A07); B03 e B07 pendentes (PD-131, PD-130) | Concluído em 07/12/2026, aguardando validação |
 | 10 | Gestão de conteúdos e calendário editorial | B13 a B28 | Autorizado |
 | 11 | Distribuição inteligente, automações e relacionamento | B29 a B36, C22 | Autorizado |
 | 12 | Central financeira e transações | B37 a B39, B46, C18, C19, C21 | Autorizado |

@@ -18,8 +18,8 @@ Controle da execução contínua autorizada em [AUTORIZACAO_EXECUCAO_CONTINUA.md
 |---|---|---|---|---|
 | Correção de acesso unificado | [DIRETRIZ_ACESSO_UNIFICADO.md](DIRETRIZ_ACESSO_UNIFICADO.md) | concluída | PROMPTs 03, 04 e 07 concluídos | commit local de 07/12/2026 |
 | 08 Perfil, Minha Jornada 365, assinaturas e checkout | [PROMPT_08.md](PROMPT_08.md) | concluída | correção de acesso unificado | commit local de 07/12/2026 (391 testes, 536 verificações visuais) |
-| 09 Dashboard administrativo, CRM e suporte técnico | [PROMPT_09.md](PROMPT_09.md) | em andamento | 08 | |
-| 10 Central de gestão editorial | [PROMPT_10.md](PROMPT_10.md) | aguardando | 09 e diretriz de gestão de conteúdos | |
+| 09 Dashboard administrativo, CRM e suporte técnico | [PROMPT_09.md](PROMPT_09.md) | concluída | 08 | commit local de 07/12/2026 (457 testes, 675 verificações visuais); relatório em [RELATORIO_PROMPT_09.md](RELATORIO_PROMPT_09.md) |
+| 10 Central de gestão editorial | [PROMPT_10.md](PROMPT_10.md) | em andamento | 09 e diretriz de gestão de conteúdos | |
 | 11 Distribuição, automações e relacionamento | [PROMPT_11.md](PROMPT_11.md) | aguardando | 10 | |
 | 12 Central financeira, vendas e transações | [PROMPT_12.md](PROMPT_12.md) | aguardando | 11 | |
 | 13 Split, beneficiários, carteiras e saques | [PROMPT_13.md](PROMPT_13.md) | aguardando | 12 | |
@@ -29,9 +29,9 @@ Controle da execução contínua autorizada em [AUTORIZACAO_EXECUCAO_CONTINUA.md
 
 ## Etapa atual
 
-- Etapa: PROMPT 09.
-- Concluído antes: PROMPT 08 (perfil, Minha Jornada 365, assinatura, planos, checkout PIX e cartão demonstrativos, pagamentos, comprovantes, conta e privacidade; 391 testes, 536 verificações visuais, build e `npm audit` aprovados).
-- Próxima ação: base administrativa compartilhada (indicadores, CRM, chamados, planos versionados), depois telas da Administração 365 e preparação do ADM Master.
+- Etapa: PROMPT 10.
+- Concluído antes: PROMPT 09 (Dashboard com indicadores iguais às listas, CRM, fichas, segmentos, planos versionados e matriz de conteúdos, assinaturas, acessos, engajamento, suporte com pedidos pelo app, relatórios, busca e prévia "visualizar como" do Master; 457 testes, 675 verificações visuais, build e `npm audit` aprovados). Relatório em [RELATORIO_PROMPT_09.md](RELATORIO_PROMPT_09.md).
+- Próxima ação: ler PROMPT_10.md e DIRETRIZ_GESTAO_CONTEUDOS.md; reutilizar catálogo de planos, matriz de conteúdos, `Operador`/`exigir` e componentes de `features/administracao`.
 
 ## Continuidade e limites de uso
 

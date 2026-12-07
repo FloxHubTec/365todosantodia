@@ -15,6 +15,8 @@ export interface EntradaCatalogo {
   /** Situação no código. Telas não implementadas não têm rota registrada. */
   situacao: 'implementada' | 'fundacao' | 'planejada';
   prompt: string;
+  /** Falso para telas abertas por outra tela (novo plano, busca), que não entram no menu. */
+  menu?: boolean;
 }
 
 /**
@@ -116,31 +118,48 @@ export const CATALOGO_ROTAS: EntradaCatalogo[] = [
   { id: 'A74', titulo: 'Preferências de notificações', caminho: '/app/perfil/notificacoes', ambiente: 'assinante', situacao: 'implementada', prompt: '08' },
   { id: 'A75', titulo: 'Ajustar visualização', caminho: '/app/perfil/visualizacao', ambiente: 'assinante', situacao: 'implementada', prompt: '03' },
   { id: 'A76', titulo: 'Segurança e privacidade', caminho: '/app/perfil/seguranca', ambiente: 'assinante', situacao: 'implementada', prompt: '08' },
+  { id: 'A82', titulo: 'Pedir ajuda com o aplicativo', caminho: '/app/ajuda/pedido', ambiente: 'assinante', situacao: 'implementada', prompt: '09' },
+  { id: 'A83', titulo: 'Meus pedidos de ajuda', caminho: '/app/ajuda/pedidos', ambiente: 'assinante', situacao: 'implementada', prompt: '09' },
+  { id: 'A84', titulo: 'Pedido de ajuda', caminho: '/app/ajuda/pedidos/:id', ambiente: 'assinante', situacao: 'implementada', prompt: '09' },
 
-  // Administração 365
-  { id: 'B04', titulo: 'Painel', caminho: '/admin', ambiente: 'admin', modulo: 'dashboard', grupo: 'Visão geral', situacao: 'fundacao', prompt: '09' },
-  { id: 'B05', titulo: 'Assinantes', caminho: '/admin/assinantes', ambiente: 'admin', modulo: 'assinantes', grupo: 'Assinantes', situacao: 'fundacao', prompt: '09' },
-  { id: 'B08', titulo: 'CRM', caminho: '/admin/crm', ambiente: 'admin', modulo: 'crm', grupo: 'Assinantes', situacao: 'planejada', prompt: '09' },
-  { id: 'B09', titulo: 'Planos', caminho: '/admin/planos', ambiente: 'admin', modulo: 'planos', grupo: 'Assinantes', situacao: 'planejada', prompt: '09' },
-  { id: 'B11', titulo: 'Assinaturas', caminho: '/admin/assinaturas', ambiente: 'admin', modulo: 'planos', grupo: 'Assinantes', situacao: 'planejada', prompt: '09' },
-  { id: 'B12', titulo: 'Gestão de acessos', caminho: '/admin/acessos', ambiente: 'admin', modulo: 'acessos', grupo: 'Assinantes', situacao: 'planejada', prompt: '09' },
-  { id: 'B13', titulo: 'Áudios diários', caminho: '/admin/conteudos/audios-diarios', ambiente: 'admin', modulo: 'audios_diarios', grupo: 'Conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B14', titulo: 'Biblioteca de conteúdos', caminho: '/admin/conteudos', ambiente: 'admin', modulo: 'conteudos', grupo: 'Conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B19', titulo: 'Séries e aulas', caminho: '/admin/series', ambiente: 'admin', modulo: 'jornadas', grupo: 'Conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B21', titulo: 'Travessias', caminho: '/admin/travessias', ambiente: 'admin', modulo: 'jornadas', grupo: 'Conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B23', titulo: 'Jornadas e retiros', caminho: '/admin/retiros', ambiente: 'admin', modulo: 'jornadas', grupo: 'Conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B25', titulo: 'Categorias', caminho: '/admin/categorias', ambiente: 'admin', modulo: 'categorias', grupo: 'Conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B26', titulo: 'Perguntas do diário', caminho: '/admin/diario/perguntas', ambiente: 'admin', modulo: 'perguntas_diario', grupo: 'Conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B27', titulo: 'Modelos do planner', caminho: '/admin/planner/modelos', ambiente: 'admin', modulo: 'modelos_planner', grupo: 'Conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B28', titulo: 'Calendário editorial', caminho: '/admin/editorial/calendario', ambiente: 'admin', modulo: 'editorial', grupo: 'Editorial', situacao: 'planejada', prompt: '10' },
-  { id: 'B29', titulo: 'Central inteligente', caminho: '/admin/editorial/central', ambiente: 'admin', modulo: 'distribuicao', grupo: 'Editorial', situacao: 'planejada', prompt: '11' },
+  // Administração 365 (grupos do menu: PROMPT 09, seção 5)
+  { id: 'B04', titulo: 'Dashboard', caminho: '/admin', ambiente: 'admin', modulo: 'dashboard', grupo: 'Visão geral', situacao: 'implementada', prompt: '09' },
+  { id: 'B04E', titulo: 'Engajamento', caminho: '/admin/engajamento', ambiente: 'admin', modulo: 'engajamento', grupo: 'Visão geral', situacao: 'implementada', prompt: '09' },
+  { id: 'B05', titulo: 'Todos os assinantes', caminho: '/admin/assinantes', ambiente: 'admin', modulo: 'assinantes', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B06', titulo: 'Ficha do assinante', caminho: '/admin/assinantes/:id', ambiente: 'admin', modulo: 'crm', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B08', titulo: 'CRM', caminho: '/admin/crm', ambiente: 'admin', modulo: 'crm', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B09', titulo: 'Planos', caminho: '/admin/planos', ambiente: 'admin', modulo: 'planos', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B10N', titulo: 'Novo plano', caminho: '/admin/planos/novo', ambiente: 'admin', modulo: 'planos', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09', menu: false },
+  { id: 'B10', titulo: 'Editar plano', caminho: '/admin/planos/:id', ambiente: 'admin', modulo: 'planos', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B11', titulo: 'Assinaturas', caminho: '/admin/assinaturas', ambiente: 'admin', modulo: 'assinaturas', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B11V', titulo: 'Vencimentos', caminho: '/admin/assinaturas/vencimentos', ambiente: 'admin', modulo: 'assinaturas', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B11R', titulo: 'Renovações', caminho: '/admin/assinaturas/renovacoes', ambiente: 'admin', modulo: 'assinaturas', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B11C', titulo: 'Cancelamentos', caminho: '/admin/assinaturas/cancelamentos', ambiente: 'admin', modulo: 'assinaturas', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B12', titulo: 'Gestão de acessos', caminho: '/admin/acessos', ambiente: 'admin', modulo: 'acessos', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B12D', titulo: 'Acesso do assinante', caminho: '/admin/acessos/:id', ambiente: 'admin', modulo: 'acessos', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
+  { id: 'B29', titulo: 'Central editorial', caminho: '/admin/editorial/central', ambiente: 'admin', modulo: 'distribuicao', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '11' },
+  { id: 'B13', titulo: 'Áudios diários', caminho: '/admin/conteudos/audios-diarios', ambiente: 'admin', modulo: 'audios_diarios', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
+  { id: 'B14', titulo: 'Biblioteca de conteúdos', caminho: '/admin/conteudos', ambiente: 'admin', modulo: 'conteudos', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
+  { id: 'B19', titulo: 'Séries e aulas', caminho: '/admin/series', ambiente: 'admin', modulo: 'jornadas', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
+  { id: 'B21', titulo: 'Travessias', caminho: '/admin/travessias', ambiente: 'admin', modulo: 'jornadas', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
+  { id: 'B23', titulo: 'Jornadas e retiros', caminho: '/admin/retiros', ambiente: 'admin', modulo: 'jornadas', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
+  { id: 'B25', titulo: 'Categorias', caminho: '/admin/categorias', ambiente: 'admin', modulo: 'categorias', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
+  { id: 'B26', titulo: 'Perguntas do diário', caminho: '/admin/diario/perguntas', ambiente: 'admin', modulo: 'perguntas_diario', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
+  { id: 'B27', titulo: 'Modelos do planner', caminho: '/admin/planner/modelos', ambiente: 'admin', modulo: 'modelos_planner', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
+  { id: 'B28', titulo: 'Calendário editorial', caminho: '/admin/editorial/calendario', ambiente: 'admin', modulo: 'editorial', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
+  { id: 'B36S', titulo: 'Segmentos', caminho: '/admin/segmentos', ambiente: 'admin', modulo: 'segmentos', grupo: 'Relacionamento', situacao: 'implementada', prompt: '09' },
   { id: 'B32', titulo: 'Automações', caminho: '/admin/automacoes', ambiente: 'admin', modulo: 'automacoes', grupo: 'Relacionamento', situacao: 'planejada', prompt: '11' },
   { id: 'B35', titulo: 'Notificações', caminho: '/admin/notificacoes', ambiente: 'admin', modulo: 'notificacoes', grupo: 'Relacionamento', situacao: 'planejada', prompt: '11' },
-  { id: 'B36', titulo: 'Marketing e relacionamento', caminho: '/admin/relacionamento', ambiente: 'admin', modulo: 'marketing', grupo: 'Relacionamento', situacao: 'planejada', prompt: '11' },
-  { id: 'B37', titulo: 'Central financeira', caminho: '/admin/financeiro', ambiente: 'admin', modulo: 'financeiro', grupo: 'Financeiro', situacao: 'planejada', prompt: '12' },
+  { id: 'B36', titulo: 'Comunicações', caminho: '/admin/relacionamento', ambiente: 'admin', modulo: 'marketing', grupo: 'Relacionamento', situacao: 'planejada', prompt: '11' },
+  { id: 'B37', titulo: 'Visão financeira', caminho: '/admin/financeiro', ambiente: 'admin', modulo: 'financeiro', grupo: 'Financeiro', situacao: 'planejada', prompt: '12' },
   { id: 'B44', titulo: 'Saques', caminho: '/admin/financeiro/saques', ambiente: 'admin', modulo: 'saques', grupo: 'Financeiro', situacao: 'planejada', prompt: '13' },
-  { id: 'B46', titulo: 'Relatórios', caminho: '/admin/relatorios', ambiente: 'admin', modulo: 'relatorios', grupo: 'Financeiro', situacao: 'planejada', prompt: '12' },
-  { id: 'B47', titulo: 'Suporte', caminho: '/admin/suporte', ambiente: 'admin', modulo: 'suporte', grupo: 'Suporte', situacao: 'planejada', prompt: '09' },
+  { id: 'B46', titulo: 'Relatórios', caminho: '/admin/relatorios', ambiente: 'admin', modulo: 'relatorios', grupo: 'Financeiro', situacao: 'implementada', prompt: '09' },
+  { id: 'B46D', titulo: 'Relatório', caminho: '/admin/relatorios/:tipo', ambiente: 'admin', modulo: 'relatorios', grupo: 'Financeiro', situacao: 'implementada', prompt: '09' },
+  { id: 'B47', titulo: 'Central de suporte', caminho: '/admin/suporte', ambiente: 'admin', modulo: 'suporte', grupo: 'Atendimento', situacao: 'implementada', prompt: '09' },
+  { id: 'B47S', titulo: 'Solicitações', caminho: '/admin/suporte/solicitacoes', ambiente: 'admin', modulo: 'suporte', grupo: 'Atendimento', situacao: 'implementada', prompt: '09' },
+  { id: 'B47H', titulo: 'Histórico de atendimentos', caminho: '/admin/suporte/historico', ambiente: 'admin', modulo: 'suporte', grupo: 'Atendimento', situacao: 'implementada', prompt: '09' },
+  { id: 'B48', titulo: 'Pedido de ajuda', caminho: '/admin/suporte/:id', ambiente: 'admin', modulo: 'suporte', grupo: 'Atendimento', situacao: 'implementada', prompt: '09' },
+  { id: 'B51', titulo: 'Busca no painel', caminho: '/admin/busca', ambiente: 'admin', grupo: 'Visão geral', situacao: 'implementada', prompt: '09', menu: false },
 
   // ADM Master
   { id: 'C02', titulo: 'Painel consolidado', caminho: '/master', ambiente: 'master', grupo: 'Visão geral', situacao: 'fundacao', prompt: '14' },
@@ -149,6 +168,7 @@ export const CATALOGO_ROTAS: EntradaCatalogo[] = [
   { id: 'C11', titulo: 'Integrações', caminho: '/master/integracoes', ambiente: 'master', modulo: 'integracoes', grupo: 'Controle da plataforma', situacao: 'planejada', prompt: '14' },
   { id: 'C14', titulo: 'Beneficiários', caminho: '/master/financeiro/beneficiarios', ambiente: 'master', modulo: 'split', grupo: 'Controle da plataforma', situacao: 'planejada', prompt: '13' },
   { id: 'C16', titulo: 'Regras de split', caminho: '/master/financeiro/regras', ambiente: 'master', modulo: 'split', grupo: 'Controle da plataforma', situacao: 'planejada', prompt: '13' },
+  { id: 'C31', titulo: 'Central de suporte técnico', caminho: '/master/suporte', ambiente: 'master', grupo: 'Suporte técnico', situacao: 'implementada', prompt: '09' },
   { id: 'C23', titulo: 'Logs e Auditoria', caminho: '/master/auditoria', ambiente: 'master', modulo: 'auditoria', grupo: 'Controle da plataforma', situacao: 'fundacao', prompt: '14' },
   { id: 'C10', titulo: 'Configurações', caminho: '/master/configuracoes', ambiente: 'master', modulo: 'governanca', grupo: 'Controle da plataforma', situacao: 'planejada', prompt: '14' },
 

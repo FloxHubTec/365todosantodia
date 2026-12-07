@@ -14,6 +14,8 @@ import type { AssinanteResumo, Repositorios } from '../contratos';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import { carregarBase, conferirSenha, contasLocais, credenciaisLocais, criarCredencial, dadosPessoaisLocais, fotosLocais, type Base } from './baseLocal';
 import { operacoesAssinaturaMock, pagamentosMock, privacidadeMock } from './comercial';
+import { planosMock } from './catalogo';
+import { acessosMock, administracaoMock, crmMock, suporteMock } from './administracao';
 import { conteudosMock, diagnosticoMock, distribuicaoMock, downloadsMock, usoMock } from './conteudos';
 import { diarioMock, plannerMock } from './pessoal';
 import { esperar } from './latencia';
@@ -48,7 +50,7 @@ function resumo(base: Base, assinanteId: string): AssinanteResumo | null {
     email: usuario?.email ?? '',
     telefone: usuario?.telefone ?? '',
     assinatura,
-    plano: dados.planos.find((p) => p.id === assinatura?.planoId) ?? null,
+    plano: base.planos.find((p) => p.id === assinatura?.planoId) ?? null,
   };
 }
 
@@ -76,6 +78,7 @@ export const repositoriosMock: Repositorios = {
         throw new ErroAcesso('credenciais');
       }
       salvarSessaoLocal(usuario.id, manterConectado);
+      await administracaoMock.registrarAcesso(usuario.id);
       return esperar(montarSessao(usuario, base));
     },
 
@@ -148,6 +151,7 @@ export const repositoriosMock: Repositorios = {
         limparSessaoLocal();
         return { sessao: null, invalida: true };
       }
+      await administracaoMock.registrarAcesso(usuario.id);
       return { sessao: montarSessao(usuario, base), invalida: false };
     },
 
@@ -172,6 +176,7 @@ export const repositoriosMock: Repositorios = {
       const usuario = dados.usuarios.find((u) => u.id === usuarioId && perfisDemonstracao.includes(u.id));
       if (!usuario) throw new ErroAcesso('credenciais');
       salvarSessaoLocal(usuario.id, true);
+      await administracaoMock.registrarAcesso(usuario.id);
       return esperar(montarSessao(usuario, await carregarBase()));
     },
   },
@@ -217,7 +222,7 @@ export const repositoriosMock: Repositorios = {
       });
     },
   },
-  planos: { listar: () => esperar(dados.planos) },
+  planos: planosMock,
   assinaturas: {
     async obterAtual(id) {
       return esperar((await carregarBase()).assinaturas.get(id) ?? null);
@@ -226,10 +231,10 @@ export const repositoriosMock: Repositorios = {
   },
   pagamentos: pagamentosMock,
   privacidade: privacidadeMock,
-  administracao: {
-    obterAdministrador: (usuarioId) => esperar(dados.administradores.find((a) => a.usuarioId === usuarioId) ?? null),
-    listarFuncoes: () => esperar(dados.funcoes),
-  },
+  administracao: administracaoMock,
+  crm: crmMock,
+  suporte: suporteMock,
+  acessos: acessosMock,
   notificacoes: {
     async listar(usuarioId) {
       const lidas = new Map((await notificacoesLidas.listar().catch(() => [])).map((r) => [r.id, r.dados.lidaEm]));

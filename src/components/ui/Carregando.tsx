@@ -1,11 +1,14 @@
 import { LoaderCircle } from 'lucide-react';
 import { cx } from '@/utils/classes';
 
-/** Indicador de carregamento com texto (anunciado aos leitores de tela). */
-export function Carregando({ texto = 'Carregando...', className }: { texto?: string; className?: string }) {
+/**
+ * Indicador de carregamento com texto (anunciado aos leitores de tela). `sobreClaro` para uso
+ * dentro de superfície clara, onde as cores do tema escuro não teriam contraste.
+ */
+export function Carregando({ texto = 'Carregando...', className, sobreClaro }: { texto?: string; className?: string; sobreClaro?: boolean }) {
   return (
-    <div role="status" className={cx('flex items-center justify-center gap-3 py-8 text-texto-secundario', className)}>
-      <LoaderCircle aria-hidden size={24} className="animate-spin text-destaque" />
+    <div role="status" className={cx('flex items-center justify-center gap-3 py-8', sobreClaro ? 'text-texto-sobre-claro' : 'text-texto-secundario', className)}>
+      <LoaderCircle aria-hidden size={24} className={cx('animate-spin', sobreClaro ? 'text-destaque-sobre-claro' : 'text-destaque')} />
       <span>{texto}</span>
     </div>
   );

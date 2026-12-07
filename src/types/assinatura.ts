@@ -27,6 +27,10 @@ export interface Plano {
   parcelasMaximas: number;
   /** Condições de renovação em linguagem simples. */
   renovacao: string;
+  /** Arquivado: fora do catálogo e da gestão do dia a dia; assinaturas existentes seguem (seção 20). */
+  arquivadoEm?: DataISO | null;
+  /** Início da versão atual das condições comerciais. */
+  vigenteDesde?: DataISO;
 }
 
 /**
@@ -74,6 +78,8 @@ export interface Assinatura {
   /** Null nos registros anteriores ao PROMPT 08 sem condições guardadas. */
   condicoes: CondicoesContratadas | null;
   mudancaProgramada?: MudancaProgramada | null;
+  /** Liberação excepcional feita pela equipe, com justificativa e sem pagamento (PROMPT 09, seção 22). */
+  origem?: 'pagamento' | 'liberacao_excepcional';
 }
 
 /** Operação que originou o pagamento. */

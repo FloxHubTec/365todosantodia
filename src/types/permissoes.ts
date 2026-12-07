@@ -5,6 +5,10 @@ export type ModuloChave =
   | 'crm'
   | 'planos'
   | 'acessos'
+  | 'assinaturas'
+  | 'segmentos'
+  | 'observacoes'
+  | 'engajamento'
   | 'audios_diarios'
   | 'conteudos'
   | 'jornadas'
@@ -37,7 +41,8 @@ export type Acao =
   | 'aprovar'
   | 'exportar'
   | 'autorizar'
-  | 'gerenciar';
+  | 'gerenciar'
+  | 'encaminhar';
 
 export type Escopo = 'todos' | 'proprios' | 'conta_365' | 'agregado';
 

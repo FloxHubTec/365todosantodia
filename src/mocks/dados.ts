@@ -219,7 +219,7 @@ function semearHistorico(i: number, assinanteId: string, planoId: string, situac
   } else {
     evento(1, 'contratacao', inicio, pagar(1, 'contratacao', inicio, 'confirmado'));
   }
-  if (situacao === 'cancelada') evento(3, 'cancelamento', adicionarDias(vencimento, -15), null, { motivo: null });
+  if (situacao === 'cancelada') evento(3, 'cancelamento', adicionarDias(vencimento, -15), null, { motivo: i % 2 === 0 ? 'Não estou usando o aplicativo' : null });
 }
 
 PRIMEIROS.forEach((primeiro, i) => {
@@ -261,21 +261,45 @@ PRIMEIROS.forEach((primeiro, i) => {
   semearHistorico(i, assinanteId, planoId, situacao, inicio, vencimento);
 });
 
+/**
+ * Contas criadas sem contratação concluída (PROMPT 09, seção 42): entram na base de contas,
+ * nunca nas assinaturas. Mostram a diferença entre conta cadastrada e assinante.
+ */
+['Débora Freitas', 'Otávio Rocha', 'Silvana Prado'].forEach((nome, j) => {
+  const i = PRIMEIROS.length + j;
+  const usuarioId = uuid('01000000', i);
+  const ingresso = adicionarDias(DATA_REFERENCIA, -(2 + j * 9));
+  const slug = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '.');
+  usuariosAssinantes.push({ id: usuarioId, tipo: 'assinante', nome, email: `${slug}@exemplo.invalid`, telefone: `8199${String(1000000 + i * 7919).slice(0, 7)}`, situacao: 'ativo', fotoUrl: null, criadoEm: ingresso });
+  assinantes.push({ id: uuid('11000000', i), usuarioId, numeroPublico: numeroDemo(i), nome, fotoUrl: null, dataIngresso: ingresso });
+});
+
 export const funcoes: Funcao[] = [
   {
     id: IDS.funcaoCoordenacao,
     nome: 'Coordenação 365',
-    descricao: 'Visualiza os módulos delegados da Administração 365.',
+    descricao: 'Acompanha a operação, atende pedidos de ajuda e organiza o relacionamento. Não altera preços, acessos nem exporta dados.',
     ativa: true,
     permissoes: [
       { modulo: 'dashboard', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'assinantes', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'crm', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'planos', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'assinaturas', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'acessos', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'segmentos', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'segmentos', acao: 'criar', escopo: 'todos' },
+      { modulo: 'segmentos', acao: 'editar', escopo: 'todos' },
+      { modulo: 'observacoes', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'observacoes', acao: 'criar', escopo: 'todos' },
+      { modulo: 'engajamento', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'conteudos', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'jornadas', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'editorial', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'suporte', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'suporte', acao: 'criar', escopo: 'todos' },
+      { modulo: 'suporte', acao: 'editar', escopo: 'todos' },
+      { modulo: 'suporte', acao: 'encaminhar', escopo: 'todos' },
       { modulo: 'financeiro', acao: 'visualizar', escopo: 'conta_365' },
       { modulo: 'relatorios', acao: 'visualizar', escopo: 'todos' },
     ],

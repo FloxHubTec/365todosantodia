@@ -10,7 +10,7 @@ Colunas: **ID**, **Tela**, **Rota proposta**, **Finalidade e funcionalidades**, 
 
 Toda tela listada deve ter, quando aplicável: estado de carregamento, estado vazio, mensagem de erro compreensível e retorno claro.
 
-Totais: **Ambiente 01: 86 telas. Ambiente 02: 50 telas. Ambiente 03: 32 telas. Total: 168.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08.)
+Totais: **Ambiente 01: 89 telas. Ambiente 02: 61 telas. Ambiente 03: 32 telas. Total: 182.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09.)
 
 Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Minha Espiritualidade em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
 
@@ -18,13 +18,15 @@ Implementadas no PROMPT 06: A31 (`/conteudo/:id/ler`), A50 a A59. Rotas reais co
 
 Implementadas no PROMPT 07: A33 a A47 (prefixo `/app`). Variações: Minhas reflexões em `/diario/reflexoes` (lista, busca e calendário; catálogo A35R), escrever em `/diario/escrever` (A34, também para pergunta, reflexão de etapa, gratidão e modelo), privacidade em `/diario/privacidade` (A33P), favoritos do diário em `/diario/favoritos` (A33F), lista de tarefas em `/planner/tarefas` (A41L) e modelos em `/planner/modelos` (A47M). Nova meta em `/planner/metas/nova`. Meu Planner deixou de mostrar "em preparação". Correspondência administrativa em [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md) seção 10.
 
+Implementadas no PROMPT 09 (Ambiente 02 e parte do 03): B04 a B06, B08 a B12, B36S, B46 a B51 e as variações desdobradas; no app, A82 a A84 (pedidos de ajuda). C31 tem a fila da FloxHub e a prévia "visualizar como" (somente leitura); a sessão de suporte com as telas reais (C32) segue para o PROMPT 14. B07 (cadastro manual) e B03 (minha conta administrativa) ficam pendentes (PENDENCIAS). Indicadores levam o período do dashboard na URL e a lista oferece "Voltar ao dashboard".
+
 ---
 
 ## Ambiente 01 · Aplicativo do Assinante
 
 Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje** (`/app/hoje`), **Explorar** (`/app/explorar`), **Diário** (`/app/diario`), **Perfil** (`/app/perfil`). Telas de acesso não exibem a navegação inferior.
 
-### Acesso e apresentação (15)
+### Acesso e apresentação (18)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
@@ -41,6 +43,9 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 | A11 | Instalar no celular | `/instalar` | Instruções separadas para Android e iPhone, detecção do sistema | PWA | 04, 15 |
 | A12 | Ajuda com o aplicativo | `/ajuda` | Tópicos de dúvidas, abrir pedido de ajuda | Suporte | 04 |
 | A13 | Tópico de ajuda | `/ajuda/:topico` | Explicação passo a passo, "Isso resolveu?" | Suporte | 04 |
+| A82 | Pedir ajuda com o aplicativo | `/app/ajuda/pedido` | Categoria, assunto (3 a 120), descrição (10 a 2.000), consentimento para enviar informações básicas do aparelho; separa do "Preciso de uma Pausa"; nada sai por e-mail ou WhatsApp | Chamado | 09 |
+| A83 | Meus pedidos de ajuda | `/app/ajuda/pedidos` | Lista dos próprios pedidos com situação em linguagem simples | Chamado | 09 |
+| A84 | Pedido de ajuda | `/app/ajuda/pedidos/:id` | Conversa visível à pessoa (sem notas internas), resposta e reabertura quando resolvido ou encerrado | Chamado | 09 |
 | A14 | Termos de uso | `/termos` | Leitura do documento vigente | Documentos legais | 04 |
 | A15 | Política de privacidade | `/privacidade` | Leitura do documento vigente | Documentos legais | 04 |
 
@@ -177,34 +182,40 @@ Implementadas no PROMPT 08. Rotas sob `/app`. Assinatura, planos, checkout e pag
 
 ## Ambiente 02 · Administração 365 Todo Santo Dia
 
-Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas permissões do administrador. Cabeçalho com o nome do ambiente aberto e "Voltar ao aplicativo" permanente; menu com o outro painel que a conta pode abrir (PERMISSOES seção 7). Indicadores dos dashboards abrem a lista do módulo correspondente com o filtro aplicado na URL (ex.: `/admin/assinaturas?situacao=expirada`), sem telas de detalhe decorativas.
+Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas permissões do administrador. Cabeçalho com o nome do ambiente aberto e "Voltar ao aplicativo" permanente; menu com o outro painel que a conta pode abrir (PERMISSOES seção 7). Indicadores dos dashboards abrem a lista do módulo correspondente com o filtro aplicado na URL (ex.: `/admin/assinantes?situacao=expirada&periodo=30d`), sem telas de detalhe decorativas. Menu agrupado em Visão geral, Gestão de assinantes, Relacionamento, Financeiro e Atendimento, com busca global no cabeçalho.
 
 ### Acesso (3)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
 | B01 | Entrar | não se aplica | Substituída pelo login único A03 (diretriz de acesso unificado). Sem rota própria | Auth | 03 |
-| B02 | Recuperar senha | `/admin/recuperar-senha` | Recuperação | Auth | 09 |
+| B02 | Recuperar senha | não se aplica | Substituída pela recuperação única A07 (`/recuperar-senha`), consequência do login único | Auth | 09 |
 | B03 | Minha conta | `/admin/minha-conta` | Dados do administrador, senha, permissões que possui (somente leitura) | Administrador | 09 |
 
-### Visão geral e assinantes (8)
+### Visão geral e assinantes (13)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| B04 | Dashboard | `/admin` | Total de assinantes, ativas, próximos vencimentos, expiradas, vendas por plano, conteúdos publicados, falhas de automação. Todos clicáveis | Indicadores (mesma consulta das listas) | 09 |
-| B05 | Assinantes | `/admin/assinantes` | Lista com filtros, busca por nome, e-mail, telefone e número, paginação, exportação autorizada | Assinante | 09 |
-| B06 | Ficha do assinante | `/admin/assinantes/:id` | Abas: dados, assinatura e renovações, pagamentos, dispositivos, engajamento permitido, jornadas, conteúdos disponibilizados, relacionamento, comunicações, alterações administrativas. Sem diário e sem dados emocionais | Assinante, CRM | 09 |
+| B04 | Dashboard | `/admin` | Indicadores de posição (hoje) e de movimento (período), filtros de período, plano, situação e segmento na URL, gráficos com alternativa em tabela, atendimento. Todos clicáveis e iguais à lista que abrem | Indicadores (mesma consulta das listas) | 09 |
+| B04E | Engajamento | `/admin/engajamento` | Pessoas ativas e contagens de uso autorizadas por tipo de atividade, conteúdos e categorias mais usados. Nunca diário, humor ou registros pessoais | Uso, Indicadores | 09 |
+| B05 | Todos os assinantes | `/admin/assinantes` | Busca tolerante (acentos, telefone, número), filtros combináveis na URL, ordenação, paginação, seleção, salvar como segmento, exportação CSV autorizada com escolha de colunas | Assinante, CRM | 09 |
+| B06 | Ficha do assinante | `/admin/assinantes/:id` | Seções em `?secao=`: identificação, assinatura (histórico), financeiro (com permissão), engajamento (com permissão), relacionamento (etiquetas, segmentos, observações versionadas, linha do tempo), suporte (pedidos e, para o Master, ocorrências técnicas). Sem diário e sem dados emocionais | Assinante, CRM | 09 |
 | B07 | Cadastro manual de assinante | `/admin/assinantes/novo` | Cadastro assistido, quando permitido | Assinante | 09 |
-| B08 | CRM de assinantes | `/admin/crm` | Segmentos, etapas de relacionamento, tarefas da equipe | CRM | 09 |
-| B09 | Planos | `/admin/planos` | Lista de planos, benefícios, meses, preço (configurável) | Plano | 09 |
-| B10 | Editar plano | `/admin/planos/:id` | Nome, meses, preço, benefícios, módulos e conteúdos incluídos, prévia do split (somente leitura) | Plano, RegraSplit | 09 |
-| B11 | Assinaturas | `/admin/assinaturas` | Lista por situação, vencimentos, renovações, cancelamentos | Assinatura | 09 |
+| B08 | CRM de assinantes | `/admin/crm` | Etiquetas manuais (criar, editar, desativar) e etiquetas calculadas com contagens que abrem a lista | CRM | 09 |
+| B09 | Planos | `/admin/planos` | Planos com versão, situação e assinaturas; duplicar, ativar, desativar e arquivar com confirmação; matriz de conteúdos por plano | Plano | 09 |
+| B10 | Editar plano | `/admin/planos/:id` | Nome, meses, preço em centavos, métodos, parcelas, benefícios, renovação; nova versão agora ou em data futura; histórico de versões; descartar versão futura. Campos bloqueados conforme permissão. Prévia do split fica para o PROMPT 13 | Plano | 09 |
+| B10N | Novo plano | `/admin/planos/novo` | Mesmo formulário de B10, também a partir de um plano existente (`?origem=`) | Plano | 09 |
+| B11 | Assinaturas | `/admin/assinaturas` | Lista com plano, versão contratada e situação, filtros do CRM e paginação | Assinatura | 09 |
+| B11V | Vencimentos | `/admin/assinaturas/vencimentos` | Janelas de vencimento, última comunicação e atalho para preparar segmento | Assinatura | 09 |
+| B11R | Renovações | `/admin/assinaturas/renovacoes` | Expectativa e renovações confirmadas separadas; taxa com numerador e denominador | Assinatura | 09 |
+| B11C | Cancelamentos | `/admin/assinaturas/cancelamentos` | Motivos que filtram a lista e segmento de reativação | Assinatura | 09 |
 
-### Acessos (1)
+### Acessos (2)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| B12 | Gestão de acessos | `/admin/acessos` | Liberação manual, cortesia, bloqueio, com motivo obrigatório e registro | Assinatura, Log | 09 |
+| B12 | Gestão de acessos | `/admin/acessos` | Busca e filtro por situação do acesso | Assinatura | 09 |
+| B12D | Acesso de uma pessoa | `/admin/acessos/:id` | Direito de acesso calculado pelas regras do app, módulos, restrições, benefícios, histórico e ações excepcionais (liberação, extensão, suspensão, restauração) com justificativa de 10 caracteres ou mais, sem pagamento fictício | Assinatura, Registro administrativo | 09 |
 
 ### Conteúdos (15)
 
@@ -235,7 +246,7 @@ Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas perm
 | B30 | Prévia da distribuição | `/admin/editorial/previa` | Simular o que cada grupo ou assinante receberá em uma data | Motor de distribuição | 11 |
 | B31 | Histórico de distribuição | `/admin/editorial/historico` | Distribuições realizadas por data, conteúdo e assinante | DistribuicaoConteudo | 11 |
 
-### Relacionamento (5)
+### Relacionamento (6)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
@@ -244,8 +255,9 @@ Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas perm
 | B34 | Execuções da automação | `/admin/automacoes/:id/execucoes` | Histórico, resultado e falhas (somente dados autorizados) | ExecucaoAutomacao | 11 |
 | B35 | Notificações | `/admin/notificacoes` | Criar e agendar notificação no app (simulado) | Notificação | 11 |
 | B36 | Marketing e relacionamento | `/admin/relacionamento` | Campanhas e segmentos por dados permitidos (sem dados emocionais) | Campanha, Segmento | 11 |
+| B36S | Segmentos | `/admin/segmentos` | Segmentos dinâmicos (critérios do CRM) e estáticos (pessoas escolhidas), com contagem, edição e exclusão confirmada. Usados pelo PROMPT 11 | Segmento | 09 |
 
-### Financeiro (10)
+### Financeiro (11)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
@@ -258,16 +270,20 @@ Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas perm
 | B43 | Recebimentos futuros | `/admin/financeiro/recebimentos-futuros` | Valores a liberar por data | Lançamento | 13 |
 | B44 | Saques | `/admin/financeiro/saques` | Histórico de saques próprios e status | Saque | 13 |
 | B45 | Solicitar saque | `/admin/financeiro/saques/novo` | Valor, conta de destino cadastrada, confirmação (simulado) | Saque, Beneficiário | 13 |
-| B46 | Relatórios | `/admin/relatorios` | Relatórios de assinantes, vendas, conteúdos, exportação autorizada | Vários | 12 |
+| B46 | Relatórios | `/admin/relatorios` | 11 relatórios operacionais (base, ativas, expiradas, vencimentos, novos assinantes, renovações, cancelamentos, reativações, distribuição por plano, engajamento autorizado, atendimento) no PROMPT 09; financeiros no PROMPT 12 | Vários | 09 e 12 |
+| B46D | Relatório | `/admin/relatorios/:tipo` | Referência (posição ou período), filtros, indicadores, tabela paginada e exportação CSV com escolha de colunas, registrada | Vários | 09 |
 
-### Suporte e estados (4)
+### Suporte e estados (7)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| B47 | Suporte | `/admin/suporte` | Pedidos de "Ajuda com o aplicativo" | Chamado | 09 |
-| B48 | Pedido de ajuda | `/admin/suporte/:id` | Conversa, status, resolução | Chamado | 09 |
+| B47 | Central de suporte | `/admin/suporte` | Contagens por situação e por período, gráfico por categoria; cada número abre a lista | Chamado | 09 |
+| B47S | Solicitações | `/admin/suporte/solicitacoes` | Fila com filtros (situação, grupo, categoria, prioridade, responsável, pessoa), busca e paginação | Chamado | 09 |
+| B47H | Histórico de atendimentos | `/admin/suporte/historico` | Pedidos resolvidos e encerrados | Chamado | 09 |
+| B48 | Pedido de ajuda | `/admin/suporte/:id` | Histórico completo, responder, nota interna, encaminhar à FloxHub, responsável, prioridade, situação; informações técnicas informadas e verificadas | Chamado | 09 |
 | B49 | Sem permissão | `/admin/sem-permissao` | Explica que o acesso não foi concedido e orienta procurar a FloxHub | Permissões | 09 |
 | B50 | Não encontrado | `/admin/*` | Retorno ao Dashboard | | 09 |
+| B51 | Busca no painel | `/admin/busca?q=` | Pessoas, pedidos de ajuda, planos, cobranças e áreas do painel que o perfil pode ver, agrupados. Nunca procura em diário | Vários | 09 |
 
 ---
 
@@ -307,7 +323,7 @@ Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas
 | C28 | Privacidade e LGPD | `/master/privacidade` | Pedidos de titulares, retenção, documentos legais | Privacidade | 14 |
 | C29 | Minha conta Master | `/master/minha-conta` | Segurança da conta, sessões | Administrador | 14 |
 | C30 | Sem permissão e não encontrado | `/master/*` | Estados de erro | | 14 |
-| C31 | Central de suporte | `/master/suporte` [P] | Buscar usuário por nome, e-mail ou número; diagnóstico: situação da assinatura, conteúdos disponibilizados, falhas de acesso, erros de reprodução, dispositivo, conexão, downloads e sincronização; atalhos para a funcionalidade administrativa de correção | Usuário, Assinatura, Log, Diagnóstico | 14 |
+| C31 | Central de suporte | `/master/suporte` [P] | Buscar usuário por nome, e-mail ou número; diagnóstico: situação da assinatura, conteúdos disponibilizados, falhas de acesso, erros de reprodução, dispositivo, conexão, downloads e sincronização; atalhos para a funcionalidade administrativa de correção. **PROMPT 09:** fila "Com a FloxHub", prévia somente leitura do que um assinante vê e das permissões efetivas de um administrador, registradas na auditoria | Usuário, Assinatura, Log, Diagnóstico | 09 e 14 |
 | C32 | Sessão de suporte (visualizar como) | `/master/suporte/sessao/:id` [P] | Abre as telas reais do assinante ou da Administração 365 em modo somente leitura, com faixa fixa "Sessão de suporte" e botão Encerrar; simular permissões; pré-visualizar conteúdos. Diário, registros emocionais, senhas, credenciais e dados financeiros protegidos ficam ocultos | Sessão de suporte, Log | 14 |
 
 ---

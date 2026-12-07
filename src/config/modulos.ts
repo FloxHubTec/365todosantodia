@@ -10,11 +10,15 @@ export interface DefinicaoModulo {
 
 /** Catálogo oficial de módulos e ações (docs/PERMISSOES.md, seção 3). */
 export const MODULOS: Record<ModuloChave, DefinicaoModulo> = {
-  dashboard: { chave: 'dashboard', nome: 'Painel', acoes: ['visualizar'], delegavel: true },
+  dashboard: { chave: 'dashboard', nome: 'Dashboard', acoes: ['visualizar'], delegavel: true },
   assinantes: { chave: 'assinantes', nome: 'Assinantes', acoes: ['visualizar', 'criar', 'editar', 'exportar'], delegavel: true },
-  crm: { chave: 'crm', nome: 'CRM', acoes: ['visualizar', 'criar', 'editar', 'exportar'], delegavel: true },
-  planos: { chave: 'planos', nome: 'Planos e assinaturas', acoes: ['visualizar', 'criar', 'editar', 'aprovar'], delegavel: true },
+  crm: { chave: 'crm', nome: 'CRM e fichas', acoes: ['visualizar', 'exportar'], delegavel: true },
+  planos: { chave: 'planos', nome: 'Planos e benefícios', acoes: ['visualizar', 'criar', 'editar', 'aprovar', 'gerenciar'], delegavel: true },
   acessos: { chave: 'acessos', nome: 'Gestão de acessos', acoes: ['visualizar', 'autorizar'], delegavel: true },
+  assinaturas: { chave: 'assinaturas', nome: 'Assinaturas, vencimentos, renovações e cancelamentos', acoes: ['visualizar', 'exportar'], delegavel: true },
+  segmentos: { chave: 'segmentos', nome: 'Segmentos e etiquetas', acoes: ['visualizar', 'criar', 'editar', 'excluir'], delegavel: true },
+  observacoes: { chave: 'observacoes', nome: 'Observações administrativas', acoes: ['visualizar', 'criar', 'editar'], delegavel: true },
+  engajamento: { chave: 'engajamento', nome: 'Indicadores de engajamento', acoes: ['visualizar'], delegavel: true },
   audios_diarios: { chave: 'audios_diarios', nome: 'Áudios diários', acoes: ['visualizar', 'criar', 'editar', 'excluir', 'publicar', 'agendar', 'aprovar'], delegavel: true },
   conteudos: { chave: 'conteudos', nome: 'Conteúdos e bibliotecas', acoes: ['visualizar', 'criar', 'editar', 'excluir', 'publicar', 'agendar', 'aprovar'], delegavel: true },
   jornadas: { chave: 'jornadas', nome: 'Séries, Travessias e retiros', acoes: ['visualizar', 'criar', 'editar', 'excluir', 'publicar', 'agendar'], delegavel: true },
@@ -29,7 +33,7 @@ export const MODULOS: Record<ModuloChave, DefinicaoModulo> = {
   financeiro: { chave: 'financeiro', nome: 'Financeiro', acoes: ['visualizar', 'exportar'], delegavel: true },
   saques: { chave: 'saques', nome: 'Saques próprios', acoes: ['visualizar', 'criar'], delegavel: true },
   relatorios: { chave: 'relatorios', nome: 'Relatórios', acoes: ['visualizar', 'exportar'], delegavel: true },
-  suporte: { chave: 'suporte', nome: 'Suporte', acoes: ['visualizar', 'editar'], delegavel: true },
+  suporte: { chave: 'suporte', nome: 'Suporte', acoes: ['visualizar', 'criar', 'editar', 'encaminhar'], delegavel: true },
   governanca: { chave: 'governanca', nome: 'Administradores e funções', acoes: ['visualizar', 'criar', 'editar', 'excluir', 'gerenciar'], delegavel: false },
   integracoes: { chave: 'integracoes', nome: 'Integrações', acoes: ['visualizar', 'editar', 'gerenciar'], delegavel: false },
   split: { chave: 'split', nome: 'Beneficiários e split', acoes: ['visualizar', 'criar', 'editar', 'gerenciar'], delegavel: false },

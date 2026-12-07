@@ -45,6 +45,7 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Data | Prompt | Testes executados | Resultado |
 |---|---|---|---|
 | 05/12/2026 | Servidor local | `tsc -b`, `vite build`, servidor HTTP 200, atualização automática | Aprovado |
+| 07/12/2026 | 09 | `tsc --noEmit`; `eslint src tests-visuais`; `vitest run` (28 arquivos, 457 testes); `vite build` (575,51 kB no pacote principal, 174,32 kB comprimido, PD-129); Playwright (675 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 07/12/2026 | 08 | `npm run typecheck`; `npm run lint`; `npm run test` (25 arquivos, 391 testes); `vite build` (523,69 kB no pacote principal, 159,93 kB comprimido, com aviso de pacote acima de 500 kB, PD-129); Playwright (536 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 07/12/2026 | Diretriz de acesso unificado | `tsc`; `eslint src`; `npm run test` (21 arquivos, 318 testes antes dos casos de acessibilidade novos); `src/routes` (31 testes, 16 novos em `acessoUnificado.test.tsx`); axe em 4 telas novas (80 casos no arquivo); `npm run build` (504 kB no pacote principal, 155 kB comprimido, com aviso de pacote acima de 500 kB); Playwright em 6 telas a 320, 390 e 1024 px (18 verificações) | Aprovado |
 | 06/12/2026 | 07 | `npm run typecheck`; `npm run lint`; `npm run test` (20 arquivos, 302 testes); `vite build` (502 kB no pacote principal, 154 kB comprimido); Playwright (419 verificações no Chrome, com 4 processos); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
@@ -53,6 +54,18 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | 06/12/2026 | 05 | `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (15 arquivos, 176 testes); `npm run build` (444 kB no pacote principal, 139 kB comprimido); `npm run test:visual` (215 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 04 | `npm run typecheck`; `npm run lint`; `npm run test` (12 arquivos, 123 testes); `npm run build`; `npm run test:visual` (111 verificações no Chrome); `npm audit` (0 vulnerabilidades); varredura do build de produção sem ferramentas de desenvolvimento | Aprovado. Detalhes abaixo |
 | 05/12/2026 | 03 | `npm install`; `npm audit` (0 vulnerabilidades); `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (8 arquivos, 57 testes); `npm run build`; `npm run test:visual` (51 verificações no Chrome); servidor local HTTP 200 | Aprovado. Detalhes abaixo |
+
+### PROMPT 09 · o que foi coberto
+
+| Área | Como | Arquivo |
+|---|---|---|
+| Períodos; indicadores iguais à contagem da lista com o mesmo filtro; situações somando o total de contas; contas da equipe fora; filtros conflitantes com zero e sem link; busca tolerante; filtros e ida e volta pela URL; ordenação; etiquetas calculadas; taxa de renovação sem base; motivos de cancelamento; transições e métricas do suporte; versões e validação de planos; contagens de engajamento; CSV; preço em centavos | Vitest | `src/utils/prompt09.regras.test.ts` (23) |
+| Versões de plano refletidas no catálogo, versão futura, desativar mantendo assinantes, matriz refletida no conteúdo; bloqueios da Coordenação 365 (preço, situação, exportação, relatórios); fluxo completo do pedido de ajuda com nota interna invisível à pessoa e análise técnica só do Master; liberação excepcional sem pagamento; suspensão e restauração; exportação registrada; observações versionadas e visibilidade FloxHub; base administrativa sem texto do diário; identificador técnico só para o Master na busca | Vitest | `src/services/prompt09.gestao.test.ts` (16) |
+| Pedido de ajuda no app (validação, envio, número, resposta, lista), pedido de outra pessoa não abre, pedido chega às solicitações da equipe; botões conforme permissão; indicador leva o período e a lista volta ao dashboard | Vitest + Testing Library | `src/routes/prompt09.telas.test.tsx` (6) |
+| Acessibilidade automática (axe-core) em 21 telas novas | axe-core em jsdom | `src/tests/acessibilidade.test.tsx` |
+| 23 telas novas em 5 larguras sem rolagem horizontal; texto extra grande em 320 px nas 4 telas de ajuda do app; contraste no Chrome | Playwright + Chrome | `tests-visuais/responsividade.spec.ts` |
+
+Problemas encontrados e corrigidos no PROMPT 09: busca do cabeçalho do painel forçava rolagem a 320 px (vira botão no celular); abas da ficha e de Renovações passavam da largura (quebram linha); e-mail longo na ficha passava da coluna (quebra em qualquer ponto); `Seletor` e `AreaTexto` repassavam `obrigatorio` ao HTML; "não encontrado" sem título de página; testes antigos ajustados aos nomes definidos no PROMPT 09 ("Dashboard", "Todos os assinantes") e ao período levado pelo indicador, sem mudar o que verificam; "Carregando..." da pergunta do dia no Diário com contraste insuficiente sobre a superfície clara (aparecia só durante o carregamento; `Carregando` ganhou a opção `sobreClaro`); esperas de título de 1 s para 3 s em três arquivos que oscilavam com a suíte em paralelo.
 
 ### PROMPT 08 · o que foi coberto
 

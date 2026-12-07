@@ -7,29 +7,33 @@
 | Item | Valor |
 |---|---|
 | Fase | 1 (frontend demonstrativo) |
-| Prompt atual | PROMPT 08 concluído; em seguida PROMPT 09. Execução contínua de 08 a 16 autorizada: controle em [prompts/INDICE_EXECUCAO.md](prompts/INDICE_EXECUCAO.md) |
-| Prompts concluídos | 01, 01-A, 02, 03, 04, 05, 06, 07 e 08 (05 a 08 aguardando validação) |
+| Prompt atual | PROMPT 09 concluído; em seguida PROMPT 10. Execução contínua de 08 a 16 autorizada: controle em [prompts/INDICE_EXECUCAO.md](prompts/INDICE_EXECUCAO.md) |
+| Prompts concluídos | 01, 01-A, 02, 03, 04, 05, 06, 07, 08 e 09 (05 a 09 aguardando validação) |
 | Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1); sem efeitos decorativos (06/12/2026, DESIGN_SYSTEM 12.2); acesso unificado (07/12/2026, PERMISSOES seção 7); gestão integral e compartilhada dos conteúdos (07/12/2026, PROMPTS 10, 14 e 16) |
 | Última entrega validada pela responsável | Nenhuma ainda |
-| Próxima etapa | PROMPT 09, Dashboard administrativo, CRM e suporte técnico (autorizado) |
+| Próxima etapa | PROMPT 10, gestão de conteúdos (autorizado) |
 
 ## 2. Implementação
 
 | Item | Situação |
 |---|---|
 | Código-fonte | Fundação completa em `src/` (camadas em ARQUITETURA seção 9) |
-| Telas | PROMPT 08: A60 a A78 e A81, com Meu progresso, Meu histórico, Gerenciar renovação e Pedir reembolso (MAPA_DE_TELAS). PROMPT 07: A33 a A47, Minhas reflexões, privacidade e favoritos do diário, lista de tarefas e modelos do planner. PROMPT 06: A31, A50 a A59, etapa de retiro e temas do Explorar e da Escola. PROMPT 05: A16, A17, A18, A20 a A30 A48, A49, Apoio e Categoria; o exercício de A32 funciona dentro de A30. Nenhum módulo do assinante segue em preparação. PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
+| Telas | PROMPT 09: Administração 365 com Dashboard, Engajamento, Todos os assinantes, ficha, CRM, segmentos, planos (com versões e matriz de conteúdos), assinaturas, vencimentos, renovações, cancelamentos, gestão de acessos, central de suporte, solicitações, histórico, pedido de ajuda, relatórios e busca; no ADM Master, a central de suporte técnico com prévia "visualizar como"; no app, pedir ajuda e acompanhar os pedidos (A82 a A84). PROMPT 08: A60 a A78 e A81, com Meu progresso, Meu histórico, Gerenciar renovação e Pedir reembolso (MAPA_DE_TELAS). PROMPT 07: A33 a A47, Minhas reflexões, privacidade e favoritos do diário, lista de tarefas e modelos do planner. PROMPT 06: A31, A50 a A59, etapa de retiro e temas do Explorar e da Escola. PROMPT 05: A16, A17, A18, A20 a A30 A48, A49, Apoio e Categoria; o exercício de A32 funciona dentro de A30. Nenhum módulo do assinante segue em preparação. PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
 | Sessão | Demonstrativa. Cadastro e login com e-mail e senha numa base local (DT-033 a DT-035); 3 perfis fixos com a senha `demonstracao365`; login único, todos chegam a Hoje e as contas administrativas usam o app com acesso institucional (RN-02.10). Em desenvolvimento: troca de perfil e simulação da situação da assinatura pelo botão "Desenvolvimento" |
 | Dependências | DECISOES_TECNICAS, seção "Dependências instaladas no PROMPT 03" |
 | Integrações | Nenhuma |
 | Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 07 (06/12/2026) |
 | Servidor local | `npm run dev`, http://127.0.0.1:5173 |
 
+Endereços locais do PROMPT 09: `/admin` (Dashboard), `/admin/engajamento`, `/admin/assinantes`, `/admin/assinantes/10000000-0000-4000-8000-000000000001`, `/admin/crm`, `/admin/segmentos`, `/admin/planos`, `/admin/assinaturas`, `/admin/assinaturas/vencimentos`, `/admin/assinaturas/renovacoes`, `/admin/assinaturas/cancelamentos`, `/admin/acessos`, `/admin/suporte`, `/admin/suporte/solicitacoes`, `/admin/suporte/chamado-101`, `/admin/relatorios`, `/admin/busca?q=maria`, `/master/suporte`, `/app/ajuda/pedido`, `/app/ajuda/pedidos`. Relatórios, preços e exportação aparecem com o perfil ADM Master; a Coordenação 365 mostra os bloqueios.
+
 Endereços locais do PROMPT 08: `/app/perfil`, `/app/perfil/editar`, `/app/perfil/jornada`, `/app/perfil/progresso`, `/app/perfil/historico`, `/app/perfil/favoritos`, `/app/perfil/downloads`, `/app/perfil/assinatura`, `/app/planos`, `/app/checkout/30000000-0000-4000-8000-000000000001` (Mensal), `/app/perfil/pagamentos`, `/app/perfil/notificacoes`, `/app/perfil/seguranca`.
 
 Endereços locais do PROMPT 07: `/app/diario`, `/app/diario/escrever?tipo=pergunta`, `/app/diario/reflexoes`, `/app/diario/calendario`, `/app/diario/exportar`, `/app/planner`, `/app/planner/semana`, `/app/planner/mes`, `/app/planner/metas`, `/app/planner/habitos`, `/app/planner/gratidao`, `/app/planner/lembretes`, `/app/planner/modelos`. Endereços locais do PROMPT 06: `/app/explorar`, `/app/explorar/busca?q=perdao`, `/app/explorar/biblioteca/audios`, `/app/escola`, `/app/escola/series/conversar-melhor-em-familia`, `/app/escola/aulas/aula-familia-1`, `/app/escola/progresso`, `/app/travessias`, `/app/travessias/7-dias-de-gratidao`, `/app/conteudo/cont-ebook-oracao/ler`. Endereços locais do PROMPT 05: `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/ouvir/cont-pausa-fe`. Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
 
 ## 3. Testes realizados
+
+07/12/2026, PROMPT 09: tipos, lint, 457 testes automatizados (45 novos e 21 telas novas no axe), build e 675 verificações visuais no Chrome (23 telas novas em 5 larguras), todos aprovados. `npm audit`: 0 vulnerabilidades. Pacote principal em 575,51 kB (174,32 kB comprimido), PD-129. Rolagem horizontal no painel a 320 px e contraste do "Carregando..." no Diário encontrados e corrigidos.
 
 07/12/2026, PROMPT 08: tipos, lint, 391 testes automatizados, build e 536 verificações visuais no Chrome (incluindo PIX e cartão demonstrativos de ponta a ponta e texto extra grande nas telas novas), todos aprovados. `npm audit`: 0 vulnerabilidades. Pacote principal em 523,69 kB (159,93 kB comprimido), PD-129. Limites em [TESTES.md](TESTES.md) seção 4.
 
@@ -144,6 +148,14 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 | Função | gerarComprovante | `src/features/comercial/comprovante.ts` | Comprovante demonstrativo em texto |
 | Hook | useRegistrosAtividade | `src/features/perfil/useRegistrosAtividade.ts` | Registros de atividade do titular |
 | Hook | usePreferenciasNotificacao, usePreferenciasDownload | `src/features/perfil/preferencias.ts` | Preferências por conta neste aparelho |
+| Função | filtrarRegistros, criteriosNaBusca, criteriosDaBusca, etiquetasCalculadas, ordenarRegistros | `src/utils/crm.ts` | Fonte única de indicadores, listas, segmentos, relatórios e exportação (DT-069) |
+| Função | calcularIndicadores, DEFINICOES, criteriosDoFiltro, séries dos gráficos | `src/utils/indicadores.ts` | Números do dashboard e textos "Como cada número é calculado" |
+| Função | periodoDaBusca, periodoNaBusca, descreverPeriodo | `src/utils/periodos.ts` | Período na URL e na tela |
+| Função | gerarCsvTabela, celulaCsv | `src/utils/csv.ts` | CSV seguro para Excel em português (DT-071) |
+| Função | transicaoPermitida, filtrarChamados, calcularMetricasSuporte, filtroChamadosDaBusca | `src/utils/suporte.ts` | Regras e métricas dos pedidos de ajuda (RN-14.7) |
+| Serviço | Operador, exigir, registrarOperacao e consultas da gestão | `src/services/gestao.ts` | Autorização no serviço (DT-070) |
+| Componente | GraficoBarras, DialogoExportacao, PainelFiltrosCRM, CriteriosEmUso, FiltrosPainel, SeloSituacao | `src/features/administracao/` | Peças do painel (DESIGN_COMPONENTES 5.1) |
+| Hook | useOperador, useFiltroPainel | `src/features/administracao/comum.tsx` | Operador da sessão e filtro do dashboard na URL |
 
 ## 6. Protocolo de retomada
 
@@ -167,5 +179,6 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 - Logotipo com dourado metálico em degradê, mantido por ser identidade (PD-112).
 - Prompt 08: validade do PIX (PD-122), política de vigência e troca de plano (PD-022, PD-123), reembolso (PD-124), envio real de notificações (PD-125), dados da assinatura sem internet (PD-126), exclusão da conta (PD-127), confirmação de e-mail e celular (PD-128), pacote principal acima de 500 kB (PD-129).
 - Prompt 07: sincronização e conflitos (PD-113), aparelho compartilhado (PD-114), acesso após vencimento (PD-115), perguntas oficiais (PD-116), notificação real de lembretes (PD-117), calendário abaixo de 360 px (PD-119), sobreposição no cabeçalho com texto extra grande, fora do escopo (PD-120).
+- Prompt 09: cadastro manual (PD-130) e minha conta administrativa (PD-131) não construídos; Excel e PDF (PD-132); dados administrativos só no navegador (PD-133); SLA (PD-134); preços (PD-135); Fortemente e Retiro Quaresmal na matriz (PD-136); regras das ações de acesso (PD-137); exportação de contatos (PD-138); acesso recente (PD-139); pacote principal em 575 kB (PD-129).
 - Continuação automática ao atingir o limite de uso (`autoContinueAtUsageLimit`) não está configurada em nenhum arquivo de configuração; retomada depende de checkpoint (prompts/INDICE_EXECUCAO.md).
 - Pendências abertas no total: ver [PENDENCIAS.md](PENDENCIAS.md).

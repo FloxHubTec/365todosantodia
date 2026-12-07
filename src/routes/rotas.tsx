@@ -96,6 +96,29 @@ const Apoio = sobDemanda(() => import('@/pages/assinante/Apoio'), 'Apoio');
 const AjustarVisualizacao = sobDemanda(() => import('@/pages/assinante/AjustarVisualizacao'), 'AjustarVisualizacao');
 const Painel = sobDemanda(() => import('@/pages/admin/Painel'), 'Painel');
 const Assinantes = sobDemanda(() => import('@/pages/admin/Assinantes'), 'Assinantes');
+const FichaAssinante = sobDemanda(() => import('@/pages/admin/FichaAssinante'), 'FichaAssinante');
+const Crm = sobDemanda(() => import('@/pages/admin/Relacionamento'), 'Crm');
+const Segmentos = sobDemanda(() => import('@/pages/admin/Relacionamento'), 'Segmentos');
+const PlanosAdmin = sobDemanda(() => import('@/pages/admin/Planos'), 'PlanosAdmin');
+const EditorPlano = sobDemanda(() => import('@/pages/admin/Planos'), 'EditorPlano');
+const AssinaturasAdmin = sobDemanda(() => import('@/pages/admin/Assinaturas'), 'AssinaturasAdmin');
+const Vencimentos = sobDemanda(() => import('@/pages/admin/Assinaturas'), 'Vencimentos');
+const Renovacoes = sobDemanda(() => import('@/pages/admin/Assinaturas'), 'Renovacoes');
+const Cancelamentos = sobDemanda(() => import('@/pages/admin/Assinaturas'), 'Cancelamentos');
+const Acessos = sobDemanda(() => import('@/pages/admin/Acessos'), 'Acessos');
+const AcessoAssinante = sobDemanda(() => import('@/pages/admin/Acessos'), 'AcessoAssinante');
+const Engajamento = sobDemanda(() => import('@/pages/admin/Engajamento'), 'Engajamento');
+const CentralSuporte = sobDemanda(() => import('@/pages/admin/Suporte'), 'CentralSuporte');
+const Solicitacoes = sobDemanda(() => import('@/pages/admin/Suporte'), 'Solicitacoes');
+const HistoricoAtendimentos = sobDemanda(() => import('@/pages/admin/Suporte'), 'HistoricoAtendimentos');
+const PedidoAjudaAdmin = sobDemanda(() => import('@/pages/admin/Suporte'), 'PedidoAjudaAdmin');
+const Relatorios = sobDemanda(() => import('@/pages/admin/Relatorios'), 'Relatorios');
+const RelatorioDetalhe = sobDemanda(() => import('@/pages/admin/Relatorios'), 'RelatorioDetalhe');
+const BuscaPainel = sobDemanda(() => import('@/pages/admin/BuscaPainel'), 'BuscaPainel');
+const SuporteMaster = sobDemanda(() => import('@/pages/master/SuporteMaster'), 'SuporteMaster');
+const NovoPedidoAjuda = sobDemanda(() => import('@/pages/assinante/PedidosAjuda'), 'NovoPedidoAjuda');
+const MeusPedidosAjuda = sobDemanda(() => import('@/pages/assinante/PedidosAjuda'), 'MeusPedidosAjuda');
+const MeuPedidoAjuda = sobDemanda(() => import('@/pages/assinante/PedidosAjuda'), 'MeuPedidoAjuda');
 const PainelMaster = sobDemanda(() => import('@/pages/master/PainelMaster'), 'PainelMaster');
 const Auditoria = sobDemanda(() => import('@/pages/master/Auditoria'), 'Auditoria');
 
@@ -247,6 +270,9 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'perfil/foto', element: <AlterarFoto /> },
           { path: 'perfil/visualizacao', element: <AjustarVisualizacao /> },
           { path: 'ajuda', element: <Ajuda /> },
+          { path: 'ajuda/pedido', element: <NovoPedidoAjuda /> },
+          { path: 'ajuda/pedidos', element: <MeusPedidosAjuda /> },
+          { path: 'ajuda/pedidos/:id', element: <MeuPedidoAjuda /> },
           { path: 'ajuda/:topico', element: <TopicoAjuda /> },
           { path: '*', element: <NaoEncontrada variante="app" /> },
         ],
@@ -261,6 +287,26 @@ export const definicoesRotas: RouteObject[] = [
         children: [
           { index: true, element: <ExigirModulo modulo="dashboard"><Painel /></ExigirModulo> },
           { path: 'assinantes', element: <ExigirModulo modulo="assinantes"><Assinantes /></ExigirModulo> },
+          { path: 'assinantes/:id', element: <ExigirModulo modulo="crm"><FichaAssinante /></ExigirModulo> },
+          { path: 'crm', element: <ExigirModulo modulo="crm"><Crm /></ExigirModulo> },
+          { path: 'segmentos', element: <ExigirModulo modulo="segmentos"><Segmentos /></ExigirModulo> },
+          { path: 'planos', element: <ExigirModulo modulo="planos"><PlanosAdmin /></ExigirModulo> },
+          { path: 'planos/novo', element: <ExigirModulo modulo="planos" acao="criar"><EditorPlano /></ExigirModulo> },
+          { path: 'planos/:id', element: <ExigirModulo modulo="planos"><EditorPlano /></ExigirModulo> },
+          { path: 'assinaturas', element: <ExigirModulo modulo="assinaturas"><AssinaturasAdmin /></ExigirModulo> },
+          { path: 'assinaturas/vencimentos', element: <ExigirModulo modulo="assinaturas"><Vencimentos /></ExigirModulo> },
+          { path: 'assinaturas/renovacoes', element: <ExigirModulo modulo="assinaturas"><Renovacoes /></ExigirModulo> },
+          { path: 'assinaturas/cancelamentos', element: <ExigirModulo modulo="assinaturas"><Cancelamentos /></ExigirModulo> },
+          { path: 'acessos', element: <ExigirModulo modulo="acessos"><Acessos /></ExigirModulo> },
+          { path: 'acessos/:id', element: <ExigirModulo modulo="acessos"><AcessoAssinante /></ExigirModulo> },
+          { path: 'engajamento', element: <ExigirModulo modulo="engajamento"><Engajamento /></ExigirModulo> },
+          { path: 'suporte', element: <ExigirModulo modulo="suporte"><CentralSuporte /></ExigirModulo> },
+          { path: 'suporte/solicitacoes', element: <ExigirModulo modulo="suporte"><Solicitacoes /></ExigirModulo> },
+          { path: 'suporte/historico', element: <ExigirModulo modulo="suporte"><HistoricoAtendimentos /></ExigirModulo> },
+          { path: 'suporte/:id', element: <ExigirModulo modulo="suporte"><PedidoAjudaAdmin /></ExigirModulo> },
+          { path: 'relatorios', element: <ExigirModulo modulo="relatorios"><Relatorios /></ExigirModulo> },
+          { path: 'relatorios/:tipo', element: <ExigirModulo modulo="relatorios"><RelatorioDetalhe /></ExigirModulo> },
+          { path: 'busca', element: <BuscaPainel /> },
           { path: '*', element: <NaoEncontrada variante="admin" /> },
         ],
       },
@@ -274,6 +320,7 @@ export const definicoesRotas: RouteObject[] = [
         children: [
           { index: true, element: <PainelMaster /> },
           { path: 'auditoria', element: <ExigirModulo modulo="auditoria"><Auditoria /></ExigirModulo> },
+          { path: 'suporte', element: <SuporteMaster /> },
           { path: '*', element: <NaoEncontrada variante="admin" /> },
         ],
       },

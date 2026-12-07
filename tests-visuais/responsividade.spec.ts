@@ -103,6 +103,30 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'admin-painel-master', caminho: '/admin', perfil: 'master' },
   { nome: 'admin-painel', caminho: '/admin', perfil: 'administrador' },
   { nome: 'admin-assinantes', caminho: '/admin/assinantes', perfil: 'administrador' },
+  // PROMPT 09: gestão de assinantes, CRM, planos, assinaturas, acessos, suporte e relatórios.
+  { nome: 'admin-assinantes-master', caminho: '/admin/assinantes', perfil: 'master' },
+  { nome: 'admin-ficha', caminho: '/admin/assinantes/10000000-0000-4000-8000-000000000001', perfil: 'administrador' },
+  { nome: 'admin-crm', caminho: '/admin/crm', perfil: 'administrador' },
+  { nome: 'admin-segmentos', caminho: '/admin/segmentos', perfil: 'administrador' },
+  { nome: 'admin-planos', caminho: '/admin/planos', perfil: 'master' },
+  { nome: 'admin-editar-plano', caminho: '/admin/planos/30000000-0000-4000-8000-000000000012', perfil: 'master' },
+  { nome: 'admin-assinaturas', caminho: '/admin/assinaturas', perfil: 'administrador' },
+  { nome: 'admin-vencimentos', caminho: '/admin/assinaturas/vencimentos', perfil: 'administrador' },
+  { nome: 'admin-renovacoes', caminho: '/admin/assinaturas/renovacoes', perfil: 'administrador' },
+  { nome: 'admin-cancelamentos', caminho: '/admin/assinaturas/cancelamentos', perfil: 'administrador' },
+  { nome: 'admin-acessos', caminho: '/admin/acessos', perfil: 'administrador' },
+  { nome: 'admin-acesso-pessoa', caminho: '/admin/acessos/10000000-0000-4000-8000-000000000001', perfil: 'master' },
+  { nome: 'admin-engajamento', caminho: '/admin/engajamento', perfil: 'administrador' },
+  { nome: 'admin-suporte', caminho: '/admin/suporte', perfil: 'administrador' },
+  { nome: 'admin-solicitacoes', caminho: '/admin/suporte/solicitacoes', perfil: 'administrador' },
+  { nome: 'admin-pedido-ajuda', caminho: '/admin/suporte/chamado-101', perfil: 'administrador' },
+  { nome: 'admin-relatorios', caminho: '/admin/relatorios', perfil: 'master' },
+  { nome: 'admin-relatorio-base', caminho: '/admin/relatorios/base', perfil: 'master' },
+  { nome: 'admin-busca', caminho: '/admin/busca?q=maria', perfil: 'administrador' },
+  { nome: 'master-suporte', caminho: '/master/suporte', perfil: 'master' },
+  { nome: 'app-pedir-ajuda', caminho: '/app/ajuda/pedido', perfil: 'assinante' },
+  { nome: 'app-meus-pedidos', caminho: '/app/ajuda/pedidos', perfil: 'assinante' },
+  { nome: 'app-meu-pedido', caminho: '/app/ajuda/pedidos/chamado-101', perfil: 'assinante' },
   { nome: 'master-painel', caminho: '/master', perfil: 'master' },
   { nome: 'master-auditoria', caminho: '/master/auditoria', perfil: 'master' },
 ];
@@ -353,4 +377,16 @@ test('modo offline mostra o aviso e volta ao normal', async ({ page, context }) 
   await page.screenshot({ path: `${PASTA}/offline-hoje.png` });
   await context.setOffline(false);
   await expect(page.getByText('Conexão restabelecida.')).toBeVisible();
+});
+
+test('texto extra grande em 320px nas telas do PROMPT 09', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of ['/app/ajuda', '/app/ajuda/pedido', '/app/ajuda/pedidos', '/app/ajuda/pedidos/chamado-101']) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
+  }
 });

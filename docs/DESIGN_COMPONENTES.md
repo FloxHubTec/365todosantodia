@@ -172,6 +172,22 @@ Legenda da coluna **Prompt**: em qual etapa o componente é implementado pela pr
 | **PainelConfiguracao** | Seções de configuração com descrição, valor atual, "Editar"; alterações críticas com confirmação digitada | | 14 |
 | **IdentificacaoAmbiente** | Faixa no menu lateral: "Administração 365 Todo Santo Dia" ou "ADM Master FloxHub" (escudo) | | 09, 14 |
 
+### 5.1 Implementação no PROMPT 09
+
+Peças da especificação acima já construídas, com o nome real no código. Antes de criar outra, reutilizar estas.
+
+| Especificado | Implementado | Arquivo | Observação |
+|---|---|---|---|
+| IndicadorClicavel | `CartaoMetrica` com `para` | `components/ui/CartaoMetrica.tsx` | Valor de `utils/indicadores.ts`, mesma fonte da lista (DT-069). Sem permissão para o destino, o cartão não vira link |
+| Grafico | `GraficoBarras` | `features/administracao/GraficoBarras.tsx` | Barras horizontais em HTML, valor escrito, cada valor é link, "Ver em tabela" com `aria-pressed`, estado vazio e carregando, cores `grafico-1..6` (DT-068). Linhas e rosca não foram necessárias |
+| TabelaDados | `Tabela` + `Paginacao` + `CampoBusca` | `components/ui` | Ordenação com `aria-sort`, seleção na página da lista de assinantes. Colunas ocultáveis ficam na exportação (escolha de colunas) |
+| FiltrosAvancados | `PainelFiltrosCRM`, `CriteriosEmUso` e `FiltrosPainel` | `features/administracao/FiltrosCRM.tsx` e `comum.tsx` | Painel recolhível, pílulas removíveis, "Limpar filtros", estado na URL |
+| Exportação | `DialogoExportacao` | `features/administracao/DialogoExportacao.tsx` | Escolha de colunas, aviso quando há e-mail ou telefone, CSV salvo no aparelho e aviso de conclusão |
+| LinhaTempo | Tabela da seção Relacionamento da ficha | `pages/admin/FichaAssinante.tsx` | Tabela com data, tipo, descrição e autor, em vez de lista com ícones, para leitura e ordenação em telas largas |
+| FichaAssinante | `FichaAssinante` com `Abas` em `?secao=` | `pages/admin/FichaAssinante.tsx` | Seções liberadas por permissão; nenhuma mostra diário ou dado emocional |
+| Selo de situação | `SeloSituacao` | `features/administracao/comum.tsx` | Situação do CRM com cor, ícone e texto |
+
+
 ## 6. Ordem de implementação no PROMPT 03
 
 Tokens e temas → fontes → Botao, BotaoIcone, BotaoVoltar → Campo → Alerta, Aviso, SeloStatus → Esqueleto, EstadoVazio, EstadoErro → Dialogo → layouts de ambiente com NavegacaoInferior, CabecalhoApp, MenuLateral básicos. Os demais entram nos prompts indicados.

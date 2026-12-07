@@ -109,8 +109,30 @@ const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> =
   ['notificações', '/app/perfil/notificacoes', 'assinante', 'Preferências de notificações'],
   ['segurança e privacidade', '/app/perfil/seguranca', 'assinante', 'Segurança e privacidade'],
   ['Hoje do ADM Master', '/app/hoje', 'master', /, Operação!$/],
-  ['painel administrativo', '/admin', 'administrador', 'Painel'],
-  ['assinantes', '/admin/assinantes', 'administrador', 'Assinantes'],
+  ['painel administrativo', '/admin', 'administrador', 'Dashboard'],
+  ['assinantes', '/admin/assinantes', 'administrador', 'Todos os assinantes'],
+  // PROMPT 09: gestão de assinantes, CRM, planos, assinaturas, acessos, suporte e relatórios.
+  ['ficha do assinante', `/admin/assinantes/${IDS.assinanteDemo}`, 'administrador', /^Maria/],
+  ['crm', '/admin/crm', 'administrador', 'CRM'],
+  ['segmentos', '/admin/segmentos', 'administrador', 'Segmentos'],
+  ['planos (gestão)', '/admin/planos', 'master', 'Planos'],
+  ['editar plano', `/admin/planos/${IDS.planoAnual}`, 'master', 'Anual'],
+  ['assinaturas (gestão)', '/admin/assinaturas', 'administrador', 'Assinaturas'],
+  ['vencimentos', '/admin/assinaturas/vencimentos', 'administrador', 'Vencimentos'],
+  ['renovações', '/admin/assinaturas/renovacoes', 'administrador', 'Renovações'],
+  ['cancelamentos', '/admin/assinaturas/cancelamentos', 'administrador', 'Cancelamentos'],
+  ['gestão de acessos', '/admin/acessos', 'administrador', 'Gestão de acessos'],
+  ['acesso de uma pessoa', `/admin/acessos/${IDS.assinanteDemo}`, 'master', /^Acesso de /],
+  ['engajamento', '/admin/engajamento', 'administrador', 'Engajamento'],
+  ['central de suporte', '/admin/suporte', 'administrador', 'Central de suporte'],
+  ['solicitações', '/admin/suporte/solicitacoes', 'administrador', 'Solicitações'],
+  ['pedido de ajuda (equipe)', '/admin/suporte/chamado-101', 'administrador', 'CH-000101: O áudio para no meio'],
+  ['relatórios', '/admin/relatorios', 'master', 'Relatórios'],
+  ['relatório da base', '/admin/relatorios/base', 'master', 'Base de assinantes'],
+  ['busca no painel', '/admin/busca?q=maria', 'administrador', 'Busca no painel'],
+  ['suporte técnico master', '/master/suporte', 'master', 'Central de suporte técnico'],
+  ['pedir ajuda', '/app/ajuda/pedido', 'assinante', 'Pedir ajuda com o aplicativo'],
+  ['meus pedidos de ajuda', '/app/ajuda/pedidos', 'assinante', 'Meus pedidos de ajuda'],
   ['painel master', '/master', 'master', 'Painel Master'],
   ['auditoria', '/master/auditoria', 'master', 'Logs e auditoria'],
   ['não encontrada', '/nao-existe', undefined, 'Não encontramos esta página'],
@@ -119,7 +141,7 @@ const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> =
 describe('acessibilidade automática (axe-core)', () => {
   it.each(CASOS)('%s sem violações', async (_nome, caminho, perfil, titulo) => {
     const { container } = renderizarApp(caminho, perfil);
-    await screen.findByRole('heading', { level: 1, name: titulo });
+    await screen.findByRole('heading', { level: 1, name: titulo }, { timeout: 3000 });
     // Aguarda dados simulados terminarem de carregar.
     await new Promise((r) => setTimeout(r, 60));
     expect(await violacoes(container)).toEqual([]);

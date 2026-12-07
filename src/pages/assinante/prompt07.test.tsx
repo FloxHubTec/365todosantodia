@@ -374,7 +374,7 @@ describe('privacidade dos registros pessoais', () => {
   it('a administração não mostra nada do diário nem do planner', async () => {
     await diarioMock.registros.listar(MARIA);
     renderizarApp('/admin', 'administrador');
-    await titulo('Painel');
+    await titulo('Dashboard');
     expect((await principal()).textContent).not.toMatch(/Planos para o domingo|Ligar para a minha irmã|Muito bem|Triste/);
   });
 });

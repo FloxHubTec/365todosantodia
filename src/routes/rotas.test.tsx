@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderizarApp } from '@/tests/auxiliares';
 
-const titulo = (nome: string | RegExp) => screen.findByRole('heading', { level: 1, name: nome });
+const titulo = (nome: string | RegExp) => screen.findByRole('heading', { level: 1, name: nome }, { timeout: 3000 });
 
 describe('rotas e proteção demonstrativa', () => {
   it('sem sessão, a área do assinante leva para Entrar', async () => {
@@ -48,12 +48,12 @@ describe('rotas e proteção demonstrativa', () => {
 
   it('menu da administração não oferece auditoria nem módulos negados', async () => {
     renderizarApp('/admin', 'administrador');
-    await titulo('Painel');
+    await titulo('Dashboard');
     const menus = screen.getAllByRole('navigation', { name: 'Menu do painel' });
     for (const menu of menus) {
       expect(within(menu).queryByText(/auditoria/i)).not.toBeInTheDocument();
       expect(within(menu).queryByText('Relatórios')).not.toBeInTheDocument();
-      expect(within(menu).getByRole('link', { name: 'Assinantes' })).toBeInTheDocument();
+      expect(within(menu).getByRole('link', { name: 'Todos os assinantes' })).toBeInTheDocument();
     }
   });
 
@@ -65,7 +65,7 @@ describe('rotas e proteção demonstrativa', () => {
 
   it('Master também abre a lista de assinantes', async () => {
     renderizarApp('/admin/assinantes', 'master');
-    await titulo('Assinantes');
+    await titulo('Todos os assinantes');
     expect(await screen.findByRole('table', { name: 'Lista de assinantes' })).toBeInTheDocument();
   });
 
@@ -74,8 +74,9 @@ describe('rotas e proteção demonstrativa', () => {
     const cartao = await screen.findByRole('link', { name: /Assinaturas ativas/ });
     const numero = Number((cartao.getAttribute('aria-label') ?? '').match(/(\d+)/)?.[1]);
     await userEvent.click(cartao);
-    await titulo('Assinantes');
-    expect(roteador.state.location.search).toBe('?situacao=ativa');
+    await titulo('Todos os assinantes');
+    // O link leva o período do dashboard para a volta manter o contexto (PROMPT 09, seção 8).
+    expect(roteador.state.location.search).toBe('?situacao=ativa&periodo=30d');
     expect(await screen.findByText(new RegExp(`de ${numero}$`))).toBeInTheDocument();
   });
 

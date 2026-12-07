@@ -5,9 +5,10 @@
  */
 import * as dados from '@/mocks/dados';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
-import type { AceiteDocumento, Assinante, Assinatura, Usuario } from '@/types';
+import type { AceiteDocumento, Assinante, Assinatura, Plano, Usuario } from '@/types';
 import { ACESSO_INSTITUCIONAL, temAcessoInstitucional } from '@/utils/acessoInstitucional';
 import { aplicarMudancaVencida } from '@/utils/comercial';
+import { planosAtuais } from './catalogo';
 
 export interface ContaLocal {
   usuario: Usuario;
@@ -38,6 +39,8 @@ export interface Base {
   assinantes: Assinante[];
   /** Assinatura vigente de cada assinante (null: sem assinatura). */
   assinaturas: Map<string, Assinatura | null>;
+  /** Catálogo atual de planos (PROMPT 09): o mesmo para o aplicativo e a administração. */
+  planos: Plano[];
 }
 
 async function seguro<T>(ler: () => Promise<T>, padrao: T): Promise<T> {
@@ -49,11 +52,12 @@ async function seguro<T>(ler: () => Promise<T>, padrao: T): Promise<T> {
 }
 
 export async function carregarBase(): Promise<Base> {
-  const [contas, simuladas, fotos, pessoais] = await Promise.all([
+  const [contas, simuladas, fotos, pessoais, planos] = await Promise.all([
     seguro(() => contasLocais.listar(), []),
     seguro(() => assinaturasSimuladas.listar(), []),
     seguro(() => fotosLocais.listar(), []),
     seguro(() => dadosPessoaisLocais.listar(), []),
+    planosAtuais(),
   ]);
   const dadosPorUsuario = new Map(pessoais.map((p) => [p.id, p.dados]));
   // Fotos por titular: id do assinante ou, nas contas administrativas, id do usuário.
@@ -68,7 +72,7 @@ export async function carregarBase(): Promise<Base> {
   for (const s of simuladas) assinaturas.set(s.id, s.dados.assinatura);
   for (const [id, a] of assinaturas) if (a) assinaturas.set(id, aplicarMudancaVencida(a));
   const usuarios = [...dados.usuarios, ...contas.map((c) => c.dados.usuario)].map(comFoto).map((u) => ({ ...u, ...dadosPorUsuario.get(u.id) }));
-  return { usuarios, assinantes, assinaturas };
+  return { usuarios, assinantes, assinaturas, planos };
 }
 
 /**

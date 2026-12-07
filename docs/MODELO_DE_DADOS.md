@@ -88,8 +88,17 @@ Proposta [P] para a Fase 2: avaliar criptografia do texto do diário (PD-062).
 |---|---|
 | `automacoes` | id, nome, gatilho, publico, canal, mensagem, agendamento, frequencia, condicoes, situação |
 | `execucoes_automacao` | id, automacao_id, assinante_id, evento_origem, chave_duplicidade (única), resultado, erro, executada_em |
-| `chamados_suporte` | id, usuario_id, assunto, situação, mensagens |
-| `crm_registros` | id, assinante_id, tipo, descricao, administrador_id |
+| `chamados_suporte` | id, numero (CH-000123), assinante_id, assunto, descricao, categoria, canal (aplicativo, equipe), prioridade, status (8, RN-14.7), nivel (primeiro nível, FloxHub), responsavel, aberto_em, atualizado_em, resolvido_em, encerrado_em, contexto_tecnico (só com consentimento). Contrato: `Chamado` em `types/administracao.ts` |
+| `interacoes_chamado` | id, chamado_id, em, tipo (abertura, mensagem, nota interna, status, atribuição, encaminhamento), autor (papel, id, nome), texto, status_de, status_para, publica. Somente inserção. Notas internas nunca são públicas |
+| `etiquetas` | id, nome, descricao, cor (token), ativa, criada_por. Calculadas não são guardadas (RN-14.1) |
+| `atribuicoes_etiqueta` | assinante_id, etiqueta_id, em, por |
+| `segmentos` | id, nome, descricao, tipo (dinâmico, estático), criterios (CriteriosCRM), membros, criado_em, criado_por, atualizado_em |
+| `observacoes_administrativas` | id, assinante_id, texto, categoria, visibilidade (equipe, floxhub), autor, criada_em, alterada_em, versoes (texto, data, autor). Sem dado íntimo |
+| `acoes_acesso` | id, assinante_id, tipo (liberação excepcional, suspensão, restabelecimento, ajuste de vigência, correção de situação), justificativa, autor, em, antes, depois. Não cria pagamento (RN-14.6) |
+| `registros_administrativos` | id, em, autor (com perfil), modulo, acao, alvo (tipo, id, rótulo), detalhe. Sem conteúdo pessoal; base da auditoria do PROMPT 14 |
+| `planos_versoes` | plano_id, versao, condições do plano, vigente_desde, vigente_ate, alterada_por; versão futura com a_partir_de. Assinatura guarda a versão contratada (RN-14.4) |
+| `ocorrencias_tecnicas` | tipo, assinante_id, plano_id, conteudo_id, jornada_id, codigo curto, online, ocorrida_em. Sem texto livre; visíveis só ao ADM Master |
+| `crm_registros` | substituído por `observacoes_administrativas` e pela linha do tempo calculada da ficha (PROMPT 09) |
 
 ## Financeiro
 

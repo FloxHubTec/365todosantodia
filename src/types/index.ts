@@ -10,3 +10,4 @@ export type * from './conexao';
 export type * from './autenticacao';
 export type * from './uso';
 export type * from './pessoal';
+export type * from './administracao';

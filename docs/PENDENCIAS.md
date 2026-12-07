@@ -83,7 +83,17 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-126 | Validade do acesso sem internet e dos dados de assinatura guardados no aparelho. Hoje: aviso de que podem não estar atualizados; contratar, pagar, renovar e cancelar exigem conexão | Aberta, PROMPT 15 |
 | PD-127 | Exclusão da conta: confirmação de identidade, prazo, o que é apagado e o que fica guardado por obrigação legal (pagamentos). Hoje: pedido registrado no aparelho, nada é excluído | Aberta |
 | PD-128 | Troca de e-mail e celular com código de confirmação enviado ao novo contato. Hoje: confirmação demonstrativa na tela, sem envio e sem marcar como verificado | Aberta, Fase 2 |
-| PD-129 | Pacote principal acima de 500 kB depois do PROMPT 08 (523,69 kB, gzip 159,90 kB; base 504,26 kB). Separar dados demonstrativos e partes pesadas | Aberta, PROMPT 16 |
+| PD-129 | Pacote principal acima de 500 kB depois do PROMPT 08 (523,69 kB, gzip 159,90 kB; base 504,26 kB). Depois do PROMPT 09: 575,51 kB, gzip 174,32 kB, principalmente pelas sementes administrativas carregadas no início. Separar dados demonstrativos e partes pesadas | Aberta, PROMPT 16 |
+| PD-130 | B07 Cadastro manual de assinante pela equipe não foi construído: definir quem pode, como a pessoa recebe o primeiro acesso e como registra o consentimento | Aberta, decidir com a responsável |
+| PD-131 | B03 Minha conta administrativa (dados, senha, permissões que possui, somente leitura) não foi construída; hoje a pessoa da equipe usa o Perfil do aplicativo e o menu mostra só o que pode abrir | Aberta |
+| PD-132 | Exportação dos relatórios administrativos em Excel (.xlsx) e PDF. Hoje: CSV com ponto e vírgula, que o Excel em português abre | Aberta, PROMPT 12 ou Fase 2 |
+| PD-133 | Coerência entre aparelhos: etiquetas, segmentos, observações, pedidos de ajuda e ações de acesso ficam no armazenamento do navegador na Fase 1. Equipe e assinante só se veem no mesmo navegador. Na Fase 2 vêm do banco | Aberta, Fase 2 |
+| PD-134 | Prazo de atendimento (SLA) por prioridade e horário de atendimento. Hoje: sem prazo; o painel mostra tempo médio de resolução | Aberta, decidir com a responsável |
+| PD-135 | Preços comerciais dos planos. Hoje: ilustrativos (RN-02.1); o editor de planos já versiona e valida em centavos | Aberta, aprovação comercial |
+| PD-136 | Fortemente e Retiro Quaresmal: em quais planos entram. Hoje: bloqueados na matriz de conteúdos por plano até a definição comercial | Aberta, aprovação comercial |
+| PD-137 | Regras das ações excepcionais de acesso: quem autoriza, limite de dias de liberação e extensão, cortesia, necessidade de segunda aprovação. Hoje: proposta com justificativa obrigatória, prazo e registro | Aberta, decidir com a responsável |
+| PD-138 | Política de exportação de dados de contato (finalidade, consentimento, retenção do arquivo fora do sistema). Hoje: aviso no diálogo, exportação só com permissão e registro sem o conteúdo | Aberta, com SEGURANCA_E_PRIVACIDADE |
+| PD-139 | "Acesso recente" usa o último acesso conhecido pelos dados demonstrativos e pelo registro de acesso no aparelho. Na Fase 2 vem do servidor | Aberta, Fase 2 |
 
 ## Privacidade e segurança
 

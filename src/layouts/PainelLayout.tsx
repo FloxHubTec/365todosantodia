@@ -6,11 +6,12 @@
  * (diretriz de acesso unificado, seção 7). A sessão é a mesma em todos os ambientes.
  */
 import { Suspense, useState } from 'react';
-import { ArrowLeft, LayoutDashboard, LogOut, Menu, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, LayoutDashboard, LogOut, Menu, Search, ShieldCheck } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import logo from '@/assets/logotipo-365-256.webp';
 import { IndicadorConexao } from '@/components/feedback/IndicadorConexao';
 import { Botao, BotaoLink } from '@/components/ui/Botao';
+import { Campo } from '@/components/ui/Campo';
 import { Carregando } from '@/components/ui/Carregando';
 import { Dialogo } from '@/components/ui/Sobreposicao';
 import { ehDesenvolvimento } from '@/config/ambiente';
@@ -34,9 +35,7 @@ function montarMenu(ambienteSessao: AmbientePainel, autorizacao: ContextoAutoriz
   const ambientes: Array<EntradaCatalogo['ambiente']> = ambienteSessao === 'master' ? ['master', 'admin'] : ['admin'];
   const permitidas = CATALOGO_ROTAS.filter(
     (r) =>
-      ambientes.includes(r.ambiente) &&
-      (r.situacao === 'fundacao' || ehDesenvolvimento) &&
-      (!r.modulo || pode(autorizacao, r.modulo, 'visualizar')),
+      ambientes.includes(r.ambiente) && r.menu !== false && !r.caminho.includes(':') && (r.situacao !== 'planejada' || ehDesenvolvimento) && (!r.modulo || pode(autorizacao, r.modulo, 'visualizar')),
   );
   const grupos = new Map<string, EntradaCatalogo[]>();
   for (const r of permitidas) {
@@ -44,6 +43,44 @@ function montarMenu(ambienteSessao: AmbientePainel, autorizacao: ContextoAutoriz
     grupos.set(nome, [...(grupos.get(nome) ?? []), r]);
   }
   return [...grupos.entries()];
+}
+
+/**
+ * Busca global no cabeçalho (PROMPT 09, seção 38): leva à página de resultados. Campo a partir
+ * do tablet; no celular, um botão abre a página de busca, que tem o próprio campo.
+ */
+function BuscaCabecalho() {
+  const navegar = useNavigate();
+  const [termo, setTermo] = useState('');
+  return (
+    <>
+      <BotaoLink to="/admin/busca" variante="secundario" tamanho="admin" icone={Search} className="tablet:hidden">
+        Buscar
+      </BotaoLink>
+      <form
+        role="search"
+        aria-label="Buscar no painel"
+        className="flex items-end gap-2 max-tablet:hidden"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (termo.trim().length >= 2) void navegar(`/admin/busca?q=${encodeURIComponent(termo.trim())}`);
+        }}
+      >
+        <Campo
+          tamanho="admin"
+          rotulo="Buscar no painel"
+          rotuloOculto
+          placeholder="Buscar pessoa, pedido ou plano"
+          value={termo}
+          onChange={(e) => setTermo(e.target.value)}
+          className="w-56 notebook:w-72"
+        />
+        <Botao type="submit" tamanho="admin" variante="secundario" icone={Search}>
+          Buscar
+        </Botao>
+      </form>
+    </>
+  );
 }
 
 /** Atalhos para o outro painel que a conta pode abrir. "Voltar ao aplicativo" fica no cabeçalho. */
@@ -89,7 +126,7 @@ function ConteudoMenu({ ambiente, atual, aoNavegar }: { ambiente: AmbientePainel
             <p className="px-3 text-admin-legenda sobretitulo text-menu-texto/80">{grupo}</p>
             <ul className="flex flex-col gap-0.5">
               {rotas.map((r) =>
-                r.situacao === 'fundacao' ? (
+                r.situacao !== 'planejada' ? (
                   <li key={r.id}>
                     <NavLink
                       to={r.caminho}
@@ -155,6 +192,7 @@ export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <BuscaCabecalho />
             <p className="text-admin-corpo max-notebook:sr-only">
               <span className="sr-only">Conectado como </span>
               <span className="font-semibold">{sessao?.usuario.nome}</span>

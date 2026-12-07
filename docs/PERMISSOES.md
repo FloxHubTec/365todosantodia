@@ -44,9 +44,13 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 |---|---|---|
 | Dashboard (`dashboard`) | visualizar | Sim |
 | Assinantes (`assinantes`) | visualizar, criar, editar, exportar | Sim |
-| CRM (`crm`) | visualizar, criar, editar, exportar | Sim |
-| Planos e assinaturas (`planos`) | visualizar, criar, editar, aprovar | Sim |
-| Gestão de acessos (`acessos`) | visualizar, autorizar | Sim |
+| CRM e fichas (`crm`) | visualizar, exportar | Sim |
+| Planos e benefícios (`planos`) | visualizar, criar, editar; `aprovar` para preço, condições, ativar, desativar, arquivar e descartar versão futura; `gerenciar` para benefícios e matriz de conteúdos | Sim |
+| Assinaturas, vencimentos, renovações e cancelamentos (`assinaturas`) | visualizar, exportar | Sim |
+| Segmentos e etiquetas (`segmentos`) | visualizar, criar, editar, excluir | Sim |
+| Observações administrativas (`observacoes`) | visualizar, criar, editar | Sim |
+| Indicadores de engajamento (`engajamento`) | visualizar (só contagens de uso; nunca diário, humor ou registros pessoais) | Sim |
+| Gestão de acessos (`acessos`) | visualizar; `autorizar` para liberação excepcional, extensão, suspensão e restauração, sempre com justificativa | Sim |
 | Áudios diários (`audios_diarios`) | visualizar, criar, editar, excluir, publicar, agendar, aprovar | Sim |
 | Conteúdos e bibliotecas (`conteudos`) | visualizar, criar, editar, excluir, publicar, agendar, aprovar | Sim |
 | Séries, Travessias, retiros (`jornadas`) | visualizar, criar, editar, excluir, publicar, agendar | Sim |
@@ -61,13 +65,23 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 | Financeiro (`financeiro`) | visualizar, exportar | Sim, escopo `conta_365` ou `agregado` |
 | Saques próprios (`saques`) | visualizar, criar | Sim, somente escopo `conta_365` |
 | Relatórios (`relatorios`) | visualizar, exportar | Sim |
-| Suporte (`suporte`) | visualizar, editar | Sim |
+| Suporte (`suporte`) | visualizar, criar (registrar pedido em nome da pessoa), editar (responder, nota interna, status, prioridade, responsável), encaminhar (à FloxHub). Status de análise técnica e ocorrências técnicas são só do ADM Master | Sim |
 | Administradores e funções (`governanca`) | todas | **Não** |
 | Integrações (`integracoes`) | todas | **Não** |
 | Beneficiários e split (`split`) | todas | **Não** (365 vê a divisão das vendas pelo módulo `financeiro`) |
 | Configuração do motor (`config_distribuicao`) | todas | **Não** |
 | Logs e Auditoria (`auditoria`) | todas | **Não, em hipótese alguma** |
 | Infraestrutura e LGPD (`infraestrutura`) | todas | **Não** |
+
+### Regras do PROMPT 09 (gestão de assinantes) [C]
+
+- Cada ação é verificada no serviço, não só escondida na tela (`exigir` em `services/gestao.ts`, `gestaoPlanos.ts`, `suporte.ts` e `relatorios.ts`). Sem a permissão, o serviço recusa com a mensagem de acesso negado.
+- Exportações (assinantes e relatórios) exigem a ação `exportar` do módulo e ficam registradas com quantidade, colunas e filtros, sem o conteúdo exportado.
+- Observações administrativas marcadas como "visível só à FloxHub" aparecem apenas ao ADM Master.
+- Ocorrências técnicas do suporte, contexto técnico completo e o status "Em análise técnica" são exclusivos do ADM Master.
+- A busca global procura só nos módulos que o perfil pode ver. Identificador técnico só aparece ao ADM Master.
+- A Coordenação 365 de demonstração tem relatórios negados individualmente, sem exportar, sem alterar preço e sem autorizar acessos, para que a demonstração mostre os bloqueios.
+- "Visualizar como" (prévia de assinante e de administrador) é exclusivo do ADM Master, somente leitura e registrado. A sessão de suporte completa segue a seção 6 e chega no PROMPT 14.
 
 ## 4. Bloqueios absolutos
 

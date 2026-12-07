@@ -112,6 +112,12 @@ Biblioteca centralizada, calendário editorial, publicações programadas, conte
 | RN-06.4 | Proibido indicador decorativo ou com número desconectado de dados | [C] |
 | RN-06.5 | Indicador e lista usam a mesma função de consulta, para garantir RN-06.2 | [P] |
 | RN-06.6 | Indicadores separam usuários cadastrados, assinantes pagantes, administradores e contas com acesso institucional (RN-02.10). Conta administrativa nunca conta como assinante pagante | [C] |
+| RN-06.7 | Indicadores de **posição** mostram a base hoje e não mudam com o período; indicadores de **movimento** contam eventos dentro do período escolhido. A tela diz qual é qual | [C] PROMPT 09 |
+| RN-06.8 | Definições (iguais às da tela "Como cada número é calculado", fonte `utils/indicadores.ts`): contas = pessoas cadastradas sem contas da equipe; ativas = situação ativa hoje, inclusive as que vencem em breve e as liberadas pela equipe; sem assinatura = nunca teve assinatura; vencendo = ativas que vencem em até 30 dias (já contadas em ativas); em atraso; expiradas; canceladas = cancelamento pedido, acesso até o vencimento; acesso recente = último acesso em até 7 dias; pedidos de ajuda abertos = não resolvidos nem encerrados, de qualquer data | [C] PROMPT 09 |
+| RN-06.9 | Movimento: novos cadastros (contas criadas), novos assinantes (primeira contratação), renovações (cada uma conta uma vez), reativações (expirada ou cancelada que voltou a valer), cancelamentos (pedidos feitos) e pedidos de ajuda resolvidos, todos no período | [C] PROMPT 09 |
+| RN-06.10 | Taxa de renovação = renovações registradas no período ÷ (renovações registradas + assinaturas que venceram no período e ficaram expiradas, em atraso ou canceladas). Sem base no período, a taxa não é calculada e a tela diz "Sem base no período" (`resumirRenovacoes` em `utils/indicadores.ts`) | [C] PROMPT 09 |
+| RN-06.11 | Filtros conflitantes resultam em zero, sem link e sem erro. O indicador carrega na URL os mesmos critérios da lista e o período, para a volta ao dashboard manter o contexto | [C] PROMPT 09 |
+| RN-06.12 | Gráficos são barras em HTML com valor visível, legenda, unidade e alternativa em tabela; cada valor abre os registros que o formam | [C] PROMPT 09 |
 
 ## RN-07 Automações e comunicação
 
@@ -208,6 +214,22 @@ Valores brutos, sem tarifas.
 | RN-12.2 | O administrador financeiro do 365 pode: consultar vendas e divisão, ver saldo, extrato e recebimentos futuros da própria conta, solicitar e consultar saques próprios, exportar relatórios da própria conta e demonstrativos gerais de vendas | [C] |
 | RN-12.3 | A FloxHub tem visão consolidada | [C] |
 | RN-12.4 | A equipe do 365 não acessa credenciais, saldos privados externos ou movimentações particulares da FloxHub | [C] |
+
+## RN-14 Gestão de assinantes, planos, acessos e suporte (PROMPT 09)
+
+| ID | Regra | |
+|---|---|---|
+| RN-14.1 | Etiquetas manuais nunca classificam emoção, saúde, fé, diário ou vulnerabilidade. Etiquetas calculadas (novo assinante, renovação próxima, renovação pendente, atendimento em andamento, assinatura reativada, contratação não concluída) vêm das regras e não são guardadas | [C] |
+| RN-14.2 | Segmento dinâmico guarda critérios e é recalculado a cada uso; segmento estático guarda as pessoas escolhidas | [C] |
+| RN-14.3 | Observações administrativas guardam versões; nenhuma versão é apagada. Visibilidade "só FloxHub" é vista apenas pelo ADM Master | [C] |
+| RN-14.4 | Alterar preço, condições ou situação de um plano cria nova versão, agora ou em data futura. Quem já assinou mantém a versão contratada até a renovação. Desativar ou arquivar não cancela assinaturas existentes; plano arquivado sai das listas, não aceita nova contratação e pode ser restaurado | [C] |
+| RN-14.5 | Preço em centavos inteiros e maior que zero; nome único entre planos não arquivados; ao menos uma forma de pagamento e um benefício; parcelas só no cartão e nunca em cobrança recorrente (validação em `utils/planos.ts`) | [C] |
+| RN-14.6 | Ações excepcionais de acesso (liberação, extensão, suspensão, restauração) exigem justificativa de 10 caracteres ou mais, nunca criam pagamento ou receita e ficam registradas | [C] [PD-137] |
+| RN-14.7 | Pedido de ajuda tem 8 situações (recebido, em atendimento, aguardando informações, encaminhado à FloxHub, em análise técnica, resolvido, encerrado, reaberto) e transições definidas em `utils/suporte.ts`. Só o ADM Master marca "em análise técnica". O histórico só cresce | [C] |
+| RN-14.8 | A pessoa vê só os próprios pedidos e só interações públicas; notas internas, responsável e contexto técnico nunca aparecem para ela. A resposta da pessoa a um pedido aguardando informações devolve o pedido ao atendimento | [C] |
+| RN-14.9 | Informações do aparelho só são enviadas com consentimento marcado no pedido e não identificam o aparelho | [C] |
+| RN-14.10 | Exportação CSV usa separador ponto e vírgula, escolhe colunas, avisa quando há dados de contato e registra quem exportou, quando, quantas linhas, colunas e filtros, sem guardar o conteúdo | [C] |
+| RN-14.11 | Prazo de atendimento (SLA) não é calculado na Fase 1 | [C] [PD-134] |
 
 ## RN-13 Offline
 

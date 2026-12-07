@@ -91,18 +91,19 @@ export const Campo = forwardRef<HTMLInputElement, CampoProps>(function Campo(
 export interface AreaTextoProps extends BaseProps, TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
 export const AreaTexto = forwardRef<HTMLTextAreaElement, AreaTextoProps>(function AreaTexto(
-  { rotulo, ajuda, erro, tamanho = 'app', rotuloOculto, className, id, rows = 4, ...resto },
+  { rotulo, ajuda, erro, tamanho = 'app', rotuloOculto, obrigatorio, className, id, rows = 4, ...resto },
   ref,
 ) {
   const gerado = useId();
   const campoId = id ?? gerado;
   return (
-    <Envoltura id={campoId} rotulo={rotulo} ajuda={ajuda} erro={erro} tamanho={tamanho} rotuloOculto={rotuloOculto} className={className}>
+    <Envoltura id={campoId} rotulo={rotulo} ajuda={ajuda} erro={erro} tamanho={tamanho} rotuloOculto={rotuloOculto} obrigatorio={obrigatorio} className={className}>
       <textarea
         ref={ref}
         id={campoId}
         rows={rows}
         aria-invalid={erro ? true : undefined}
+        aria-required={obrigatorio || undefined}
         aria-describedby={descritores(campoId, ajuda, erro)}
         className={cx(classesControle(tamanho, Boolean(erro)), 'py-3 field-sizing-content min-h-32 resize-y')}
         {...resto}
@@ -119,18 +120,19 @@ export interface SeletorProps extends BaseProps, Omit<SelectHTMLAttributes<HTMLS
 
 /** Seletor nativo: melhor experiência no celular e em leitores de tela. */
 export const Seletor = forwardRef<HTMLSelectElement, SeletorProps>(function Seletor(
-  { rotulo, ajuda, erro, tamanho = 'app', rotuloOculto, opcoes, opcaoVazia, className, id, ...resto },
+  { rotulo, ajuda, erro, tamanho = 'app', rotuloOculto, obrigatorio, opcoes, opcaoVazia, className, id, ...resto },
   ref,
 ) {
   const gerado = useId();
   const campoId = id ?? gerado;
   return (
-    <Envoltura id={campoId} rotulo={rotulo} ajuda={ajuda} erro={erro} tamanho={tamanho} rotuloOculto={rotuloOculto} className={className}>
+    <Envoltura id={campoId} rotulo={rotulo} ajuda={ajuda} erro={erro} tamanho={tamanho} rotuloOculto={rotuloOculto} obrigatorio={obrigatorio} className={className}>
       <div className="relative">
         <select
           ref={ref}
           id={campoId}
           aria-invalid={erro ? true : undefined}
+          aria-required={obrigatorio || undefined}
           aria-describedby={descritores(campoId, ajuda, erro)}
           className={cx(classesControle(tamanho, Boolean(erro)), 'appearance-none pr-11')}
           {...resto}

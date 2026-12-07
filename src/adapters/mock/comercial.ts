@@ -11,6 +11,7 @@ import { ErroAcesso } from '@/types/erros';
 import { montarCondicoes, novaVigencia, operacaoPara } from '@/utils/comercial';
 import type { CartaoDemonstracao, PagamentosRepository, PrivacidadeRepository, SolicitacaoExclusao } from '../contratos';
 import { assinaturasSimuladas, carregarBase } from './baseLocal';
+import { planoAtual } from './catalogo';
 import { esperar } from './latencia';
 
 const pagamentosLocais = criarRepositorioLocal<Pagamento>('demo_pagamentos', { sincronizar: false });
@@ -35,6 +36,17 @@ async function todosPagamentos(assinanteId: string): Promise<Pagamento[]> {
   const locais = (await pagamentosLocais.listar().catch(() => [])).map((r) => r.dados);
   const porId = new Map([...dados.pagamentos, ...locais].filter((p) => p.assinanteId === assinanteId).map((p) => [p.id, p]));
   return [...porId.values()].map(atualizarValidade).sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
+}
+
+/** Todos os pagamentos e eventos, para a administração (Fase 2: consultas no servidor). */
+export async function todosOsPagamentos(): Promise<Pagamento[]> {
+  const locais = (await pagamentosLocais.listar().catch(() => [])).map((r) => r.dados);
+  return [...new Map([...dados.pagamentos, ...locais].map((p) => [p.id, p])).values()].map(atualizarValidade);
+}
+
+export async function todosOsEventos(): Promise<EventoAssinatura[]> {
+  const locais = (await eventosLocais.listar().catch(() => [])).map((r) => r.dados);
+  return [...dados.eventosAssinatura, ...locais];
 }
 
 async function obterDoTitular(assinanteId: string, id: string): Promise<Pagamento> {
@@ -103,8 +115,8 @@ export const pagamentosMock: PagamentosRepository = {
     // Cobrança igual ainda em aberto é reaproveitada: voltar e confirmar de novo não cria outra (seção 23).
     const emAberto = existentes.find((p) => p.situacao === 'aguardando' && p.condicoes.planoId === planoId && p.operacao === operacao && p.metodo === metodo && p.parcelas === parcelas);
     if (emAberto) return esperar(emAberto);
-    const plano = dados.planos.find((p) => p.id === planoId);
-    if (!plano) throw new ErroAcesso('dados_invalidos');
+    const plano = await planoAtual(planoId);
+    if (!plano || plano.arquivadoEm) throw new ErroAcesso('dados_invalidos');
     const atual = await assinaturaAtual(assinanteId);
     // A operação é recalculada aqui (como fará o servidor): a tela não decide sozinha.
     if (operacaoPara(atual, planoId) !== operacao) throw new ErroAcesso('dados_invalidos');

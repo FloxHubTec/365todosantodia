@@ -2,6 +2,17 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 07/12/2026 · PROMPT 09
+
+- Dashboard (B04) com indicadores de posição e de movimento, filtros de período, plano, situação e segmento na URL, 9 gráficos em HTML com alternativa em tabela e atendimento. Cada número abre a lista que o forma, com o mesmo total, e a lista oferece "Voltar ao dashboard". Definições em RN-06.7 a RN-06.12 e na própria tela.
+- Gestão de assinantes: Todos os assinantes (busca tolerante, filtros combináveis, ordenação, seleção, salvar como segmento, exportação CSV com escolha de colunas), ficha por seções, CRM com etiquetas manuais e calculadas, segmentos dinâmicos e estáticos, observações versionadas. Nada de diário ou dado emocional.
+- Planos com versões (agora ou em data futura), histórico, duplicar, ativar, desativar, arquivar e matriz de conteúdos por plano; assinaturas, vencimentos, renovações (taxa com numerador e denominador) e cancelamentos por motivo; gestão de acessos com ações excepcionais justificadas e sem pagamento fictício; engajamento só com contagens autorizadas.
+- Suporte: central, solicitações, histórico e pedido de ajuda com 8 situações, nota interna, encaminhamento à FloxHub e informações técnicas; no app, pedir ajuda e acompanhar os próprios pedidos (A82 a A84), separado do "Preciso de uma Pausa". ADM Master: fila "Com a FloxHub", ocorrências técnicas e prévia "visualizar como" de assinante e de administrador, somente leitura e registrada.
+- Relatórios operacionais com referência, filtros e exportação registrada; busca global no cabeçalho, agrupada e limitada ao que o perfil pode ver. Permissões verificadas nos serviços (DT-070), com novos módulos `assinaturas`, `segmentos`, `observacoes`, `engajamento` e ação `encaminhar`.
+- Correções: `Seletor` e `AreaTexto` repassavam `obrigatorio` ao HTML (agora mostram "(obrigatório)" como o `Campo`); estados "não encontrado" das telas novas viram título da página; abas administrativas quebram linha em telas estreitas; busca do cabeçalho vira botão no celular; "Carregando..." da pergunta do dia com contraste correto sobre a superfície clara.
+- Regras RN-06.7 a RN-06.12 e RN-14; decisões DT-068 a DT-073; pendências PD-130 a PD-139 e PD-129 atualizada. PERMISSOES, MAPA_DE_TELAS (182 telas), MODELO_DE_DADOS, DESIGN_COMPONENTES 5.1, ROADMAP e STATUS atualizados. Versão 0.9.0. Nenhuma dependência nova.
+- Testes: 457 automatizados (45 novos do PROMPT 09 e 21 telas novas no axe) e 675 verificações visuais no Chrome, todos aprovados; `npm audit` sem vulnerabilidades (TESTES seção 4).
+
 ## 07/12/2026 · PROMPT 08
 
 - Perfil (A60) com identificação, atalhos da conta e da jornada; Editar perfil (A61) com nome, e-mail e celular, confirmação ao trocar e-mail ou celular.

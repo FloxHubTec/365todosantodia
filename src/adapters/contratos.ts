@@ -4,6 +4,23 @@
  * Os contratos não seguem o formato de nenhum provedor específico.
  */
 import type {
+  AcaoAcesso,
+  AutorAdministrativo,
+  BaseAdministrativa,
+  CategoriaChamado,
+  Chamado,
+  ContextoTecnico,
+  DataISO,
+  Etiqueta,
+  InteracaoChamado,
+  ItemVinculavel,
+  ObservacaoAdministrativa,
+  PlanoCatalogo,
+  PrioridadeChamado,
+  RegistroAdministrativo,
+  Segmento,
+  StatusChamado,
+  TipoAcaoAcesso,
   Administrador,
   CredenciaisEntrada,
   DadosCadastro,
@@ -111,8 +128,21 @@ export interface DadosPessoais {
 }
 
 export interface PlanosRepository {
-  /** Planos com status comercial ativo e inativo; a tela de contratação mostra só os ativos. */
+  /** Versão atual de cada plano, à venda ou não; a tela de contratação mostra só os à venda. */
   listar(): Promise<Plano[]>;
+  /** Catálogo com versões encerradas e versão futura (PROMPT 09, seção 20). */
+  listarCatalogo(): Promise<PlanoCatalogo[]>;
+  obterCatalogo(id: Id): Promise<PlanoCatalogo | null>;
+  /**
+   * Cria ou atualiza. Mudança de condição comercial gera nova versão, agora ou na data
+   * informada; assinaturas contratadas não mudam (RN-02.11).
+   */
+  salvar(plano: Plano, opcoes: { aPartirDe: DataISO | null; alteradaPor: string }): Promise<PlanoCatalogo>;
+  descartarVersaoFutura(id: Id): Promise<void>;
+  /** Coleções e conteúdos do acervo que podem ser vinculados a planos (seção 19). */
+  listarItensVinculaveis(): Promise<ItemVinculavel[]>;
+  /** Única fonte dos planos que liberam um item: a mesma da elegibilidade do aplicativo. */
+  definirPlanosDoItem(item: { id: Id; tipo: 'conteudo' | 'jornada' }, planoIds: Id[]): Promise<void>;
 }
 
 export interface AssinaturasRepository {
@@ -173,6 +203,75 @@ export interface PrivacidadeRepository {
 export interface AdministracaoRepository {
   obterAdministrador(usuarioId: string): Promise<Administrador | null>;
   listarFuncoes(): Promise<Funcao[]>;
+  listarAdministradores(): Promise<Array<{ administrador: Administrador; usuario: Usuario }>>;
+  /**
+   * Fotografia da base para a gestão (PROMPT 09). Fase 1: montada neste aparelho. Fase 2:
+   * consultas agregadas e paginadas no servidor, com autorização no banco.
+   */
+  carregarBase(): Promise<BaseAdministrativa>;
+  /** Preparação da auditoria (PROMPT 14): o que foi feito, por quem e em quê. Sem conteúdo pessoal. */
+  registrarOperacao(registro: Omit<RegistroAdministrativo, 'id' | 'em'>): Promise<void>;
+  listarOperacoes(): Promise<RegistroAdministrativo[]>;
+  /** Último acesso conhecido da conta (seção 26). */
+  registrarAcesso(usuarioId: Id): Promise<void>;
+}
+
+/** CRM: etiquetas, segmentos e observações (PROMPT 09, seções 16 e 17). */
+export interface CrmRepository {
+  salvarEtiqueta(etiqueta: Etiqueta): Promise<void>;
+  atribuirEtiqueta(assinanteId: Id, etiquetaId: Id, por: AutorAdministrativo): Promise<void>;
+  removerEtiqueta(assinanteId: Id, etiquetaId: Id): Promise<void>;
+  salvarSegmento(segmento: Segmento): Promise<void>;
+  excluirSegmento(id: Id): Promise<void>;
+  listarObservacoes(assinanteId: Id): Promise<ObservacaoAdministrativa[]>;
+  /** Alterar guarda o texto anterior em `versoes`: nada some sem registro. */
+  salvarObservacao(observacao: Pick<ObservacaoAdministrativa, 'id' | 'assinanteId' | 'texto' | 'categoria' | 'visibilidade' | 'autor'>): Promise<ObservacaoAdministrativa>;
+}
+
+export interface NovoChamado {
+  assinanteId: Id;
+  assunto: string;
+  descricao: string;
+  categoria: CategoriaChamado;
+  canal: Chamado['canal'];
+  prioridade: PrioridadeChamado;
+  contextoTecnico: ContextoTecnico | null;
+  autor: InteracaoChamado['autor'];
+}
+
+/** Uma mudança no chamado. Cada uma vira uma linha do histórico, que nunca é apagado. */
+export type MudancaChamado = { autor: InteracaoChamado['autor'] } & (
+  | { tipo: 'mensagem'; texto: string }
+  | { tipo: 'nota_interna'; texto: string }
+  | { tipo: 'status'; para: StatusChamado; texto?: string }
+  | { tipo: 'atribuicao'; responsavel: AutorAdministrativo | null }
+  | { tipo: 'encaminhamento'; texto: string }
+  | { tipo: 'prioridade'; prioridade: PrioridadeChamado }
+);
+
+/** Pedidos de ajuda técnica (PROMPT 09, seções 27 a 31). Fase 2: servidor e central de atendimento. */
+export interface SuporteRepository {
+  listar(): Promise<Chamado[]>;
+  obter(id: Id): Promise<Chamado | null>;
+  abrir(dados: NovoChamado): Promise<Chamado>;
+  atualizar(id: Id, mudanca: MudancaChamado): Promise<Chamado>;
+}
+
+export interface PedidoAcaoAcesso {
+  assinanteId: Id;
+  tipo: TipoAcaoAcesso;
+  justificativa: string;
+  /** Liberação excepcional e ajuste de vigência: novo fim do acesso. */
+  ate: DataISO | null;
+  /** Liberação excepcional para quem nunca assinou: plano cujos conteúdos ficam liberados. */
+  planoId: Id | null;
+  autor: AutorAdministrativo;
+}
+
+/** Ações excepcionais de acesso (PROMPT 09, seção 22). Nunca criam pagamento nem receita. */
+export interface AcessosRepository {
+  listar(assinanteId?: Id): Promise<AcaoAcesso[]>;
+  aplicar(pedido: PedidoAcaoAcesso): Promise<AcaoAcesso>;
 }
 
 export interface NotificacoesRepository {
@@ -327,6 +426,9 @@ export interface Repositorios {
   pagamentos: PagamentosRepository;
   privacidade: PrivacidadeRepository;
   administracao: AdministracaoRepository;
+  crm: CrmRepository;
+  suporte: SuporteRepository;
+  acessos: AcessosRepository;
   notificacoes: NotificacoesRepository;
   categorias: CategoriasRepository;
   conteudos: ConteudosRepository;
