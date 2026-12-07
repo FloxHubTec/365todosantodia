@@ -1,20 +1,24 @@
 /**
  * Layout dos painéis (Ambientes 02 e 03). Um único layout com variação por ambiente:
  * menu verde para a Administração 365, grafite para o ADM Master (DESIGN_SYSTEM 7.2 e 7.3).
+ * O menu identifica a função de quem está conectado; o cabeçalho, o ambiente aberto agora.
+ * "Voltar ao aplicativo" fica sempre no cabeçalho; os atalhos entre painéis, no menu
+ * (diretriz de acesso unificado, seção 7). A sessão é a mesma em todos os ambientes.
  */
 import { Suspense, useState } from 'react';
-import { LogOut, Menu, ShieldCheck } from 'lucide-react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { ArrowLeft, LayoutDashboard, LogOut, Menu, ShieldCheck } from 'lucide-react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import logo from '@/assets/logotipo-365-256.webp';
 import { IndicadorConexao } from '@/components/feedback/IndicadorConexao';
-import { Botao } from '@/components/ui/Botao';
+import { Botao, BotaoLink } from '@/components/ui/Botao';
 import { Carregando } from '@/components/ui/Carregando';
 import { Dialogo } from '@/components/ui/Sobreposicao';
 import { ehDesenvolvimento } from '@/config/ambiente';
 import { CATALOGO_ROTAS, type EntradaCatalogo } from '@/config/rotas';
 import { useSessao } from '@/contexts/SessaoContext';
 import { useAmbienteVisual } from '@/hooks/useAmbienteVisual';
-import { pode, type ContextoAutorizacao } from '@/services/permissoes';
+import { atalhosDeAmbiente, INICIO_APLICATIVO } from '@/routes/destinos';
+import { pode, podeAcessarAmbiente, type ContextoAutorizacao } from '@/services/permissoes';
 import { cx } from '@/utils/classes';
 import { PularParaConteudo } from './AppLayout';
 
@@ -42,7 +46,29 @@ function montarMenu(ambienteSessao: AmbientePainel, autorizacao: ContextoAutoriz
   return [...grupos.entries()];
 }
 
-function ConteudoMenu({ ambiente, aoNavegar }: { ambiente: AmbientePainel; aoNavegar?: () => void }) {
+/** Atalhos para o outro painel que a conta pode abrir. "Voltar ao aplicativo" fica no cabeçalho. */
+function OutrosPaineis({ atual, aoNavegar }: { atual: AmbientePainel; aoNavegar?: () => void }) {
+  const { sessao } = useSessao();
+  if (!sessao) return null;
+  const atalhos = atalhosDeAmbiente((a) => podeAcessarAmbiente(sessao.perfil, a), atual).filter((a) => a.ambiente !== 'assinante');
+  if (atalhos.length === 0) return null;
+  return (
+    <nav aria-label="Outros painéis" className="flex flex-col gap-1 border-t border-menu-texto/20 pt-4">
+      <p className="px-3 text-admin-legenda sobretitulo text-menu-texto/80">Outros painéis</p>
+      {atalhos.map(({ ambiente, para, texto }) => {
+        const Icone = ambiente === 'master' ? ShieldCheck : LayoutDashboard;
+        return (
+          <Link key={para} to={para} onClick={aoNavegar} className="flex min-h-10 items-center gap-2 rounded-pequeno px-3 text-admin-corpo foco-visivel transicao-rapida hover:bg-menu-texto/5">
+            <Icone aria-hidden size={16} className="shrink-0 text-menu-ativo" />
+            {texto}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function ConteudoMenu({ ambiente, atual, aoNavegar }: { ambiente: AmbientePainel; atual: AmbientePainel; aoNavegar?: () => void }) {
   const { autorizacao } = useSessao();
   const grupos = montarMenu(ambiente, autorizacao);
   return (
@@ -90,6 +116,7 @@ function ConteudoMenu({ ambiente, aoNavegar }: { ambiente: AmbientePainel; aoNav
           </div>
         ))}
       </nav>
+      <OutrosPaineis atual={atual} aoNavegar={aoNavegar} />
     </div>
   );
 }
@@ -112,23 +139,29 @@ export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
       <PularParaConteudo />
       <aside className="hidden w-66 shrink-0 notebook:block">
         <div className="sticky top-0 h-dvh">
-          <ConteudoMenu ambiente={visual} />
+          <ConteudoMenu ambiente={visual} atual={ambiente} />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="camada-cabecalho sticky top-0 flex min-h-16 items-center justify-between gap-4 border-b border-borda bg-superficie px-4 tablet:px-8">
+        <header className="camada-cabecalho sticky top-0 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-borda bg-superficie px-4 py-2 tablet:px-8">
           <div className="flex items-center gap-3">
             <Botao variante="secundario" tamanho="admin" icone={Menu} onClick={() => setMenuAberto(true)} className="notebook:hidden">
               Menu
             </Botao>
-            <p className="text-admin-corpo font-semibold text-texto-secundario max-tablet:sr-only">{NOME_AMBIENTE[visual]}</p>
+            <p className="text-admin-corpo font-semibold text-texto-secundario max-tablet:sr-only">
+              <span className="sr-only">Ambiente aberto: </span>
+              {NOME_AMBIENTE[ambiente]}
+            </p>
           </div>
-          <div className="flex items-center gap-4">
-            <p className="text-admin-corpo">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="text-admin-corpo max-notebook:sr-only">
               <span className="sr-only">Conectado como </span>
               <span className="font-semibold">{sessao?.usuario.nome}</span>
             </p>
+            <BotaoLink to={INICIO_APLICATIVO} variante="secundario" tamanho="admin" icone={ArrowLeft}>
+              Voltar ao aplicativo
+            </BotaoLink>
             <Botao variante="secundario" tamanho="admin" icone={LogOut} onClick={() => void encerrar()}>
               Sair
             </Botao>
@@ -144,7 +177,7 @@ export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
 
       <Dialogo aberto={menuAberto} aoFechar={() => setMenuAberto(false)} titulo="Menu" variante="gaveta" lado="esquerda" tamanho="admin">
         <div className="-mx-5 -my-4 h-full">
-          <ConteudoMenu ambiente={visual} aoNavegar={() => setMenuAberto(false)} />
+          <ConteudoMenu ambiente={visual} atual={ambiente} aoNavegar={() => setMenuAberto(false)} />
         </div>
       </Dialogo>
     </div>

@@ -18,7 +18,7 @@ import { LinksApoio } from '@/features/acesso/LinksApoio';
 import { useFocoNoTitulo } from '@/features/acesso/useFocoNoTitulo';
 import { ConteudoDocumento } from '@/features/legal/ConteudoDocumento';
 import type { TipoDocumento } from '@/features/legal/documentos';
-import { INICIO_POR_PERFIL } from '@/routes/destinos';
+import { INICIO_APLICATIVO } from '@/routes/destinos';
 import { ErroAcesso, mensagemDeErro } from '@/types/erros';
 import { mascararCelular, SENHA_MINIMO, validarCelular, validarEmail, validarNome, validarSenhaNova } from '@/utils/validacao';
 
@@ -51,7 +51,7 @@ export function Cadastro() {
   const formulario = useRef<HTMLFormElement>(null);
 
   if (carregando) return <Carregando />;
-  if (sessao && !enviando) return <Navigate to={INICIO_POR_PERFIL[sessao.perfil]} replace />;
+  if (sessao && !enviando) return <Navigate to={INICIO_APLICATIVO} replace />;
 
   const focarPrimeiroErro = () =>
     requestAnimationFrame(() => formulario.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());

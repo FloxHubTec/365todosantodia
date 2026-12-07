@@ -117,8 +117,8 @@ function ConteudosDaCategoria({ categoria, modulo, lista }: { categoria: TipoCat
 
 function Recomendado({ conteudo: c }: { conteudo: Conteudo }) {
   const autores = useAutores();
-  const { assinatura } = useSessao();
-  if (!liberadoNoPlano(c, assinatura?.planoId ?? null)) return <CardConteudo conteudo={c} autor={autores.get(c.autorId)} modulo="pausa" />;
+  const { planoAcesso } = useSessao();
+  if (!liberadoNoPlano(c, planoAcesso)) return <CardConteudo conteudo={c} autor={autores.get(c.autorId)} modulo="pausa" />;
   return (
     <section aria-labelledby="titulo-recomendado" className="flex flex-col gap-4 rounded-grande border border-borda bg-card p-5">
       <p className="sobretitulo text-sobretitulo text-destaque">Recomendado para agora</p>

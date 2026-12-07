@@ -5,7 +5,7 @@ import { BotaoLink } from '@/components/ui/Botao';
 import { Carregando } from '@/components/ui/Carregando';
 import { useSessao } from '@/contexts/SessaoContext';
 import { LinksApoio } from '@/features/acesso/LinksApoio';
-import { INICIO_POR_PERFIL } from '@/routes/destinos';
+import { INICIO_APLICATIVO } from '@/routes/destinos';
 
 const PILARES: Array<{ icone: LucideIcon; titulo: string; texto: string }> = [
   { icone: HandHeart, titulo: 'Espiritualidade', texto: 'Áudios, orações e reflexões para a sua fé.' },
@@ -17,7 +17,7 @@ const PILARES: Array<{ icone: LucideIcon; titulo: string; texto: string }> = [
 export function BoasVindas() {
   const { sessao, carregando } = useSessao();
   if (carregando) return <Carregando />;
-  if (sessao) return <Navigate to={INICIO_POR_PERFIL[sessao.perfil]} replace />;
+  if (sessao) return <Navigate to={INICIO_APLICATIVO} replace />;
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col items-center gap-4 text-center">

@@ -9,8 +9,10 @@ Fase 1: experiência simulada (menus e botões filtrados por uma matriz fictíci
 | Perfil | Ambiente | Origem das permissões |
 |---|---|---|
 | Assinante | 01 | Fixas: só os próprios dados e os conteúdos do plano |
-| Administrador 365 | 02 | Funções e permissões concedidas pela FloxHub |
-| ADM Master FloxHub | 02 e 03 | Total. Não pode ser alterado por nenhum outro perfil |
+| Administrador 365 | 01 e 02 | No app, acesso institucional (seção 7). No painel, funções e permissões concedidas pela FloxHub |
+| ADM Master FloxHub | 01, 02 e 03 | Total. Não pode ser alterado por nenhum outro perfil |
+
+Login único para os três perfis; o destino após entrar é sempre Hoje (seção 7).
 
 ## 2. Modelo
 
@@ -102,4 +104,15 @@ A FloxHub, como ADM Master e responsável pelo suporte tecnológico, tem visão 
 7. Fase 1: simulado com dados fictícios (PROMPT 14). Fase 2: autorização efetiva no servidor, diagnóstico real e auditoria imutável.
 
 Delegação de partes da Central de suporte a administradores 365 depende de decisão (PD-090).
+
+## 7. Acesso unificado e navegação entre ambientes (diretriz de 07/12/2026)
+
+Texto integral em [prompts/DIRETRIZ_ACESSO_UNIFICADO.md](prompts/DIRETRIZ_ACESSO_UNIFICADO.md). Regras de acesso:
+
+1. **Uma identidade, uma sessão**. Entrar leva qualquer perfil a Hoje. Abrir um painel autorizado não pede novo login nem troca de perfil.
+2. **Camadas distintas**: identidade autenticada (sessão), função administrativa (perfil e funções), ambiente aberto (rota), permissões efetivas (`pode`, sempre calculadas pela conta, nunca pelo ambiente) e contexto de suporte (seção 6).
+3. **Acesso institucional** (RN-02.10): administrador ativo e ADM Master usam o app sem assinatura comercial, com todos os planos liberados, e não contam como assinantes.
+4. **Registros pessoais por conta**: diário, planner, favoritos, progresso e foto pertencem ao titular da sessão (o assinante ou, para contas administrativas, o próprio usuário). Usar o app com a própria conta não é sessão de suporte e não mascara nada.
+5. **Atalhos**: Perfil, seção "Área administrativa" (só contas com painel). Administrador 365: "Acessar painel administrativo 365". ADM Master: esse e "Acessar ADM Master". Nos painéis: "Voltar ao aplicativo" fixo no cabeçalho e, no menu, o outro painel que a conta pode abrir.
+6. **Sem redução de autorização**: assinante não abre `/admin` nem `/master`; administrador 365 não abre `/master`; bloqueios da seção 4 valem em qualquer ambiente. As guardas de rota continuam sendo a verificação demonstrativa.
 

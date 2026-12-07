@@ -30,7 +30,7 @@ interface ItemContinuidade {
  */
 export function useContinuidade(filtro?: (j: Jornada) => boolean) {
   const { progresso, participacoes, carregado } = useBibliotecaPessoal();
-  const { assinatura } = useSessao();
+  const { planoAcesso } = useSessao();
   const abertos = [...progresso.values()].filter((p) => !p.concluidoEm && (p.posicaoSegundos > 0 || (p.paginaAtual ?? 0) > 1 || (p.fracaoLeitura ?? 0) > 0.05));
   const chave = `${abertos.map((p) => `${p.conteudoId}:${p.atualizadoEm}`).join(',')}|${[...participacoes.values()].map((p) => `${p.jornadaId}:${p.atualizadoEm}`).join(',')}`;
   const consulta = useConsulta(async () => {
@@ -40,7 +40,7 @@ export function useContinuidade(filtro?: (j: Jornada) => boolean) {
   }, [chave]);
 
   const itens: ItemContinuidade[] = [];
-  const contexto = { hoje: dataCivil(), planoId: assinatura?.planoId ?? null };
+  const contexto = { hoje: dataCivil(), planoId: planoAcesso };
   for (const p of participacoes.values()) {
     const j = consulta.dados?.jornadas.find((x) => x.id === p.jornadaId);
     if (!j || p.concluidaEm || (filtro && !filtro(j))) continue;

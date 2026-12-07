@@ -186,8 +186,8 @@ function ConteudosDaEtapa({ ids, tituloEtapa }: { ids: string[]; tituloEtapa: st
 /** Anotação privada da aula: fica só neste aparelho e nunca vai para administração ou diagnóstico. */
 /** Anotação da aula: guardada como registro do diário (tipo `aula`), aparece em Minhas reflexões. */
 function AnotacaoPessoal({ etapaId, vinculo }: { etapaId: string; vinculo: VinculoRegistro }) {
-  const { sessao } = useSessao();
-  const assinanteId = sessao?.assinante?.id ?? '';
+  const { titularId } = useSessao();
+  const assinanteId = titularId ?? '';
   const id = useId();
   const consulta = useConsulta(() => obterAnotacao(assinanteId, etapaId), [assinanteId, etapaId]);
   const [texto, setTexto] = useState<string | null>(null);

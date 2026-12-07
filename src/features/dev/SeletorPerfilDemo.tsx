@@ -8,7 +8,7 @@ import { Botao } from '@/components/ui/Botao';
 import { EsqueletoLista } from '@/components/ui/Carregando';
 import { useSessao } from '@/contexts/SessaoContext';
 import { useConsulta } from '@/hooks/useConsulta';
-import { INICIO_POR_PERFIL } from '@/routes/destinos';
+import { INICIO_APLICATIVO } from '@/routes/destinos';
 import type { TipoUsuario } from '@/types';
 
 const DESCRICAO: Record<TipoUsuario, string> = {
@@ -23,9 +23,9 @@ export function SeletorPerfilDemo({ destino, aoEscolher }: { destino?: string; a
   const navegar = useNavigate();
 
   const escolher = async (usuarioId: string) => {
-    const nova = await entrarDemonstracao(usuarioId);
+    await entrarDemonstracao(usuarioId);
     aoEscolher?.();
-    void navegar(destino ?? INICIO_POR_PERFIL[nova.perfil], { replace: true });
+    void navegar(destino ?? INICIO_APLICATIVO, { replace: true });
   };
 
   if (!perfis.dados) return <EsqueletoLista linhas={3} rotulo="Carregando perfis" />;

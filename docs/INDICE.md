@@ -23,6 +23,7 @@ Consultar este índice antes de abrir qualquer documento. Cada assunto tem **uma
 | Estratégia de testes, casos e homologação | [TESTES.md](TESTES.md) | 1 a 4 |
 | Pendências | [PENDENCIAS.md](PENDENCIAS.md) | PD-001 em diante |
 | Roadmap dos 16 prompts | [ROADMAP.md](ROADMAP.md) | |
+| Textos integrais dos PROMPTS 08 a 16, diretrizes complementares, autorizações e controle de execução | [prompts/INDICE_EXECUCAO.md](prompts/INDICE_EXECUCAO.md) | uma linha por etapa |
 | Histórico de alterações | [CHANGELOG.md](CHANGELOG.md) | |
 | Eficiência de tokens e contexto | [TOKEN_EFFICIENCY.md](TOKEN_EFFICIENCY.md) | 1 a 10 |
 | Referências visuais | [../referencias/README.md](../referencias/README.md) | |

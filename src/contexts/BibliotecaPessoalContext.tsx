@@ -56,9 +56,10 @@ interface ValorBiblioteca {
 const Contexto = createContext<ValorBiblioteca | null>(null);
 
 export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode }) {
-  const { sessao, assinatura } = useSessao();
+  const { titularId, planoAcesso, assinatura } = useSessao();
   const { mostrar } = useAvisos();
-  const assinanteId = sessao?.assinante?.id ?? null;
+  const assinanteId = titularId;
+  /** Plano da assinatura, só para o diagnóstico técnico. A elegibilidade usa planoAcesso. */
   const planoId = assinatura?.planoId ?? null;
   const [carregado, setCarregado] = useState(false);
   const [favoritos, setFavoritos] = useState<string[]>([]);
@@ -185,9 +186,9 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
     async (j: Jornada, etapaId: string) => {
       const agora = new Date().toISOString();
       const atual = participacoesRef.current.get(j.id) ?? { jornadaId: j.id, iniciadaEm: agora, atualizadoEm: agora, ultimaEtapaId: etapaId, etapasConcluidas: {}, concluidaEm: null };
-      await gravarParticipacao(concluirEtapaNaParticipacao(j, atual, etapaId, planoId, agora));
+      await gravarParticipacao(concluirEtapaNaParticipacao(j, atual, etapaId, planoAcesso, agora));
     },
-    [gravarParticipacao, planoId],
+    [gravarParticipacao, planoAcesso],
   );
 
   const atualizarDownload = (conteudoId: string, estado: EstadoDownload | null) =>

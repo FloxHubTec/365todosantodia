@@ -6,7 +6,7 @@ import * as acervo from '@/mocks/conteudos';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import type { AnotacaoAula, Conteudo, Distribuicao, DownloadConteudo, Jornada, OcorrenciaTecnica, ParticipacaoJornada, PraticaRealizada, ProgressoConteudo, ReferenciaItem, RegistroHumor, TipoFavorito } from '@/types';
 import type { ConteudosRepository, DiagnosticoRepository, DistribuicaoRepository, DownloadsRepository, OpcoesVisibilidade, UsoRepository } from '../contratos';
-import { carregarBase } from './baseLocal';
+import { planoDoTitular } from './baseLocal';
 import { esperar } from './latencia';
 import { decidirDistribuicao } from './motorDistribuicao';
 import { buscarNoAcervo } from './motorBusca';
@@ -102,7 +102,7 @@ export const distribuicaoMock: DistribuicaoRepository = {
     const historico = await this.listarHistorico(assinanteId);
     const existente = historico.find((d) => d.data === data && d.espaco === espaco);
     if (existente) return esperar(existente);
-    const planoId = (await carregarBase()).assinaturas.get(assinanteId)?.planoId ?? null;
+    const planoId = await planoDoTitular(assinanteId);
     const decisao = decidirDistribuicao({ assinanteId, data, espaco, planoId, conteudos: publicados(), historico, calendario: acervo.calendarioEditorial });
     const nova: Distribuicao = { assinanteId, data, espaco, conteudoId: decisao.conteudoId, regra: decisao.regra, criadaEm: new Date().toISOString() };
     await distribuicoes.salvar(chave(assinanteId, data, espaco), nova);

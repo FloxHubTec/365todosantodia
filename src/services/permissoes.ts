@@ -16,11 +16,14 @@ export interface ContextoAutorizacao {
 
 export type AmbienteProtegido = 'assinante' | 'admin' | 'master';
 
-/** Perfis que podem entrar em cada ambiente. O Master acessa também a Administração 365. */
+/**
+ * Ambientes de cada perfil (diretriz de acesso unificado). Todos usam o aplicativo com a
+ * própria conta; os painéis são áreas a mais. O Master acessa os três ambientes.
+ */
 const AMBIENTES_POR_PERFIL: Record<TipoUsuario, AmbienteProtegido[]> = {
   assinante: ['assinante'],
-  administrador: ['admin'],
-  master: ['admin', 'master'],
+  administrador: ['assinante', 'admin'],
+  master: ['assinante', 'admin', 'master'],
 };
 
 export function podeAcessarAmbiente(perfil: TipoUsuario | null, ambiente: AmbienteProtegido): boolean {

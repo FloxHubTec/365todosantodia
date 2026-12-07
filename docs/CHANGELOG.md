@@ -2,6 +2,16 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 07/12/2026 · Diretriz de acesso unificado e registro dos PROMPTS 08 a 16
+
+- Login único: os três perfis entram e chegam a Hoje. Administrador 365 e ADM Master usam o aplicativo com a própria conta, com acesso institucional (RN-02.10): todos os planos liberados, sem assinatura, cobrança ou número de assinante, e fora das listas e indicadores de assinantes (RN-06.6).
+- Registros pessoais por titular da sessão (`titularId`): contas administrativas têm diário, planner, favoritos, progresso e foto próprios. Elegibilidade usa `planoAcesso` e uma regra única de plano (`planoLibera`).
+- Perfil: identificação da equipe e seção "Área administrativa" com "Acessar painel administrativo 365" e, para o Master, "Acessar ADM Master". Minha assinatura mostra "Acesso da equipe".
+- Painéis: nome do ambiente aberto e "Voltar ao aplicativo" no cabeçalho; menu com o outro painel autorizado. Sem novo login. Acesso negado aponta para o painel ou para o app, conforme o perfil.
+- Documentos: PERMISSOES seções 1 e 7, RN-02.10, RN-06.6, RF-013 a RF-016, ARQUITETURA seção 4, MAPA_DE_TELAS (A03, A60, B01, C01, ambiente 02), ícones no DESIGN_SYSTEM 12, TESTES. B01 e C01 deixam de ter rota própria.
+- `docs/prompts/`: textos integrais dos PROMPTS 08 a 16, das duas diretrizes complementares e das duas autorizações, com o índice de execução.
+- Testes: 16 novos de acesso unificado, 4 telas novas no axe e 6 no Playwright.
+
 ## 06/12/2026 · PROMPT 07
 
 - Meu Diário (A33 a A37): pergunta de hoje estável por dia, escrita livre, resposta, reflexão de etapa e gratidão num editor único com rascunho automático e confirmação ao sair, registro com editar, baixar e excluir com confirmação, Minhas reflexões com busca local, filtro e calendário, calendário emocional sobre o registro de humor do PROMPT 05 com resumo descritivo, exportação em texto e CSV, página de privacidade e favoritos.

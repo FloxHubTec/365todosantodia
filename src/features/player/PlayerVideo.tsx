@@ -26,7 +26,7 @@ export function PlayerVideo({ conteudo: c }: { conteudo: Conteudo }) {
   const player = usePlayer();
   const biblioteca = useBibliotecaPessoal();
   const { estado: conexao } = useConexao();
-  const { sessao, assinatura } = useSessao();
+  const { titularId, assinatura } = useSessao();
   const idVelocidade = useId();
   const idVolume = useId();
   const video = useRef<HTMLVideoElement>(null);
@@ -121,7 +121,7 @@ export function PlayerVideo({ conteudo: c }: { conteudo: Conteudo }) {
         () => {
           if (!el.getAttribute('src')) return;
           setSituacao('erro');
-          const assinanteId = sessao?.assinante?.id;
+          const assinanteId = titularId;
           if (assinanteId) registrarOcorrencia({ tipo: 'falha_reproducao', assinanteId, planoId: assinatura?.planoId ?? null, conteudoId: c.id, codigo: `video_${el.error?.code ?? 'desconhecido'}` });
         },
       ],
@@ -133,7 +133,7 @@ export function PlayerVideo({ conteudo: c }: { conteudo: Conteudo }) {
       if (!el.paused) el.pause();
       atual.liberar?.();
     };
-  }, [salvar, c.id, sessao, assinatura]);
+  }, [salvar, c.id, titularId, assinatura]);
 
   // Legendas: mostradas ou ocultas sem recarregar o vídeo.
   useEffect(() => mostrarLegendas(video.current, legendas), [legendas, situacao]);

@@ -5,10 +5,11 @@
  * só entrega arquivos autorizados (RN-02.7).
  */
 import type { Conteudo, DataCivil, EtapaJornada, Jornada } from '@/types';
+import { planoLibera } from '@/utils/acessoInstitucional';
 
-/** Vazio = todos os planos. */
+/** Vazio = todos os planos. `planoId` pode ser o acesso institucional (RN-02.9). */
 export function liberadoNoPlano(item: { planosAutorizados: string[] }, planoId: string | null): boolean {
-  return item.planosAutorizados.length === 0 || (planoId !== null && item.planosAutorizados.includes(planoId));
+  return planoLibera(item.planosAutorizados, planoId);
 }
 
 export type SituacaoAcesso =

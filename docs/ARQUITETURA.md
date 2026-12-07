@@ -72,6 +72,8 @@ A seleção do adaptador acontece em um único ponto (`src/adapters/index.ts`), 
 | Administração 365 | `/admin` | `PainelLayout` (ambiente admin) com menu lateral filtrado por permissões | Perfil simulado e matriz de permissões simulada | Supabase Auth, claims, RLS e verificação no servidor |
 | ADM Master | `/master` | `PainelLayout` (ambiente master, menu grafite) | Perfil simulado | Autenticação com segundo fator, RLS, verificação no servidor |
 
+Os ambientes não são exclusivos (PERMISSOES seção 7): o Assinante (`/app`) é aberto por todos os perfis, a Administração 365 pelo administrador e pelo ADM Master, e o ADM Master só por ele. A mesma sessão serve aos três; o destino após entrar é `INICIO_APLICATIVO` e os atalhos entre ambientes vêm de `atalhosDeAmbiente` (`routes/destinos.ts`). No `SessaoContext`, `titularId` identifica o dono dos registros pessoais (assinante ou, em contas administrativas, o próprio usuário) e `planoAcesso` é o plano usado na elegibilidade (`acesso-institucional` para contas com acesso institucional, RN-02.10). A regra de liberação por plano é única (`planoLibera` em `utils/acessoInstitucional.ts`) e serve a services e adaptadores.
+
 O código de `/admin` e `/master` é carregado sob demanda (lazy loading), para não pesar no aplicativo do assinante. A decisão entre subdomínios ou builds separados para produção está em [PENDENCIAS.md](PENDENCIAS.md) (PD-010).
 
 ## 5. Dados locais e offline

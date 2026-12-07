@@ -27,6 +27,10 @@ Todos os requisitos abaixo estão **documentados, não implementados**.
 | RF-010 | Aceite de termos de uso e política de privacidade, com registro de versão aceita | F1/F2 | C |
 | RF-011 | Ajuda com o aplicativo (suporte técnico), separada de "Preciso de uma pausa" | F1 | C |
 | RF-012 | Instruções narradas no tutorial, quando houver áudio disponível | F1 | C |
+| RF-013 | Login único para assinante, administrador 365 e ADM Master; destino padrão Hoje para todos (PERMISSOES seção 7) | F1/F2 | D |
+| RF-014 | Administrador 365 e ADM Master usam o aplicativo com a própria conta, com registros pessoais próprios e acesso institucional sem assinatura comercial (RN-02.10) | F1/F2 | D |
+| RF-015 | Seção "Área administrativa" no Perfil, só para contas com painel, com atalhos para os painéis autorizados | F1 | D |
+| RF-016 | Nos painéis, "Voltar ao aplicativo" permanente e atalho para o outro painel autorizado, sem novo login | F1 | D |
 
 ### 1.2 Hoje
 

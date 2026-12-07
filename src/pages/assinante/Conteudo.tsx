@@ -50,7 +50,7 @@ export function Ouvir() {
   const consulta = useConteudo(conteudoId);
   const autores = useAutores();
   const moduloDe = useModuloDe();
-  const { assinatura } = useSessao();
+  const { planoAcesso } = useSessao();
   return (
     <>
       <div className="mb-4">
@@ -59,7 +59,7 @@ export function Ouvir() {
       <Estados
         consulta={consulta}
         filho={(c) =>
-          !liberadoNoPlano(c, assinatura?.planoId ?? null) || !c.arquivoUrl ? (
+          !liberadoNoPlano(c, planoAcesso) || !c.arquivoUrl ? (
             <DetalheConteudo conteudo={c} />
           ) : (
             <article className="flex flex-col gap-6">

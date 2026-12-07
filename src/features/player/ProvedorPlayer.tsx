@@ -48,11 +48,11 @@ const ehVelocidade = (v: unknown): v is number => typeof v === 'number' && (VELO
 export function ProvedorPlayer({ children }: { children: ReactNode }) {
   const biblioteca = useBibliotecaPessoal();
   const { estado } = useConexao();
-  const { sessao, assinatura } = useSessao();
+  const { titularId, assinatura } = useSessao();
   const identificacao = useRef({ assinanteId: '', planoId: null as string | null });
   useEffect(() => {
-    identificacao.current = { assinanteId: sessao?.assinante?.id ?? '', planoId: assinatura?.planoId ?? null };
-  }, [sessao, assinatura]);
+    identificacao.current = { assinanteId: titularId ?? '', planoId: assinatura?.planoId ?? null };
+  }, [titularId, assinatura]);
   const videoAtivo = useRef<(() => void) | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const [atual, setAtual] = useState<Conteudo | null>(null);

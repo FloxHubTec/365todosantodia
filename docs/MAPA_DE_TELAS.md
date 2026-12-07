@@ -30,7 +30,7 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 |---|---|---|---|---|---|
 | A01 | Abertura | `/` | Marca 365, redireciona para Hoje (com sessão) ou Apresentação (sem sessão) | Sessão | 04 |
 | A02 | Apresentação inicial | `/boas-vindas` | 3 a 4 passos curtos sobre os pilares, botões Entrar e Criar conta | Conteúdo institucional | 04 |
-| A03 | Entrar | `/entrar` | Login, mostrar senha, link para recuperar | Auth (mock) | 04 |
+| A03 | Entrar | `/entrar` | Login único dos três perfis (PERMISSOES seção 7), mostrar senha, link para recuperar. Destino: Hoje | Auth (mock) | 04 |
 | A04 | Criar conta | `/cadastro` | Nome, telefone, e-mail, senha, com validação clara | Auth, Usuário | 04 |
 | A05 | Foto do perfil | `/cadastro/foto` | Enviar ou tirar foto do próprio assinante, opção de pular | Perfil, armazenamento | 04 |
 | A06 | Termos e privacidade | `/cadastro/termos` | Aceite com registro da versão aceita | AceiteTermos | 04 |
@@ -137,7 +137,7 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| A60 | Perfil | `/perfil` | Foto, nome, número 365-XXXXXXXX, ingresso, plano, situação, vencimento, atalhos | Assinante, Assinatura | 08 |
+| A60 | Perfil | `/perfil` | Foto, nome, número 365-XXXXXXXX, ingresso, plano, situação, vencimento, atalhos. Em contas administrativas: identificação da equipe (sem número nem assinatura) e seção "Área administrativa" com os painéis autorizados | Assinante, Assinatura | 08 |
 | A61 | Meus dados | `/perfil/editar` | Editar nome, telefone, e-mail, foto | Perfil | 08 |
 | A62 | Minha Jornada 365 | `/perfil/jornada` | Progresso pessoal e histórico de participação | Progresso | 08 |
 | A63 | Meus favoritos | `/perfil/favoritos` | Lista de favoritos por tipo | Favorito | 08 |
@@ -169,13 +169,13 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 
 ## Ambiente 02 · Administração 365 Todo Santo Dia
 
-Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas permissões do administrador. Indicadores dos dashboards abrem a lista do módulo correspondente com o filtro aplicado na URL (ex.: `/admin/assinaturas?situacao=expirada`), sem telas de detalhe decorativas.
+Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas permissões do administrador. Cabeçalho com o nome do ambiente aberto e "Voltar ao aplicativo" permanente; menu com o outro painel que a conta pode abrir (PERMISSOES seção 7). Indicadores dos dashboards abrem a lista do módulo correspondente com o filtro aplicado na URL (ex.: `/admin/assinaturas?situacao=expirada`), sem telas de detalhe decorativas.
 
 ### Acesso (3)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| B01 | Entrar | `/admin/entrar` | Login administrativo | Auth | 09 |
+| B01 | Entrar | não se aplica | Substituída pelo login único A03 (diretriz de acesso unificado). Sem rota própria | Auth | 03 |
 | B02 | Recuperar senha | `/admin/recuperar-senha` | Recuperação | Auth | 09 |
 | B03 | Minha conta | `/admin/minha-conta` | Dados do administrador, senha, permissões que possui (somente leitura) | Administrador | 09 |
 
@@ -269,7 +269,7 @@ Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| C01 | Entrar | `/master/entrar` | Login com segundo fator previsto para a Fase 2 | Auth | 14 |
+| C01 | Entrar | não se aplica | Substituída pelo login único A03. O segundo fator da Fase 2 é pedido nesse mesmo fluxo quando a conta for ADM Master | Auth | 14 |
 | C02 | Painel consolidado | `/master` | Visão geral da operação, financeiro consolidado, saúde das integrações, alertas | Vários | 14 |
 | C03 | Administradores | `/master/administradores` | Lista, situação, funções | Administrador | 14 |
 | C04 | Administrador | `/master/administradores/:id` | Funções, permissões individuais e especiais, suspender, revogar, histórico | Administrador, Permissão | 14 |

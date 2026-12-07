@@ -47,13 +47,13 @@ const AVISO_DEMO: Record<Conteudo['tipoMidia'], string> = {
  * tela, sem aparecer duas vezes na tela.
  */
 export function DetalheConteudo({ conteudo: c, sobretitulo, nivelTitulo = 1, emColecao = false, tituloOculto = false }: { conteudo: Conteudo; sobretitulo?: string; nivelTitulo?: 1 | 2 | 3; emColecao?: boolean; tituloOculto?: boolean }) {
-  const { assinatura } = useSessao();
+  const { planoAcesso } = useSessao();
   const biblioteca = useBibliotecaPessoal();
   const autores = useAutores();
   const moduloDe = useModuloDe();
   const modulo = moduloDe(c);
   const hoje = dataCivil();
-  const acesso = acessoAoConteudo(c, { planoId: assinatura?.planoId ?? null, hoje });
+  const acesso = acessoAoConteudo(c, { planoId: planoAcesso, hoje });
   const salvo = biblioteca.progresso.get(c.id);
   const praticasDoTipo = c.pratica ? biblioteca.praticas.filter((p) => p.tipo === c.pratica) : [];
   const feitaHoje = praticasDoTipo.some((p) => p.data === hoje);

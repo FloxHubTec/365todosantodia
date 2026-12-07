@@ -3,7 +3,7 @@ import { BotaoLink } from '@/components/ui/Botao';
 import { EstadoVazio } from '@/components/ui/Estados';
 import { useSessao } from '@/contexts/SessaoContext';
 import { useAmbienteVisual } from '@/hooks/useAmbienteVisual';
-import { INICIO_POR_PERFIL } from '@/routes/destinos';
+import { INICIO_APLICATIVO, painelDoPerfil } from '@/routes/destinos';
 
 interface Props {
   contexto: 'assinante' | 'painel';
@@ -13,7 +13,9 @@ interface Props {
 
 function Conteudo({ contexto }: Props) {
   const { sessao } = useSessao();
-  const inicio = sessao ? INICIO_POR_PERFIL[sessao.perfil] : '/';
+  const inicio = sessao ? INICIO_APLICATIVO : '/';
+  // Painel negado: volta ao painel que a conta pode abrir, sem perder a sessão.
+  const painel = sessao ? painelDoPerfil(sessao.perfil) : '/';
   return contexto === 'assinante' ? (
     <EstadoVazio
       nivelTitulo={1}
@@ -29,8 +31,8 @@ function Conteudo({ contexto }: Props) {
       titulo="Você não tem acesso a esta área"
       descricao="O acesso a cada módulo é concedido pela FloxHub. Se precisar dele, fale com a equipe FloxHub."
       acao={
-        <BotaoLink to={inicio} tamanho="admin">
-          Voltar ao painel
+        <BotaoLink to={painel} tamanho="admin">
+          {painel === INICIO_APLICATIVO ? 'Voltar ao aplicativo' : 'Voltar ao painel'}
         </BotaoLink>
       }
     />

@@ -28,8 +28,8 @@ const VISUALIZACAO: Atalho = { para: '/app/perfil/visualizacao', titulo: 'Ajusta
 
 /** A16. Data e saudação no fuso de Recife; pausa diária pelo motor de distribuição (RN-04). */
 export function Hoje() {
-  const { sessao } = useSessao();
-  const assinanteId = sessao?.assinante?.id ?? '';
+  const { sessao, titularId } = useSessao();
+  const assinanteId = titularId ?? '';
   const agora = new Date();
   const hoje = dataCivil(agora);
   const autores = useAutores();

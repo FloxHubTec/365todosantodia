@@ -17,6 +17,8 @@ describe('ambientes', () => {
     expect(podeAcessarAmbiente('assinante', 'assinante')).toBe(true);
     expect(podeAcessarAmbiente('assinante', 'admin')).toBe(false);
     expect(podeAcessarAmbiente('administrador', 'admin')).toBe(true);
+    expect(podeAcessarAmbiente('administrador', 'assinante')).toBe(true);
+    expect(podeAcessarAmbiente('master', 'assinante')).toBe(true);
     expect(podeAcessarAmbiente('administrador', 'master')).toBe(false);
     expect(podeAcessarAmbiente('master', 'master')).toBe(true);
     expect(podeAcessarAmbiente('master', 'admin')).toBe(true);

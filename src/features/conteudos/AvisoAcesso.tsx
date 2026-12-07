@@ -19,8 +19,7 @@ interface Props {
  * sem pressão comercial, e com a próxima ação possível. Etapa bloqueada não é erro.
  */
 export function AvisoAcesso({ acesso, item, conteudoId, jornadaId }: Props) {
-  const { sessao, assinatura } = useSessao();
-  const assinanteId = sessao?.assinante?.id;
+  const { titularId: assinanteId, assinatura } = useSessao();
   const planoId = assinatura?.planoId ?? null;
   useEffect(() => {
     // Para o diagnóstico do Master: "um material não aparece no plano contratado".

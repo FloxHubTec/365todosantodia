@@ -10,7 +10,7 @@ import { ETAPAS_TUTORIAL } from '@/features/tutorial/etapas';
 import { lerEstadoTutorial, salvarEstadoTutorial } from '@/features/tutorial/estado';
 import { NARRACOES } from '@/features/tutorial/narracoes';
 import { OuvirExplicacao } from '@/features/tutorial/OuvirExplicacao';
-import { INICIO_POR_PERFIL } from '@/routes/destinos';
+import { INICIO_APLICATIVO } from '@/routes/destinos';
 
 const TOTAL = ETAPAS_TUTORIAL.length;
 const limitar = (n: number) => Math.min(Math.max(n, 0), TOTAL - 1);
@@ -30,7 +30,7 @@ export function Tutorial() {
   const etapa = ETAPAS_TUTORIAL[indice] ?? ETAPAS_TUTORIAL[0];
   if (!etapa) return null;
   const ultima = indice === TOTAL - 1;
-  const destino = sessao ? INICIO_POR_PERFIL[sessao.perfil] : '/boas-vindas';
+  const destino = sessao ? INICIO_APLICATIVO : '/boas-vindas';
 
   const irPara = (novo: number) => {
     const alvo = limitar(novo);

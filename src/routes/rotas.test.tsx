@@ -20,10 +20,10 @@ describe('rotas e proteção demonstrativa', () => {
     expect(roteador.state.location.pathname).toBe('/boas-vindas');
   });
 
-  it('com sessão, a abertura leva ao início do perfil', async () => {
+  it('com sessão, a abertura leva a Hoje em qualquer perfil (acesso unificado)', async () => {
     const { roteador } = renderizarApp('/', 'master');
-    await titulo('Painel Master');
-    expect(roteador.state.location.pathname).toBe('/master');
+    await titulo(/, Operação!$/);
+    expect(roteador.state.location.pathname).toBe('/app/hoje');
   });
 
   it('assinante vê Hoje com saudação e navegação inferior', async () => {

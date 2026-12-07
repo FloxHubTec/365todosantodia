@@ -41,8 +41,8 @@ type Estado = 'inicial' | 'editando' | 'rascunho' | 'salvando' | 'salvo' | 'falh
  * escreve; ao sair com alterações não salvas, pergunta antes. Sem barra de formatação.
  */
 export function EditorRegistro({ registro, inicial, chaveRascunho, rotuloTexto, comTitulo = true, textoSalvar = 'Salvar anotação', aoSalvar }: Props) {
-  const { sessao, assinatura } = useSessao();
-  const assinanteId = sessao?.assinante?.id ?? '';
+  const { titularId, assinatura } = useSessao();
+  const assinanteId = titularId ?? '';
   const { estado: conexao } = useConexao();
   const [titulo, setTitulo] = useState(inicial.titulo);
   const [texto, setTexto] = useState(inicial.texto);

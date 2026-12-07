@@ -15,6 +15,8 @@ Diretrizes permanentes para qualquer agente que trabalhe neste projeto. Leia ant
 
 FASE 1, frontend demonstrativo com dados fictícios. Ver [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md) e [docs/ROADMAP.md](docs/ROADMAP.md).
 
+Execução contínua dos PROMPTS 08 a 16 autorizada; textos, diretrizes e controle em [docs/prompts/INDICE_EXECUCAO.md](docs/prompts/INDICE_EXECUCAO.md).
+
 Proibido na Fase 1: conectar Supabase, backend real, gateways reais, pagamentos reais, envio real de mensagens, streaming ao vivo, deploy, pedir credenciais ou tokens, usar dados pessoais reais.
 
 ## Metodologia obrigatória de cada prompt
@@ -41,6 +43,7 @@ Proibido na Fase 1: conectar Supabase, backend real, gateways reais, pagamentos 
 - Central de Logs e Auditoria é exclusiva do ADM Master FloxHub e não é delegável.
 - Valores monetários sempre em centavos inteiros. Regras financeiras versionadas; nunca recalcular histórico.
 - Gestão integral: todo conteúdo dinâmico do assinante tem módulo administrativo correspondente (cadastrar, editar, organizar, programar, publicar, despublicar, arquivar), sem alterar código. Correspondência em MAPA_DE_TELAS.
+- Acesso unificado: login único, destino Hoje para todos; administradores e ADM Master também usam o app com a própria conta (acesso institucional, nunca contado como assinante) e alternam entre ambientes sem novo login. Regras em PERMISSOES seção 7.
 - Visão global do ADM Master: "visualizar como" reutiliza as telas reais, é somente leitura, identificada como sessão de suporte, nunca pede senha do usuário, nunca mostra diário, registros emocionais, senhas, credenciais ou finanças protegidas, e é registrada na auditoria. Regras em PERMISSOES seção 6.
 - Não inventar referências visuais nem declarar análise de arquivos inexistentes.
 

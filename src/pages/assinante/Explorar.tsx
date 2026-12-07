@@ -406,9 +406,9 @@ function PaginaBiblioteca({ tipo }: { tipo: TipoBiblioteca }) {
  * vontade própria não muda a distribuição: o áudio do dia continua sem repetir (RN-04).
  */
 function AudiosRecebidos() {
-  const { sessao } = useSessao();
+  const { titularId } = useSessao();
   const autores = useAutores();
-  const assinanteId = sessao?.assinante?.id ?? '';
+  const assinanteId = titularId ?? '';
   const consulta = useConsulta(async () => {
     const historico = (await listarHistoricoDistribuicao(assinanteId)).filter((d) => d.conteudoId);
     const conteudos = await listarConteudos({ ids: historico.map((d) => d.conteudoId ?? '') });
@@ -457,8 +457,8 @@ export function Travessias() {
 /** Separa por situação da pessoa: em andamento, para começar e concluídas. */
 export function GruposDeJornadas({ jornadas }: { jornadas: Jornada[] }) {
   const { participacoes } = useBibliotecaPessoal();
-  const { assinatura } = useSessao();
-  const contexto = { hoje: dataCivil(), planoId: assinatura?.planoId ?? null };
+  const { planoAcesso } = useSessao();
+  const contexto = { hoje: dataCivil(), planoId: planoAcesso };
   const grupos: Record<'andamento' | 'disponiveis' | 'concluidas', Jornada[]> = { andamento: [], disponiveis: [], concluidas: [] };
   for (const j of jornadas) {
     const resumo = resumoJornada(j, participacoes.get(j.id), contexto);

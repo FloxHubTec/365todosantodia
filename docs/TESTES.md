@@ -25,6 +25,7 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Indicadores (RN-06) | Total do card igual ao total da lista com o mesmo filtro |
 | Permissões | Administrador 365 nunca acessa auditoria, governança, split, integrações, mesmo com função personalizada |
 | Privacidade (RN-05) | Nenhuma tela administrativa exibe dados de diário ou humor |
+| Acesso unificado (PERMISSOES seção 7, RN-02.10) | Os três perfis entram e chegam a Hoje; assinante sem Área administrativa e sem `/admin` e `/master`; administrador abre o painel, volta ao app e não abre `/master`; Master alterna entre os três ambientes; mesma sessão em todas as transições e depois de recarregar; registros pessoais por conta; contas administrativas fora da lista e da contagem de assinantes; acesso institucional libera todos os planos sem gerar assinatura |
 | Sessão de suporte (PERMISSOES seção 6), PROMPTS 14 e 16 | Somente leitura; não pede senha do usuário; diário, registros emocionais, senhas, credenciais e dados financeiros protegidos ocultos; início, fim e ações registrados na auditoria; telas reais reutilizadas |
 | Correspondência editorial (MAPA_DE_TELAS), PROMPTS 10 e 16 | Cada tela com conteúdo dinâmico tem módulo que cadastra, edita, organiza, programa, publica, despublica e arquiva; a Central de Gestão Editorial aponta ausentes e incompletos |
 
@@ -44,6 +45,7 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Data | Prompt | Testes executados | Resultado |
 |---|---|---|---|
 | 05/12/2026 | Servidor local | `tsc -b`, `vite build`, servidor HTTP 200, atualização automática | Aprovado |
+| 07/12/2026 | Diretriz de acesso unificado | `tsc`; `eslint src`; `npm run test` (21 arquivos, 318 testes antes dos casos de acessibilidade novos); `src/routes` (31 testes, 16 novos em `acessoUnificado.test.tsx`); axe em 4 telas novas (80 casos no arquivo); `npm run build` (504 kB no pacote principal, 155 kB comprimido, com aviso de pacote acima de 500 kB); Playwright em 6 telas a 320, 390 e 1024 px (18 verificações) | Aprovado |
 | 06/12/2026 | 07 | `npm run typecheck`; `npm run lint`; `npm run test` (20 arquivos, 302 testes); `vite build` (502 kB no pacote principal, 154 kB comprimido); Playwright (419 verificações no Chrome, com 4 processos); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | Diretriz 12.2 | `npm run typecheck`; `npm run lint`; `npm run test` (17 arquivos, 233 testes); Playwright (321 verificações no Chrome, com contraste recalculado nas capas e no cartão da pausa diária) | Aprovado |
 | 06/12/2026 | 06 | `npm run typecheck`; `npm run lint`; `npm run test` (17 arquivos, 233 testes); `vite build` (482 kB no pacote principal, 150 kB comprimido); Playwright (321 verificações no Chrome, com 4 processos); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |

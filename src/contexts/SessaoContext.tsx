@@ -9,6 +9,7 @@ import { listarFuncoes } from '@/services/administracao';
 import * as autenticacao from '@/services/autenticacao';
 import type { ContextoAutorizacao } from '@/services/permissoes';
 import type { Assinatura, CredenciaisEntrada, DadosCadastro, Funcao, Sessao } from '@/types';
+import { ACESSO_INSTITUCIONAL, temAcessoInstitucional } from '@/utils/acessoInstitucional';
 
 interface ValorSessao {
   sessao: Sessao | null;
@@ -16,8 +17,19 @@ interface ValorSessao {
   /** A sessão guardada não valia mais e foi encerrada. */
   sessaoEncerrada: boolean;
   autorizacao: ContextoAutorizacao | null;
-  /** Só para assinantes. */
+  /**
+   * Dono dos registros pessoais (diário, planner, humor, favoritos, progresso, downloads):
+   * id do assinante ou, nas contas administrativas sem assinatura, id do usuário. Cada
+   * conta só lê e grava os próprios registros (diretriz de acesso unificado).
+   */
+  titularId: string | null;
+  /** Administrador 365 ativo ou ADM Master: usa o app sem assinatura comercial (RN-02.9). */
+  acessoInstitucional: boolean;
+  /** Plano usado nas regras de elegibilidade de conteúdo; ACESSO_INSTITUCIONAL nas contas administrativas. */
+  planoAcesso: string | null;
+  /** Assinatura comercial do titular, quando existe. */
   assinatura: Assinatura | null;
+  /** Situação da assinatura. Null quando o acesso é institucional (não depende de assinatura). */
   acesso: SituacaoAcesso | null;
   entrar: (credenciais: CredenciaisEntrada) => Promise<Sessao>;
   cadastrar: (dados: DadosCadastro) => Promise<Sessao>;
@@ -108,11 +120,14 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     () => (sessao ? { perfil: sessao.perfil, administrador: sessao.administrador, funcoes } : null),
     [sessao, funcoes],
   );
-  const acesso = useMemo(() => (sessao?.perfil === 'assinante' ? avaliarAcesso(assinatura) : null), [sessao, assinatura]);
+  const acessoInstitucional = sessao ? temAcessoInstitucional(sessao.perfil, sessao.administrador) : false;
+  const titularId = sessao ? (sessao.assinante?.id ?? sessao.usuario.id) : null;
+  const planoAcesso = acessoInstitucional ? ACESSO_INSTITUCIONAL : (assinatura?.planoId ?? null);
+  const acesso = useMemo(() => (sessao && !acessoInstitucional ? avaliarAcesso(assinatura) : null), [sessao, acessoInstitucional, assinatura]);
 
   const valor = useMemo(
-    () => ({ sessao, carregando, sessaoEncerrada, autorizacao, assinatura, acesso, entrar, cadastrar, entrarDemonstracao, sair, recarregar }),
-    [sessao, carregando, sessaoEncerrada, autorizacao, assinatura, acesso, entrar, cadastrar, entrarDemonstracao, sair, recarregar],
+    () => ({ sessao, carregando, sessaoEncerrada, autorizacao, titularId, acessoInstitucional, planoAcesso, assinatura, acesso, entrar, cadastrar, entrarDemonstracao, sair, recarregar }),
+    [sessao, carregando, sessaoEncerrada, autorizacao, titularId, acessoInstitucional, planoAcesso, assinatura, acesso, entrar, cadastrar, entrarDemonstracao, sair, recarregar],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

@@ -1,0 +1,40 @@
+# Índice de execução dos PROMPTS 08 a 16
+
+Controle da execução contínua autorizada em [AUTORIZACAO_EXECUCAO_CONTINUA.md](AUTORIZACAO_EXECUCAO_CONTINUA.md) e [AUTORIZACAO_COMPLEMENTAR.md](AUTORIZACAO_COMPLEMENTAR.md). Atualizar a cada checkpoint. A instrução mais recente da responsável prevalece.
+
+## Documentos recebidos
+
+| Documento | Arquivo | Recebido |
+|---|---|---|
+| Diretriz de acesso unificado | [DIRETRIZ_ACESSO_UNIFICADO.md](DIRETRIZ_ACESSO_UNIFICADO.md) | 07/12/2026 |
+| Diretriz de gestão integral dos conteúdos | [DIRETRIZ_GESTAO_CONTEUDOS.md](DIRETRIZ_GESTAO_CONTEUDOS.md) | 07/12/2026 |
+| Autorização de execução contínua | [AUTORIZACAO_EXECUCAO_CONTINUA.md](AUTORIZACAO_EXECUCAO_CONTINUA.md) | 07/12/2026 |
+| Autorização complementar (dependências, otimização, push final) | [AUTORIZACAO_COMPLEMENTAR.md](AUTORIZACAO_COMPLEMENTAR.md) | 07/12/2026 |
+| PROMPTS 08 a 16 | PROMPT_08.md a PROMPT_16.md | 07/12/2026, os nove recebidos |
+
+## Etapas
+
+| Etapa | Arquivo | Status | Dependências | Último checkpoint |
+|---|---|---|---|---|
+| Correção de acesso unificado | [DIRETRIZ_ACESSO_UNIFICADO.md](DIRETRIZ_ACESSO_UNIFICADO.md) | concluída | PROMPTs 03, 04 e 07 concluídos | commit local de 07/12/2026 |
+| 08 Perfil, Minha Jornada 365, assinaturas e checkout | [PROMPT_08.md](PROMPT_08.md) | em andamento | correção de acesso unificado | |
+| 09 Dashboard administrativo, CRM e suporte técnico | [PROMPT_09.md](PROMPT_09.md) | aguardando | 08 | |
+| 10 Central de gestão editorial | [PROMPT_10.md](PROMPT_10.md) | aguardando | 09 e diretriz de gestão de conteúdos | |
+| 11 Distribuição, automações e relacionamento | [PROMPT_11.md](PROMPT_11.md) | aguardando | 10 | |
+| 12 Central financeira, vendas e transações | [PROMPT_12.md](PROMPT_12.md) | aguardando | 11 | |
+| 13 Split, beneficiários, carteiras e saques | [PROMPT_13.md](PROMPT_13.md) | aguardando | 12 | |
+| 14 ADM Master, governança, suporte global e auditoria | [PROMPT_14.md](PROMPT_14.md) | aguardando | 13 e as duas diretrizes | |
+| 15 PWA, instalação, armazenamento local e offline | [PROMPT_15.md](PROMPT_15.md) | aguardando | 14 | |
+| 16 Auditoria integral, testes, correções e homologação | [PROMPT_16.md](PROMPT_16.md) | aguardando | 15 e autorização complementar | |
+
+## Etapa atual
+
+- Etapa: PROMPT 08.
+- Concluído antes: correção de acesso unificado (tipos, lint, 318 testes, 16 novos de acesso, axe em 4 telas novas, build, 18 verificações visuais; documentação da seção 13 da diretriz).
+- Próxima ação: levantar o escopo do PROMPT 08 contra o que já existe (A60 a A78, A81) e implementar o que falta.
+
+## Continuidade e limites de uso
+
+- Verificação em 07/12/2026, Claude Code 2.1.335: a chave `autoContinueAtUsageLimit` não está presente em `~/.claude/settings.json` nem em `.claude/settings.json` do projeto, e não há `settings.local.json` nem configuração gerenciada. Portanto a continuação automática ao atingir o limite não está configurada. Ela não foi ativada nesta execução porque a disponibilidade da chave nesta versão não foi confirmada tecnicamente.
+- Medida adotada: checkpoints frequentes, com este índice e o STATUS atualizados a cada unidade relevante, para que a retomada manual não repita etapas.
+- Não foram usados créditos adicionais, contas alternativas, consumo excedente nem API paga.

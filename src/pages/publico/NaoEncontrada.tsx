@@ -2,12 +2,12 @@ import { MapPinOff } from 'lucide-react';
 import { BotaoLink } from '@/components/ui/Botao';
 import { EstadoVazio } from '@/components/ui/Estados';
 import { useSessao } from '@/contexts/SessaoContext';
-import { INICIO_POR_PERFIL } from '@/routes/destinos';
+import { INICIO_APLICATIVO } from '@/routes/destinos';
 
 /** A80 e equivalentes dos painéis: página inexistente. */
 export function NaoEncontrada({ variante = 'app' }: { variante?: 'app' | 'admin' }) {
   const { sessao } = useSessao();
-  const inicio = sessao ? INICIO_POR_PERFIL[sessao.perfil] : '/';
+  const inicio = sessao ? INICIO_APLICATIVO : '/';
   return (
     <EstadoVazio
       nivelTitulo={1}

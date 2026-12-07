@@ -79,8 +79,8 @@ export function Escola() {
 export function ProgressoEscola() {
   const consulta = useConsulta(() => listarJornadas({ tipos: TIPOS_ESCOLA }), []);
   const { participacoes } = useBibliotecaPessoal();
-  const { assinatura } = useSessao();
-  const contexto = { hoje: dataCivil(), planoId: assinatura?.planoId ?? null };
+  const { planoAcesso } = useSessao();
+  const contexto = { hoje: dataCivil(), planoId: planoAcesso };
   const linhas = (consulta.dados ?? []).flatMap((j) => {
     const p = participacoes.get(j.id);
     return p ? [{ j, p, resumo: resumoJornada(j, p, contexto) }] : [];

@@ -29,8 +29,8 @@ export const periodoJornada = (j: Pick<Jornada, 'janela'>) => (j.janela ? `${j.j
 /** Resumo calculado dos registros do assinante, nunca de percentuais fixos (PROMPT 06, seção 23). */
 export function useResumoJornada(j: Jornada) {
   const { participacoes } = useBibliotecaPessoal();
-  const { assinatura } = useSessao();
-  const contexto = { hoje: dataCivil(), planoId: assinatura?.planoId ?? null };
+  const { planoAcesso } = useSessao();
+  const contexto = { hoje: dataCivil(), planoId: planoAcesso };
   return { resumo: resumoJornada(j, participacoes.get(j.id), contexto), acesso: acessoAJornada(j, contexto), participacao: participacoes.get(j.id) };
 }
 

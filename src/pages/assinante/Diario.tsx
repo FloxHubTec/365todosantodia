@@ -40,12 +40,12 @@ const TIPOS_ESCRITA: TipoRegistroDiario[] = ['pergunta', 'livre', 'jornada', 'gr
 
 /** A33. Meu Diário: pergunta de hoje, escrever, registros (DESIGN_SYSTEM 18.3). */
 export function Diario() {
-  const { sessao, assinatura } = useSessao();
-  const assinanteId = sessao?.assinante?.id ?? '';
+  const { titularId, planoAcesso } = useSessao();
+  const assinanteId = titularId ?? '';
   const hoje = dataCivil();
   const registros = useRegistrosDiario();
   const pergunta = useConsulta(async () => {
-    const a = assinanteId ? await obterPerguntaDoDia(assinanteId, hoje, assinatura?.planoId ?? null) : null;
+    const a = assinanteId ? await obterPerguntaDoDia(assinanteId, hoje, planoAcesso) : null;
     return { atribuicao: a, detalhe: a ? await obterPergunta(a.perguntaId) : null };
   }, [assinanteId, hoje]);
   const lista = registros.dados ?? [];
@@ -172,8 +172,8 @@ export function Escrever() {
   const [parametros] = useSearchParams();
   const navegar = useNavigate();
   const { mostrar } = useAvisos();
-  const { sessao, assinatura } = useSessao();
-  const assinanteId = sessao?.assinante?.id ?? '';
+  const { titularId, planoAcesso } = useSessao();
+  const assinanteId = titularId ?? '';
   const pedido = parametros.get('tipo') as TipoRegistroDiario | null;
   const etapaId = parametros.get('etapa');
   const modeloId = parametros.get('modelo');
@@ -185,7 +185,7 @@ export function Escrever() {
     let existente: RegistroDiario | undefined;
     let descricao: string | null = null;
     if (tipo === 'pergunta') {
-      const a = await obterPerguntaDoDia(assinanteId, hoje, assinatura?.planoId ?? null);
+      const a = await obterPerguntaDoDia(assinanteId, hoje, planoAcesso);
       if (a) {
         base.pergunta = { id: a.perguntaId, texto: a.texto };
         descricao = (await obterPergunta(a.perguntaId))?.descricao ?? null;
@@ -459,8 +459,8 @@ export function Reflexoes() {
 
 /** A36. Calendário emocional sobre o registro de humor do PROMPT 05 (mesma base). */
 export function CalendarioEmocional() {
-  const { sessao } = useSessao();
-  const assinanteId = sessao?.assinante?.id ?? '';
+  const { titularId } = useSessao();
+  const assinanteId = titularId ?? '';
   const hoje = dataCivil();
   const [mes, setMes] = useState<MesCivil>(mesDe(hoje));
   const [dia, setDia] = useState<DataCivil | null>(null);
@@ -543,8 +543,8 @@ const ITENS_EXPORTAVEIS = Object.keys(ROTULO_EXPORTAVEL) as ItemExportavel[];
 
 /** A37. Exportar meus registros: só os da pessoa, gerados neste aparelho. */
 export function ExportarRegistros() {
-  const { sessao } = useSessao();
-  const assinanteId = sessao?.assinante?.id ?? '';
+  const { titularId } = useSessao();
+  const assinanteId = titularId ?? '';
   const idPeriodo = useId();
   const [itens, setItens] = useState<ItemExportavel[]>(['pergunta', 'livre', 'jornada', 'aula', 'gratidao']);
   const [inicio, setInicio] = useState('');

@@ -23,9 +23,9 @@ interface Props {
 export function CardConteudo({ conteudo: c, autor, modulo, nota }: Props) {
   const { progresso, ehFavorito, arquivoLocal } = useBibliotecaPessoal();
   const { estado } = useConexao();
-  const { assinatura } = useSessao();
+  const { planoAcesso } = useSessao();
   const salvo = progresso.get(c.id);
-  const acesso = acessoAoConteudo(c, { planoId: assinatura?.planoId ?? null, hoje: dataCivil() }).situacao;
+  const acesso = acessoAoConteudo(c, { planoId: planoAcesso, hoje: dataCivil() }).situacao;
   const semInternet = estado === 'offline' && c.arquivoUrl !== null && !arquivoLocal(c.id);
   const detalhes = [TIPO_MIDIA[c.tipoMidia], c.duracaoSegundos ? formatarDuracaoCurta(c.duracaoSegundos) : null, c.paginas ? `${c.paginas} páginas` : null].filter(Boolean).join(' · ');
   const feito = c.tipoMidia === 'audio' ? 'Ouvido' : c.tipoMidia === 'video' ? 'Assistido' : c.tipoMidia === 'texto' || c.tipoMidia === 'pdf' ? 'Lido' : 'Concluído';

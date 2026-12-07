@@ -17,9 +17,9 @@ const minutos = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.sl
  * lembrete já mostrado nesta sessão do navegador, nunca o texto.
  */
 export function useLembretesNoAplicativo() {
-  const { sessao } = useSessao();
+  const { titularId } = useSessao();
   const { mostrar } = useAvisos();
-  const assinanteId = sessao?.assinante?.id;
+  const assinanteId = titularId;
 
   useEffect(() => {
     if (!assinanteId) return undefined;

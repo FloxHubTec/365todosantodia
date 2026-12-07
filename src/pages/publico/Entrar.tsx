@@ -13,7 +13,7 @@ import { useConexao } from '@/contexts/ConexaoContext';
 import { useSessao } from '@/contexts/SessaoContext';
 import { AvisoSemInternet } from '@/features/acesso/AvisoSemInternet';
 import { LinksApoio } from '@/features/acesso/LinksApoio';
-import { INICIO_POR_PERFIL } from '@/routes/destinos';
+import { INICIO_APLICATIVO } from '@/routes/destinos';
 import { ErroAcesso, mensagemDeErro } from '@/types/erros';
 import { validarEmail } from '@/utils/validacao';
 
@@ -42,7 +42,7 @@ export function Entrar() {
   const alerta = useRef<HTMLDivElement>(null);
 
   if (carregando) return <Carregando />;
-  if (sessao && !enviando) return <Navigate to={de ?? INICIO_POR_PERFIL[sessao.perfil]} replace />;
+  if (sessao && !enviando) return <Navigate to={de ?? INICIO_APLICATIVO} replace />;
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
@@ -57,8 +57,8 @@ export function Entrar() {
     }
     setEnviando(true);
     try {
-      const nova = await entrar({ modalidade: 'email_senha', email, senha, manterConectado: manter });
-      void navegar(de ?? INICIO_POR_PERFIL[nova.perfil], { replace: true });
+      await entrar({ modalidade: 'email_senha', email, senha, manterConectado: manter });
+      void navegar(de ?? INICIO_APLICATIVO, { replace: true });
     } catch (erro) {
       setEnviando(false);
       setErroGeral(mensagemDeErro(erro));

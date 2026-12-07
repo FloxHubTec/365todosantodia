@@ -13,15 +13,15 @@ Cada prompt só começa com autorização expressa da responsável. Situação a
 | 05 | Hoje, espiritualidade e saúde emocional | A16 a A30, A48, A49 (A31 e A32 no PROMPT 06) | Concluído, aguardando validação |
 | 06 | Explorar, Escola da Vida, Travessias e bibliotecas | A31, A50 a A59, etapa do retiro, temas | Concluído, aguardando validação |
 | 07 | Diário da Vida Real e Planner 365 | A33 a A47, Minhas reflexões, modelos | Concluído, aguardando validação |
-| 08 | Perfil, identificação, assinatura e checkout | A60 a A78, A81 | Planejado |
-| 09 | Dashboard administrativo e CRM | B01 a B12, B47 a B50 | Planejado |
-| 10 | Gestão de conteúdos e calendário editorial | B13 a B28 | Planejado |
-| 11 | Distribuição inteligente, automações e relacionamento | B29 a B36, C22 | Planejado |
-| 12 | Central financeira e transações | B37 a B39, B46, C18, C19, C21 | Planejado |
-| 13 | Split, beneficiários, contas e saques | B40 a B45, C12, C14 a C17, C20 | Planejado |
-| 14 | ADM Master, administradores, permissões, logs e auditoria | C01 a C11, C13, C23 a C32 | Planejado |
-| 15 | PWA, instalação e offline | A11 e A64 (complemento), A79 | Planejado |
-| 16 | Auditoria, testes e homologação completa | revisão de todas | Planejado |
+| 08 | Perfil, identificação, assinatura e checkout | A60 a A78, A81 | Autorizado, em execução contínua |
+| 09 | Dashboard administrativo e CRM | B02 a B12, B47 a B50 (B01 substituída pelo login único) | Autorizado |
+| 10 | Gestão de conteúdos e calendário editorial | B13 a B28 | Autorizado |
+| 11 | Distribuição inteligente, automações e relacionamento | B29 a B36, C22 | Autorizado |
+| 12 | Central financeira e transações | B37 a B39, B46, C18, C19, C21 | Autorizado |
+| 13 | Split, beneficiários, contas e saques | B40 a B45, C12, C14 a C17, C20 | Autorizado |
+| 14 | ADM Master, administradores, permissões, logs e auditoria | C02 a C11, C13, C23 a C32 (C01 substituída pelo login único) | Autorizado |
+| 15 | PWA, instalação e offline | A11 e A64 (complemento), A79 | Autorizado |
+| 16 | Auditoria, testes e homologação completa | revisão de todas | Autorizado |
 
 ## Diretriz de gestão integral, visão global e suporte (06/12/2026)
 
@@ -35,6 +35,21 @@ Incorporada sem alterar a divisão dos 16 prompts. Requisitos RF-321, RF-322 e R
 | 14 | Visualizar como assinante e como administrador 365, simular permissões, pré-visualizar conteúdos, consultar a experiência de um usuário, diagnosticar falhas de acesso e erros de reprodução, verificar conteúdos disponibilizados e situação da assinatura, informações técnicas, logs e auditoria, atalhos de correção (C31, C32) |
 | 15 | Coleta local das informações técnicas usadas no diagnóstico (dispositivo, conexão, downloads, sincronização), sem conteúdo íntimo |
 | 16 | Testes da sessão de suporte: somente leitura, bloqueio de dados íntimos e financeiros, registro na auditoria, correspondência editorial completa |
+
+## Diretrizes de acesso unificado e de gestão integral dos conteúdos (07/12/2026)
+
+Textos integrais em [prompts/](prompts/INDICE_EXECUCAO.md). Execução contínua de 08 a 16 autorizada, com push final no GitHub depois do 16 (AUTORIZACAO_COMPLEMENTAR).
+
+| Prompt | O que incorpora |
+|---|---|
+| 03 e 04 | Já corrigidos em 07/12/2026: login único, destino Hoje, ambientes não exclusivos, acesso institucional (PERMISSOES seção 7, RN-02.10) |
+| 08 | Perfil das contas administrativas e seção Área administrativa; Minha Jornada 365 e assinatura sem confundir acesso institucional com contrato |
+| 09 | "Voltar ao aplicativo" e atalhos entre painéis; CRM e indicadores separando usuários, assinantes pagantes, administradores e acesso institucional (RN-06.6) |
+| 10 | Central de Gestão de Conteúdos única e compartilhada entre Administração 365 e ADM Master, com permissões por módulo e ação, alimentação por área do app, cadastro com seleção de arquivos local, pré-visualização nas telas reais |
+| 12 e 13 | Nenhuma receita, venda, renovação, remuneração ou distribuição para contas administrativas |
+| 14 | Autoridade editorial integral do Master; visualizar como outro usuário separado do uso normal do app; permissões editoriais concedidas pelo Master |
+| 15 | Sessão única preservada entre ambientes, depois de recarregar e sem internet |
+| 16 | Testes das seções 12 (acesso) e 9 (gestão) das diretrizes; otimização estrutural; relatórios finais; commit e push |
 
 ## Fase 2: backend e integrações
 

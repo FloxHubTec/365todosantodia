@@ -1,17 +1,17 @@
 # Status do projeto
 
-Última atualização: 06/12/2026.
+Última atualização: 07/12/2026.
 
 ## 1. Situação
 
 | Item | Valor |
 |---|---|
 | Fase | 1 (frontend demonstrativo) |
-| Prompt atual | 07 concluído, aguardando validação |
+| Prompt atual | Diretriz de acesso unificado aplicada; em seguida PROMPT 08. Execução contínua de 08 a 16 autorizada: controle em [prompts/INDICE_EXECUCAO.md](prompts/INDICE_EXECUCAO.md) |
 | Prompts concluídos | 01, 01-A, 02, 03, 04, 05, 06 e 07 (05 a 07 aguardando validação) |
-| Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1); sem efeitos decorativos (06/12/2026, DESIGN_SYSTEM 12.2) |
+| Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1); sem efeitos decorativos (06/12/2026, DESIGN_SYSTEM 12.2); acesso unificado (07/12/2026, PERMISSOES seção 7); gestão integral e compartilhada dos conteúdos (07/12/2026, PROMPTS 10, 14 e 16) |
 | Última entrega validada pela responsável | Nenhuma ainda |
-| Próxima etapa | PROMPT 08, Perfil e assinatura. **Não autorizado ainda** |
+| Próxima etapa | PROMPT 08, Perfil, Minha Jornada 365, assinaturas e checkout (autorizado) |
 
 ## 2. Implementação
 
@@ -19,7 +19,7 @@
 |---|---|
 | Código-fonte | Fundação completa em `src/` (camadas em ARQUITETURA seção 9) |
 | Telas | PROMPT 07: A33 a A47, Minhas reflexões, privacidade e favoritos do diário, lista de tarefas e modelos do planner. PROMPT 06: A31, A50 a A59, etapa de retiro e temas do Explorar e da Escola. PROMPT 05: A16, A17, A18, A20 a A30 A48, A49, Apoio e Categoria; o exercício de A32 funciona dentro de A30. Nenhum módulo do assinante segue em preparação. PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
-| Sessão | Demonstrativa. Cadastro e login com e-mail e senha numa base local (DT-033 a DT-035); 3 perfis fixos com a senha `demonstracao365`. Em desenvolvimento: troca de perfil e simulação da situação da assinatura pelo botão "Desenvolvimento" |
+| Sessão | Demonstrativa. Cadastro e login com e-mail e senha numa base local (DT-033 a DT-035); 3 perfis fixos com a senha `demonstracao365`; login único, todos chegam a Hoje e as contas administrativas usam o app com acesso institucional (RN-02.10). Em desenvolvimento: troca de perfil e simulação da situação da assinatura pelo botão "Desenvolvimento" |
 | Dependências | DECISOES_TECNICAS, seção "Dependências instaladas no PROMPT 03" |
 | Integrações | Nenhuma |
 | Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 07 (06/12/2026) |
@@ -28,6 +28,8 @@
 Endereços locais do PROMPT 07: `/app/diario`, `/app/diario/escrever?tipo=pergunta`, `/app/diario/reflexoes`, `/app/diario/calendario`, `/app/diario/exportar`, `/app/planner`, `/app/planner/semana`, `/app/planner/mes`, `/app/planner/metas`, `/app/planner/habitos`, `/app/planner/gratidao`, `/app/planner/lembretes`, `/app/planner/modelos`. Endereços locais do PROMPT 06: `/app/explorar`, `/app/explorar/busca?q=perdao`, `/app/explorar/biblioteca/audios`, `/app/escola`, `/app/escola/series/conversar-melhor-em-familia`, `/app/escola/aulas/aula-familia-1`, `/app/escola/progresso`, `/app/travessias`, `/app/travessias/7-dias-de-gratidao`, `/app/conteudo/cont-ebook-oracao/ler`. Endereços locais do PROMPT 05: `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/ouvir/cont-pausa-fe`. Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
 
 ## 3. Testes realizados
+
+07/12/2026, diretriz de acesso unificado: tipos, lint, 318 testes automatizados (16 novos de acesso unificado), axe em 4 telas novas, build e 18 verificações visuais no Chrome, todos aprovados. O pacote principal passou de 500 kB (504 kB, 155 kB comprimido): medida de partida para a otimização do PROMPT 16.
 
 06/12/2026, PROMPT 07: tipos, lint, 302 testes automatizados, build e 419 verificações visuais no Chrome (incluindo teclado no calendário e texto extra grande nas telas novas), todos aprovados. `npm audit`: 0 vulnerabilidades. Limites em [TESTES.md](TESTES.md) seção 4.
 
@@ -122,11 +124,16 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 | Adaptador | diarioMock, plannerMock, escolherPergunta, ColecaoPessoal | `src/adapters/mock/pessoal.ts`, `motorPerguntas.ts`, `contratos.ts` | Coleções pessoais por assinante e pergunta estável |
 | Utilitário | somarDias, diasDaSemana, gradeDoMes, nomeDoMes, mesDe | `src/utils/datas.ts` | Datas civis para calendários |
 | Utilitário | salvarNoAparelho | `src/utils/arquivo.ts` | Gera arquivo no próprio aparelho |
+| Utilitário | temAcessoInstitucional, planoLibera, ACESSO_INSTITUCIONAL | `src/utils/acessoInstitucional.ts` | Regra única de acesso institucional e de liberação por plano (RN-02.10) |
+| Rotas | INICIO_APLICATIVO, INICIO_PAINEL, painelDoPerfil, atalhosDeAmbiente | `src/routes/destinos.ts` | Destino após entrar e atalhos entre ambientes sem novo login |
+| Contexto | titularId, planoAcesso, acessoInstitucional | `src/contexts/SessaoContext.tsx` | Dono dos registros pessoais e plano usado na elegibilidade |
+| Componente | IdentificacaoInstitucional, AreaAdministrativa | `src/features/perfil/AcessoInstitucional.tsx` | Perfil de contas administrativas e atalhos para os painéis |
+| Adaptador | planoDoTitular | `src/adapters/mock/baseLocal.ts` | Plano de acesso de qualquer titular, inclusive institucional |
 
 ## 6. Protocolo de retomada
 
 1. Ler esta página e o [INDICE.md](INDICE.md).
-2. Confirmar com a responsável se o próximo prompt foi autorizado.
+2. Consultar [prompts/INDICE_EXECUCAO.md](prompts/INDICE_EXECUCAO.md): etapa atual, último checkpoint e próxima ação. A execução de 08 a 16 está autorizada; não repetir etapas concluídas.
 3. Abrir apenas os documentos indicados no índice para a tarefa.
 4. Verificar o estado real dos arquivos antes de editar.
 5. Ao concluir, atualizar as seções 1 a 5 desta página, o CHANGELOG e as PENDENCIAS.
@@ -144,4 +151,5 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 - Prompt 06: vídeos e legendas oficiais (PD-101, PD-102), vídeo no iPhone (PD-103), PDF no Android (PD-104), calendário dos retiros (PD-105), edições anteriores (PD-106), coleções de exemplo (PD-107), critério de conclusão (PD-108), nomes das áreas do Explorar (PD-111).
 - Logotipo com dourado metálico em degradê, mantido por ser identidade (PD-112).
 - Prompt 07: sincronização e conflitos (PD-113), aparelho compartilhado (PD-114), acesso após vencimento (PD-115), perguntas oficiais (PD-116), notificação real de lembretes (PD-117), calendário abaixo de 360 px (PD-119), sobreposição no cabeçalho com texto extra grande, fora do escopo (PD-120).
+- Continuação automática ao atingir o limite de uso (`autoContinueAtUsageLimit`) não está configurada em nenhum arquivo de configuração; retomada depende de checkpoint (prompts/INDICE_EXECUCAO.md).
 - Pendências abertas no total: ver [PENDENCIAS.md](PENDENCIAS.md).

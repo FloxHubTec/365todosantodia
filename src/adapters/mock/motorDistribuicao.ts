@@ -4,12 +4,13 @@
  * acontece no servidor, que grava a distribuição com chave única (RN-04.9).
  */
 import type { Conteudo, DataCivil, Distribuicao, EspacoDistribuicao } from '@/types';
+import { planoLibera } from '@/utils/acessoInstitucional';
 
 export interface EntradaMotor {
   assinanteId: string;
   data: DataCivil;
   espaco: EspacoDistribuicao;
-  /** Plano vigente do assinante; null sem assinatura. */
+  /** Plano vigente do titular; null sem assinatura; ACESSO_INSTITUCIONAL para contas administrativas. */
   planoId: string | null;
   conteudos: Conteudo[];
   /** Histórico de distribuição deste assinante, em qualquer espaço. */
@@ -34,7 +35,7 @@ export function decidirDistribuicao(e: EntradaMotor): DecisaoMotor {
       c.espacos.includes(e.espaco) &&
       c.dataPublicacao <= e.data &&
       (c.validadeAte === null || c.validadeAte >= e.data) &&
-      (c.planosAutorizados.length === 0 || (e.planoId !== null && c.planosAutorizados.includes(e.planoId))) &&
+      planoLibera(c.planosAutorizados, e.planoId) &&
       !recebidos.has(c.id),
   );
   const decidir = (conteudo: Conteudo | undefined, regra: Distribuicao['regra']): DecisaoMotor | null =>

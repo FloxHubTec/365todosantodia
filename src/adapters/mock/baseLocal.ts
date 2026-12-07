@@ -6,6 +6,7 @@
 import * as dados from '@/mocks/dados';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import type { AceiteDocumento, Assinante, Assinatura, Usuario } from '@/types';
+import { ACESSO_INSTITUCIONAL, temAcessoInstitucional } from '@/utils/acessoInstitucional';
 
 export interface ContaLocal {
   usuario: Usuario;
@@ -50,14 +51,28 @@ export async function carregarBase(): Promise<Base> {
     seguro(() => assinaturasSimuladas.listar(), []),
     seguro(() => fotosLocais.listar(), []),
   ]);
-  const fotoPorAssinante = new Map(fotos.map((f) => [f.id, f.dados.fotoUrl]));
-  const assinantes = [...dados.assinantes, ...contas.map((c) => c.dados.assinante)].map((a) =>
-    fotoPorAssinante.has(a.id) ? { ...a, fotoUrl: fotoPorAssinante.get(a.id) ?? null } : a,
-  );
+  // Fotos por titular: id do assinante ou, nas contas administrativas, id do usuário.
+  const fotoPorTitular = new Map(fotos.map((f) => [f.id, f.dados.fotoUrl]));
+  const comFoto = <T extends { id: string; fotoUrl: string | null }>(item: T): T =>
+    fotoPorTitular.has(item.id) ? { ...item, fotoUrl: fotoPorTitular.get(item.id) ?? null } : item;
+  const assinantes = [...dados.assinantes, ...contas.map((c) => c.dados.assinante)].map(comFoto);
   const assinaturas = new Map<string, Assinatura | null>();
   for (const a of assinantes) assinaturas.set(a.id, dados.assinaturas.find((s) => s.assinanteId === a.id) ?? null);
   for (const s of simuladas) assinaturas.set(s.id, s.dados.assinatura);
-  return { usuarios: [...dados.usuarios, ...contas.map((c) => c.dados.usuario)], assinantes, assinaturas };
+  return { usuarios: [...dados.usuarios, ...contas.map((c) => c.dados.usuario)].map(comFoto), assinantes, assinaturas };
+}
+
+/**
+ * Plano que vale para o titular dos registros pessoais: acesso institucional nas contas
+ * administrativas autorizadas (RN-02.9), senão o plano da assinatura. Na Fase 2, servidor.
+ */
+export async function planoDoTitular(titularId: string): Promise<string | null> {
+  const base = await carregarBase();
+  const usuarioId = base.assinantes.find((a) => a.id === titularId)?.usuarioId ?? titularId;
+  const usuario = base.usuarios.find((u) => u.id === usuarioId);
+  const administrador = dados.administradores.find((a) => a.usuarioId === usuarioId) ?? null;
+  if (usuario?.situacao === 'ativo' && temAcessoInstitucional(usuario.tipo, administrador)) return ACESSO_INSTITUCIONAL;
+  return base.assinaturas.get(titularId)?.planoId ?? null;
 }
 
 const ITERACOES = 100_000;

@@ -20,14 +20,14 @@ interface Props {
 const temCameraProvavel = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 
 /**
- * Foto do próprio assinante (RF-004). Opcional. A câmera e a galeria só são abertas
+ * Foto do próprio titular (RF-004): assinante ou conta administrativa usando o app. Opcional. A câmera e a galeria só são abertas
  * quando a pessoa toca no botão; o próprio aparelho pede a permissão nesse momento.
  */
 export function EditorFoto({ textoConcluir, textoSemFoto, aoConcluir }: Props) {
-  const { sessao, recarregar } = useSessao();
+  const { sessao, titularId, recarregar } = useSessao();
   const galeria = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
-  const original = sessao?.assinante?.fotoUrl ?? null;
+  const original = sessao ? (sessao.assinante ? sessao.assinante.fotoUrl : sessao.usuario.fotoUrl) : null;
   const [foto, setFoto] = useState<string | null>(original);
   const [erro, setErro] = useState<string | null>(null);
   const [processando, setProcessando] = useState(false);
@@ -52,12 +52,12 @@ export function EditorFoto({ textoConcluir, textoSemFoto, aoConcluir }: Props) {
   };
 
   const concluir = async () => {
-    if (!sessao?.assinante) return;
+    if (!titularId) return;
     if (foto === original) return aoConcluir();
     setSalvando(true);
     setErro(null);
     try {
-      await atualizarFoto(sessao.assinante.id, foto);
+      await atualizarFoto(titularId, foto);
       await recarregar();
       aoConcluir();
     } catch (e) {

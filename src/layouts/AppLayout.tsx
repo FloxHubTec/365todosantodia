@@ -82,8 +82,8 @@ function EstruturaApp() {
           </button>
           <Link to="/app/perfil" className="inline-flex toque-minimo items-center justify-center rounded-total foco-visivel pressionavel">
             <span className="sr-only">Meu Perfil</span>
-            {/* Sempre a foto do próprio assinante ou as iniciais (RF-185). */}
-            <Avatar nome={nome} fotoUrl={sessao?.assinante?.fotoUrl} tamanho={40} decorativo />
+            {/* Sempre a foto do próprio titular ou as iniciais (RF-185). */}
+            <Avatar nome={nome} fotoUrl={sessao ? (sessao.assinante ? sessao.assinante.fotoUrl : sessao.usuario.fotoUrl) : null} tamanho={40} decorativo />
           </Link>
           </div>
         </div>

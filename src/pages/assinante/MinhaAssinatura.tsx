@@ -8,19 +8,24 @@ import { SeloStatus } from '@/components/ui/SeloStatus';
 import { useSessao } from '@/contexts/SessaoContext';
 import { AvisoDemonstracao } from '@/features/acesso/AvisoDemonstracao';
 import { CONDICOES, explicarCondicao } from '@/features/assinaturas/condicoes';
+import { avaliarAcesso } from '@/services/acessoAssinatura';
 import { planos } from '@/mocks/dados';
 import { formatarData } from '@/utils/formatacao';
 
 /**
  * A65 Minha assinatura, versão do PROMPT 04: situação, plano, validade e número.
  * Contratar, renovar, trocar e cancelar chegam no PROMPT 08 (checkout demonstrativo).
+ * Conta administrativa sem assinatura: explica o acesso da equipe (RN-02.9).
  */
 export function MinhaAssinatura() {
-  const { sessao, assinatura, acesso } = useSessao();
+  const { sessao, assinatura, acesso: acessoSessao, acessoInstitucional } = useSessao();
+  if (sessao && !sessao.assinante) return <AcessoDaEquipe />;
+  // Conta da equipe que também assina: o acesso não depende da assinatura, mas ela é exibida.
+  const acesso = acessoSessao ?? (sessao?.assinante ? avaliarAcesso(assinatura) : null);
   if (!acesso || !sessao?.assinante) return null;
   const condicao = CONDICOES[acesso.condicao];
   const plano = planos.find((p) => p.id === assinatura?.planoId);
-  const precisaAgir = !acesso.acessoConteudo || ['proxima_do_vencimento', 'em_atraso'].includes(acesso.condicao);
+  const precisaAgir = !acessoInstitucional && (!acesso.acessoConteudo || ['proxima_do_vencimento', 'em_atraso'].includes(acesso.condicao));
 
   return (
     <>
@@ -69,6 +74,18 @@ export function MinhaAssinatura() {
           Ajuda com a assinatura
         </BotaoLink>
       </div>
+    </>
+  );
+}
+
+function AcessoDaEquipe() {
+  return (
+    <>
+      <CabecalhoPagina antes={<BotaoVoltar destinoPadrao="/app/perfil" />} titulo="Minha assinatura" />
+      <Card className="flex flex-col gap-3">
+        <SeloStatus tom="informacao">Acesso da equipe</SeloStatus>
+        <p>Sua conta usa o aplicativo com acesso da equipe, sem assinatura. Nenhuma cobrança é feita e ela não aparece como assinatura nos números do 365.</p>
+      </Card>
     </>
   );
 }

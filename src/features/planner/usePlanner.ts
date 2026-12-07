@@ -12,9 +12,9 @@ import type { Habito, Lembrete, Meta, ObservacaoDia, Tarefa } from '@/types';
  * linguagem simples e registra só o código técnico (sem o texto) para o suporte.
  */
 export function usePlanner() {
-  const { sessao, assinatura } = useSessao();
+  const { titularId, assinatura } = useSessao();
   const { mostrar } = useAvisos();
-  const assinanteId = sessao?.assinante?.id ?? '';
+  const assinanteId = titularId ?? '';
   const consulta = useConsulta(async () => {
     if (!assinanteId) return { tarefas: [], metas: [], habitos: [], lembretes: [], observacoes: [] };
     const [tarefas, metas, habitos, lembretes, observacoes] = await Promise.all([

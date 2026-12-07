@@ -530,6 +530,8 @@ Mapa de ícones dos módulos:
 | Ajuda com o aplicativo | `life-buoy` |
 | Avisos | `bell` |
 | ADM Master | `shield-check` |
+| Painel administrativo 365 (atalho na Área administrativa) | `layout-dashboard` |
+| Voltar ao aplicativo (cabeçalho dos painéis) | `arrow-left` |
 
 Nomes de ícones confirmados contra a versão instalada no PROMPT 03.
 

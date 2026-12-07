@@ -8,6 +8,7 @@ import { IDS } from '@/mocks/dados';
 import * as acervo from '@/mocks/pessoal';
 import { criarRepositorioLocal, type RepositorioLocal } from '@/storage/repositorioLocal';
 import type { AtribuicaoPergunta, Habito, Id, Lembrete, Meta, ObservacaoDia, RascunhoDiario, RegistroDiario, RegistroHumor, Tarefa } from '@/types';
+import { planoLibera } from '@/utils/acessoInstitucional';
 import type { ColecaoPessoal, DiarioRepository, PlannerRepository } from '../contratos';
 import { esperar } from './latencia';
 import { escolherPergunta } from './motorPerguntas';
@@ -70,7 +71,7 @@ function colecao<T extends { id: string }>(repo: RepositorioLocal<DoAssinante<T>
   };
 }
 
-const plano = (p: { planosAutorizados: Id[] }, planoId: Id | null) => p.planosAutorizados.length === 0 || (planoId !== null && p.planosAutorizados.includes(planoId));
+const plano = (p: { planosAutorizados: Id[] }, planoId: Id | null) => planoLibera(p.planosAutorizados, planoId);
 
 export const diarioMock: DiarioRepository = {
   listarCategoriasPergunta: () => esperar(acervo.categoriasPergunta),

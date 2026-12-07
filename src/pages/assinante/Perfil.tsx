@@ -8,6 +8,7 @@ import { EstadoErro } from '@/components/ui/Estados';
 import { DialogoConfirmacao } from '@/components/ui/Sobreposicao';
 import { useSessao } from '@/contexts/SessaoContext';
 import { IdentificacaoAssinante } from '@/features/assinantes/IdentificacaoAssinante';
+import { AreaAdministrativa, IdentificacaoInstitucional } from '@/features/perfil/AcessoInstitucional';
 import { useConsulta } from '@/hooks/useConsulta';
 import { obterAssinante } from '@/services/assinantes';
 
@@ -20,13 +21,17 @@ const OPCOES: Array<{ para: string; titulo: string; descricao: string; icone: Lu
   { para: '/app/ajuda', titulo: 'Ajuda com o aplicativo', descricao: 'Dúvidas sobre como usar o 365', icone: CircleHelp },
 ];
 
-/** A60 (visualização da fundação). Opções do PROMPT 04; perfil completo no PROMPT 08. */
+/**
+ * A60 (visualização da fundação). Opções do PROMPT 04; perfil completo no PROMPT 08.
+ * Contas administrativas sem assinatura veem a identificação institucional e a Área administrativa.
+ */
 export function Perfil() {
   const { sessao, sair } = useSessao();
   const navegar = useNavigate();
   const [confirmarSaida, setConfirmarSaida] = useState(false);
   const assinanteId = sessao?.assinante?.id ?? '';
-  const resumo = useConsulta(() => obterAssinante(assinanteId), [assinanteId]);
+  const resumo = useConsulta(async () => (assinanteId ? obterAssinante(assinanteId) : null), [assinanteId]);
+  const opcoes = assinanteId ? OPCOES : OPCOES.filter((o) => o.para !== '/app/perfil/assinatura');
 
   const encerrar = async () => {
     await sair();
@@ -36,7 +41,9 @@ export function Perfil() {
   return (
     <>
       <CabecalhoPagina titulo="Meu Perfil" />
-      {resumo.situacao === 'erro' || (resumo.situacao === 'sucesso' && !resumo.dados) ? (
+      {sessao && !sessao.assinante ? (
+        <IdentificacaoInstitucional />
+      ) : resumo.situacao === 'erro' || (resumo.situacao === 'sucesso' && !resumo.dados) ? (
         <EstadoErro titulo="Não foi possível carregar seus dados" aoTentarNovamente={resumo.recarregar} />
       ) : resumo.dados ? (
         <IdentificacaoAssinante resumo={resumo.dados} />
@@ -46,7 +53,7 @@ export function Perfil() {
 
       <nav aria-label="Opções do perfil" className="mt-8">
         <ul className="flex flex-col divide-y divide-divisor rounded-grande border border-borda bg-card">
-          {OPCOES.map(({ para, titulo, descricao, icone: Icone }) => (
+          {opcoes.map(({ para, titulo, descricao, icone: Icone }) => (
             <li key={para}>
               <Link to={para} className="flex min-h-16 items-center gap-4 px-5 py-3 foco-visivel rounded-grande hover:bg-card-selecionado">
                 <Icone aria-hidden size={24} strokeWidth={1.75} className="shrink-0 text-destaque" />
@@ -60,6 +67,8 @@ export function Perfil() {
           ))}
         </ul>
       </nav>
+
+      <AreaAdministrativa />
 
       <div className="mt-10">
         <Botao variante="secundario" icone={LogOut} larguraTotal onClick={() => setConfirmarSaida(true)}>

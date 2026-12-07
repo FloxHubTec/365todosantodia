@@ -16,7 +16,7 @@ import { dataCivil } from '@/utils/formatacao';
 /** A31. Leitura de textos e materiais (PDF e e-book), com ajuste de tamanho e retomada. */
 export function Leitor() {
   const { id } = useParams();
-  const { assinatura } = useSessao();
+  const { planoAcesso } = useSessao();
   const consulta = useConsulta(() => obterConteudo(id ?? ''), [id]);
   const c = consulta.dados;
   return (
@@ -39,7 +39,7 @@ export function Leitor() {
             <h1 className="hyphens-auto break-words font-titulo text-titulo-tela font-semibold">{c.titulo}</h1>
           </header>
           {(() => {
-            const acesso = acessoAoConteudo(c, { planoId: assinatura?.planoId ?? null, hoje: dataCivil() });
+            const acesso = acessoAoConteudo(c, { planoId: planoAcesso, hoje: dataCivil() });
             if (acesso.situacao !== 'liberado') return <AvisoAcesso acesso={acesso} item="este material" conteudoId={c.id} />;
             return (
               <>

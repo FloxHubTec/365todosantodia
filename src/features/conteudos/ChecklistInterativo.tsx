@@ -68,10 +68,10 @@ export function ChecklistInterativo({ conteudo, aoConcluir, concluido }: { conte
 }
 
 function LevarParaPlanner({ conteudo }: { conteudo: Conteudo }) {
-  const { sessao } = useSessao();
+  const { titularId } = useSessao();
   const { mostrar } = useAvisos();
   const [feito, setFeito] = useState(false);
-  const assinanteId = sessao?.assinante?.id;
+  const assinanteId = titularId;
   if (!assinanteId) return null;
   const levar = async () => {
     const hoje = dataCivil();

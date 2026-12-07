@@ -29,6 +29,7 @@ Na Fase 1 todas as regras são simuladas no frontend. Na Fase 2 a autoridade de 
 | RN-02.7 | Confirmação de pagamento só vale quando validada pelo backend (webhook do gateway). A interface nunca libera acesso por conta própria na Fase 2 | [C] |
 | RN-02.8 | Diário e planner continuam acessíveis ao assinante com assinatura expirada? A definir. Proposta: sim, em modo leitura e exportação, porque são dados do próprio titular | [P] [PD-023] |
 | RN-02.9 | Conteúdo fora do plano mostra tela de acesso restrito com caminho para conhecer os planos, sem linguagem de cobrança agressiva | [P] |
+| RN-02.10 | Acesso institucional: administrador 365 ativo e ADM Master usam o aplicativo com a própria conta sem assinatura comercial e com todos os planos liberados (plano de acesso `acesso-institucional`). Não recebem número de assinante, não geram assinatura, cobrança, venda, renovação, remuneração FloxHub nem distribuição financeira, e não entram em listas ou indicadores de assinantes. Administrador suspenso perde o acesso institucional. Diretriz de acesso unificado (PERMISSOES seção 7) | [C] |
 
 ## RN-03 Conteúdos
 
@@ -103,6 +104,7 @@ Biblioteca centralizada, calendário editorial, publicações programadas, conte
 | RN-06.3 | Listas de detalhamento têm filtros, busca, paginação e exportação quando autorizada | [C] |
 | RN-06.4 | Proibido indicador decorativo ou com número desconectado de dados | [C] |
 | RN-06.5 | Indicador e lista usam a mesma função de consulta, para garantir RN-06.2 | [P] |
+| RN-06.6 | Indicadores separam usuários cadastrados, assinantes pagantes, administradores e contas com acesso institucional (RN-02.10). Conta administrativa nunca conta como assinante pagante | [C] |
 
 ## RN-07 Automações e comunicação
 
