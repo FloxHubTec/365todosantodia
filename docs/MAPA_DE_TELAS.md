@@ -10,7 +10,7 @@ Colunas: **ID**, **Tela**, **Rota proposta**, **Finalidade e funcionalidades**, 
 
 Toda tela listada deve ter, quando aplicável: estado de carregamento, estado vazio, mensagem de erro compreensível e retorno claro.
 
-Totais: **Ambiente 01: 89 telas. Ambiente 02: 61 telas. Ambiente 03: 32 telas. Total: 182.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09.)
+Totais: **Ambiente 01: 89 telas. Ambiente 02: 77 telas. Ambiente 03: 32 telas. Total: 198.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09; no PROMPT 10, B14A, B14N, B14L, B15N, B15P, B16M, B16D, B20N, B25A, B13H, B16E, B17P, B18X, B26N, B26E, B27N, B27E e B27I desdobradas e B22 e B24 unificadas em B20.)
 
 Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Minha Espiritualidade em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
 
@@ -182,7 +182,7 @@ Implementadas no PROMPT 08. Rotas sob `/app`. Assinatura, planos, checkout e pag
 
 ## Ambiente 02 · Administração 365 Todo Santo Dia
 
-Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas permissões do administrador. Cabeçalho com o nome do ambiente aberto e "Voltar ao aplicativo" permanente; menu com o outro painel que a conta pode abrir (PERMISSOES seção 7). Indicadores dos dashboards abrem a lista do módulo correspondente com o filtro aplicado na URL (ex.: `/admin/assinantes?situacao=expirada&periodo=30d`), sem telas de detalhe decorativas. Menu agrupado em Visão geral, Gestão de assinantes, Relacionamento, Financeiro e Atendimento, com busca global no cabeçalho.
+Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas permissões do administrador. Cabeçalho com o nome do ambiente aberto e "Voltar ao aplicativo" permanente; menu com o outro painel que a conta pode abrir (PERMISSOES seção 7). Indicadores dos dashboards abrem a lista do módulo correspondente com o filtro aplicado na URL (ex.: `/admin/assinantes?situacao=expirada&periodo=30d`), sem telas de detalhe decorativas. Menu agrupado em Visão geral, Gestão de assinantes, Gestão de conteúdos, Áreas do aplicativo, Relacionamento, Financeiro e Atendimento, com busca global no cabeçalho. Itens do menu exigem a ação da própria tela (ex.: pré-visualizar).
 
 ### Acesso (3)
 
@@ -217,32 +217,55 @@ Layout `AdminLayout`, desktop-first. Menu lateral agrupado e filtrado pelas perm
 | B12 | Gestão de acessos | `/admin/acessos` | Busca e filtro por situação do acesso | Assinatura | 09 |
 | B12D | Acesso de uma pessoa | `/admin/acessos/:id` | Direito de acesso calculado pelas regras do app, módulos, restrições, benefícios, histórico e ações excepcionais (liberação, extensão, suspensão, restauração) com justificativa de 10 caracteres ou mais, sem pagamento fictício | Assinatura, Registro administrativo | 09 |
 
-### Conteúdos (15)
+### Gestão de conteúdos (16)
 
-| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+Implementadas no PROMPT 10. B14 passou a ser a Central editorial; a biblioteca é B14L. B22 e B24 foram unificadas no editor de coleção B20 (mesma estrutura, DT-044); B23 leva à lista de B21 filtrada por retiros.
+
+| ID | Tela | Rota | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| B13 | Áudios diários | `/admin/conteudos/audios-diarios` | Acervo de áudios do dia, cobertura, programação | Conteúdo, Distribuição | 10 |
-| B14 | Biblioteca de conteúdos | `/admin/conteudos` | Biblioteca central. Visões pré-filtradas: Biblioteca de áudios, Biblioteca de vídeos, Leituras e reflexões, E-books e materiais, Ferramentas práticas | Conteúdo | 10 |
-| B15 | Editor de conteúdo | `/admin/conteudos/:id` | Todos os campos de RN-03.1, envio de arquivo (simulado), status editorial, prévia | Conteúdo, Categoria, Plano | 10 |
-| B16 | Minha Espiritualidade | `/admin/modulos/espiritualidade` | Organização do módulo: Evangelho, orações, exame, destaques | Conteúdo | 10 |
-| B17 | Minha Mente | `/admin/modulos/mente` | Organização por categorias, treinamentos (Fortemente) | Conteúdo, Série | 10 |
-| B18 | Escola da Vida | `/admin/modulos/escola` | Organização do módulo e destaques | Série | 10 |
-| B19 | Séries e aulas | `/admin/series` | Lista de séries, treinamentos e cursos | Série | 10 |
-| B20 | Editor de série | `/admin/series/:id` | Módulos, aulas, materiais, ordem | Série, Aula | 10 |
-| B21 | Travessias | `/admin/travessias` | Lista de jornadas temáticas | Jornada | 10 |
-| B22 | Editor de travessia | `/admin/travessias/:id` | Dados, duração, etapas por dia, critérios de liberação, elegibilidade | Jornada, Etapa | 10 |
-| B23 | Jornadas e retiros | `/admin/retiros` | Retiros digitais, incluindo Retiro Quaresmal | Jornada | 10 |
-| B24 | Editor de retiro | `/admin/retiros/:id` | Mesma estrutura do editor de travessia, com período litúrgico | Jornada | 10 |
-| B25 | Categorias e subcategorias | `/admin/categorias` | Árvore por módulo, incluindo categorias da Pausa | Categoria | 10 |
-| B26 | Perguntas do diário | `/admin/diario/perguntas` | Banco de perguntas e calendário de uso. Sem acesso às respostas | PerguntaDiario | 10 |
-| B27 | Modelos do planner | `/admin/planner/modelos` | Modelos e exercícios do planner | ModeloPlanner | 10 |
+| B14 | Central editorial | `/admin/conteudos` | 16 indicadores clicáveis (situação, disponível ao assinante, lacunas), pendências e alterações recentes. Cada número abre a lista com o mesmo total | BaseEditorial | 10 |
+| B14A | Alimentação do aplicativo | `/admin/conteudos/alimentacao` | Por área do app: conteúdos, publicados, programados, incompletos, última atualização, necessidades, gerenciar e pré-visualizar | BaseEditorial | 10 |
+| B14N | Pendências editoriais | `/admin/conteudos/pendencias` | Necessidades de alimentação e conflitos, por tipo e área, cada uma com link ao cadastro que resolve | BaseEditorial | 10 |
+| B14L | Biblioteca de conteúdos | `/admin/conteudos/lista` | Áudios, vídeos, leituras, e-books, materiais e exercícios. Filtros por situação, tipo, módulo, incompletos, disponível e busca, na URL | Conteúdo | 10 |
+| B15N | Novo conteúdo | `/admin/conteudos/novo?tipo=` | Mesmo editor de B15, para cadastro | Conteúdo | 10 |
+| B15 | Editor de conteúdo | `/admin/conteudos/:id` | Informações, arquivo e texto, onde aparece, datas; essenciais para publicar; fluxo editorial com aprovação; vínculos; histórico de versões | Conteúdo, Mídia, Categoria, Autor | 10 |
+| B15P | Pré-visualização | `/admin/previa?caminho=` | Tela real do app num quadro, celular ou computador, por plano, com texto ampliado; mostra itens não publicados e não grava uso | Todas as telas do app | 10 |
+| B16M | Biblioteca de mídias | `/admin/midias` | Arquivos de áudio, vídeo, imagem, PDF e legenda, com formato e tamanho validados | ArquivoMidia | 10 |
+| B16D | Ficha da mídia | `/admin/midias/:id` | Metadados, prévia, onde é usada, trocar arquivo guardando a versão anterior, remoção bloqueada se houver vínculo | ArquivoMidia | 10 |
+| B19 | Séries e aulas | `/admin/series` | Séries, cursos e treinamentos; reordenação por botões | Jornada | 10 |
+| B20N | Nova coleção | `/admin/jornadas/nova?tipo=` | Mesmo editor de B20, para cadastro | Jornada | 10 |
+| B20 | Editor de coleção | `/admin/jornadas/:id` | Série, curso, treinamento, Travessia ou retiro: módulos, aulas ou etapas, materiais, liberação, período e edição | Jornada, Etapa | 10 |
+| B21 | Travessias e retiros | `/admin/travessias` | Travessias, retiros e Retiro Quaresmal | Jornada | 10 |
+| B23 | Retiros | `/admin/retiros` | Endereço mantido; abre B21 filtrada por retiros | Jornada | 10 |
+| B25 | Categorias e subcategorias | `/admin/categorias` | Por módulo, ordem por botões, ícones aprovados, arquivar, excluir só sem vínculo, palavras-chave | Categoria | 10 |
+| B25A | Autores | `/admin/autores` | Autores, colaboradores e apresentadores; créditos verdadeiros | Autor | 10 |
+
+### Áreas do aplicativo (15)
+
+| ID | Tela | Rota | Finalidade e funcionalidades | Dependências | Prompt |
+|---|---|---|---|---|---|
+| B13H | Tela Hoje | `/admin/hoje` | Mensagens de acolhimento e atalhos para áudio do dia, Evangelho, pergunta e vitrine | BaseEditorial | 10 |
+| B13 | Áudios diários | `/admin/conteudos/audios-diarios` | Áudios marcados para o áudio do dia, ouvir, reserva mínima e programação dos próximos 14 dias | Conteúdo, ProgramacaoAudio | 10 |
+| B16E | Evangelho do dia | `/admin/evangelho` | 45 dias por data: referência, tempo litúrgico, texto com fonte e tradução, reflexão e áudio da mesma data | EvangelhoDoDia | 10 |
+| B16 | Minha Espiritualidade | `/admin/modulos/espiritualidade` | Categorias na ordem do app, conteúdos e retiros | Categoria, Conteúdo | 10 |
+| B17 | Minha Mente | `/admin/modulos/mente` | Categorias, conteúdos e treinamentos | Categoria, Conteúdo | 10 |
+| B17P | Preciso de uma Pausa | `/admin/modulos/pausa` | Categorias de acolhimento e conteúdos | Categoria, Conteúdo | 10 |
+| B18 | Escola da Vida | `/admin/modulos/escola` | Categorias, conteúdos e séries | Categoria, Jornada | 10 |
+| B18X | Explorar | `/admin/explorar` | Áreas (texto, ícone, ordem, ativa), destaques, recomendados pela equipe e novidades | VitrineExplorar | 10 |
+| B26 | Perguntas do diário | `/admin/diario/perguntas` | Banco de perguntas, programação dos próximos dias e categorias. Sem acesso às respostas | PerguntaDiario | 10 |
+| B26N | Nova pergunta | `/admin/diario/perguntas/nova` | Mesmo editor de B26E | PerguntaDiario | 10 |
+| B26E | Editor de pergunta | `/admin/diario/perguntas/:id` | Texto, categoria, regra (qualquer dia, programada, dia específico, tema, jornada), fluxo editorial e histórico | PerguntaDiario | 10 |
+| B27 | Modelos do planner | `/admin/planner/modelos` | Modelos e categorias de metas | ModeloPlanner | 10 |
+| B27N | Novo modelo | `/admin/planner/modelos/novo` | Mesmo editor de B27E | ModeloPlanner | 10 |
+| B27E | Editor de modelo | `/admin/planner/modelos/:id` | Tipo, título, descrição e itens; nova versão ao mudar itens, sem alterar cópias pessoais | ModeloPlanner | 10 |
+| B27I | Institucional | `/admin/institucional` | Canais de suporte técnico (lidos pela Ajuda) e situação dos textos institucionais | CanalSuporte | 10 |
 
 ### Editorial e distribuição (4)
 
-| ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
+| ID | Tela | Rota | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| B28 | Calendário editorial | `/admin/editorial/calendario` | Mês com publicações programadas, datas litúrgicas, lacunas | Conteúdo, CalendarioEditorial | 10 |
-| B29 | Central inteligente de conteúdos | `/admin/editorial/central` | Cobertura editorial, reutilizáveis, necessidade de produção, categorias com poucos conteúdos, assinantes sem inéditos, sugestões | Motor de distribuição | 11 |
+| B28 | Calendário editorial | `/admin/editorial/calendario` | Dia, semana, mês e lista; filtros por área, tipo e situação; conflitos, datas sem programação e períodos sazonais; horário de Recife | BaseEditorial | 10 |
+| B29 | Central de distribuição | `/admin/editorial/central` | Cobertura editorial, reutilizáveis, necessidade de produção, categorias com poucos conteúdos, assinantes sem inéditos, sugestões | Motor de distribuição | 11 |
 | B30 | Prévia da distribuição | `/admin/editorial/previa` | Simular o que cada grupo ou assinante receberá em uma data | Motor de distribuição | 11 |
 | B31 | Histórico de distribuição | `/admin/editorial/historico` | Distribuições realizadas por data, conteúdo e assinante | DistribuicaoConteudo | 11 |
 
@@ -330,26 +353,26 @@ Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas
 
 ## Correspondência editorial: tela do assinante, conteúdo dinâmico e módulo responsável
 
-Diretriz permanente de 06/12/2026 (RF-321). Toda área alimentada editorialmente tem gestão administrativa: cadastrar, editar, organizar, programar, publicar, despublicar e arquivar, sem alterar o código. A Central de Gestão Editorial (RF-322, telas B28 e B29) acompanha cada linha: cadastrado, publicado, programado, incompleto, ausente e necessidade de produção. Módulos conforme `src/config/modulos.ts`.
+Diretriz permanente de 06/12/2026 (RF-321). Toda área alimentada editorialmente tem gestão administrativa: cadastrar, editar, organizar, programar, publicar, despublicar e arquivar, sem alterar o código. A Central editorial (RF-322, B14, B14A e B28; distribuição em B29) acompanha cada linha: cadastrado, publicado, programado, incompleto, ausente e necessidade de produção. Módulos conforme `src/config/modulos.ts`.
 
 | Telas do assinante | Conteúdo dinâmico | Módulo administrativo | Prompt da gestão |
 |---|---|---|---|
-| A16 a A19 Hoje | Áudio do dia, reflexão, sugestões do dia, avisos | `audios_diarios`, `distribuicao`, `editorial`, `notificacoes` | 10, 11 |
-| A20 a A26 Minha Espiritualidade | Evangelho do dia, orações, exame de consciência, retiros | `conteudos`, `jornadas`, `categorias`, `editorial` | 10 |
-| A27 a A29 Minha Mente | Áudios, exercícios, leituras | `conteudos`, `categorias` | 10 |
-| A30 a A32 Conteúdo comum | Player, leitura, materiais | `conteudos` | 10 |
-| A33 a A37 Meu Diário | Perguntas sugeridas (nunca as respostas) | `perguntas_diario` | 10 |
-| A38 a A47 Meu Planner | Modelos e exercícios | `modelos_planner` | 10 |
-| A48, A49 Preciso de uma Pausa | Pausas guiadas | `conteudos` | 10 |
-| A50 a A53 Escola da Vida | Séries e aulas | `jornadas`, `conteudos` | 10 |
-| A54 a A59 Explorar e Travessias | Travessias, jornadas, retiros, bibliotecas, categorias | `jornadas`, `conteudos`, `categorias` | 10 |
+| A16 a A19 Hoje | Áudio do dia, mensagens de acolhimento, pergunta do dia, avisos | `audios_diarios` (B13), `areas_app` (B13H), `distribuicao`, `notificacoes` | 10, 11 |
+| A20 a A26 Minha Espiritualidade | Evangelho do dia, orações, exame de consciência, retiros | `areas_app` (B16, B16E), `conteudos`, `jornadas`, `categorias` | 10 |
+| A27 a A29 Minha Mente | Áudios, exercícios, leituras, treinamentos | `areas_app` (B17), `conteudos`, `jornadas`, `categorias` | 10 |
+| A30 a A32 Conteúdo comum | Player, leitura, materiais, legendas | `conteudos` (B15), `midias` (B16M) | 10 |
+| A33 a A37 Meu Diário | Perguntas sugeridas e sua programação (nunca as respostas) | `perguntas_diario` (B26) | 10 |
+| A38 a A47 Meu Planner | Modelos e categorias de metas | `modelos_planner` (B27) | 10 |
+| A48, A49 Preciso de uma Pausa | Categorias de acolhimento e pausas guiadas | `areas_app` (B17P), `conteudos`, `categorias` | 10 |
+| A50 a A53 Escola da Vida | Séries, cursos, módulos e aulas | `jornadas` (B19, B20), `areas_app` (B18), `conteudos` | 10 |
+| A54 a A59 Explorar e Travessias | Vitrine, Travessias, retiros, bibliotecas, categorias | `areas_app` (B18X), `jornadas` (B21), `conteudos`, `categorias` | 10 |
 | A65 a A73 Assinatura, planos e pagamentos | Planos (nome, descrição, valor, duração, cobrança, métodos, parcelas, benefícios, condições de renovação, status comercial, versão), cancelamentos, reembolsos e comprovantes. Na Fase 1 em `src/mocks/dados.ts` e `src/config/comercial.ts` | `planos`, `assinaturas`, `financeiro` | 09, 12 |
 | A74 Preferências de notificações | Categorias, canais e textos de finalidade. Na Fase 1 em `src/features/perfil/preferencias.ts` | `notificacoes`, `automacoes` | 11 |
 | A17, A74 Notificações | Avisos e campanhas | `notificacoes`, `marketing`, `automacoes` | 11 |
-| A12, A13 Ajuda com o aplicativo | Tópicos de ajuda e canais de suporte. Na Fase 1 estão em `src/features/ajuda/topicos.ts` e `src/config/suporte.ts` | `suporte` | 09 |
-| A10 Tutorial | Textos das etapas e narrações gravadas. Na Fase 1 em `src/features/tutorial/` | `conteudos` [P] | 10 |
+| A12, A13 Ajuda com o aplicativo | Canais de suporte (cadastrados em B27I e lidos pelo app) e tópicos de ajuda (em `src/features/ajuda/topicos.ts`, edição pela equipe em PD-140) | `institucional`, `suporte` | 09, 10 |
+| A10 Tutorial | Textos das etapas e narrações gravadas. Na Fase 1 em `src/features/tutorial/`; situação em B27I, edição pela equipe em PD-140 | `institucional` | 10 (preparado) |
 | A14, A15 Termos e privacidade | Versões vigentes dos documentos legais | `governanca` (C10, C28, exclusivo do Master) | 14 |
 | A02 Boas-vindas | Frase-conceito e pilares | Fixo de marca, alteração só com autorização da responsável | não se aplica |
 
-Na Fase 1 os textos acima ficam em código ou em dados simulados. A gestão administrativa é construída no prompt indicado, sem antecipação.
+Desde o PROMPT 10, as linhas com prompt 10 leem a base editorial compartilhada (DT-074): o que a equipe salva aparece no app pelas mesmas leituras. Tutorial e tópicos de ajuda seguem em código, com a situação visível em B27I (PD-140). Na Fase 1 a base fica no navegador de quem edita (PD-142).
 

@@ -231,6 +231,25 @@ Valores brutos, sem tarifas.
 | RN-14.10 | Exportação CSV usa separador ponto e vírgula, escolhe colunas, avisa quando há dados de contato e registra quem exportou, quando, quantas linhas, colunas e filtros, sem guardar o conteúdo | [C] |
 | RN-14.11 | Prazo de atendimento (SLA) não é calculado na Fase 1 | [C] [PD-134] |
 
+## RN-15 Gestão editorial (PROMPT 10)
+
+| ID | Regra | |
+|---|---|---|
+| RN-15.1 | Salvar nunca publica. Item novo vira `rascunho`, ou `incompleto` quando falta algo essencial; item `publicado` ou `programado` só aceita alteração que mantenha os essenciais; `arquivado` não é editado sem restaurar | [C] |
+| RN-15.2 | Essenciais para publicar: título, descrição, autor e categoria existentes; arquivo coerente com o tipo (áudio, vídeo, PDF) e não removido; vídeo com legenda; leitura com texto; exercício com roteiro, lista ou texto; data quando a classificação é por data; período válido quando sazonal. Coleções: finalidade, etapas com conteúdo ou texto e datas quando a liberação exige | [C] |
+| RN-15.3 | Fluxo: rascunho completo → aguardando publicação (aprovar) → publicado ou programado (data e hora futuras em Recife). Publicar ou programar direto do rascunho exige também a ação `aprovar`. Despublicar tira do app; arquivar tira de listas e só volta por restaurar | [C] [PD-146] |
+| RN-15.4 | Excluir só vale para item nunca publicado e sem vínculos; o restante é arquivado. Mídia usada por conteúdo, coleção ou legenda não pode ser removida, e a tela mostra onde é usada | [C] |
+| RN-15.5 | Trocar o arquivo de uma mídia cria nova versão e guarda a anterior, só quando é o mesmo material; material diferente é novo conteúdo. O áudio do dia já entregue guarda a versão recebida | [C] |
+| RN-15.6 | Toda alteração guarda autor, data, ação, resumo e a versão anterior do item | [C] |
+| RN-15.7 | Evangelho pertence a uma data. O áudio associado precisa ser da mesma data; conteúdo atemporal nunca é apresentado como Evangelho do dia. Texto bíblico só com fonte e tradução informadas (PD-032) | [C] |
+| RN-15.8 | Programação do áudio do dia e da pergunta do diário: um item por data, só itens que estarão publicados na data. Conflitos (dia duplicado, item fora do ar, item removido) aparecem no calendário e nas pendências | [C] |
+| RN-15.9 | Ordem da pergunta do dia: dia específico, programada pela equipe, da jornada em andamento, do tema vigente e, por fim, de qualquer dia ainda não recebida. Editar a pergunta não altera respostas já dadas | [C] |
+| RN-15.10 | Modelo do planner: mudar título ou itens cria nova versão; cópias pessoais já feitas não mudam | [C] |
+| RN-15.11 | Quais planos acessam cada conteúdo é definido só na matriz de Planos (B09); o editor mostra os planos efetivos, sem segunda fonte | [C] |
+| RN-15.12 | Textos são limpos de marcação e caracteres de controle ao salvar. Canais de suporte só em `https://wa.me/` com dígitos, `mailto:` ou `tel:` | [C] |
+| RN-15.13 | Pré-visualização só para a equipe, dentro do quadro da administração: mostra itens não publicados, não grava progresso, favoritos, distribuição, diário ou planner e é identificada na própria tela | [C] |
+| RN-15.14 | Necessidades de alimentação (datas sem Evangelho ou sem pergunta programada, reserva de áudios do dia abaixo de 30, categoria vazia, aula sem conteúdo, coleção incompleta, e-book sem arquivo, conteúdo sem essenciais, publicação com mídia indisponível, programação em conflito) são calculadas da base, cada uma com link para o cadastro que resolve | [C] |
+
 ## RN-13 Offline
 
 | ID | Regra | |

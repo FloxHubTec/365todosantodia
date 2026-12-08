@@ -188,6 +188,26 @@ Peças da especificação acima já construídas, com o nome real no código. An
 | Selo de situação | `SeloSituacao` | `features/administracao/comum.tsx` | Situação do CRM com cor, ícone e texto |
 
 
+### 5.2 Implementação no PROMPT 10
+
+Peças editoriais em `features/editorial/`. Reutilizar antes de criar outra.
+
+| Peça | Arquivo | Uso |
+|---|---|---|
+| `SeloEditorial` | `comum.tsx` | Situação editorial com cor, ícone e texto; programado mostra data e hora de Recife |
+| `ListaFaltas` | `comum.tsx` | O que falta para publicar, em linguagem simples, ligado ao campo |
+| `PainelPublicacao` | `comum.tsx` | Ações possíveis pela situação e pela permissão (aprovar, devolver, publicar, programar, despublicar, arquivar, restaurar), confirmação nas críticas, data e hora para programar, link de pré-visualização |
+| `HistoricoEditorial` | `comum.tsx` | Alterações e versões guardadas do item |
+| `BotoesOrdem` e `mover` | `comum.tsx` | Reordenar sem arrastar: "Subir" e "Descer" com nome do item |
+| `EscolhaDeItens` | `comum.tsx` | Lista ordenada de itens escolhidos com seletor para incluir, subir, descer e retirar |
+| `CampoArquivo` | `comum.tsx` | Escolha de arquivo local com formatos e limite visíveis, verificação antes de enviar e duração lida do próprio arquivo |
+| `PreviaMidia` | `comum.tsx` | Prévia de áudio ou vídeo para a equipe, sem reprodução automática, com legenda vinculada |
+| `Grupo` | `comum.tsx` | Seção de formulário com `fieldset` e `legend`, desativável por permissão |
+| `DialogoNovaMidia`, `DialogoTrocarArquivo` | `DialogoMidia.tsx` | Cadastro de mídia com metadados e direitos; troca de arquivo só para o mesmo material, com motivo |
+| `AvisoPrevia` | `features/previa/AvisoPrevia.tsx` | Faixa fixa no app dentro da pré-visualização, com o plano em uso |
+
+Calendário mensal e tabelas largas ficam numa região rolável com foco (como a `Tabela`), para não alargar a página em 320 px. Campos lado a lado usam base flexível que encolhe (`basis-64 min-w-0`), nunca largura mínima fixa.
+
 ## 6. Ordem de implementação no PROMPT 03
 
 Tokens e temas → fontes → Botao, BotaoIcone, BotaoVoltar → Campo → Alerta, Aviso, SeloStatus → Esqueleto, EstadoVazio, EstadoErro → Dialogo → layouts de ambiente com NavegacaoInferior, CabecalhoApp, MenuLateral básicos. Os demais entram nos prompts indicados.

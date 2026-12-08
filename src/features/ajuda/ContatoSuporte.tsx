@@ -1,17 +1,21 @@
 import { ListChecks, Mail, MessageCircle, MessageSquarePlus, Phone } from 'lucide-react';
 import { BotaoLink } from '@/components/ui/Botao';
 import { Card } from '@/components/ui/Card';
-import { CANAIS_SUPORTE, type CanalSuporte } from '@/config/suporte';
+import { useConsulta } from '@/hooks/useConsulta';
+import { listarCanaisSuporte } from '@/services/editorial';
+import type { CanalSuporte } from '@/types';
 import { useBaseAjuda } from './useBaseAjuda';
 
 const ICONES: Record<CanalSuporte['tipo'], typeof Mail> = { whatsapp: MessageCircle, email: Mail, telefone: Phone };
 
 /**
  * Contato com o suporte técnico. Dentro do aplicativo, a pessoa abre e acompanha pedidos de
- * ajuda (PROMPT 09, seção 31). Fora dele, mostra só canais oficiais configurados.
+ * ajuda (PROMPT 09, seção 31). Os canais oficiais vêm do cadastro da equipe em Institucional
+ * (PROMPT 10); sem canal aprovado, nada é inventado.
  */
 export function ContatoSuporte() {
   const noApp = useBaseAjuda() === '/app/ajuda';
+  const canais = useConsulta(listarCanaisSuporte, []).dados ?? [];
   return (
     <Card>
       <h2 className="text-titulo-item font-semibold">Falar com o suporte</h2>
@@ -28,11 +32,11 @@ export function ContatoSuporte() {
           </div>
         </>
       )}
-      {CANAIS_SUPORTE.length === 0 ? (
+      {canais.length === 0 ? (
         !noApp && <p className="mt-2 text-texto-secundario">Os canais de atendimento ainda estão sendo definidos e aparecerão aqui.</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
-          {CANAIS_SUPORTE.map((c) => {
+          {canais.map((c) => {
             const Icone = ICONES[c.tipo];
             return (
               <li key={c.endereco}>

@@ -17,6 +17,7 @@ import { operacoesAssinaturaMock, pagamentosMock, privacidadeMock } from './come
 import { planosMock } from './catalogo';
 import { acessosMock, administracaoMock, crmMock, suporteMock } from './administracao';
 import { conteudosMock, diagnosticoMock, distribuicaoMock, downloadsMock, usoMock } from './conteudos';
+import { baseEditorial, editorialMock } from './editorial';
 import { diarioMock, plannerMock } from './pessoal';
 import { esperar } from './latencia';
 
@@ -255,8 +256,9 @@ export const repositoriosMock: Repositorios = {
       await esperar(undefined);
     },
   },
-  categorias: { listar: (modulo) => esperar(dados.categorias.filter((c) => c.ativa && (!modulo || c.modulo === modulo)).sort((a, b) => a.ordem - b.ordem)) },
+  categorias: { listar: async (modulo) => esperar((await baseEditorial()).categorias.filter((c) => c.ativa && (!modulo || c.modulo === modulo)).sort((a, b) => a.ordem - b.ordem)) },
   conteudos: conteudosMock,
+  editorial: editorialMock,
   distribuicao: distribuicaoMock,
   uso: usoMock,
   downloads: downloadsMock,

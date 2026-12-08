@@ -39,7 +39,7 @@ Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integ
 | `conteudos` | id, titulo, autor_id, descricao, categoria_id, palavras_chave, tipo_midia, arquivo_url, duracao_seg, data_producao, data_publicacao, classificacao_temporal, janela_inicio, janela_fim, data_especifica, planos_autorizados, reutilizavel, permite_download, validade, status_editorial | Campos de RN-03.1 |
 | `midias` | id, tipo (audio, video, pdf, legenda), url, formato, tamanho_bytes, duracao_seg, paginas, permite_download | Biblioteca de mídias (DT-053). `conteudos.midia_id` aponta para cá; um arquivo serve a vários conteúdos |
 | `conteudos` (PROMPT 06) | + categorias_secundarias, midia_id, formato, tamanho_bytes, paginas, legendas (midia_id, idioma, rotulo), fonte, checklist, materiais, bibliotecas, somente_em_colecao, publicar_em, indisponivel; status_editorial com os 7 estados de RN-03.3 | |
-| `vitrine_explorar` | areas (titulo, descricao, icone, destino, ordem, ativa), destaques, recomendados, novidades (referências a conteúdo ou jornada) | Gestão no PROMPT 10 |
+| `vitrine_explorar` | areas (titulo, descricao, icone, destino, ordem, ativa), destaques, recomendados, novidades (referências a conteúdo ou jornada) | Gestão em B18X (PROMPT 10) |
 | `series` | Unificada em `jornadas` no PROMPT 06 (DT-049) | Série, curso e treinamento são `jornadas.tipo` |
 | `aulas` | Unificada em `jornada_etapas` (DT-049) | Aula é etapa de série, curso ou treinamento |
 | `jornadas` | id, tipo (serie, curso, treinamento, travessia, retiro), modulo, slug, titulo, subtitulo, descricao, finalidade, capa_url, autor_id, apresentador_id, categoria_id, duracao_dias, duracao_estimada_min, modulos (id, titulo, descricao), materiais, liberacao_modo, inicio_coletivo, janela_inicio, janela_fim, edicao, acesso_apos_periodo, planos_autorizados, palavras_chave, status_editorial, publicar_em, ordem | Duração é dado (RF-167). Uma estrutura para todas as coleções |
@@ -49,6 +49,17 @@ Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integ
 | `categorias_pergunta`, `programacao_perguntas` | id, nome; data, pergunta_id | Calendário editorial das perguntas |
 | `modelos_planner` | id, tipo (semana, mes, reflexao, checklist, metas, habitos), titulo, descricao, itens, categoria_meta, status_editorial, publicar_em, versao | Usar cria cópia pessoal independente |
 | `categorias_meta` | nome, ordem | Sugestões; a pessoa pode escrever a sua |
+| `autores` (PROMPT 10) | + papeis (autor, colaborador, apresentador), ativo | Arquivar em vez de excluir quando há créditos |
+| `categorias` (PROMPT 10) | + slug (único por módulo), icone (lista aprovada), arquivada | Ordem por botões; excluir só sem vínculo |
+| `midias` (PROMPT 10) | + nome, origem, direitos, autor, versao, status, local, cadastrado_em; tipo inclui imagem | Trocar arquivo cria versão; versões anteriores guardadas (RN-15.5) |
+| `conteudos`, `jornadas` (PROMPT 10) | + capa_midia_id | Capa referenciada pela mídia, nunca por endereço temporário (DT-077) |
+| `evangelhos` | data, tempo_liturgico, referencia, texto, fonte, traducao, reflexao (autor_id, texto), audio_conteudo_id | Um por data; áudio da mesma data (RN-15.7) |
+| `mensagens_acolhimento` | lista ordenada de textos (até 280 caracteres) | Uma por dia, em sequência |
+| `canais_suporte` | tipo (whatsapp, email, telefone), rotulo, endereco, horario | Lidos pela Ajuda com o aplicativo (PD-088) |
+| `alteracoes_editoriais` | id, tipo, item_id, acao, resumo, autor (id, nome), em, versao | Histórico de cada item; fonte da auditoria editorial (DT-078) |
+| `versoes_editoriais` | tipo, item_id, versao, em, autor_nome, resumo, dados | Cópia do item antes de cada alteração |
+| `arquivos_editoriais` | midia_id, versao, nome, tipo, tamanho_bytes, conteudo | Fase 1: no navegador; Fase 2: armazenamento do servidor (PD-142, PD-143) |
+| `distribuicoes` (PROMPT 10) | + midia_versao | Versão do arquivo entregue no dia |
 
 ## Uso do assinante
 

@@ -62,6 +62,34 @@ const ICONES: Record<string, LucideIcon> = {
   wrench: Wrench,
 };
 
+/** Ícones funcionais aprovados que a equipe pode escolher, com nome em português (PROMPT 10, seção 9). */
+const NOMES_ICONES: Record<string, string> = {
+  'audio-lines': 'Ondas de som',
+  bed: 'Cama',
+  'book-heart': 'Livro com coração',
+  'book-text': 'Livro',
+  'calendar-check': 'Calendário',
+  clapperboard: 'Claquete',
+  'clipboard-check': 'Prancheta',
+  church: 'Igreja',
+  cloud: 'Nuvem',
+  compass: 'Bússola',
+  feather: 'Pena',
+  'hand-heart': 'Mão com coração',
+  heart: 'Coração',
+  'heart-handshake': 'Aperto de mãos',
+  layers: 'Camadas',
+  library: 'Biblioteca',
+  route: 'Caminho',
+  shield: 'Escudo',
+  sunrise: 'Nascer do sol',
+  user: 'Pessoa',
+  'user-round': 'Pessoa, contorno',
+  wind: 'Vento',
+  wrench: 'Ferramenta',
+};
+export const ICONES_APROVADOS = Object.keys(ICONES).map((chave) => ({ chave, nome: NOMES_ICONES[chave] ?? chave, icone: ICONES[chave] as LucideIcon }));
+
 export const ICONE_MODULO: Record<ModuloConteudo, LucideIcon> = {
   espiritualidade: Sunrise,
   mente: Flower2,

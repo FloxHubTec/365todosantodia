@@ -20,6 +20,8 @@ export interface Categoria {
   paiId: Id | null;
   ordem: number;
   ativa: boolean;
+  /** Fora da gestão do dia a dia e do aplicativo; os vínculos antigos continuam. */
+  arquivada?: boolean;
 }
 
 export type TipoMidia = 'audio' | 'video' | 'texto' | 'pdf' | 'exercicio';
@@ -52,12 +54,19 @@ export interface EtapaRoteiro {
   texto: string[];
 }
 
+/** Papel de quem aparece nos créditos (PROMPT 10, seção 16). */
+export type PapelAutor = 'autor' | 'colaborador' | 'apresentador' | 'professor';
+
 export interface Autor {
   id: Id;
   nome: string;
   /** Somente fotografia autorizada. Sem foto, a interface mostra um ícone neutro. */
   fotoUrl: string | null;
   apresentacao: string | null;
+  /** Sem valor: autor. */
+  papeis?: PapelAutor[];
+  /** Inativo não aparece para novas escolhas; os créditos antigos continuam. Sem valor: ativo. */
+  ativo?: boolean;
 }
 
 /**
@@ -80,6 +89,11 @@ export interface ArquivoMidia {
   versao: number;
   status: 'ativo' | 'substituido' | 'removido';
   permiteDownload: boolean;
+  /** Autor ou responsável pelo material, quando informado. */
+  autor?: string | null;
+  cadastradoEm?: DataISO | null;
+  /** Arquivo enviado pela equipe e guardado neste aparelho (Fase 1). */
+  local?: boolean;
 }
 
 export interface Legenda {
@@ -110,6 +124,8 @@ export interface Conteudo {
   paginas: number | null;
   legendas: Legenda[];
   capaUrl: string | null;
+  /** Capa da biblioteca de mídias: o endereço vem sempre da mídia atual (PROMPT 10). */
+  capaMidiaId?: Id | null;
   duracaoSegundos: number | null;
   /** Texto para leitura, em parágrafos. */
   texto: string[] | null;
@@ -204,6 +220,7 @@ export interface Jornada {
   apresentadorId: Id | null;
   categoriaId: Id | null;
   capaUrl: string | null;
+  capaMidiaId?: Id | null;
   /** Duração em dias, quando a jornada é contada em dias. Nunca fixa no código (RF-167). */
   duracaoDias: number | null;
   /** Duração estimada de estudo. Sem valor, a interface soma as mídias. */

@@ -3,6 +3,7 @@ import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { AppLayout } from '@/layouts/AppLayout';
 import { PainelLayout } from '@/layouts/PainelLayout';
 import { PublicoLayout } from '@/layouts/PublicoLayout';
+import { pedidoNaUrl } from '@/services/previa';
 import { ErroRota } from '@/pages/publico/ErroRota';
 import NaoEncontradaPublica, { NaoEncontrada } from '@/pages/publico/NaoEncontrada';
 import { ExigirAcessoConteudo, ExigirAmbiente, ExigirModulo } from './guardas';
@@ -115,6 +116,42 @@ const PedidoAjudaAdmin = sobDemanda(() => import('@/pages/admin/Suporte'), 'Pedi
 const Relatorios = sobDemanda(() => import('@/pages/admin/Relatorios'), 'Relatorios');
 const RelatorioDetalhe = sobDemanda(() => import('@/pages/admin/Relatorios'), 'RelatorioDetalhe');
 const BuscaPainel = sobDemanda(() => import('@/pages/admin/BuscaPainel'), 'BuscaPainel');
+// PROMPT 10 · gestão editorial
+const ed = {
+  central: () => import('@/pages/admin/editorial/Central'),
+  conteudos: () => import('@/pages/admin/editorial/Conteudos'),
+  midias: () => import('@/pages/admin/editorial/Midias'),
+  jornadas: () => import('@/pages/admin/editorial/Jornadas'),
+  taxonomia: () => import('@/pages/admin/editorial/Taxonomia'),
+  areas: () => import('@/pages/admin/editorial/Areas'),
+  diario: () => import('@/pages/admin/editorial/DiarioPlanner'),
+  calendario: () => import('@/pages/admin/editorial/Calendario'),
+  institucional: () => import('@/pages/admin/editorial/Institucional'),
+  previa: () => import('@/pages/admin/editorial/Previa'),
+};
+const CentralEditorial = sobDemanda(ed.central, 'CentralEditorial');
+const AlimentacaoApp = sobDemanda(ed.central, 'AlimentacaoApp');
+const PendenciasEditoriais = sobDemanda(ed.central, 'PendenciasEditoriais');
+const ListaConteudosAdmin = sobDemanda(ed.conteudos, 'ListaConteudos');
+const EditorConteudo = sobDemanda(ed.conteudos, 'EditorConteudo');
+const BibliotecaMidias = sobDemanda(ed.midias, 'BibliotecaMidias');
+const DetalheMidia = sobDemanda(ed.midias, 'DetalheMidia');
+const ListaJornadas = sobDemanda(ed.jornadas, 'ListaJornadas');
+const EditorJornada = sobDemanda(ed.jornadas, 'EditorJornada');
+const CategoriasAdmin = sobDemanda(ed.taxonomia, 'Categorias');
+const AutoresAdmin = sobDemanda(ed.taxonomia, 'Autores');
+const GestaoHoje = sobDemanda(ed.areas, 'GestaoHoje');
+const AudiosDiarios = sobDemanda(ed.areas, 'AudiosDiarios');
+const EvangelhosAdmin = sobDemanda(ed.areas, 'Evangelhos');
+const AreaModulo = sobDemanda(ed.areas, 'AreaModulo');
+const VitrineExplorarAdmin = sobDemanda(ed.areas, 'VitrineExplorarAdmin');
+const PerguntasDiario = sobDemanda(ed.diario, 'PerguntasDiario');
+const EditorPergunta = sobDemanda(ed.diario, 'EditorPergunta');
+const ModelosPlanner = sobDemanda(ed.diario, 'ModelosPlanner');
+const EditorModelo = sobDemanda(ed.diario, 'EditorModelo');
+const CalendarioEditorial = sobDemanda(ed.calendario, 'CalendarioEditorial');
+const InstitucionalAdmin = sobDemanda(ed.institucional, 'Institucional');
+const PreviaAdmin = sobDemanda(ed.previa, 'PreviaAdmin');
 const SuporteMaster = sobDemanda(() => import('@/pages/master/SuporteMaster'), 'SuporteMaster');
 const NovoPedidoAjuda = sobDemanda(() => import('@/pages/assinante/PedidosAjuda'), 'NovoPedidoAjuda');
 const MeusPedidosAjuda = sobDemanda(() => import('@/pages/assinante/PedidosAjuda'), 'MeusPedidosAjuda');
@@ -133,7 +170,7 @@ function Raiz() {
   return (
     <>
       <Outlet />
-      {PainelDesenvolvimento && (
+      {PainelDesenvolvimento && !pedidoNaUrl() && (
         <Suspense fallback={null}>
           <PainelDesenvolvimento />
         </Suspense>
@@ -306,6 +343,35 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'suporte/:id', element: <ExigirModulo modulo="suporte"><PedidoAjudaAdmin /></ExigirModulo> },
           { path: 'relatorios', element: <ExigirModulo modulo="relatorios"><Relatorios /></ExigirModulo> },
           { path: 'relatorios/:tipo', element: <ExigirModulo modulo="relatorios"><RelatorioDetalhe /></ExigirModulo> },
+          { path: 'conteudos', element: <ExigirModulo modulo="editorial"><CentralEditorial /></ExigirModulo> },
+          { path: 'conteudos/alimentacao', element: <ExigirModulo modulo="editorial"><AlimentacaoApp /></ExigirModulo> },
+          { path: 'conteudos/pendencias', element: <ExigirModulo modulo="editorial"><PendenciasEditoriais /></ExigirModulo> },
+          { path: 'conteudos/lista', element: <ExigirModulo modulo="conteudos"><ListaConteudosAdmin /></ExigirModulo> },
+          { path: 'conteudos/novo', element: <ExigirModulo modulo="conteudos" acao="criar"><EditorConteudo /></ExigirModulo> },
+          { path: 'conteudos/audios-diarios', element: <ExigirModulo modulo="audios_diarios"><AudiosDiarios /></ExigirModulo> },
+          { path: 'conteudos/:id', element: <ExigirModulo modulo="conteudos"><EditorConteudo /></ExigirModulo> },
+          { path: 'midias', element: <ExigirModulo modulo="midias"><BibliotecaMidias /></ExigirModulo> },
+          { path: 'midias/:id', element: <ExigirModulo modulo="midias"><DetalheMidia /></ExigirModulo> },
+          { path: 'series', element: <ExigirModulo modulo="jornadas"><ListaJornadas grupo="escola" /></ExigirModulo> },
+          { path: 'travessias', element: <ExigirModulo modulo="jornadas"><ListaJornadas grupo="travessias" /></ExigirModulo> },
+          { path: 'retiros', element: <Navigate to="/admin/travessias?tipo=retiro" replace /> },
+          { path: 'jornadas/nova', element: <ExigirModulo modulo="jornadas" acao="criar"><EditorJornada /></ExigirModulo> },
+          { path: 'jornadas/:id', element: <ExigirModulo modulo="jornadas"><EditorJornada /></ExigirModulo> },
+          { path: 'categorias', element: <ExigirModulo modulo="categorias"><CategoriasAdmin /></ExigirModulo> },
+          { path: 'autores', element: <ExigirModulo modulo="autores"><AutoresAdmin /></ExigirModulo> },
+          { path: 'editorial/calendario', element: <ExigirModulo modulo="editorial"><CalendarioEditorial /></ExigirModulo> },
+          { path: 'previa', element: <ExigirModulo modulo="conteudos" acao="previsualizar"><PreviaAdmin /></ExigirModulo> },
+          { path: 'hoje', element: <ExigirModulo modulo="areas_app"><GestaoHoje /></ExigirModulo> },
+          { path: 'evangelho', element: <ExigirModulo modulo="areas_app"><EvangelhosAdmin /></ExigirModulo> },
+          { path: 'modulos/:area', element: <ExigirModulo modulo="areas_app"><AreaModulo /></ExigirModulo> },
+          { path: 'explorar', element: <ExigirModulo modulo="areas_app"><VitrineExplorarAdmin /></ExigirModulo> },
+          { path: 'diario/perguntas', element: <ExigirModulo modulo="perguntas_diario"><PerguntasDiario /></ExigirModulo> },
+          { path: 'diario/perguntas/nova', element: <ExigirModulo modulo="perguntas_diario" acao="criar"><EditorPergunta /></ExigirModulo> },
+          { path: 'diario/perguntas/:id', element: <ExigirModulo modulo="perguntas_diario"><EditorPergunta /></ExigirModulo> },
+          { path: 'planner/modelos', element: <ExigirModulo modulo="modelos_planner"><ModelosPlanner /></ExigirModulo> },
+          { path: 'planner/modelos/novo', element: <ExigirModulo modulo="modelos_planner" acao="criar"><EditorModelo /></ExigirModulo> },
+          { path: 'planner/modelos/:id', element: <ExigirModulo modulo="modelos_planner"><EditorModelo /></ExigirModulo> },
+          { path: 'institucional', element: <ExigirModulo modulo="institucional"><InstitucionalAdmin /></ExigirModulo> },
           { path: 'busca', element: <BuscaPainel /> },
           { path: '*', element: <NaoEncontrada variante="admin" /> },
         ],

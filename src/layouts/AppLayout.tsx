@@ -11,6 +11,7 @@ import { Carregando } from '@/components/ui/Carregando';
 import { ProvedorBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
 import { useSessao } from '@/contexts/SessaoContext';
 import { GavetaNotificacoes } from '@/features/notificacoes/GavetaNotificacoes';
+import { AvisoPrevia } from '@/features/previa/AvisoPrevia';
 import { ProvedorNotificacoes, useNotificacoes } from '@/features/notificacoes/NotificacoesContext';
 import { MiniPlayer } from '@/features/player/MiniPlayer';
 import { ProvedorPlayer, usePlayer } from '@/features/player/ProvedorPlayer';
@@ -57,6 +58,7 @@ function EstruturaApp() {
   return (
     <div className="flex min-h-dvh flex-col bg-fundo text-texto">
       <PularParaConteudo />
+      <AvisoPrevia />
       <header className="camada-cabecalho sticky top-0 border-b border-divisor bg-fundo pt-area-segura">
         <div className="mx-auto flex w-full max-w-app items-center justify-between gap-3 px-5 py-2 celular:px-6">
           <Link to="/app/hoje" className="flex items-baseline gap-2 rounded-medio foco-visivel toque-minimo">

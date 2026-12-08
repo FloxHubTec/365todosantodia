@@ -15,6 +15,10 @@ export type ModuloChave =
   | 'categorias'
   | 'perguntas_diario'
   | 'modelos_planner'
+  | 'midias'
+  | 'autores'
+  | 'areas_app'
+  | 'institucional'
   | 'editorial'
   | 'distribuicao'
   | 'automacoes'
@@ -42,7 +46,10 @@ export type Acao =
   | 'exportar'
   | 'autorizar'
   | 'gerenciar'
-  | 'encaminhar';
+  | 'encaminhar'
+  | 'despublicar'
+  | 'arquivar'
+  | 'previsualizar';
 
 export type Escopo = 'todos' | 'proprios' | 'conta_365' | 'agregado';
 

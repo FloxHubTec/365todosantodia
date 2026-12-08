@@ -1,4 +1,4 @@
-import type { ModuloChave } from '@/types';
+import type { Acao, ModuloChave } from '@/types';
 
 export type AmbienteRota = 'publico' | 'assinante' | 'admin' | 'master' | 'dev';
 
@@ -10,6 +10,8 @@ export interface EntradaCatalogo {
   ambiente: AmbienteRota;
   /** Módulo exigido (ambientes administrativos). */
   modulo?: ModuloChave;
+  /** Ação exigida no módulo, quando não basta visualizar (ex.: pré-visualização). */
+  acao?: Acao;
   /** Grupo do menu lateral. */
   grupo?: string;
   /** Situação no código. Telas não implementadas não têm rota registrada. */
@@ -137,16 +139,39 @@ export const CATALOGO_ROTAS: EntradaCatalogo[] = [
   { id: 'B11C', titulo: 'Cancelamentos', caminho: '/admin/assinaturas/cancelamentos', ambiente: 'admin', modulo: 'assinaturas', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
   { id: 'B12', titulo: 'Gestão de acessos', caminho: '/admin/acessos', ambiente: 'admin', modulo: 'acessos', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
   { id: 'B12D', titulo: 'Acesso do assinante', caminho: '/admin/acessos/:id', ambiente: 'admin', modulo: 'acessos', grupo: 'Gestão de assinantes', situacao: 'implementada', prompt: '09' },
-  { id: 'B29', titulo: 'Central editorial', caminho: '/admin/editorial/central', ambiente: 'admin', modulo: 'distribuicao', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '11' },
-  { id: 'B13', titulo: 'Áudios diários', caminho: '/admin/conteudos/audios-diarios', ambiente: 'admin', modulo: 'audios_diarios', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B14', titulo: 'Biblioteca de conteúdos', caminho: '/admin/conteudos', ambiente: 'admin', modulo: 'conteudos', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B19', titulo: 'Séries e aulas', caminho: '/admin/series', ambiente: 'admin', modulo: 'jornadas', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B21', titulo: 'Travessias', caminho: '/admin/travessias', ambiente: 'admin', modulo: 'jornadas', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B23', titulo: 'Jornadas e retiros', caminho: '/admin/retiros', ambiente: 'admin', modulo: 'jornadas', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B25', titulo: 'Categorias', caminho: '/admin/categorias', ambiente: 'admin', modulo: 'categorias', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B26', titulo: 'Perguntas do diário', caminho: '/admin/diario/perguntas', ambiente: 'admin', modulo: 'perguntas_diario', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B27', titulo: 'Modelos do planner', caminho: '/admin/planner/modelos', ambiente: 'admin', modulo: 'modelos_planner', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
-  { id: 'B28', titulo: 'Calendário editorial', caminho: '/admin/editorial/calendario', ambiente: 'admin', modulo: 'editorial', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '10' },
+  { id: 'B14', titulo: 'Central editorial', caminho: '/admin/conteudos', ambiente: 'admin', modulo: 'editorial', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B14A', titulo: 'Alimentação do aplicativo', caminho: '/admin/conteudos/alimentacao', ambiente: 'admin', modulo: 'editorial', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B14N', titulo: 'Pendências editoriais', caminho: '/admin/conteudos/pendencias', ambiente: 'admin', modulo: 'editorial', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B14L', titulo: 'Biblioteca de conteúdos', caminho: '/admin/conteudos/lista', ambiente: 'admin', modulo: 'conteudos', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B15N', titulo: 'Novo conteúdo', caminho: '/admin/conteudos/novo', ambiente: 'admin', modulo: 'conteudos', acao: 'criar', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10', menu: false },
+  { id: 'B15', titulo: 'Editor de conteúdo', caminho: '/admin/conteudos/:id', ambiente: 'admin', modulo: 'conteudos', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B16M', titulo: 'Biblioteca de mídias', caminho: '/admin/midias', ambiente: 'admin', modulo: 'midias', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B16D', titulo: 'Ficha da mídia', caminho: '/admin/midias/:id', ambiente: 'admin', modulo: 'midias', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B19', titulo: 'Séries e aulas', caminho: '/admin/series', ambiente: 'admin', modulo: 'jornadas', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B21', titulo: 'Travessias e retiros', caminho: '/admin/travessias', ambiente: 'admin', modulo: 'jornadas', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B23', titulo: 'Retiros', caminho: '/admin/retiros', ambiente: 'admin', modulo: 'jornadas', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10', menu: false },
+  { id: 'B20N', titulo: 'Nova coleção', caminho: '/admin/jornadas/nova', ambiente: 'admin', modulo: 'jornadas', acao: 'criar', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10', menu: false },
+  { id: 'B20', titulo: 'Editor de coleção', caminho: '/admin/jornadas/:id', ambiente: 'admin', modulo: 'jornadas', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B25', titulo: 'Categorias', caminho: '/admin/categorias', ambiente: 'admin', modulo: 'categorias', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B25A', titulo: 'Autores', caminho: '/admin/autores', ambiente: 'admin', modulo: 'autores', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B28', titulo: 'Calendário editorial', caminho: '/admin/editorial/calendario', ambiente: 'admin', modulo: 'editorial', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B15P', titulo: 'Pré-visualização', caminho: '/admin/previa', ambiente: 'admin', modulo: 'conteudos', acao: 'previsualizar', grupo: 'Gestão de conteúdos', situacao: 'implementada', prompt: '10' },
+  { id: 'B29', titulo: 'Central de distribuição', caminho: '/admin/editorial/central', ambiente: 'admin', modulo: 'distribuicao', grupo: 'Gestão de conteúdos', situacao: 'planejada', prompt: '11' },
+  { id: 'B13H', titulo: 'Tela Hoje', caminho: '/admin/hoje', ambiente: 'admin', modulo: 'areas_app', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B13', titulo: 'Áudios diários', caminho: '/admin/conteudos/audios-diarios', ambiente: 'admin', modulo: 'audios_diarios', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B16E', titulo: 'Evangelho do dia', caminho: '/admin/evangelho', ambiente: 'admin', modulo: 'areas_app', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B16', titulo: 'Minha Espiritualidade', caminho: '/admin/modulos/espiritualidade', ambiente: 'admin', modulo: 'areas_app', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B17', titulo: 'Minha Mente', caminho: '/admin/modulos/mente', ambiente: 'admin', modulo: 'areas_app', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B17P', titulo: 'Preciso de uma Pausa', caminho: '/admin/modulos/pausa', ambiente: 'admin', modulo: 'areas_app', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B18', titulo: 'Escola da Vida', caminho: '/admin/modulos/escola', ambiente: 'admin', modulo: 'areas_app', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B18X', titulo: 'Explorar', caminho: '/admin/explorar', ambiente: 'admin', modulo: 'areas_app', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B26', titulo: 'Perguntas do diário', caminho: '/admin/diario/perguntas', ambiente: 'admin', modulo: 'perguntas_diario', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B26N', titulo: 'Nova pergunta', caminho: '/admin/diario/perguntas/nova', ambiente: 'admin', modulo: 'perguntas_diario', acao: 'criar', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10', menu: false },
+  { id: 'B26E', titulo: 'Editor de pergunta', caminho: '/admin/diario/perguntas/:id', ambiente: 'admin', modulo: 'perguntas_diario', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B27', titulo: 'Modelos do planner', caminho: '/admin/planner/modelos', ambiente: 'admin', modulo: 'modelos_planner', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B27N', titulo: 'Novo modelo', caminho: '/admin/planner/modelos/novo', ambiente: 'admin', modulo: 'modelos_planner', acao: 'criar', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10', menu: false },
+  { id: 'B27E', titulo: 'Editor de modelo', caminho: '/admin/planner/modelos/:id', ambiente: 'admin', modulo: 'modelos_planner', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
+  { id: 'B27I', titulo: 'Institucional', caminho: '/admin/institucional', ambiente: 'admin', modulo: 'institucional', grupo: 'Áreas do aplicativo', situacao: 'implementada', prompt: '10' },
   { id: 'B36S', titulo: 'Segmentos', caminho: '/admin/segmentos', ambiente: 'admin', modulo: 'segmentos', grupo: 'Relacionamento', situacao: 'implementada', prompt: '09' },
   { id: 'B32', titulo: 'Automações', caminho: '/admin/automacoes', ambiente: 'admin', modulo: 'automacoes', grupo: 'Relacionamento', situacao: 'planejada', prompt: '11' },
   { id: 'B35', titulo: 'Notificações', caminho: '/admin/notificacoes', ambiente: 'admin', modulo: 'notificacoes', grupo: 'Relacionamento', situacao: 'planejada', prompt: '11' },

@@ -11,6 +11,7 @@ import type { AtribuicaoPergunta, Habito, Id, Lembrete, Meta, ObservacaoDia, Ras
 import { planoLibera } from '@/utils/acessoInstitucional';
 import type { ColecaoPessoal, DiarioRepository, PlannerRepository } from '../contratos';
 import { esperar } from './latencia';
+import { baseEditorial } from './editorial';
 import { escolherPergunta } from './motorPerguntas';
 import { visivelAoAssinante } from './publicacao';
 
@@ -74,20 +75,22 @@ function colecao<T extends { id: string }>(repo: RepositorioLocal<DoAssinante<T>
 const plano = (p: { planosAutorizados: Id[] }, planoId: Id | null) => planoLibera(p.planosAutorizados, planoId);
 
 export const diarioMock: DiarioRepository = {
-  listarCategoriasPergunta: () => esperar(acervo.categoriasPergunta),
-  async obterPerguntaDoDia(assinanteId, data, { jornadasAtivas, planoId }) {
-    await garantirDemonstracao(assinanteId);
-    const gravada = await atribuicoes.obter(chave(assinanteId, data));
+  listarCategoriasPergunta: async () => esperar((await baseEditorial()).categoriasPergunta),
+  async obterPerguntaDoDia(assinanteId, data, { jornadasAtivas, planoId, simular = false }) {
+    if (!simular) await garantirDemonstracao(assinanteId);
+    const gravada = simular ? undefined : await atribuicoes.obter(chave(assinanteId, data));
     if (gravada) return esperar(sem(gravada.dados));
-    const anteriores = (await doAssinante(atribuicoes, assinanteId)) as AtribuicaoPergunta[];
-    const perguntas = acervo.perguntasDiario.filter((p) => visivelAoAssinante(p) && plano(p, planoId));
-    const escolha = escolherPergunta({ perguntas, programacao: acervo.programacaoPerguntas, data, jornadasAtivas, anteriores });
+    const anteriores = simular ? [] : ((await doAssinante(atribuicoes, assinanteId)) as AtribuicaoPergunta[]);
+    const base = await baseEditorial();
+    const perguntas = base.perguntas.filter((p) => visivelAoAssinante(p) && plano(p, planoId));
+    const escolha = escolherPergunta({ perguntas, programacao: base.programacaoPerguntas, data, jornadasAtivas, anteriores });
     if (!escolha) return esperar(null);
     const atribuicao: AtribuicaoPergunta = { data, perguntaId: escolha.pergunta.id, texto: escolha.pergunta.texto, regra: escolha.regra, atribuidaEm: new Date().toISOString() };
+    if (simular) return esperar(atribuicao);
     await atribuicoes.salvar(chave(assinanteId, data), { ...atribuicao, assinanteId });
     return esperar(atribuicao);
   },
-  obterPergunta: (id) => esperar(acervo.perguntasDiario.find((p) => p.id === id && visivelAoAssinante(p)) ?? null),
+  obterPergunta: async (id) => esperar((await baseEditorial()).perguntas.find((p) => p.id === id && visivelAoAssinante(p)) ?? null),
   registros: colecao(registrosDiario),
   async obterRascunho(assinanteId, chaveRascunho) {
     const r = await rascunhos.obter(chave(assinanteId, chaveRascunho));
@@ -107,8 +110,8 @@ export const plannerMock: PlannerRepository = {
   habitos: colecao(habitos),
   lembretes: colecao(lembretes),
   observacoes: colecao(observacoes),
-  listarModelos: () => esperar(acervo.modelosPlanner.filter((m) => visivelAoAssinante(m))),
-  listarCategoriasMeta: () => esperar(acervo.categoriasMeta),
+  listarModelos: async () => esperar((await baseEditorial()).modelos.filter((m) => visivelAoAssinante(m))),
+  listarCategoriasMeta: async () => esperar((await baseEditorial()).categoriasMeta),
 };
 
 /** Registro emocional (PROMPT 05) em lista, para o calendário emocional. */

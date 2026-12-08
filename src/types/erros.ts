@@ -24,7 +24,20 @@ export class ErroAcesso extends Error {
   }
 }
 
+/** Regra editorial não atendida (PROMPT 10), com o que falta para a equipe corrigir. */
+export class ErroEditorial extends Error {
+  readonly mensagemUsuario: string;
+  readonly faltas: Array<{ campo: string; texto: string }>;
+
+  constructor(mensagem: string, faltas: Array<{ campo: string; texto: string }> = []) {
+    super(mensagem);
+    this.name = 'ErroEditorial';
+    this.mensagemUsuario = mensagem;
+    this.faltas = faltas;
+  }
+}
+
 /** Mensagem para a pessoa a partir de qualquer erro. */
 export function mensagemDeErro(erro: unknown): string {
-  return erro instanceof ErroAcesso ? erro.mensagemUsuario : MENSAGENS_ERRO_ACESSO.desconhecido;
+  return erro instanceof ErroAcesso || erro instanceof ErroEditorial ? erro.mensagemUsuario : MENSAGENS_ERRO_ACESSO.desconhecido;
 }

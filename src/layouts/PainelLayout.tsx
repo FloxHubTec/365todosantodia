@@ -35,7 +35,7 @@ function montarMenu(ambienteSessao: AmbientePainel, autorizacao: ContextoAutoriz
   const ambientes: Array<EntradaCatalogo['ambiente']> = ambienteSessao === 'master' ? ['master', 'admin'] : ['admin'];
   const permitidas = CATALOGO_ROTAS.filter(
     (r) =>
-      ambientes.includes(r.ambiente) && r.menu !== false && !r.caminho.includes(':') && (r.situacao !== 'planejada' || ehDesenvolvimento) && (!r.modulo || pode(autorizacao, r.modulo, 'visualizar')),
+      ambientes.includes(r.ambiente) && r.menu !== false && !r.caminho.includes(':') && (r.situacao !== 'planejada' || ehDesenvolvimento) && (!r.modulo || pode(autorizacao, r.modulo, r.acao ?? 'visualizar')),
   );
   const grupos = new Map<string, EntradaCatalogo[]>();
   for (const r of permitidas) {

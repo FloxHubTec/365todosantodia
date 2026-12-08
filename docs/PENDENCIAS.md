@@ -94,6 +94,13 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-137 | Regras das ações excepcionais de acesso: quem autoriza, limite de dias de liberação e extensão, cortesia, necessidade de segunda aprovação. Hoje: proposta com justificativa obrigatória, prazo e registro | Aberta, decidir com a responsável |
 | PD-138 | Política de exportação de dados de contato (finalidade, consentimento, retenção do arquivo fora do sistema). Hoje: aviso no diálogo, exportação só com permissão e registro sem o conteúdo | Aberta, com SEGURANCA_E_PRIVACIDADE |
 | PD-139 | "Acesso recente" usa o último acesso conhecido pelos dados demonstrativos e pelo registro de acesso no aparelho. Na Fase 2 vem do servidor | Aberta, Fase 2 |
+| PD-140 | Edição pela equipe de apresentação (tutorial), instruções de instalação e tópicos de ajuda. Hoje: textos em código, situação visível em Institucional (B27I). Boas-vindas é texto fixo da marca | Aberta, Fase 2 |
+| PD-141 | Termos de uso e política de privacidade: texto jurídico aprovado, encarregado de dados, versão e data. Nenhum texto de exemplo é tratado como definitivo; gestão das versões no ADM Master (PROMPT 14) | Aberta, assessoria jurídica |
+| PD-142 | Alterações editoriais ficam no navegador de quem editou (IndexedDB): não chegam a outros aparelhos nem a outras pessoas. Na Fase 2 o servidor é a fonte única, com o mesmo contrato `EditorialRepository` | Aberta, Fase 2 |
+| PD-143 | Validação de arquivos no servidor (tipo real, tamanho, varredura de vírus) e armazenamento definitivo. Hoje: extensão, tipo informado, assinatura do arquivo e tamanho conferidos no navegador; SVG e HTML recusados | Aberta, Fase 2 |
+| PD-144 | Direitos de uso de fotografias, áudios e vídeos: o campo "direitos" é informativo. Definir quem autoriza e como comprovar antes de publicar material de terceiros | Aberta, decidir com a responsável |
+| PD-145 | Recomendações individualizadas no Explorar. Hoje: recomendados editoriais, iguais para todos; as personalizadas vêm com o motor (PROMPT 11) | Aberta, PROMPT 11 |
+| PD-146 | Política de aprovação: na demonstração, a função Editorial cadastra e publica só o que foi aprovado; aprovar, arquivar, excluir e alterar categorias, áreas e textos institucionais ficam com quem tem essas ações. Confirmar quem aprova na operação real | Aberta, decidir com a responsável |
 
 ## Privacidade e segurança
 
@@ -129,7 +136,7 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 |---|---|---|
 | PD-070 | Provedor de WhatsApp | Aberta (Fase 2) |
 | PD-071 | Provedor de e-mail | Aberta (Fase 2) |
-| PD-088 | Canais oficiais de "Ajuda com o aplicativo" (e-mail, WhatsApp, horários). Lista vazia em `src/config/suporte.ts`; a tela informa que os canais serão divulgados | Aberta, a responsável informa |
+| PD-088 | Canais oficiais de "Ajuda com o aplicativo" (e-mail, WhatsApp, horários). Desde o PROMPT 10, a equipe cadastra os canais em Institucional (B27I) e a Ajuda os lê; sem canal cadastrado, a tela informa que serão divulgados. Falta a responsável informar os canais reais | Aberta, a responsável informa |
 | PD-089 | Gravações autorizadas da narração do tutorial (voz humana, sem imitar o Padre Alex) e legendas WebVTT. Sem gravação o botão "Ouvir esta explicação" não aparece | Aberta |
 
 ## Infraestrutura do repositório

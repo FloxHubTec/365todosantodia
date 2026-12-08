@@ -127,6 +127,30 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'app-pedir-ajuda', caminho: '/app/ajuda/pedido', perfil: 'assinante' },
   { nome: 'app-meus-pedidos', caminho: '/app/ajuda/pedidos', perfil: 'assinante' },
   { nome: 'app-meu-pedido', caminho: '/app/ajuda/pedidos/chamado-101', perfil: 'assinante' },
+  { nome: 'admin-central-editorial', caminho: '/admin/conteudos', perfil: 'master' },
+  { nome: 'admin-alimentacao', caminho: '/admin/conteudos/alimentacao', perfil: 'master' },
+  { nome: 'admin-pendencias-editoriais', caminho: '/admin/conteudos/pendencias', perfil: 'master' },
+  { nome: 'admin-conteudos', caminho: '/admin/conteudos/lista', perfil: 'administrador' },
+  { nome: 'admin-editor-conteudo', caminho: '/admin/conteudos/cont-advento-1', perfil: 'master' },
+  { nome: 'admin-audios-diarios', caminho: '/admin/conteudos/audios-diarios', perfil: 'master' },
+  { nome: 'admin-midias', caminho: '/admin/midias', perfil: 'master' },
+  { nome: 'admin-midia', caminho: '/admin/midias/midia-amanhecer', perfil: 'master' },
+  { nome: 'admin-series', caminho: '/admin/series', perfil: 'master' },
+  { nome: 'admin-editor-colecao', caminho: '/admin/jornadas/jor-retiro-quaresmal', perfil: 'master' },
+  { nome: 'admin-categorias', caminho: '/admin/categorias', perfil: 'master' },
+  { nome: 'admin-autores', caminho: '/admin/autores', perfil: 'master' },
+  { nome: 'admin-calendario', caminho: '/admin/editorial/calendario', perfil: 'master' },
+  { nome: 'admin-calendario-lista', caminho: '/admin/editorial/calendario?vista=lista&lacunas=1', perfil: 'master' },
+  { nome: 'admin-previa', caminho: '/admin/previa?caminho=%2Fapp%2Fhoje', perfil: 'master' },
+  { nome: 'admin-hoje', caminho: '/admin/hoje', perfil: 'master' },
+  { nome: 'admin-evangelho', caminho: '/admin/evangelho', perfil: 'master' },
+  { nome: 'admin-modulo-mente', caminho: '/admin/modulos/mente', perfil: 'master' },
+  { nome: 'admin-explorar', caminho: '/admin/explorar', perfil: 'master' },
+  { nome: 'admin-perguntas', caminho: '/admin/diario/perguntas', perfil: 'master' },
+  { nome: 'admin-editor-pergunta', caminho: '/admin/diario/perguntas/perg-1', perfil: 'master' },
+  { nome: 'admin-modelos', caminho: '/admin/planner/modelos', perfil: 'master' },
+  { nome: 'admin-editor-modelo', caminho: '/admin/planner/modelos/mod-semana', perfil: 'master' },
+  { nome: 'admin-institucional', caminho: '/admin/institucional', perfil: 'master' },
   { nome: 'master-painel', caminho: '/master', perfil: 'master' },
   { nome: 'master-auditoria', caminho: '/master/auditoria', perfil: 'master' },
 ];
@@ -360,7 +384,8 @@ for (const tela of TELAS) {
     await page.addScriptTag({ path: CAMINHO_AXE });
     const violacoes = await page.evaluate(async () => {
       const axe = (window as unknown as { axe: { run: (c: Document, o: unknown) => Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
-      const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } });
+      // Quadros (pré-visualização) mostram telas do aplicativo que já têm verificação própria.
+      const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }, iframes: false });
       return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
     });
     expect(violacoes).toEqual([]);
@@ -384,6 +409,35 @@ test('texto extra grande em 320px nas telas do PROMPT 09', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
   for (const caminho of ['/app/ajuda', '/app/ajuda/pedido', '/app/ajuda/pedidos', '/app/ajuda/pedidos/chamado-101']) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
+  }
+});
+
+test('pré-visualização abre a tela real marcada, com rascunho visível e texto ampliado', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await preparar(page, 'master');
+  await page.goto('/admin/previa?caminho=%2Fapp%2Fpausa&texto=ampliado');
+  await aguardarTela(page);
+  const quadro = page.frameLocator('iframe');
+  await expect(quadro.getByRole('note').filter({ hasText: 'Pré-visualização da equipe' })).toBeVisible({ timeout: 15_000 });
+  await expect(quadro.locator('h1').first()).toBeVisible();
+  expect(await quadro.locator('html').getAttribute('data-texto')).toBe('extra');
+  await page.screenshot({ path: `${PASTA}/previa-pausa-1440.png`, fullPage: true });
+  // Fora do quadro, o mesmo endereço é o aplicativo comum, sem o aviso da equipe.
+  await page.goto('/app/pausa?previa=1');
+  await aguardarTela(page);
+  await expect(page.getByText('Pré-visualização da equipe')).toHaveCount(0);
+});
+
+test('texto extra grande em 320px nas telas do PROMPT 10', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'master', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of ['/admin/conteudos', '/admin/conteudos/cont-advento-1', '/admin/editorial/calendario', '/admin/diario/perguntas', '/admin/institucional']) {
     await page.goto(caminho);
     await aguardarTela(page);
     await semRolagemHorizontal(page);

@@ -14,6 +14,9 @@ async function violacoes(container: HTMLElement) {
   const resultado = await axe.run(container, {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
     rules: { 'color-contrast': { enabled: false } },
+    // O jsdom não carrega o conteúdo de quadros. A pré-visualização mostra telas do aplicativo
+    // que já têm caso próprio nesta lista; o quadro em si é verificado (título acessível).
+    iframes: false,
   });
   return resultado.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
@@ -135,6 +138,31 @@ const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> =
   ['meus pedidos de ajuda', '/app/ajuda/pedidos', 'assinante', 'Meus pedidos de ajuda'],
   ['painel master', '/master', 'master', 'Painel Master'],
   ['auditoria', '/master/auditoria', 'master', 'Logs e auditoria'],
+  ['central editorial', '/admin/conteudos', 'master', 'Central editorial'],
+  ['alimentação do aplicativo', '/admin/conteudos/alimentacao', 'master', 'Alimentação do aplicativo'],
+  ['pendências editoriais', '/admin/conteudos/pendencias', 'master', 'Pendências editoriais'],
+  ['biblioteca de conteúdos', '/admin/conteudos/lista', 'administrador', 'Biblioteca de conteúdos'],
+  ['editor de conteúdo', '/admin/conteudos/cont-advento-1', 'master', 'Preparar o coração no Advento'],
+  ['novo conteúdo', '/admin/conteudos/novo?tipo=video', 'administrador', 'Novo conteúdo'],
+  ['áudios diários', '/admin/conteudos/audios-diarios', 'master', 'Áudios diários'],
+  ['biblioteca de mídias', '/admin/midias', 'master', 'Biblioteca de mídias'],
+  ['ficha da mídia', '/admin/midias/midia-amanhecer', 'master', 'Trilha ambiente: amanhecer'],
+  ['séries e aulas', '/admin/series', 'master', 'Séries e aulas'],
+  ['editor de coleção', '/admin/jornadas/jor-retiro-quaresmal', 'master', 'Retiro Quaresmal'],
+  ['categorias', '/admin/categorias', 'master', 'Categorias'],
+  ['autores', '/admin/autores', 'master', 'Autores'],
+  ['calendário editorial', '/admin/editorial/calendario', 'master', 'Calendário editorial'],
+  ['calendário em lista', '/admin/editorial/calendario?vista=lista&lacunas=1', 'master', 'Calendário editorial'],
+  ['pré-visualização', '/admin/previa?caminho=%2Fapp%2Fhoje', 'master', 'Pré-visualização'],
+  ['tela Hoje (gestão)', '/admin/hoje', 'master', 'Tela Hoje'],
+  ['Evangelho do dia (gestão)', '/admin/evangelho', 'master', 'Evangelho do dia'],
+  ['Minha Mente (gestão)', '/admin/modulos/mente', 'master', 'Minha Mente'],
+  ['Explorar (gestão)', '/admin/explorar', 'master', 'Explorar'],
+  ['perguntas do diário', '/admin/diario/perguntas', 'master', 'Perguntas do diário'],
+  ['editor de pergunta', '/admin/diario/perguntas/perg-1', 'master', 'Pergunta do diário'],
+  ['modelos do planner', '/admin/planner/modelos', 'master', 'Modelos do Planner'],
+  ['editor de modelo', '/admin/planner/modelos/mod-semana', 'master', 'Organização da semana'],
+  ['institucional', '/admin/institucional', 'master', 'Institucional'],
   ['não encontrada', '/nao-existe', undefined, 'Não encontramos esta página'],
 ];
 

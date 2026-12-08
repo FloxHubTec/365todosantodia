@@ -44,6 +44,7 @@ export function PlanosAdmin() {
   const consulta = useConsulta(() => carregarCatalogoAdmin(operador), [operador]);
   const dados = consulta.dados;
   const permitido = usePermissao();
+  const [parametros] = useSearchParams();
 
   return (
     <>
@@ -79,6 +80,7 @@ export function PlanosAdmin() {
         <Abas
           rotulo="Planos e benefícios"
           variante="admin"
+          abaInicial={parametros.get('aba') === 'beneficios' ? 'beneficios' : undefined}
           abas={[
             { id: 'planos', titulo: 'Planos', conteudo: <ListaPlanos dados={dados} aoMudar={consulta.recarregar} /> },
             { id: 'beneficios', titulo: 'Conteúdos por plano', conteudo: <MatrizBeneficios dados={dados} aoMudar={consulta.recarregar} /> },

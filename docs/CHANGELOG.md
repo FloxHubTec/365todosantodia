@@ -2,6 +2,19 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 07/12/2026 · PROMPT 10
+
+- Central editorial (B14) com os 16 indicadores pedidos, cada um levando à lista com o mesmo critério; Alimentação do aplicativo (B14A) por área com gerenciar e pré-visualizar; Pendências editoriais (B14N) com link para o cadastro que resolve; Calendário editorial (B28) em dia, semana, mês e lista, com conflitos, datas sem programação e períodos sazonais.
+- Base editorial única para app, Administração 365 e ADM Master (DT-074): o que a equipe salva aparece no app sem cópia. Biblioteca de conteúdos e editor com essenciais para publicar, fluxo com aprovação, programação em horário de Recife, despublicar, arquivar, restaurar, vínculos e histórico com versões (RN-15).
+- Biblioteca de mídias com envio local validado (extensão, tipo, assinatura e tamanho; SVG e HTML recusados), metadados e direitos, troca de arquivo com versão guardada e remoção bloqueada quando há vínculo.
+- Gestão de cada área: Tela Hoje (mensagens), áudios diários (reserva e programação), Evangelho por data, Espiritualidade, Mente, Pausa e Escola (categorias e coleções), séries, cursos, Travessias e retiros numa só estrutura, Explorar (áreas, destaques, recomendados, novidades), perguntas do diário (regras, programação, categorias), modelos do planner (versões) e categorias de metas, categorias e autores, Institucional (canais de suporte lidos pela Ajuda; situação dos textos institucionais).
+- Pré-visualização (B15P) com as telas reais num quadro, celular ou computador, por plano e com texto ampliado; mostra rascunhos, não grava uso e só vale para a equipe dentro do quadro (DT-076).
+- Permissões granulares por módulo e ação (novos `midias`, `autores`, `areas_app`, `institucional`; ações `despublicar`, `arquivar`, `previsualizar`), verificadas no serviço; publicar do rascunho exige aprovar. Menu, busca e "visualizar como" respeitam a ação exigida de cada tela (DT-079). Exportação CSV registrada da biblioteca de conteúdos e das pendências.
+- Exportação CSV da Biblioteca de conteúdos e das Pendências editoriais, com os filtros da tela, escolha de colunas, permissão `exportar` verificada no serviço e operação registrada; só dados editoriais.
+- Correções: datas das pendências e do histórico em dd/mm/aaaa; colunas de título das tabelas editoriais que quebravam letra a letra no celular; editor que abria "não encontrado" logo depois de salvar um item novo; tabelas e calendário que alargavam a página em 320 px; campos com largura mínima fixa; botão de desenvolvimento dentro da pré-visualização; Planos abre a matriz por `?aba=beneficios`.
+- Regras RN-15.1 a RN-15.14; decisões DT-074 a DT-079; pendências PD-140 a PD-146, PD-088 e PD-129 atualizadas. MAPA_DE_TELAS (198 telas), MATRIZ_DE_CONTEUDOS, PERMISSOES, MODELO_DE_DADOS, DESIGN_COMPONENTES 5.2, ROADMAP e STATUS atualizados. Versão 0.10.0. Nenhuma dependência nova.
+- Testes: 548 automatizados (91 novos: 22 de serviço, 44 de tela, 25 telas no axe) e 821 verificações visuais no Chrome (6 repetidas depois de o servidor de desenvolvimento reiniciar durante a execução; 56 repetidas depois dos últimos ajustes), todos aprovados; `npm audit` sem vulnerabilidades (TESTES seção 4).
+
 ## 07/12/2026 · PROMPT 09
 
 - Dashboard (B04) com indicadores de posição e de movimento, filtros de período, plano, situação e segmento na URL, 9 gráficos em HTML com alternativa em tabela e atendimento. Cada número abre a lista que o forma, com o mesmo total, e a lista oferece "Voltar ao dashboard". Definições em RN-06.7 a RN-06.12 e na própria tela.

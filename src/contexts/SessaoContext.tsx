@@ -4,6 +4,7 @@
  * mantendo esta interface. Esconder rotas na interface não é segurança (RN-08.6).
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { confirmarPrevia, pedidoDePrevia } from '@/services/previa';
 import { avaliarAcesso, obterAssinaturaAtual, type SituacaoAcesso } from '@/services/acessoAssinatura';
 import { listarFuncoes } from '@/services/administracao';
 import * as autenticacao from '@/services/autenticacao';
@@ -54,6 +55,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
 
   const aplicar = useCallback(async (nova: Sessao | null) => {
     const vigente = await assinaturaDe(nova);
+    confirmarPrevia(nova?.perfil);
     setSessao(nova);
     setAssinatura(vigente);
   }, []);
@@ -64,6 +66,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       .then(async ([restauracao, lista]) => {
         const vigente = await assinaturaDe(restauracao.sessao);
         if (!ativo) return;
+        confirmarPrevia(restauracao.sessao?.perfil);
         setSessao(restauracao.sessao);
         setAssinatura(vigente);
         setSessaoEncerrada(restauracao.invalida);
@@ -107,6 +110,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
 
   const sair = useCallback(async () => {
     await autenticacao.sair();
+    confirmarPrevia(null);
     setSessao(null);
     setAssinatura(null);
   }, []);
@@ -122,7 +126,9 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   );
   const acessoInstitucional = sessao ? temAcessoInstitucional(sessao.perfil, sessao.administrador) : false;
   const titularId = sessao ? (sessao.assinante?.id ?? sessao.usuario.id) : null;
-  const planoAcesso = acessoInstitucional ? ACESSO_INSTITUCIONAL : (assinatura?.planoId ?? null);
+  // Na pré-visualização, o plano demonstrativo escolhido pela equipe (PROMPT 10, seção 21).
+  const previa = sessao ? pedidoDePrevia() : null;
+  const planoAcesso = previa ? (previa.planoId ?? ACESSO_INSTITUCIONAL) : acessoInstitucional ? ACESSO_INSTITUCIONAL : (assinatura?.planoId ?? null);
   const acesso = useMemo(() => (sessao && !acessoInstitucional ? avaliarAcesso(assinatura) : null), [sessao, acessoInstitucional, assinatura]);
 
   const valor = useMemo(

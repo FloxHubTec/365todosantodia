@@ -9,6 +9,7 @@ import type { AnotacaoAula, Conteudo, Distribuicao, DownloadConteudo, Jornada, O
 import type { ConteudosRepository, DiagnosticoRepository, DistribuicaoRepository, DownloadsRepository, OpcoesVisibilidade, UsoRepository } from '../contratos';
 import { planoDoTitular } from './baseLocal';
 import { acervoComVinculos } from './catalogo';
+import { baseEditorial } from './editorial';
 import { esperar } from './latencia';
 import { decidirDistribuicao } from './motorDistribuicao';
 import { buscarNoAcervo } from './motorBusca';
@@ -53,7 +54,7 @@ const sem = <T extends { assinanteId: string }>(registro: T): Omit<T, 'assinante
 
 export const conteudosMock: ConteudosRepository = {
   listar: async ({ modulo, categoriaId, ids, biblioteca, incluirNaoPublicados }) => {
-    const categoriasDoModulo = modulo ? new Set(acervo.categoriasConteudo.filter((c) => c.modulo === modulo).map((c) => c.id)) : null;
+    const categoriasDoModulo = modulo ? new Set((await baseEditorial()).categorias.filter((c) => c.modulo === modulo).map((c) => c.id)) : null;
     const categorias = (c: Conteudo) => [c.categoriaId, ...c.categoriasSecundarias];
     return esperar(
       (await publicados({ incluirNaoPublicados })).filter(
@@ -66,7 +67,7 @@ export const conteudosMock: ConteudosRepository = {
     );
   },
   obter: async (id, opcoes) => esperar((await publicados(opcoes)).find((c) => c.id === id) ?? null),
-  listarAutores: () => esperar(acervo.autores),
+  listarAutores: async () => esperar((await baseEditorial()).autores),
   listarJornadas: async ({ modulo, tipos, incluirNaoPublicados } = {}) =>
     esperar((await jornadasVisiveis({ incluirNaoPublicados })).filter((j) => (!modulo || j.modulo === modulo) && (!tipos || tipos.includes(j.tipo))).sort((a, b) => a.ordem - b.ordem)),
   obterJornada: async (slug, opcoes) => esperar((await jornadasVisiveis(opcoes)).find((j) => j.slug === slug) ?? null),
@@ -81,7 +82,7 @@ export const conteudosMock: ConteudosRepository = {
     const conteudos = new Set((await publicados()).map((c) => c.id));
     const jornadas = new Set((await jornadasVisiveis()).map((j) => j.id));
     const visivel = (r: ReferenciaItem) => (r.tipo === 'conteudo' ? conteudos.has(r.id) : jornadas.has(r.id));
-    const v = acervo.vitrineExplorar;
+    const v = (await baseEditorial()).vitrine;
     return esperar({
       areas: v.areas.filter((a) => a.ativa).sort((a, b) => a.ordem - b.ordem),
       destaques: v.destaques.filter(visivel),
@@ -89,25 +90,32 @@ export const conteudosMock: ConteudosRepository = {
       novidades: v.novidades.filter(visivel),
     });
   },
-  buscar: async (consulta) => esperar(buscarNoAcervo({ conteudos: await publicados(), jornadas: await jornadasVisiveis(), categorias: acervo.categoriasConteudo.filter((c) => c.ativa), autores: acervo.autores }, consulta)),
-  listarMidias: () => esperar(acervo.midias),
-  obterEvangelho: (data) => esperar(acervo.evangelhos.find((e) => e.data === data) ?? null),
-  obterMensagemDoDia: (data) => {
-    const lista = acervo.mensagensAcolhimento;
+  buscar: async (consulta) => {
+    const base = await baseEditorial();
+    return esperar(buscarNoAcervo({ conteudos: await publicados(), jornadas: await jornadasVisiveis(), categorias: base.categorias.filter((c) => c.ativa), autores: base.autores }, consulta));
+  },
+  listarMidias: async () => esperar((await baseEditorial()).midias),
+  obterEvangelho: async (data) => esperar((await baseEditorial()).evangelhos.find((e) => e.data === data) ?? null),
+  obterMensagemDoDia: async (data) => {
+    const lista = (await baseEditorial()).mensagens;
     const dia = Math.floor(Date.parse(`${data}T00:00:00Z`) / 86_400_000);
     return esperar(lista.length ? (lista[dia % lista.length] ?? null) : null);
   },
 };
 
 export const distribuicaoMock: DistribuicaoRepository = {
-  async obterAudioDoDia(assinanteId, data) {
+  async obterAudioDoDia(assinanteId, data, { simular = false, planoId: planoPrevia } = {}) {
     const espaco = 'audio_do_dia' as const;
     const historico = await this.listarHistorico(assinanteId);
     const existente = historico.find((d) => d.data === data && d.espaco === espaco);
-    if (existente) return esperar(existente);
-    const planoId = await planoDoTitular(assinanteId);
-    const decisao = decidirDistribuicao({ assinanteId, data, espaco, planoId, conteudos: await publicados(), historico, calendario: acervo.calendarioEditorial });
-    const nova: Distribuicao = { assinanteId, data, espaco, conteudoId: decisao.conteudoId, regra: decisao.regra, criadaEm: new Date().toISOString() };
+    if (existente && !simular) return esperar(existente);
+    const planoId = simular && planoPrevia !== undefined ? planoPrevia : await planoDoTitular(assinanteId);
+    const base = await baseEditorial();
+    const decisao = decidirDistribuicao({ assinanteId, data, espaco, planoId, conteudos: await publicados(), historico: simular ? [] : historico, calendario: base.calendarioAudio });
+    const midiaId = base.conteudos.find((c) => c.id === decisao.conteudoId)?.midiaId;
+    const midiaVersao = midiaId ? (base.midias.find((m) => m.id === midiaId)?.versao ?? null) : null;
+    const nova: Distribuicao = { assinanteId, data, espaco, conteudoId: decisao.conteudoId, regra: decisao.regra, criadaEm: new Date().toISOString(), midiaVersao };
+    if (simular) return esperar(nova);
     await distribuicoes.salvar(chave(assinanteId, data, espaco), nova);
     // Sinaliza à administração (Central inteligente, PROMPT 11). Sem dados pessoais além do id.
     if (decisao.regra === 'sem_inedito') await ocorrenciasSemInedito.salvar(chave(assinanteId, data, espaco), { assinanteId, data, espaco });

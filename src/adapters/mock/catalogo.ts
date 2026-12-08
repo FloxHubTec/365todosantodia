@@ -3,7 +3,6 @@
  * fonte para o aplicativo e a administração: o que a equipe muda aqui aparece em "Planos" e
  * na liberação dos conteúdos do assinante. Fase 1: neste aparelho. Fase 2: servidor.
  */
-import * as acervo from '@/mocks/conteudos';
 import * as dados from '@/mocks/dados';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import type { Conteudo, Id, ItemVinculavel, Jornada, Plano, PlanoCatalogo } from '@/types';
@@ -11,6 +10,8 @@ import { ErroAcesso } from '@/types/erros';
 import { aplicarVersaoFutura, camposComerciaisAlterados, validarPlano } from '@/utils/planos';
 import type { PlanosRepository } from '../contratos';
 import { esperar } from './latencia';
+import { memorizar } from './memoria';
+import { baseEditorial } from './editorial';
 
 const planosLocais = criarRepositorioLocal<PlanoCatalogo>('demo_planos', { sincronizar: false });
 /** Planos autorizados de cada item do acervo, quando a equipe muda o vínculo. */
@@ -22,30 +23,8 @@ const bloqueado = (id: string) => PREFIXOS_BLOQUEADOS.some((p) => id.startsWith(
 
 const semente = (p: Plano): PlanoCatalogo => ({ atual: { ...p, vigenteDesde: p.vigenteDesde ?? '2026-01-01T03:00:00.000Z' }, futura: null, versoes: [] });
 
-/**
- * Leituras em memória, refeitas a cada gravação: o catálogo é lido em quase toda tela. O cache
- * acompanha a instância do IndexedDB (os testes trocam a base entre um caso e outro). Outra aba
- * vê a mudança ao recarregar; na Fase 2 o servidor é a fonte.
- */
-function memorizar<T>(ler: () => Promise<T>, padrao: T) {
-  let fabrica: unknown = null;
-  let valor: Promise<T> | null = null;
-  return {
-    obter(): Promise<T> {
-      if (!valor || fabrica !== globalThis.indexedDB) {
-        fabrica = globalThis.indexedDB;
-        valor = ler().catch(() => padrao); // Sem IndexedDB: segue com os dados de demonstração.
-      }
-      return valor;
-    },
-    invalidar() {
-      valor = null;
-    },
-  };
-}
-
-const locaisPlanos = memorizar(async () => new Map((await planosLocais.listar()).map((r) => [r.id, r.dados])), new Map<string, PlanoCatalogo>());
-const locaisVinculos = memorizar(async () => new Map((await vinculosLocais.listar()).map((r) => [r.id, r.dados.planosAutorizados])), new Map<string, Id[]>());
+const locaisPlanos = memorizar(async () => new Map((await planosLocais.listar()).map((r) => [r.id, r.dados])), () => new Map<string, PlanoCatalogo>());
+const locaisVinculos = memorizar(async () => new Map((await vinculosLocais.listar()).map((r) => [r.id, r.dados.planosAutorizados])), () => new Map<string, Id[]>());
 
 const lerLocais = () => locaisPlanos.obter();
 
@@ -80,8 +59,9 @@ const lerVinculos = () => locaisVinculos.obter();
 
 /** Acervo com os planos autorizados atualizados pela equipe. Única fonte da elegibilidade. */
 export async function acervoComVinculos(): Promise<{ conteudos: Conteudo[]; jornadas: Jornada[] }> {
-  const vinculos = await lerVinculos();
-  if (vinculos.size === 0) return { conteudos: acervo.conteudos, jornadas: acervo.jornadas };
+  const [vinculos, base] = await Promise.all([lerVinculos(), baseEditorial()]);
+  const acervo = { conteudos: base.conteudos, jornadas: base.jornadas };
+  if (vinculos.size === 0) return acervo;
   const aplicar = <T extends Conteudo | Jornada>(item: T): T => {
     const planos = vinculos.get(item.id);
     return planos ? { ...item, planosAutorizados: planos } : item;

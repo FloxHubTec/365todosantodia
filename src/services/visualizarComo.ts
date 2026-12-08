@@ -46,7 +46,7 @@ export async function previaAdministrador(op: Operador | null, administradorId: 
   const modulos = (Object.keys(MODULOS) as ModuloChave[])
     .map((m) => ({ modulo: m, nome: MODULOS[m].nome, acoes: MODULOS[m].acoes.map((acao) => ({ acao, permitida: pode(ctx, m, acao) })) }))
     .filter((m) => m.acoes.some((a) => a.permitida));
-  const menu = CATALOGO_ROTAS.filter((r) => r.ambiente === 'admin' && r.situacao !== 'planejada' && r.menu !== false && !r.caminho.includes(':') && (!r.modulo || pode(ctx, r.modulo, 'visualizar'))).map((r) => ({ grupo: r.grupo ?? 'Geral', titulo: r.titulo }));
+  const menu = CATALOGO_ROTAS.filter((r) => r.ambiente === 'admin' && r.situacao !== 'planejada' && r.menu !== false && !r.caminho.includes(':') && (!r.modulo || pode(ctx, r.modulo, r.acao ?? 'visualizar'))).map((r) => ({ grupo: r.grupo ?? 'Geral', titulo: r.titulo }));
   const financeiro = pode(ctx, 'financeiro', 'visualizar', 'todos') ? 'Toda a operação' : pode(ctx, 'financeiro', 'visualizar', 'conta_365') ? 'Somente a conta 365' : 'Sem acesso a finanças';
   await registrarOperacao(op, 'suporte', 'visualizar_como_administrador', { tipo: 'administrador', id: administradorId, rotulo: item.usuario.nome }, 'Prévia de permissões, somente leitura');
   return {

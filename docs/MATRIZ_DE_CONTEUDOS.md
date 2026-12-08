@@ -72,7 +72,7 @@ Ocultar na interface não é segurança: na Fase 2 o servidor nega o arquivo (SE
 
 ## 5. Estados editoriais
 
-`rascunho`, `incompleto`, `aguardando_publicacao`, `programado`, `publicado`, `despublicado`, `arquivado` (RN-03.3). O assinante vê só `publicado` e `programado` com data alcançada, em lista, busca, vitrine e endereço direto. A pré-visualização da administração usa as mesmas telas com `incluirNaoPublicados` (PROMPTS 10 e 14).
+`rascunho`, `incompleto`, `aguardando_publicacao`, `programado`, `publicado`, `despublicado`, `arquivado` (RN-03.3). O assinante vê só `publicado` e `programado` com data alcançada, em lista, busca, vitrine e endereço direto. A pré-visualização da administração (B15P, PROMPT 10) usa as mesmas telas num quadro com `incluirNaoPublicados`, sem gravar uso (RN-15.13, DT-076); a sessão de suporte do PROMPT 14 reutiliza o modo. Fluxo e essenciais para publicar: RN-15.1 a RN-15.3.
 
 ## 6. Explorar
 
@@ -89,16 +89,23 @@ A Biblioteca de Áudios mostra também os áudios do dia já recebidos, para ouv
 
 ## 7. Correspondência administrativa
 
-Todo item acima tem módulo de gestão (diretriz de gestão integral; MAPA_DE_TELAS, correspondência editorial):
+Todo item acima tem módulo de gestão (diretriz de gestão integral; MAPA_DE_TELAS, correspondência editorial). Implementados no PROMPT 10, sobre a base editorial única (DT-074):
 
-| Item | Gestão | Prompt |
-|---|---|---|
-| Conteúdos, formatos, arquivos, legendas, bibliotecas, categorias secundárias | Conteúdos e Biblioteca de mídias | 10 |
-| Séries, cursos, treinamentos, módulos e aulas | Escola da Vida | 10 |
-| Travessias e retiros, modos de liberação, edições e períodos | Jornadas | 10 |
-| Vitrine do Explorar (áreas, destaques, recomendados, novidades) | Explorar | 10 |
-| Estados editoriais e programação | Publicação | 10 e 14 |
-| Ocorrências técnicas e diagnóstico ("por que não abre") | Central de suporte do ADM Master | 14 |
+| Item | Gestão | Tela | Prompt |
+|---|---|---|---|
+| Conteúdos, formatos, arquivos, legendas, bibliotecas, categorias secundárias | Biblioteca de conteúdos e editor; Biblioteca de mídias | B14L, B15, B16M | 10 |
+| Séries, cursos, treinamentos, módulos e aulas | Séries e aulas; editor de coleção | B19, B20 | 10 |
+| Travessias e retiros, modos de liberação, edições e períodos | Travessias e retiros; editor de coleção | B21, B20 | 10 |
+| Vitrine do Explorar (áreas, destaques, recomendados, novidades) | Explorar | B18X | 10 |
+| Áudio do dia, mensagens, Evangelho | Áudios diários, Tela Hoje, Evangelho do dia | B13, B13H, B16E | 10 |
+| Categorias de Espiritualidade, Mente, Pausa e Escola | Categorias; páginas de cada módulo | B25, B16, B17, B17P, B18 | 10 |
+| Perguntas do diário, programação e modelos do planner | Perguntas do diário; Modelos do planner | B26, B27 | 10 |
+| Canais de suporte | Institucional | B27I | 10 |
+| Estados editoriais, programação, calendário e pendências | Painel de publicação em cada editor; Calendário; Central | B15, B28, B14, B14N | 10 |
+| Recomendações individualizadas e distribuição por pessoa | Central de distribuição | B29 a B31 | 11 |
+| Ocorrências técnicas e diagnóstico ("por que não abre") | Central de suporte do ADM Master | C | 14 |
+
+Planos que acessam cada conteúdo: só pela matriz de Planos (B09), RN-15.11. Persistência local da Fase 1: alterações ficam no navegador de quem editou (PD-142).
 
 ## 8. Privacidade
 

@@ -1,14 +1,11 @@
 /**
  * Canais oficiais de atendimento da "Ajuda com o aplicativo" (suporte técnico).
- * Vazio de propósito: nenhum número, e-mail ou horário foi aprovado (PD-088).
- * Preencher só com dados oficiais. Na Fase 2 virão da configuração administrativa.
+ * Vazio de propósito: nenhum número, e-mail ou horário foi aprovado (PD-088). Desde o
+ * PROMPT 10, a equipe cadastra os canais em Institucional (base editorial); esta lista é só
+ * a semente inicial.
  */
-export interface CanalSuporte {
-  tipo: 'whatsapp' | 'email' | 'telefone';
-  rotulo: string;
-  /** Endereço do link (wa.me, mailto: ou tel:). */
-  endereco: string;
-  horario?: string;
-}
+import type { CanalSuporte } from '@/types';
+
+export type { CanalSuporte };
 
 export const CANAIS_SUPORTE: CanalSuporte[] = [];

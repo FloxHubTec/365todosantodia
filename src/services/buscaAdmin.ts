@@ -66,7 +66,7 @@ export async function buscarNoPainel(op: Operador | null, termo: string): Promis
   }
   const ambientes = op.perfil === 'master' ? ['admin', 'master'] : ['admin'];
   resultados.push(
-    ...CATALOGO_ROTAS.filter((r) => ambientes.includes(r.ambiente) && r.situacao !== 'planejada' && !r.caminho.includes(':') && (!r.modulo || pode(ctx, r.modulo, 'visualizar')) && normalizar(r.titulo).includes(t)).map((r) => ({
+    ...CATALOGO_ROTAS.filter((r) => ambientes.includes(r.ambiente) && r.situacao !== 'planejada' && !r.caminho.includes(':') && (!r.modulo || pode(ctx, r.modulo, r.acao ?? 'visualizar')) && normalizar(r.titulo).includes(t)).map((r) => ({
       grupo: 'Áreas do painel' as const,
       id: r.id,
       titulo: r.titulo,

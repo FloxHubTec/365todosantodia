@@ -5,6 +5,12 @@
  */
 import type {
   AcaoAcesso,
+  AlteracaoEditorial,
+  ArquivoEnviado,
+  AutorEditorial,
+  BaseEditorial,
+  TipoItemEditorial,
+  VersaoEditorial,
   AutorAdministrativo,
   BaseAdministrativa,
   CategoriaChamado,
@@ -326,10 +332,40 @@ export interface ConteudosRepository {
   obterMensagemDoDia(data: DataCivil): Promise<string | null>;
 }
 
+/**
+ * Base editorial compartilhada (PROMPT 10). `obterBase` traz tudo, inclusive o que não está
+ * publicado: é leitura administrativa. O aplicativo continua lendo por `conteudos`, `categorias`,
+ * `diario` e `planner`, que aplicam as regras de publicação sobre esta mesma base.
+ */
+export interface EditorialRepository {
+  obterBase(): Promise<BaseEditorial>;
+  /** Grava o item inteiro. Com `versionarAnterior`, guarda a versão que está sendo substituída. */
+  salvar(
+    tipo: TipoItemEditorial,
+    id: string,
+    dados: unknown,
+    alteracao: { acao: string; resumo: string; autor: AutorEditorial; versionarAnterior?: { versao: number; dados: unknown } },
+  ): Promise<void>;
+  /** Exclusão de item nunca publicado e sem vínculos: deixa de existir para todos os ambientes. */
+  remover(tipo: TipoItemEditorial, id: string, alteracao: { resumo: string; autor: AutorEditorial }): Promise<void>;
+  guardarArquivo(midiaId: string, versao: number, arquivo: ArquivoEnviado): Promise<void>;
+  listarVersoes(tipo: TipoItemEditorial, id: string): Promise<VersaoEditorial<unknown>[]>;
+  listarAlteracoes(filtro?: { tipo?: TipoItemEditorial; itemId?: string }): Promise<AlteracaoEditorial[]>;
+}
+
+/** Cálculo sem gravação, usado pela pré-visualização (PROMPT 10, seção 21). */
+export interface OpcoesSimulacao {
+  simular?: boolean;
+  planoId?: Id | null;
+}
+
 /** Motor de distribuição (RN-04). Fase 1: simulado no aparelho. Fase 2: servidor. */
 export interface DistribuicaoRepository {
-  /** Idempotente: o mesmo assinante e dia recebem sempre a mesma resposta. */
-  obterAudioDoDia(assinanteId: string, data: DataCivil): Promise<Distribuicao>;
+  /**
+   * Idempotente: o mesmo assinante e dia recebem sempre a mesma resposta. `simular` calcula
+   * sem gravar (pré-visualização administrativa), com o plano demonstrativo informado.
+   */
+  obterAudioDoDia(assinanteId: string, data: DataCivil, opcoes?: OpcoesSimulacao): Promise<Distribuicao>;
   listarHistorico(assinanteId: string): Promise<Distribuicao[]>;
 }
 
@@ -365,7 +401,7 @@ export interface ColecaoPessoal<T extends { id: Id }> {
 export interface DiarioRepository {
   listarCategoriasPergunta(): Promise<CategoriaPergunta[]>;
   /** A mesma pergunta o dia todo: a escolha é gravada na primeira consulta. */
-  obterPerguntaDoDia(assinanteId: Id, data: DataCivil, contexto: { jornadasAtivas: Id[]; planoId: Id | null }): Promise<AtribuicaoPergunta | null>;
+  obterPerguntaDoDia(assinanteId: Id, data: DataCivil, contexto: { jornadasAtivas: Id[]; planoId: Id | null; simular?: boolean }): Promise<AtribuicaoPergunta | null>;
   obterPergunta(id: Id): Promise<PerguntaDiario | null>;
   registros: ColecaoPessoal<RegistroDiario>;
   obterRascunho(assinanteId: Id, chave: string): Promise<RascunhoDiario | null>;
@@ -432,6 +468,7 @@ export interface Repositorios {
   notificacoes: NotificacoesRepository;
   categorias: CategoriasRepository;
   conteudos: ConteudosRepository;
+  editorial: EditorialRepository;
   distribuicao: DistribuicaoRepository;
   uso: UsoRepository;
   downloads: DownloadsRepository;

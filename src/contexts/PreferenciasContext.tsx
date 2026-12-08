@@ -1,5 +1,6 @@
 /** Preferências de Ajustar visualização (DESIGN_SYSTEM 8.2), aplicadas em <html>. */
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { pedidoNaUrl } from '@/services/previa';
 import { lerPreferencia, salvarPreferencia } from '@/storage/preferenciasLocais';
 import type { PreferenciasVisualizacao } from '@/types';
 
@@ -32,9 +33,11 @@ interface ValorPreferencias {
 const Contexto = createContext<ValorPreferencias | null>(null);
 
 export function ProvedorPreferencias({ children }: { children: ReactNode }) {
-  const [preferencias, setPreferencias] = useState<PreferenciasVisualizacao>(
-    () => lerPreferencia(CHAVE, ehPreferencias) ?? PREFERENCIAS_PADRAO,
-  );
+  const [preferencias, setPreferencias] = useState<PreferenciasVisualizacao>(() => {
+    const lidas = lerPreferencia(CHAVE, ehPreferencias) ?? PREFERENCIAS_PADRAO;
+    // Pré-visualização com texto ampliado: vale só no quadro da prévia, sem gravar.
+    return pedidoNaUrl()?.textoAmpliado ? { ...lidas, tamanhoTexto: 'extra' } : lidas;
+  });
   const [persistida, setPersistida] = useState(true);
 
   useLayoutEffect(() => {
@@ -46,7 +49,8 @@ export function ProvedorPreferencias({ children }: { children: ReactNode }) {
 
   const gravar = useCallback((nova: PreferenciasVisualizacao) => {
     setPreferencias(nova);
-    setPersistida(salvarPreferencia(CHAVE, nova));
+    // O quadro da prévia divide o armazenamento com a administração: não altera as preferências dela.
+    setPersistida(pedidoNaUrl() ? false : salvarPreferencia(CHAVE, nova));
   }, []);
 
   const atualizar = useCallback(

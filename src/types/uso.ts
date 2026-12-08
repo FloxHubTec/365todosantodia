@@ -17,6 +17,8 @@ export interface Distribuicao {
   conteudoId: Id | null;
   regra: RegraDistribuicao;
   criadaEm: DataISO;
+  /** Versão do arquivo entregue: trocar o arquivo depois não reescreve o que a pessoa recebeu. */
+  midiaVersao?: number | null;
 }
 
 export interface ProgressoConteudo {

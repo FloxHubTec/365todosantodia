@@ -13,6 +13,7 @@ import { Carregando } from '@/components/ui/Carregando';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { SeloStatus } from '@/components/ui/SeloStatus';
 import { Tabela } from '@/components/ui/Tabela';
+import { NOME_ACAO } from '@/config/modulos';
 import { SeloSituacao, useOperador } from '@/features/administracao/comum';
 import { useConsulta } from '@/hooks/useConsulta';
 import { consultarCRM } from '@/services/gestao';
@@ -23,7 +24,6 @@ import { formatarData, formatarDataHora, formatarNumero } from '@/utils/formatac
 import { CATEGORIA_CHAMADO, STATUS_CHAMADO } from '@/utils/suporte';
 
 const link = 'font-semibold text-link underline underline-offset-4 foco-visivel rounded-pequeno';
-const NOME_ACAO: Record<string, string> = { visualizar: 'Ver', criar: 'Criar', editar: 'Editar', excluir: 'Excluir', publicar: 'Publicar', aprovar: 'Aprovar', exportar: 'Exportar', gerenciar: 'Gerenciar', autorizar: 'Autorizar', encaminhar: 'Encaminhar à FloxHub' };
 
 export function SuporteMaster() {
   return (
@@ -164,7 +164,7 @@ function PreviaAdministrador() {
             <div>
               <h3 className="mb-2 text-admin-rotulo font-semibold">Restrições</h3>
               <ul className="list-disc pl-6 text-admin-corpo">
-                {p.negacoes.map((n) => <li key={`${n.modulo}-${n.acao}`}>Negado: {NOME_ACAO[n.acao] ?? n.acao} em {n.modulo}. {n.motivo}</li>)}
+                {p.negacoes.map((n) => <li key={`${n.modulo}-${n.acao}`}>Negado: {NOME_ACAO[n.acao]} em {n.modulo}. {n.motivo}</li>)}
                 <li>Logs e Auditoria, integrações, split e governança: exclusivos do ADM Master.</li>
                 <li>Diário, registros emocionais e dados pessoais privados: nunca visíveis.</li>
               </ul>
@@ -175,8 +175,8 @@ function PreviaAdministrador() {
             legenda={`Permissões efetivas de ${p.nome}`}
             colunas={[
               { chave: 'modulo', titulo: 'Módulo', cabecalhoLinha: true, render: (m) => m.nome },
-              { chave: 'acoes', titulo: 'Pode', render: (m) => m.acoes.filter((a) => a.permitida).map((a) => NOME_ACAO[a.acao] ?? a.acao).join(', ') },
-              { chave: 'nao', titulo: 'Não pode', render: (m) => m.acoes.filter((a) => !a.permitida).map((a) => NOME_ACAO[a.acao] ?? a.acao).join(', ') || 'Nada a restringir' },
+              { chave: 'acoes', titulo: 'Pode', render: (m) => m.acoes.filter((a) => a.permitida).map((a) => NOME_ACAO[a.acao]).join(', ') },
+              { chave: 'nao', titulo: 'Não pode', render: (m) => m.acoes.filter((a) => !a.permitida).map((a) => NOME_ACAO[a.acao]).join(', ') || 'Nada a restringir' },
             ]}
             itens={p.modulos}
             chaveItem={(m) => m.modulo}

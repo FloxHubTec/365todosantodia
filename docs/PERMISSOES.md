@@ -51,14 +51,18 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 | Observações administrativas (`observacoes`) | visualizar, criar, editar | Sim |
 | Indicadores de engajamento (`engajamento`) | visualizar (só contagens de uso; nunca diário, humor ou registros pessoais) | Sim |
 | Gestão de acessos (`acessos`) | visualizar; `autorizar` para liberação excepcional, extensão, suspensão e restauração, sempre com justificativa | Sim |
-| Áudios diários (`audios_diarios`) | visualizar, criar, editar, excluir, publicar, agendar, aprovar | Sim |
-| Conteúdos e bibliotecas (`conteudos`) | visualizar, criar, editar, excluir, publicar, agendar, aprovar | Sim |
-| Séries, Travessias, retiros (`jornadas`) | visualizar, criar, editar, excluir, publicar, agendar | Sim |
-| Categorias (`categorias`) | visualizar, criar, editar, excluir | Sim |
-| Perguntas do diário (`perguntas_diario`) | visualizar, criar, editar, excluir | Sim |
-| Modelos do planner (`modelos_planner`) | visualizar, criar, editar, excluir | Sim |
-| Calendário editorial (`editorial`) | visualizar, agendar, aprovar | Sim |
-| Central inteligente (`distribuicao`) | visualizar | Sim |
+| Programação dos áudios diários (`audios_diarios`) | visualizar, agendar (o áudio em si é um conteúdo) | Sim |
+| Conteúdos e bibliotecas (`conteudos`) | visualizar, criar, editar, aprovar, agendar, publicar, despublicar, arquivar, excluir, previsualizar, exportar | Sim |
+| Séries, cursos, Travessias e retiros (`jornadas`) | visualizar, criar, editar, aprovar, agendar, publicar, despublicar, arquivar, excluir, previsualizar | Sim |
+| Categorias e subcategorias (`categorias`) | visualizar, criar, editar, arquivar, excluir | Sim |
+| Biblioteca de mídias (`midias`) | visualizar, criar, editar, arquivar, excluir | Sim |
+| Autores e apresentadores (`autores`) | visualizar, criar, editar, arquivar | Sim |
+| Perguntas do diário (`perguntas_diario`) | visualizar, criar, editar, aprovar, agendar, publicar, despublicar, arquivar, excluir, previsualizar | Sim |
+| Modelos do planner (`modelos_planner`) | visualizar, criar, editar, aprovar, agendar, publicar, despublicar, arquivar, excluir, previsualizar | Sim |
+| Hoje, Evangelho, mensagens, módulos e Explorar (`areas_app`) | visualizar, editar, agendar | Sim |
+| Institucional e canais de suporte (`institucional`) | visualizar, editar | Sim |
+| Central, calendário e pendências editoriais (`editorial`) | visualizar, exportar | Sim |
+| Central de distribuição (`distribuicao`) | visualizar | Sim |
 | Automações (`automacoes`) | visualizar, criar, editar, gerenciar | Sim |
 | Notificações (`notificacoes`) | visualizar, criar, agendar | Sim |
 | Marketing (`marketing`) | visualizar, criar, editar, exportar | Sim |
@@ -83,6 +87,16 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 - A Coordenação 365 de demonstração tem relatórios negados individualmente, sem exportar, sem alterar preço e sem autorizar acessos, para que a demonstração mostre os bloqueios.
 - "Visualizar como" (prévia de assinante e de administrador) é exclusivo do ADM Master, somente leitura e registrado. A sessão de suporte completa segue a seção 6 e chega no PROMPT 14.
 
+### Regras do PROMPT 10 (gestão editorial) [C]
+
+- Cada ação editorial é verificada em `services/editorial.ts` com `exigir`; o menu e os botões só refletem a mesma regra (DT-070, DT-079).
+- Publicar ou programar a partir do rascunho exige também `aprovar` no módulo. Quem só tem `publicar` publica o que já foi aprovado (RN-15.3, PD-146).
+- Excluir vale só para item nunca publicado e sem vínculos; o restante é arquivado (RN-15.4).
+- Exportar a Biblioteca de conteúdos exige `conteudos.exportar`; exportar as Pendências editoriais exige `editorial.exportar`. O arquivo leva só a lista filtrada e as colunas escolhidas, sem dado de assinante, e a operação é registrada. Nenhuma função de demonstração da equipe tem essas ações; o ADM Master tem.
+- A pré-visualização exige `conteudos.previsualizar` e só funciona dentro do quadro da administração, com sessão de equipe (RN-15.13, DT-076).
+- A base editorial nunca contém diário, humor, respostas ou dados de assinantes; nenhuma tela editorial mostra dado pessoal.
+- A função de demonstração Editorial cadastra conteúdos, séries e perguntas e publica o que foi aprovado; não aprova, não arquiva, não exclui e não altera categorias, áreas do aplicativo nem textos institucionais. A Coordenação 365 só visualiza.
+
 ## 4. Bloqueios absolutos
 
 Valem para qualquer função ou permissão individual criada, inclusive por erro de configuração:
@@ -100,7 +114,7 @@ Apenas dados fictícios de demonstração. As funções reais serão criadas pel
 
 | Função de exemplo | Módulos |
 |---|---|
-| Editorial | conteúdos, áudios diários, jornadas, categorias, editorial, perguntas do diário |
+| Editorial | conteúdos e jornadas (criar, editar, agendar, publicar, pré-visualizar), mídias (enviar), perguntas do diário, programação dos áudios diários; visualização de categorias, autores, áreas, institucional e central editorial |
 | Relacionamento | assinantes (visualizar), CRM, notificações, automações, suporte |
 | Financeiro 365 | financeiro (`conta_365`), saques, relatórios |
 | Coordenação 365 | dashboard e visualização de todos os módulos delegáveis |
