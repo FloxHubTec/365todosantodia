@@ -199,11 +199,7 @@ export function ComprovantePagamento() {
           />
         </Card>
 
-        {p.reembolso && (
-          <Alerta tom="informacao" titulo="Pedido de reembolso em análise">
-            Registrado em {formatarData(p.reembolso.solicitadaEm)}. A aprovação não é automática. Nesta versão de demonstração, o pedido fica guardado só neste aparelho e não é enviado para análise.
-          </Alerta>
-        )}
+        {p.reembolso && <AvisoReembolso reembolso={p.reembolso} />}
 
         <div className="flex flex-col gap-3">
           {confirmado && (
@@ -231,6 +227,27 @@ export function ComprovantePagamento() {
   );
 }
 
+/**
+ * Situação do pedido de reembolso para a pessoa (PROMPT 12, seção 14). A justificativa interna da
+ * equipe não aparece aqui; a pessoa vê a decisão, a data e o valor aprovado.
+ */
+function textoReembolso(r: NonNullable<Pagamento['reembolso']>): { tom: 'informacao' | 'sucesso' | 'atencao'; selo: string; titulo: string; texto: string } {
+  if (r.situacao === 'aprovado')
+    return { tom: 'sucesso', selo: 'Reembolso aprovado', titulo: 'Reembolso aprovado', texto: `Aprovado em ${formatarData(r.decididoEm ?? r.solicitadaEm)}${r.valorAprovadoCentavos ? `, no valor de ${formatarMoeda(r.valorAprovadoCentavos)}` : ''}. Nesta versão de demonstração, nenhum valor é devolvido de verdade.` };
+  if (r.situacao === 'recusado')
+    return { tom: 'atencao', selo: 'Pedido não aprovado', titulo: 'Pedido de reembolso não aprovado', texto: `Analisado em ${formatarData(r.decididoEm ?? r.solicitadaEm)}. Sua assinatura continua como estava. Se quiser conversar sobre a decisão, abra um pedido em Ajuda com o aplicativo.` };
+  return { tom: 'informacao', selo: 'Pedido em análise', titulo: 'Pedido de reembolso em análise', texto: `Registrado em ${formatarData(r.solicitadaEm)}. A aprovação não é automática: a equipe analisa cada pedido e sua assinatura continua como está até a resposta. Nesta versão de demonstração, nenhum valor é devolvido de verdade.` };
+}
+
+function AvisoReembolso({ reembolso }: { reembolso: NonNullable<Pagamento['reembolso']> }) {
+  const t = textoReembolso(reembolso);
+  return (
+    <Alerta tom={t.tom} titulo={t.titulo}>
+      {t.texto}
+    </Alerta>
+  );
+}
+
 /** Pedido de reembolso (PROMPT 08, seção 30). Não promete aprovação nem prazo; nada é devolvido na Fase 1. */
 export function PedirReembolso() {
   const { id, sessao, assinanteId, consulta } = usePagamentoDoTitular();
@@ -249,9 +266,8 @@ export function PedirReembolso() {
       <>
         <CabecalhoPagina antes={voltar} titulo="Pedir reembolso" />
         <Card className="flex flex-col gap-3">
-          <SeloStatus tom="informacao">Pedido em análise</SeloStatus>
-          <p>Seu pedido foi registrado em {formatarData(p.reembolso.solicitadaEm)}. A aprovação não é automática e sua assinatura continua como está até a resposta.</p>
-          <p className="text-apoio text-texto-secundario">Nesta versão de demonstração, o pedido fica guardado só neste aparelho e não é enviado para análise.</p>
+          <SeloStatus tom={textoReembolso(p.reembolso).tom}>{textoReembolso(p.reembolso).selo}</SeloStatus>
+          <p>{textoReembolso(p.reembolso).texto}</p>
           <BotaoLink to={`/app/perfil/pagamentos/${id}`} variante="secundario">
             Voltar ao pagamento
           </BotaoLink>
@@ -310,7 +326,7 @@ export function PedirReembolso() {
         <Botao icone={Undo2} larguraTotal onClick={() => void enviar()} carregando={enviando} textoCarregando="Registrando..." disabled={offline}>
           Registrar pedido de reembolso
         </Botao>
-        <AvisoDemonstracao>Nesta versão, nenhum valor é devolvido e o pedido não é enviado para análise. As regras finais de reembolso ainda serão validadas.</AvisoDemonstracao>
+        <AvisoDemonstracao>Nesta versão de demonstração, nenhum valor é devolvido de verdade. As regras finais de reembolso ainda serão validadas.</AvisoDemonstracao>
       </div>
     </>
   );

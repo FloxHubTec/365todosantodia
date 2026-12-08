@@ -129,7 +129,16 @@ Proposta [P] para a Fase 2: avaliar criptografia do texto do diário (PD-062).
 | `distribuicoes_financeiras` | transacao_id, beneficiario_id, valor_bruto_centavos, valor_liquido_centavos, parcela | |
 | `lancamentos` | beneficiario_id, tipo, valor_centavos, disponivel_em, situação, transacao_id | Extrato e recebimentos futuros |
 | `saques` | id, beneficiario_id, valor_centavos, conta_destino_id, situação, solicitado_por, solicitado_em | Só da própria conta |
-| `ocorrencias_financeiras` | transacao_id, tipo (reembolso, estorno, chargeback), valor_centavos, situação | |
+| `ocorrencias_financeiras` | id, pagamento_id, assinante_id, tipo (estorno, chargeback), valor_centavos, ocorrida_em, motivo_reportado, situação (registrado, em_contestacao, contestado, encerrado), documentos, resultado, id_externo | Reembolsos ficam no pagamento (`reembolso`). Resultado nulo até o provedor decidir (RN-17.6). Fase 1: `OcorrenciaFinanceira` em `mocks/financeiro.ts` |
+| `pagamentos` (PROMPT 12) | + venda_id, origem (aplicativo, demonstracao), parametros_versao; reembolso com origem, valor_solicitado, valor_aprovado, decidido_em, decidido_por, justificativa | A venda é o agrupamento das cobranças pelo `venda_id` (RN-17.1). Nenhuma base paralela |
+| `parametros_financeiros` | versao, tarifas (7 tipos: fixo_centavos, percentual_bp, aplicada), liquidacao_pix_dias, liquidacao_cartao_dias, vigente_desde | Versionados; a cobrança guarda a versão usada (RN-17.7). Fase 1: `config/financeiro.ts` |
+| `registros_externos` | id, pagamento_id, parcela, valor_bruto_centavos, tarifa_centavos, valor_liquido_centavos, liquidacao_prevista, liquidado_em | O que o provedor informa por parcela (conciliação, RN-17.9). Fase 1: simulado em `adapters/mock/financeiro.ts` |
+| `ajustes_financeiros` | id, venda_id, pagamento_id, valor_centavos (positivo crédito, negativo débito), motivo, registrado_em, registrado_por | Nunca edita o original (RN-17.10) |
+| `analises_conciliacao` | venda_id, situação (em_analise), observacao, em, por | Não altera valores |
+| `cupons` | id, codigo, descricao, tipo (percentual em pontos-base, valor em centavos), valor, vigencia_inicio, vigencia_fim, planos_elegiveis, limite_usos, limite_por_pessoa, situação, versao, atualizado_em, atualizado_por | Ativar exige compatibilidade com a regra financeira (RN-17.11) |
+| `historico_financeiro` | id, em, por, acao, alvo_id, de, para, detalhe | Somente inserção (RN-17.15) |
+
+Contrato da Fase 1: `FinanceiroRepository` em `adapters/contratos.ts` (ocorrências, registros externos, ajustes, análises, cupons, histórico e `atualizarCobranca`, que confere a transição). Tipos em `types/financeiro.ts`; cálculos puros em `utils/financeiro.ts`.
 
 ## Auditoria
 

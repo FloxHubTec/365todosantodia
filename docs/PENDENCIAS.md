@@ -107,6 +107,13 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-150 | Revisão de duplicados no acervo: a demonstração reutiliza poucos arquivos de amostra, então a revisão considera só o acervo do áudio do dia e o mesmo arquivo. Na Fase 2, comparar pelo conteúdo real do arquivo | Aberta, Fase 2 |
 | PD-151 | Bloco principal do build cresceu para 627 kB (188 kB comprimido) com o PROMPT 11. Otimizar na auditoria final (PD-129) | Aberta, PROMPT 16 |
 | PD-152 | Suíte completa sob carga da máquina: numa execução, 7 testes de tela excederam o tempo de abertura do aplicativo; passaram isolados (76 testes) e na repetição completa (623 de 623). Revisar tempos e paralelismo na auditoria final | Aberta, PROMPT 16 |
+| PD-153 | Tarifas e prazos de liquidação reais do provedor escolhido (Asaas ou Mercado Pago), por forma de pagamento e parcelamento. Hoje: parâmetros demonstrativos `demonstracao-1` (PIX R$ 1,00; cartão 3%; parcelamento +1%; PIX em 1 dia; parcela do cartão a cada 30 dias) | Aberta, decisão comercial e Fase 2 |
+| PD-154 | Quem arca com cada tarifa (FloxHub, 365 ou divisão) e com reembolsos, estornos e contestações perdidas | Aberta, decisão da responsável |
+| PD-155 | Quem aprova reembolsos na operação real e prazos de resposta; efeito do reembolso, do estorno e da contestação sobre o acesso da pessoa (relaciona PD-054 e PD-124) | Aberta, decisão da responsável |
+| PD-156 | Excel (.xlsx) e PDF nativos com cabeçalho e assinatura do relatório. Hoje: CSV compatível com o Excel e impressão do navegador | Aberta, Fase 2 |
+| PD-157 | Uso de cupons no checkout (campo, validação de vigência e limites, contagem de usos) e política comercial de descontos | Aberta, depende de campanha aprovada |
+| PD-158 | Identificadores externos (cobrança, transação, liquidação e contestação no provedor) e webhooks que atualizam situação e liquidação | Aberta, Fase 2 |
+| PD-159 | Envio real de documentos de defesa em contestações e acompanhamento do prazo junto ao provedor | Aberta, Fase 2 |
 
 ## Privacidade e segurança
 

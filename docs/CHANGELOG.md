@@ -2,6 +2,19 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 08/12/2026 · PROMPT 12
+
+- Central financeira (B37) com 18 indicadores, cada um com definição, critério de data e período, que abrem a lista com o mesmo filtro e o mesmo total (RN-17.12); 9 gráficos em reais com alternativa em tabela; alertas de reembolsos aguardando decisão, contestações e planos incompatíveis com a regra financeira. Previsão nunca se mistura com receita.
+- Vendas (B38) a partir dos pagamentos do checkout, sem base paralela (DT-088): tentativas da mesma contratação viram uma venda só (RN-17.1, DT-089); filtros na URL, ordenação, paginação e exportação CSV registrada. Ficha da venda com pessoa do CRM, situação da venda, do pagamento e da assinatura separadas, transações, parcelas, divisão prevista pela regra guardada, conciliação, histórico e ações (cancelar cobrança em aberto, pedir e decidir reembolso, registrar ajuste) com justificativa; impressão.
+- Transações (B39T) e cobranças PIX e cartão, recorrência, contas a receber, reembolsos, ocorrências (estornos e contestações), conciliação, tarifas e cupons (B39 e variações). Estados e transições em RN-17.2 e RN-17.3; parâmetros demonstrativos versionados por cobrança (DT-090); provedor simulado com liquidação e três diferenças de conciliação (DT-091); histórico somente inserção e ajustes como registros próprios (DT-092).
+- ADM Master: financeiro consolidado (C18) com a regra financeira vigente, e conciliação (C19) e ocorrências (C21) reutilizando as telas da administração.
+- Relatórios: 12 financeiros em B46, com aviso de que são gerenciais, período "Este ano", CSV e impressão ou PDF registrados antes de imprimir (DT-093).
+- No app, Meus pagamentos mostra a situação do pedido de reembolso decidido pela equipe (em análise, aprovado ou recusado), sem a justificativa interna; o aviso de demonstração diz que nenhum valor é devolvido de verdade.
+- Permissões novas por módulo e ação, conferidas no serviço (PERMISSOES, regras do PROMPT 12). `GraficoBarras` ganhou formato em reais e `FiltrosPainel` ganhou período padrão e observação, sem mudar as telas anteriores (DT-094).
+- Correções: gráficos em reais que alargavam a página em 320 px com texto extra grande; definição de "cobrado" diferente da lista de contas a receber; período padrão dos relatórios financeiros diferente do da tela; página que lia o adaptador direto (agora pelo serviço); valores ausentes do provedor na conciliação.
+- Regras RN-17.1 a RN-17.15; decisões DT-088 a DT-094; pendências PD-153 a PD-159. MAPA_DE_TELAS (213 telas), PERMISSOES, MODELO_DE_DADOS, ROADMAP, INDICE e STATUS atualizados. Versão 0.12.0. Nenhuma dependência nova.
+- Testes: 704 automatizados (70 novos: 20 de regra, 16 de serviço, 22 de tela e 12 telas no axe) e 979 verificações visuais no Chrome, todos aprovados; `npm audit` sem vulnerabilidades (TESTES seção 4). A primeira rodada visual achou os gráficos em reais alargando a Central financeira em 320 px com texto extra grande; corrigido em `GraficoBarras` (no celular a barra vai para a linha de baixo) e a suíte completa foi repetida.
+
 ## 08/12/2026 · PROMPT 11
 
 - Motor de distribuição individualizada com uma regra só para a tela Hoje, o processamento diário, o simulador e o histórico (DT-080): ordem de decisão, elegibilidade e motivo de cada exclusão; modos híbrido, calendário e histórico; ordem do mais antigo ou própria de cada pessoa; histórico da pessoa preservado em renovação, troca de plano e reativação; dia sem inédito registrado sem repetir (RN-16.1 a RN-16.7).

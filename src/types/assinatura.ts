@@ -91,11 +91,23 @@ export type OperacaoAssinatura = 'contratacao' | 'renovacao' | 'alteracao' | 're
  */
 export type SituacaoPagamento = 'iniciado' | 'aguardando' | 'processando' | 'confirmado' | 'recusado' | 'expirado' | 'cancelado' | 'estornado' | 'reembolsado' | 'contestacao';
 
+/** Em análise até a equipe decidir (PROMPT 12, seção 14). Fase 1: nenhuma devolução real. */
+export type SituacaoReembolso = 'em_analise' | 'aprovado' | 'recusado';
+
 export interface SolicitacaoReembolso {
   solicitadaEm: DataISO;
   motivo: string | null;
-  /** Fase 1: a análise não acontece; fica registrada como pedido no aparelho. */
-  situacao: 'em_analise';
+  situacao: SituacaoReembolso;
+  /** Quem pediu: a própria pessoa no app ou a equipe pela central financeira. */
+  origem?: 'assinante' | 'equipe';
+  /** Valor pedido. Sem valor: o total pago. */
+  valorSolicitadoCentavos?: Centavos | null;
+  /** Valor aprovado: igual ao pedido (integral) ou menor (parcial). */
+  valorAprovadoCentavos?: Centavos | null;
+  decididoEm?: DataISO | null;
+  decididoPor?: string | null;
+  /** Justificativa da decisão, obrigatória. */
+  justificativa?: string | null;
 }
 
 /**
@@ -126,6 +138,16 @@ export interface Pagamento {
   reembolso: SolicitacaoReembolso | null;
   /** Fase 2: identificador no provedor de pagamento. */
   idExterno: string | null;
+  /**
+   * Venda a que a cobrança pertence (PROMPT 12, seção 5). Tentativas da mesma contratação
+   * (cartão recusado, PIX expirado e nova tentativa) são cobranças da mesma venda.
+   * Sem valor: a própria cobrança é a venda.
+   */
+  vendaId?: Id;
+  /** Onde a contratação começou. Sem valor: no aplicativo. */
+  origem?: 'aplicativo' | 'demonstracao';
+  /** Versão dos parâmetros financeiros demonstrativos usada nas estimativas (tarifas e liquidação). */
+  parametrosVersao?: string;
 }
 
 export type TipoEventoAssinatura =

@@ -178,6 +178,19 @@ const Auditoria = sobDemanda(() => import('@/pages/master/Auditoria'), 'Auditori
  * Ferramentas internas: só entram no pacote de desenvolvimento. A condição usa
  * import.meta.env.DEV diretamente para o empacotador descartar o código no build.
  */
+const CentralFinanceira = sobDemanda(() => import('@/pages/admin/financeiro/Central'), 'CentralFinanceira');
+const FinanceiroConsolidado = sobDemanda(() => import('@/pages/admin/financeiro/Central'), 'FinanceiroConsolidado');
+const VendasAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Vendas'), 'VendasAdmin');
+const FichaVenda = sobDemanda(() => import('@/pages/admin/financeiro/Vendas'), 'FichaVenda');
+const TransacoesAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Transacoes'), 'TransacoesAdmin');
+const CobrancasMetodo = sobDemanda(() => import('@/pages/admin/financeiro/Transacoes'), 'CobrancasMetodo');
+const RecorrenciaAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Transacoes'), 'RecorrenciaAdmin');
+const AReceberAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Transacoes'), 'AReceberAdmin');
+const TarifasAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Transacoes'), 'TarifasAdmin');
+const ReembolsosAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Ocorrencias'), 'ReembolsosAdmin');
+const OcorrenciasAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Ocorrencias'), 'OcorrenciasAdmin');
+const ConciliacaoAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Ocorrencias'), 'ConciliacaoAdmin');
+const CuponsAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Cupons'), 'CuponsAdmin');
 const PainelDesenvolvimento = import.meta.env.DEV ? lazy(() => import('@/features/dev/PainelDesenvolvimento')) : null;
 const DesignSystem = import.meta.env.DEV ? sobDemanda(() => import('@/pages/dev/DesignSystem'), 'DesignSystem') : null;
 
@@ -400,6 +413,19 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'planner/modelos/novo', element: <ExigirModulo modulo="modelos_planner" acao="criar"><EditorModelo /></ExigirModulo> },
           { path: 'planner/modelos/:id', element: <ExigirModulo modulo="modelos_planner"><EditorModelo /></ExigirModulo> },
           { path: 'institucional', element: <ExigirModulo modulo="institucional"><InstitucionalAdmin /></ExigirModulo> },
+          { path: 'financeiro', element: <ExigirModulo modulo="financeiro"><CentralFinanceira /></ExigirModulo> },
+          { path: 'financeiro/vendas', element: <ExigirModulo modulo="vendas"><VendasAdmin /></ExigirModulo> },
+          { path: 'financeiro/vendas/:id', element: <ExigirModulo modulo="vendas"><FichaVenda /></ExigirModulo> },
+          { path: 'financeiro/transacoes', element: <ExigirModulo modulo="transacoes"><TransacoesAdmin /></ExigirModulo> },
+          { path: 'financeiro/pix', element: <ExigirModulo modulo="transacoes"><CobrancasMetodo metodo="pix" /></ExigirModulo> },
+          { path: 'financeiro/cartao', element: <ExigirModulo modulo="transacoes"><CobrancasMetodo metodo="cartao" /></ExigirModulo> },
+          { path: 'financeiro/recorrencia', element: <ExigirModulo modulo="recebimentos"><RecorrenciaAdmin /></ExigirModulo> },
+          { path: 'financeiro/a-receber', element: <ExigirModulo modulo="recebimentos"><AReceberAdmin /></ExigirModulo> },
+          { path: 'financeiro/reembolsos', element: <ExigirModulo modulo="reembolsos"><ReembolsosAdmin /></ExigirModulo> },
+          { path: 'financeiro/ocorrencias', element: <ExigirModulo modulo="transacoes"><OcorrenciasAdmin /></ExigirModulo> },
+          { path: 'financeiro/conciliacao', element: <ExigirModulo modulo="conciliacao"><ConciliacaoAdmin /></ExigirModulo> },
+          { path: 'financeiro/tarifas', element: <ExigirModulo modulo="tarifas"><TarifasAdmin /></ExigirModulo> },
+          { path: 'financeiro/cupons', element: <ExigirModulo modulo="cupons"><CuponsAdmin /></ExigirModulo> },
           { path: 'busca', element: <BuscaPainel /> },
           { path: '*', element: <NaoEncontrada variante="admin" /> },
         ],
@@ -416,6 +442,9 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'auditoria', element: <ExigirModulo modulo="auditoria"><Auditoria /></ExigirModulo> },
           { path: 'suporte', element: <SuporteMaster /> },
           { path: 'distribuicao', element: <ExigirModulo modulo="config_distribuicao"><MotorDistribuicao /></ExigirModulo> },
+          { path: 'financeiro', element: <ExigirModulo modulo="split"><FinanceiroConsolidado /></ExigirModulo> },
+          { path: 'financeiro/conciliacao', element: <ExigirModulo modulo="conciliacao"><ConciliacaoAdmin base="/master/financeiro/conciliacao" /></ExigirModulo> },
+          { path: 'financeiro/ocorrencias', element: <ExigirModulo modulo="transacoes"><OcorrenciasAdmin /></ExigirModulo> },
           { path: '*', element: <NaoEncontrada variante="admin" /> },
         ],
       },

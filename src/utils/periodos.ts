@@ -62,10 +62,10 @@ export function resolverPeriodo(chave: ChavePeriodo, agora: Date = new Date(), p
   }
 }
 
-/** Lê o período da URL. Sem escolha válida, "Últimos 30 dias". */
-export function periodoDaBusca(p: URLSearchParams, agora: Date = new Date()): PeriodoCivil {
+/** Lê o período da URL. Sem escolha válida, o padrão da tela ("Últimos 30 dias" no painel). */
+export function periodoDaBusca(p: URLSearchParams, agora: Date = new Date(), padrao: ChavePeriodo = '30d'): PeriodoCivil {
   const chave = p.get('periodo');
-  return resolverPeriodo(ehChave(chave) ? chave : '30d', agora, { de: p.get('de'), ate: p.get('ate') });
+  return resolverPeriodo(ehChave(chave) ? chave : padrao, agora, { de: p.get('de'), ate: p.get('ate') });
 }
 
 export function periodoNaBusca(periodo: PeriodoCivil, p: URLSearchParams = new URLSearchParams()): URLSearchParams {

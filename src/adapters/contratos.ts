@@ -82,6 +82,12 @@ import type {
   Tarefa,
   Notificacao,
   EventoAssinatura,
+  AjusteFinanceiro,
+  AnaliseConciliacao,
+  Cupom,
+  HistoricoFinanceiro,
+  OcorrenciaFinanceira,
+  RegistroExterno,
   MetodoPagamento,
   OperacaoAssinatura,
   Pagamento,
@@ -202,6 +208,27 @@ export interface PagamentosRepository {
   simularRetornoPix(assinanteId: string, id: string, resultado: 'confirmado' | 'expirado'): Promise<Pagamento>;
   /** Registra o pedido. A análise e a devolução são do PROMPT 12 e da Fase 2. */
   solicitarReembolso(assinanteId: string, id: string, motivo: string | null): Promise<Pagamento>;
+}
+
+/**
+ * Central financeira (PROMPT 12). Fase 1: o adaptador simulado faz o papel do servidor e do
+ * provedor (registro externo, estornos, contestações). Fase 2: consultas e webhooks do provedor
+ * escolhido, com as mesmas assinaturas. Nenhuma chamada externa, nenhuma credencial.
+ */
+export interface FinanceiroRepository {
+  listarOcorrencias(): Promise<OcorrenciaFinanceira[]>;
+  /** O que o provedor informaria sobre cada parcela confirmada na data indicada. */
+  listarRegistrosExternos(agora: Date): Promise<RegistroExterno[]>;
+  listarAjustes(): Promise<AjusteFinanceiro[]>;
+  registrarAjuste(a: AjusteFinanceiro): Promise<void>;
+  listarAnalises(): Promise<AnaliseConciliacao[]>;
+  salvarAnalise(a: AnaliseConciliacao): Promise<void>;
+  listarCupons(): Promise<Cupom[]>;
+  salvarCupom(c: Cupom): Promise<void>;
+  listarHistorico(): Promise<HistoricoFinanceiro[]>;
+  registrarHistorico(h: Omit<HistoricoFinanceiro, 'id' | 'em'>): Promise<void>;
+  /** Muda situação ou pedido de reembolso de uma cobrança. Transição incompatível é recusada. */
+  atualizarCobranca(pagamentoId: string, mudanca: Pick<Partial<Pagamento>, 'situacao' | 'reembolso'>): Promise<Pagamento>;
 }
 
 /** Pedido de exclusão da conta: diferente de cancelar a assinatura (PROMPT 08, seção 37). */
@@ -510,6 +537,7 @@ export interface Repositorios {
   planos: PlanosRepository;
   assinaturas: AssinaturasRepository;
   pagamentos: PagamentosRepository;
+  financeiro: FinanceiroRepository;
   privacidade: PrivacidadeRepository;
   administracao: AdministracaoRepository;
   crm: CrmRepository;

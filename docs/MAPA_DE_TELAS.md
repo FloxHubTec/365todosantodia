@@ -10,7 +10,7 @@ Colunas: **ID**, **Tela**, **Rota proposta**, **Finalidade e funcionalidades**, 
 
 Toda tela listada deve ter, quando aplicável: estado de carregamento, estado vazio, mensagem de erro compreensível e retorno claro.
 
-Totais: **Ambiente 01: 89 telas. Ambiente 02: 82 telas. Ambiente 03: 32 telas. Total: 203.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09; no PROMPT 10, B14A, B14N, B14L, B15N, B15P, B16M, B16D, B20N, B25A, B13H, B16E, B17P, B18X, B26N, B26E, B27N, B27E e B27I desdobradas e B22 e B24 unificadas em B20; no PROMPT 11, B33N, B33M, B33MN, B33ME e B34F desdobradas.)
+Totais: **Ambiente 01: 89 telas. Ambiente 02: 92 telas. Ambiente 03: 32 telas. Total: 213.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09; no PROMPT 10, B14A, B14N, B14L, B15N, B15P, B16M, B16D, B20N, B25A, B13H, B16E, B17P, B18X, B26N, B26E, B27N, B27E e B27I desdobradas e B22 e B24 unificadas em B20; no PROMPT 11, B33N, B33M, B33MN, B33ME e B34F desdobradas; no PROMPT 12, B39T, B39P, B39C, B39R, B39A, B39E, B39O, B39K, B39F e B39U desdobradas.)
 
 Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Minha Espiritualidade em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
 
@@ -21,6 +21,8 @@ Implementadas no PROMPT 07: A33 a A47 (prefixo `/app`). Variações: Minhas refl
 Implementadas no PROMPT 09 (Ambiente 02 e parte do 03): B04 a B06, B08 a B12, B36S, B46 a B51 e as variações desdobradas; no app, A82 a A84 (pedidos de ajuda). C31 tem a fila da FloxHub e a prévia "visualizar como" (somente leitura); a sessão de suporte com as telas reais (C32) segue para o PROMPT 14. B07 (cadastro manual) e B03 (minha conta administrativa) ficam pendentes (PENDENCIAS). Indicadores levam o período do dashboard na URL e a lista oferece "Voltar ao dashboard".
 
 Implementadas no PROMPT 11: B29 a B36 com as variações B33N, B33M, B33MN, B33ME e B34F, e C22. No app, a seção "A partir do que você salvou e ouviu" em Explorar (A54) e o registro de consentimento em Preferências de notificações. Indicadores da central e das comunicações levam à lista filtrada pela URL (`?status=`, `?entregues=1`, `?acervo=`). Regras em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) RN-16.
+
+Implementadas no PROMPT 12: B37 a B39 com as variações B39T, B39P, B39C, B39R, B39A, B39E, B39O, B39K, B39F e B39U; no Ambiente 03, C18, C19 e C21 (as duas últimas reutilizam as telas da administração). Relatórios financeiros entram em B46 e B46D. No app, a situação do pedido de reembolso em A72 e A73R mostra a decisão da equipe. Indicadores e gráficos levam à lista filtrada pela URL (`?periodo=personalizado&de=&ate=&criterio=`, `?tipo=&situacao=&metodo=`). Regras em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) RN-17.
 
 ---
 
@@ -287,20 +289,30 @@ Implementadas no PROMPT 10. B14 passou a ser a Central editorial; a biblioteca �
 | B36 | Comunicações | `/admin/relacionamento` | Indicadores da fila com detalhamento, configuração dos canais, preferências por pessoa e registro de consentimentos (sem dados emocionais) | ConfiguracaoCanal, RegistroConsentimento, Segmento | 11 |
 | B36S | Segmentos | `/admin/segmentos` | Segmentos dinâmicos (critérios do CRM) e estáticos (pessoas escolhidas), com contagem, edição e exclusão confirmada. Usados pelo PROMPT 11 | Segmento | 09 |
 
-### Financeiro (11)
+### Financeiro (21)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| B37 | Central financeira | `/admin/financeiro` | Indicadores clicáveis: vendas, confirmados, pendentes, recusados, saldo da conta própria | Transação, Carteira | 12 |
-| B38 | Todas as vendas | `/admin/financeiro/vendas` | Lista completa com plano, assinante, bruto, distribuição, tarifas, situação | Transação | 12 |
-| B39 | Venda | `/admin/financeiro/vendas/:id` | Detalhe: valores (contratado, bruto, líquido), parcelas, divisão por beneficiária, versão da regra | Transação, DistribuicaoFinanceira | 12 |
+| B37 | Central financeira | `/admin/financeiro` | 18 indicadores com definição, critério de data e detalhamento (vendas, contratado, receita bruta e líquida, pagamentos por situação, renovações, reativações, cancelamentos, reembolsos, estornos, contestações, a receber, liquidado, tarifas registradas, projeção), 9 gráficos com tabela e detalhamento, pontos de atenção, filtro de período | Pagamento, Venda | 12 |
+| B38 | Todas as vendas | `/admin/financeiro/vendas` | Lista com identificador, assinante e número, plano e versão, duração, operação, data, valor final, forma, situação, vigência e origem; critério de data (contratação, pagamento, vencimento, liquidação), plano, forma, parcelamento, situação, operação, busca, ordenação, 20 por página, exportação CSV registrada | Venda | 12 |
+| B39 | Venda | `/admin/financeiro/vendas/:id` | Resumo de valores, contratação e assinante, cobranças (cancelar a aberta), parcelas com tarifa estimada e registrada e liquidação, distribuição prevista pela regra guardada, reembolso (registrar e decidir), estornos e contestações, conciliação (análise e ajuste), transações e histórico; imprimir ou salvar em PDF | Venda, Transação, DistribuicaoFinanceira | 12 |
+| B39T | Transações | `/admin/financeiro/transacoes` | 11 tipos em registros próprios com identificador interno; filtros por tipo, situação, forma e período; entradas e saídas somadas à parte dos informativos; exportação CSV registrada | Transação | 12 |
+| B39P | Cobranças PIX | `/admin/financeiro/pix` | Criadas, pendentes, confirmadas, expiradas, canceladas e reembolsos relacionados; cancelar cobrança em aberto. Sem QR Code nem chave real | Pagamento | 12 |
+| B39C | Cobranças no cartão | `/admin/financeiro/cartao` | À vista e parcelado, aprovadas, recusadas, parcelas, liquidações, estornos e contestações. Sem dado de cartão | Pagamento | 12 |
+| B39R | Recorrência | `/admin/financeiro/recorrencia` | Assinante, plano, periodicidade, valor, próxima e última cobrança, situação da recorrência e da assinatura, histórico; previsão separada da receita | Assinatura, Pagamento | 12 |
+| B39A | Contas a receber | `/admin/financeiro/a-receber` | Contratado, cobrado, confirmado, a liquidar, liquidado, previsto por recorrência e em disputa; parcelas pela data estimada de liquidação, com filtro de datas | Parcela, RegistroExterno | 12 |
+| B39E | Reembolsos | `/admin/financeiro/reembolsos` | Pedidos com transação original, valores pedido e elegível, motivo, situação, responsável e decisão; registrar pedido e decidir (integral, parcial ou recusa) com justificativa | Pagamento, HistoricoFinanceiro | 12 |
+| B39O | Estornos e contestações | `/admin/financeiro/ocorrencias` | Estornos e contestações informados pelo provedor, motivo, documentos, resultado (sem presumir decisão) e situação atual da assinatura | OcorrenciaFinanceira | 12 |
+| B39K | Conciliação | `/admin/financeiro/conciliacao` | Contagem por situação (conciliado, pendente, divergência, registro ausente, em análise), diferença e motivo por venda, marcar em análise e registrar ajuste | RegistroExterno, AjusteFinanceiro | 12 |
+| B39F | Tarifas | `/admin/financeiro/tarifas` | Estrutura com 7 tipos e versão dos parâmetros; estimadas e registradas por parcela; responsabilidade pendente | ParametrosFinanceiros | 12 |
+| B39U | Cupons | `/admin/financeiro/cupons` | Código, descrição, tipo e valor, vigência, planos, limites, situação e versão; simulação por plano com a divisão; ativar só se compatível | Cupom | 12 |
 | B40 | Distribuição financeira | `/admin/financeiro/distribuicao` | Divisão das vendas por período e beneficiária | DistribuicaoFinanceira | 13 |
 | B41 | Minha carteira | `/admin/financeiro/carteira` | Saldo disponível, a receber, transferido da conta 365 | Carteira | 13 |
 | B42 | Extrato | `/admin/financeiro/extrato` | Movimentações da conta 365 | Lançamento | 13 |
 | B43 | Recebimentos futuros | `/admin/financeiro/recebimentos-futuros` | Valores a liberar por data | Lançamento | 13 |
 | B44 | Saques | `/admin/financeiro/saques` | Histórico de saques próprios e status | Saque | 13 |
 | B45 | Solicitar saque | `/admin/financeiro/saques/novo` | Valor, conta de destino cadastrada, confirmação (simulado) | Saque, Beneficiário | 13 |
-| B46 | Relatórios | `/admin/relatorios` | 11 relatórios operacionais (base, ativas, expiradas, vencimentos, novos assinantes, renovações, cancelamentos, reativações, distribuição por plano, engajamento autorizado, atendimento) no PROMPT 09; financeiros no PROMPT 12 | Vários | 09 e 12 |
+| B46 | Relatórios | `/admin/relatorios` | 11 relatórios operacionais (base, ativas, expiradas, vencimentos, novos assinantes, renovações, cancelamentos, reativações, distribuição por plano, engajamento autorizado, atendimento) no PROMPT 09; 12 financeiros no PROMPT 12 (vendas por período e por plano, receita bruta, pagamentos, contas a receber, liquidações, renovações, cancelamentos, reembolsos, estornos e contestações, tarifas, conciliação), com aviso gerencial e impressão ou PDF | Vários | 09 e 12 |
 | B46D | Relatório | `/admin/relatorios/:tipo` | Referência (posição ou período), filtros, indicadores, tabela paginada e exportação CSV com escolha de colunas, registrada | Vários | 09 |
 
 ### Suporte e estados (7)
@@ -340,10 +352,10 @@ Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas
 | C15 | Beneficiário | `/master/financeiro/beneficiarios/:id` | Razão social, CNPJ, responsável, carteira no gateway, conta bancária, PIX, administradores financeiros, histórico | Beneficiário | 13 |
 | C16 | Regras de split | `/master/financeiro/regras` | Versões, vigência, valor por mês | RegraSplit | 13 |
 | C17 | Nova versão de regra | `/master/financeiro/regras/nova` | Criar versão com data de início, simulação, confirmação | RegraSplit | 13 |
-| C18 | Financeiro consolidado | `/master/financeiro` | Visão das duas beneficiárias, tarifas, projeções | Transação | 12 |
-| C19 | Conciliação | `/master/financeiro/conciliacao` | Comparar transações internas com o provedor | Transação | 12 |
+| C18 | Financeiro consolidado | `/master/financeiro` | Divisão prevista entre FloxHub e 365 pela regra de cada venda, alerta de venda abaixo do repasse, tarifas estimadas e registradas, a receber, retido por contestação e últimas alterações financeiras | Venda, HistoricoFinanceiro | 12 |
+| C19 | Conciliação | `/master/financeiro/conciliacao` | Mesma tela de B39K, no ambiente do ADM Master | RegistroExterno | 12 |
 | C20 | Todos os saques | `/master/financeiro/saques` | Saques das duas empresas, saques FloxHub | Saque | 13 |
-| C21 | Ocorrências financeiras | `/master/financeiro/ocorrencias` | Reembolsos, estornos, chargebacks, contestações | Transação | 12 |
+| C21 | Ocorrências financeiras | `/master/financeiro/ocorrencias` | Mesma tela de B39O; reembolsos em B39E | OcorrenciaFinanceira | 12 |
 | C22 | Motor de distribuição | `/master/distribuicao` | Modo (híbrido, calendário, histórico), ordem de reutilização, alerta e horizonte, com motivo; versões; diagnóstico por número do assinante (só referências) | ConfiguracaoDistribuicao | 11 |
 | C23 | Logs e Auditoria | `/master/auditoria` | Busca e filtros por usuário, número, perfil, período, data, horário, categoria, módulo, ação, dispositivo, resultado | Log | 14 |
 | C24 | Registro de log | `/master/auditoria/:id` | Detalhe imutável | Log | 14 |

@@ -155,7 +155,12 @@ function plano(id: string): Plano {
   return p;
 }
 
-const metodoDe = (i: number): MetodoPagamento => (i % 2 === 0 ? 'pix' : 'cartao');
+/** Cartão parcelado nos planos de pagamento único (PROMPT 12): mostra parcelas e recebimentos futuros. */
+const CARTAO_PARCELADO = new Set([4, 12, 14]);
+const metodoDe = (i: number): MetodoPagamento => (i % 2 === 0 && !CARTAO_PARCELADO.has(i) ? 'pix' : 'cartao');
+
+/** Identificador determinístico dos pagamentos de semente: pessoa i, cobrança n. */
+export const idPagamentoDemo = (i: number, n: number) => uuid('50000000', i * 10 + n);
 const parcelasDe = (planoId: string, i: number) => (metodoDe(i) === 'cartao' ? plano(planoId).parcelasMaximas : 1);
 
 /**
@@ -169,7 +174,7 @@ function semearHistorico(i: number, assinanteId: string, planoId: string, situac
   const p = plano(planoId);
   const pagar = (n: number, operacao: Pagamento['operacao'], em: string, situacaoPagamento: Pagamento['situacao'], metodo = metodoDe(i), extra: Partial<Pagamento> = {}) => {
     const parcelas = metodo === 'cartao' ? p.parcelasMaximas : 1;
-    const id = uuid('50000000', i * 10 + n);
+    const id = idPagamentoDemo(i, n);
     pagamentos.push({
       id,
       codigo: `DEMO-${String(20000000 + i * 1103 + n * 97)}`,
@@ -189,6 +194,7 @@ function semearHistorico(i: number, assinanteId: string, planoId: string, situac
       motivoRecusa: null,
       reembolso: null,
       idExterno: null,
+      origem: 'demonstracao',
       ...extra,
     });
     return id;
@@ -202,7 +208,7 @@ function semearHistorico(i: number, assinanteId: string, planoId: string, situac
   }
   if (i === 0) {
     // Maria: uma tentativa recusada no cartão e o PIX confirmado no mesmo dia.
-    pagar(1, 'contratacao', adicionarMinutos(inicio, -10), 'recusado', 'cartao', { cartaoFinal: '0002', motivoRecusa: 'O banco não autorizou o pagamento.' });
+    pagar(1, 'contratacao', adicionarMinutos(inicio, -10), 'recusado', 'cartao', { cartaoFinal: '0002', motivoRecusa: 'O banco não autorizou o pagamento.', vendaId: idPagamentoDemo(0, 2) });
     evento(2, 'contratacao', inicio, pagar(2, 'contratacao', inicio, 'confirmado', 'pix'));
     return;
   }
@@ -262,6 +268,53 @@ PRIMEIROS.forEach((primeiro, i) => {
 });
 
 /**
+ * Casos financeiros da demonstração (PROMPT 12). Mudam só cobranças de semente, como o retorno do
+ * provedor mudaria: tentativa de PIX expirada e cancelada, cobrança estornada, pagamentos em
+ * contestação e pedidos de reembolso. Os registros do provedor ficam em mocks/financeiro.ts.
+ */
+function pagamentoDemo(i: number, n: number): Pagamento {
+  const p = pagamentos.find((x) => x.id === idPagamentoDemo(i, n));
+  if (!p) throw new Error('Pagamento de exemplo inexistente.');
+  return p;
+}
+
+function tentativa(i: number, n: number, base: Pagamento, em: string, situacao: Pagamento['situacao'], extra: Partial<Pagamento> = {}) {
+  const id = idPagamentoDemo(i, n);
+  pagamentos.push({ ...base, id, codigo: `DEMO-${String(20000000 + i * 1103 + n * 97)}`, criadoEm: em, atualizadoEm: em, confirmadoEm: null, expiraEm: base.metodo === 'pix' ? adicionarMinutos(em, 30) : null, chaveIdempotencia: `semente-${id}`, situacao, vendaId: base.vendaId ?? base.id, reembolso: null, ...extra });
+}
+
+// Ana: o primeiro PIX venceu sem pagamento; o segundo, no dia seguinte, foi pago (mesma venda).
+tentativa(2, 5, pagamentoDemo(2, 1), adicionarDias(pagamentoDemo(2, 1).criadoEm, -1), 'expirado');
+// João: o primeiro cartão foi aprovado e estornado pelo emissor no mesmo dia; pagou de novo no dia seguinte.
+{
+  const base = pagamentoDemo(3, 1);
+  const em = adicionarDias(base.criadoEm, -1);
+  tentativa(3, 7, base, em, 'estornado', { confirmadoEm: adicionarMinutos(em, 1), cartaoFinal: '0001' });
+}
+// Francisco e Carlos: pagamentos no cartão contestados pelo titular junto ao banco (chargeback).
+pagamentoDemo(7, 1).situacao = 'contestacao';
+pagamentoDemo(13, 2).situacao = 'contestacao';
+// Sebastião: pedido de reembolso feito no app, aguardando a equipe.
+pagamentoDemo(15, 1).reembolso = { solicitadaEm: '2026-12-02T14:20:00.000Z', motivo: 'Contratei por engano', situacao: 'em_analise', origem: 'assinante', valorSolicitadoCentavos: null };
+// Raimundo: reembolso parcial aprovado pela equipe; nenhuma devolução real.
+pagamentoDemo(17, 2).reembolso = {
+  solicitadaEm: '2026-12-02T10:00:00.000Z',
+  motivo: 'Fiquei sem acesso por alguns dias',
+  situacao: 'aprovado',
+  origem: 'assinante',
+  valorSolicitadoCentavos: 6000,
+  valorAprovadoCentavos: 6000,
+  decididoEm: '2026-12-03T13:30:00.000Z',
+  decididoPor: 'Operação FloxHub',
+  justificativa: 'Devolução proporcional aos dias sem acesso, conforme registro técnico.',
+};
+// Cecília: tentativa de reativação por PIX cancelada pela equipe a pedido da pessoa.
+{
+  const base = pagamentoDemo(18, 1);
+  tentativa(18, 5, base, adicionarDias(DATA_REFERENCIA, -3), 'cancelado', { operacao: 'reativacao', vendaId: idPagamentoDemo(18, 5) });
+}
+
+/**
  * Contas criadas sem contratação concluída (PROMPT 09, seção 42): entram na base de contas,
  * nunca nas assinaturas. Mostram a diferença entre conta cadastrada e assinante.
  */
@@ -308,6 +361,12 @@ export const funcoes: Funcao[] = [
       { modulo: 'suporte', acao: 'editar', escopo: 'todos' },
       { modulo: 'suporte', acao: 'encaminhar', escopo: 'todos' },
       { modulo: 'financeiro', acao: 'visualizar', escopo: 'conta_365' },
+      { modulo: 'vendas', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'transacoes', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'recebimentos', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'tarifas', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'reembolsos', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'cupons', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'relatorios', acao: 'visualizar', escopo: 'todos' },
     ],
   },
@@ -351,10 +410,24 @@ export const funcoes: Funcao[] = [
   {
     id: IDS.funcaoFinanceiro,
     nome: 'Financeiro 365',
-    descricao: 'Consulta a conta 365 e solicita saques próprios.',
+    descricao: 'Acompanha vendas, recebimentos, reembolsos e conciliação, exporta relatórios e solicita saques próprios.',
     ativa: true,
     permissoes: [
       { modulo: 'financeiro', acao: 'visualizar', escopo: 'conta_365' },
+      { modulo: 'financeiro', acao: 'exportar', escopo: 'conta_365' },
+      { modulo: 'vendas', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'vendas', acao: 'exportar', escopo: 'todos' },
+      { modulo: 'transacoes', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'transacoes', acao: 'exportar', escopo: 'todos' },
+      { modulo: 'recebimentos', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'recebimentos', acao: 'exportar', escopo: 'todos' },
+      { modulo: 'tarifas', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'reembolsos', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'reembolsos', acao: 'criar', escopo: 'todos' },
+      { modulo: 'conciliacao', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'cupons', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'relatorios', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'relatorios', acao: 'exportar', escopo: 'todos' },
       { modulo: 'saques', acao: 'visualizar', escopo: 'conta_365' },
       { modulo: 'saques', acao: 'criar', escopo: 'conta_365' },
     ],

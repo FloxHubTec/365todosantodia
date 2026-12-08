@@ -28,14 +28,16 @@ interface Props {
   /** Cores por categoria (distribuições); séries no tempo usam uma cor só. */
   categorico?: boolean;
   carregando?: boolean;
+  /** Formato do valor (padrão: número). Valores em centavos usam formatarMoeda. */
+  formatar?: (valor: number) => string;
 }
 
-export function GraficoBarras({ titulo, periodo, unidade, legenda, pontos, categorico, carregando }: Props) {
+export function GraficoBarras({ titulo, periodo, unidade, legenda, pontos, categorico, carregando, formatar = formatarNumero }: Props) {
   const [tabela, setTabela] = useState(false);
   const idTitulo = useId();
   const maximo = Math.max(1, ...(pontos ?? []).map((p) => p.valor));
   const vazio = !carregando && (!pontos || pontos.every((p) => p.valor === 0));
-  const texto = (p: PontoSerie) => `${formatarNumero(p.valor)} ${unidade}`;
+  const texto = (p: PontoSerie) => (formatar === formatarNumero ? `${formatarNumero(p.valor)} ${unidade}` : formatar(p.valor));
 
   return (
     <section aria-labelledby={idTitulo} className="flex flex-col gap-3 rounded-grande border border-borda bg-superficie p-5">
@@ -68,7 +70,7 @@ export function GraficoBarras({ titulo, periodo, unidade, legenda, pontos, categ
           legenda={titulo}
           colunas={[
             { chave: 'rotulo', titulo: 'Item', cabecalhoLinha: true, render: (p) => p.rotulo },
-            { chave: 'valor', titulo: `Quantidade (${unidade})`, alinhamento: 'direita', render: (p) => (p.para && p.valor > 0 ? <Link to={p.para} className="font-semibold text-link underline underline-offset-4 foco-visivel">{formatarNumero(p.valor)}</Link> : formatarNumero(p.valor)) },
+            { chave: 'valor', titulo: formatar === formatarNumero ? `Quantidade (${unidade})` : `Valor (${unidade})`, alinhamento: 'direita', render: (p) => (p.para && p.valor > 0 ? <Link to={p.para} className="font-semibold text-link underline underline-offset-4 foco-visivel">{formatar(p.valor)}</Link> : formatar(p.valor)) },
           ]}
           itens={pontos}
           chaveItem={(p) => p.rotulo}
@@ -77,22 +79,23 @@ export function GraficoBarras({ titulo, periodo, unidade, legenda, pontos, categ
       ) : (
         <ul className="flex flex-col gap-2">
           {pontos.map((p, i) => (
-            <li key={p.rotulo} className="grid grid-cols-[minmax(6rem,10rem)_1fr_auto] items-center gap-3 text-admin-corpo">
+            <li key={p.rotulo} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-admin-corpo sm:grid-cols-[minmax(6rem,10rem)_1fr_auto] sm:gap-y-3">
               <span className="truncate text-texto-secundario" title={p.rotulo}>
                 {p.rotulo}
               </span>
-              <span aria-hidden className="h-6 rounded-pequeno bg-fundo-secundario">
+              {/* No celular a barra vai para a linha de baixo, para o valor em reais caber sem rolagem. */}
+              <span aria-hidden className="order-last col-span-2 h-6 rounded-pequeno bg-fundo-secundario sm:order-none sm:col-span-1">
                 {/* Largura proporcional ao valor: dado, não decoração. */}
                 <span className={cx('block h-full rounded-pequeno', categorico ? CORES[i % CORES.length] : CORES[0])} style={{ width: `${(p.valor / maximo) * 100}%` }} />
               </span>
               {p.para && p.valor > 0 ? (
                 <Link to={p.para} aria-label={`${p.rotulo}: ${texto(p)}. Ver registros`} className="inline-flex min-h-10 items-center justify-end rounded-pequeno px-1 font-semibold numeros-tabulares text-link underline underline-offset-4 foco-visivel">
-                  {formatarNumero(p.valor)}
+                  {formatar(p.valor)}
                 </Link>
               ) : (
                 <span className="px-1 text-right numeros-tabulares">
                   <span className="sr-only">{p.rotulo}: </span>
-                  {formatarNumero(p.valor)}
+                  {formatar(p.valor)}
                 </span>
               )}
             </li>

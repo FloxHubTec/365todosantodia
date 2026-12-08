@@ -174,14 +174,14 @@ export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
   return (
     <div className="flex min-h-dvh bg-fundo text-texto">
       <PularParaConteudo />
-      <aside className="hidden w-66 shrink-0 notebook:block">
+      <aside className="hidden w-66 shrink-0 notebook:block print:hidden">
         <div className="sticky top-0 h-dvh">
           <ConteudoMenu ambiente={visual} atual={ambiente} />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="camada-cabecalho sticky top-0 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-borda bg-superficie px-4 py-2 tablet:px-8">
+        <header className="camada-cabecalho sticky top-0 flex print:hidden min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-borda bg-superficie px-4 py-2 tablet:px-8">
           <div className="flex items-center gap-3">
             <Botao variante="secundario" tamanho="admin" icone={Menu} onClick={() => setMenuAberto(true)} className="notebook:hidden">
               Menu

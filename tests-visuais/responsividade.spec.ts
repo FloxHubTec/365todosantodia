@@ -164,6 +164,21 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'admin-notificacoes', caminho: '/admin/notificacoes', perfil: 'master' },
   { nome: 'admin-comunicacoes', caminho: '/admin/relacionamento', perfil: 'master' },
   { nome: 'master-motor-distribuicao', caminho: '/master/distribuicao', perfil: 'master' },
+  { nome: 'admin-central-financeira', caminho: '/admin/financeiro', perfil: 'master' },
+  { nome: 'admin-vendas', caminho: '/admin/financeiro/vendas', perfil: 'master' },
+  { nome: 'admin-ficha-venda', caminho: '/admin/financeiro/vendas/50000000-0000-4000-8000-000000000002', perfil: 'master' },
+  { nome: 'admin-transacoes', caminho: '/admin/financeiro/transacoes', perfil: 'master' },
+  { nome: 'admin-cobrancas-pix', caminho: '/admin/financeiro/pix', perfil: 'master' },
+  { nome: 'admin-cobrancas-cartao', caminho: '/admin/financeiro/cartao', perfil: 'master' },
+  { nome: 'admin-recorrencia', caminho: '/admin/financeiro/recorrencia', perfil: 'master' },
+  { nome: 'admin-a-receber', caminho: '/admin/financeiro/a-receber', perfil: 'master' },
+  { nome: 'admin-reembolsos', caminho: '/admin/financeiro/reembolsos', perfil: 'master' },
+  { nome: 'admin-ocorrencias-financeiras', caminho: '/admin/financeiro/ocorrencias', perfil: 'master' },
+  { nome: 'admin-conciliacao', caminho: '/admin/financeiro/conciliacao', perfil: 'master' },
+  { nome: 'admin-tarifas', caminho: '/admin/financeiro/tarifas', perfil: 'master' },
+  { nome: 'admin-cupons', caminho: '/admin/financeiro/cupons', perfil: 'master' },
+  { nome: 'master-financeiro-consolidado', caminho: '/master/financeiro', perfil: 'master' },
+  { nome: 'admin-relatorio-conciliacao', caminho: '/admin/relatorios/fin_conciliacao', perfil: 'master' },
 ];
 
 async function preparar(page: Page, perfil?: Perfil, extras: Record<string, unknown> = {}) {
@@ -461,6 +476,26 @@ test('texto extra grande em 320px nas telas do PROMPT 11', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await preparar(page, 'master', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
   for (const caminho of ['/admin/editorial/central', '/admin/editorial/historico', '/admin/automacoes/aut-venc-7', '/admin/relacionamento', '/master/distribuicao']) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
+  }
+});
+
+test('texto extra grande em 320px nas telas do PROMPT 12', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'master', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of [
+    '/admin/financeiro',
+    '/admin/financeiro/vendas',
+    '/admin/financeiro/vendas/50000000-0000-4000-8000-000000000002',
+    '/admin/financeiro/reembolsos',
+    '/admin/financeiro/conciliacao',
+    '/admin/financeiro/cupons',
+    '/app/perfil/pagamentos',
+  ]) {
     await page.goto(caminho);
     await aguardarTela(page);
     await semRolagemHorizontal(page);

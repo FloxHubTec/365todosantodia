@@ -205,7 +205,7 @@ export interface RegistroAdministrativo {
   autor: AutorAdministrativo & { perfil: 'administrador' | 'master' };
   modulo: ModuloChave;
   acao: string;
-  alvo: { tipo: 'assinante' | 'plano' | 'chamado' | 'segmento' | 'etiqueta' | 'observacao' | 'relatorio' | 'exportacao' | 'administrador' | 'distribuicao' | 'configuracao' | 'automacao' | 'modelo' | 'canal' | 'notificacao'; id: Id | null; rotulo: string };
+  alvo: { tipo: 'assinante' | 'plano' | 'chamado' | 'segmento' | 'etiqueta' | 'observacao' | 'relatorio' | 'exportacao' | 'administrador' | 'distribuicao' | 'configuracao' | 'automacao' | 'modelo' | 'canal' | 'notificacao' | 'venda' | 'cobranca' | 'reembolso' | 'cupom' | 'ajuste'; id: Id | null; rotulo: string };
   detalhe: string;
 }
 

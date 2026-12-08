@@ -1,7 +1,8 @@
 /**
  * Central de relatórios operacionais (PROMPT 09, seção 36). Cada relatório usa as mesmas
  * regras do dashboard e das listas, com título, período, data de referência, quantidade,
- * indicadores e tabela. Relatórios financeiros completos ficam nos PROMPTS 12 e 13.
+ * indicadores e tabela. Os financeiros (PROMPT 12) usam os mesmos cálculos da central financeira
+ * e trazem o aviso de que são gerenciais, não contábeis nem fiscais.
  */
 import { SITUACAO_ASSINATURA } from '@/features/assinaturas/situacao';
 import type { ModuloChave, SituacaoAssinatura } from '@/types';
@@ -13,9 +14,11 @@ import { formatarData, formatarDataHora, formatarNumero, formatarPercentual } fr
 import { criteriosDoFiltro, eventosNoPeriodo, listarCancelamentos, resumirRenovacoes, type FiltroPainel } from '@/utils/indicadores';
 import { CATEGORIA_CHAMADO, calcularMetricasSuporte, formatarDuracaoHoras, STATUS_CHAMADO } from '@/utils/suporte';
 import { noPeriodo } from '@/utils/periodos';
+import { gerarTabelaFinanceira, RELATORIOS_FINANCEIROS, type TipoRelatorioFinanceiro } from './financeiro';
 import { carregarBaseAdministrativa, exigir, obterEngajamento, registrarOperacao, type Operador } from './gestao';
 
-export type TipoRelatorio = 'base' | 'ativas' | 'expiradas' | 'vencimentos' | 'novos' | 'renovacoes' | 'cancelamentos' | 'reativacoes' | 'planos' | 'engajamento' | 'atendimento';
+export type TipoRelatorioOperacional = 'base' | 'ativas' | 'expiradas' | 'vencimentos' | 'novos' | 'renovacoes' | 'cancelamentos' | 'reativacoes' | 'planos' | 'engajamento' | 'atendimento';
+export type TipoRelatorio = TipoRelatorioOperacional | TipoRelatorioFinanceiro;
 
 export interface DefinicaoRelatorio {
   titulo: string;
@@ -24,21 +27,28 @@ export interface DefinicaoRelatorio {
   tipo: 'posicao' | 'evento';
   /** Permissão adicional, além de `relatorios:visualizar`. */
   exige?: ModuloChave;
+  /** Financeiros filtram só por período (seção 18 do PROMPT 12). */
+  grupo: 'operacional' | 'financeiro';
 }
 
 export const RELATORIOS: Record<TipoRelatorio, DefinicaoRelatorio> = {
-  base: { titulo: 'Base de assinantes', descricao: 'Todas as contas de pessoas, com a situação da assinatura de cada uma.', tipo: 'posicao' },
-  ativas: { titulo: 'Assinaturas ativas', descricao: 'Assinaturas ativas hoje, com plano, versão contratada e vencimento.', tipo: 'posicao' },
-  expiradas: { titulo: 'Assinaturas expiradas', descricao: 'Assinaturas que venceram e não foram renovadas.', tipo: 'posicao' },
-  vencimentos: { titulo: 'Vencimentos dos próximos 30 dias', descricao: 'Assinaturas ativas que vencem nos próximos 30 dias.', tipo: 'posicao' },
-  novos: { titulo: 'Novos assinantes', descricao: 'Pessoas cuja primeira contratação aconteceu no período.', tipo: 'evento' },
-  renovacoes: { titulo: 'Renovações', descricao: 'Renovações registradas no período e taxa de renovação.', tipo: 'evento' },
-  cancelamentos: { titulo: 'Cancelamentos', descricao: 'Pedidos de cancelamento do período, com motivo informado e situação do acesso.', tipo: 'evento' },
-  reativacoes: { titulo: 'Reativações', descricao: 'Assinaturas que voltaram a valer no período.', tipo: 'evento' },
-  planos: { titulo: 'Distribuição por plano', descricao: 'Quantas assinaturas cada plano tem hoje, por situação.', tipo: 'posicao' },
-  engajamento: { titulo: 'Engajamento autorizado', descricao: 'Conteúdos e jornadas iniciados e concluídos no período. Sem dados íntimos.', tipo: 'evento', exige: 'engajamento' },
-  atendimento: { titulo: 'Atendimento', descricao: 'Pedidos de ajuda abertos no período, com categoria e situação.', tipo: 'evento', exige: 'suporte' },
+  base: { titulo: 'Base de assinantes', descricao: 'Todas as contas de pessoas, com a situação da assinatura de cada uma.', tipo: 'posicao', grupo: 'operacional' },
+  ativas: { titulo: 'Assinaturas ativas', descricao: 'Assinaturas ativas hoje, com plano, versão contratada e vencimento.', tipo: 'posicao', grupo: 'operacional' },
+  expiradas: { titulo: 'Assinaturas expiradas', descricao: 'Assinaturas que venceram e não foram renovadas.', tipo: 'posicao', grupo: 'operacional' },
+  vencimentos: { titulo: 'Vencimentos dos próximos 30 dias', descricao: 'Assinaturas ativas que vencem nos próximos 30 dias.', tipo: 'posicao', grupo: 'operacional' },
+  novos: { titulo: 'Novos assinantes', descricao: 'Pessoas cuja primeira contratação aconteceu no período.', tipo: 'evento', grupo: 'operacional' },
+  renovacoes: { titulo: 'Renovações', descricao: 'Renovações registradas no período e taxa de renovação.', tipo: 'evento', grupo: 'operacional' },
+  cancelamentos: { titulo: 'Cancelamentos', descricao: 'Pedidos de cancelamento do período, com motivo informado e situação do acesso.', tipo: 'evento', grupo: 'operacional' },
+  reativacoes: { titulo: 'Reativações', descricao: 'Assinaturas que voltaram a valer no período.', tipo: 'evento', grupo: 'operacional' },
+  planos: { titulo: 'Distribuição por plano', descricao: 'Quantas assinaturas cada plano tem hoje, por situação.', tipo: 'posicao', grupo: 'operacional' },
+  engajamento: { titulo: 'Engajamento autorizado', descricao: 'Conteúdos e jornadas iniciados e concluídos no período. Sem dados íntimos.', tipo: 'evento', grupo: 'operacional', exige: 'engajamento' },
+  atendimento: { titulo: 'Atendimento', descricao: 'Pedidos de ajuda abertos no período, com categoria e situação.', tipo: 'evento', grupo: 'operacional', exige: 'suporte' },
+  ...(Object.fromEntries(
+    (Object.keys(RELATORIOS_FINANCEIROS) as TipoRelatorioFinanceiro[]).map((t) => [t, { titulo: RELATORIOS_FINANCEIROS[t].titulo, descricao: RELATORIOS_FINANCEIROS[t].descricao, tipo: t === 'fin_a_receber' ? 'posicao' : 'evento', exige: RELATORIOS_FINANCEIROS[t].modulo, grupo: 'financeiro' }]),
+  ) as Record<TipoRelatorioFinanceiro, DefinicaoRelatorio>),
 };
+
+export const ehFinanceiro = (t: TipoRelatorio): t is TipoRelatorioFinanceiro => t in RELATORIOS_FINANCEIROS;
 
 export interface ColunaRelatorio {
   chave: string;
@@ -59,6 +69,8 @@ export interface Relatorio {
   linhas: LinhaRelatorio[];
   indicadores: Array<{ rotulo: string; valor: string }>;
   geradoEm: string;
+  /** Aviso fixo dos relatórios financeiros: gerencial, não contábil nem fiscal. */
+  aviso?: string;
 }
 
 const situacao = (s: SituacaoAssinatura | undefined) => (s ? SITUACAO_ASSINATURA[s].texto : 'Sem assinatura');
@@ -67,6 +79,10 @@ export async function gerarRelatorio(op: Operador | null, tipo: TipoRelatorio, f
   exigir(op, 'relatorios', 'visualizar');
   const definicao = RELATORIOS[tipo];
   if (definicao.exige) exigir(op, definicao.exige, 'visualizar');
+  if (ehFinanceiro(tipo)) {
+    const tabela = await gerarTabelaFinanceira(op, tipo, filtro.periodo, agora);
+    return { definicao, ...tabela, geradoEm: agora.toISOString() };
+  }
   const base = await carregarBaseAdministrativa();
   const grupo = criteriosDoFiltro(filtro);
   const pessoas = (extra = {}) => ordenarRegistros(filtrarRegistros(base, { ...grupo, ...extra }, agora), 'nome', 'asc');
@@ -210,4 +226,10 @@ export async function exportarRelatorio(op: Operador | null, tipo: TipoRelatorio
   );
   await registrarOperacao(op, 'relatorios', 'exportar', { tipo: 'relatorio', id: tipo, rotulo: relatorio.definicao.titulo }, `${relatorio.linhas.length} linhas; colunas: ${colunas.map((c) => c.titulo).join(', ')}; ${descricaoFiltros}`);
   return { nome: `relatorio-${tipo}-${relatorio.geradoEm.slice(0, 10)}.csv`, conteudo };
+}
+
+/** Impressão ou PDF pelo navegador: mesma permissão da exportação e mesmo registro (seção 18). */
+export async function registrarImpressao(op: Operador | null, tipo: TipoRelatorio, relatorio: Relatorio, descricaoFiltros: string): Promise<void> {
+  exigir(op, 'relatorios', 'exportar');
+  await registrarOperacao(op, 'relatorios', 'exportar', { tipo: 'relatorio', id: tipo, rotulo: relatorio.definicao.titulo }, `Impressão ou PDF; ${relatorio.linhas.length} linhas; ${descricaoFiltros}`);
 }

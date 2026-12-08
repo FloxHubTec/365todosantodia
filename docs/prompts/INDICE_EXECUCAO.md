@@ -21,17 +21,17 @@ Controle da execução contínua autorizada em [AUTORIZACAO_EXECUCAO_CONTINUA.md
 | 09 Dashboard administrativo, CRM e suporte técnico | [PROMPT_09.md](PROMPT_09.md) | concluída | 08 | commit local de 07/12/2026 (457 testes, 675 verificações visuais); relatório em [RELATORIO_PROMPT_09.md](RELATORIO_PROMPT_09.md) |
 | 10 Central de gestão editorial | [PROMPT_10.md](PROMPT_10.md) | concluída | 09 e diretriz de gestão de conteúdos | commit local de 07/12/2026 (548 testes, 821 verificações visuais); relatório em [RELATORIO_PROMPT_10.md](RELATORIO_PROMPT_10.md) |
 | 11 Distribuição, automações e relacionamento | [PROMPT_11.md](PROMPT_11.md) | concluída | 10 | commit de 08/12/2026 enviado ao GitHub (634 testes, 888 verificações visuais); relatório em [RELATORIO_PROMPT_11.md](RELATORIO_PROMPT_11.md) |
-| 12 Central financeira, vendas e transações | [PROMPT_12.md](PROMPT_12.md) | em andamento | 11 | |
-| 13 Split, beneficiários, carteiras e saques | [PROMPT_13.md](PROMPT_13.md) | aguardando | 12 | |
+| 12 Central financeira, vendas e transações | [PROMPT_12.md](PROMPT_12.md) | concluída | 11 | commit de 08/12/2026 enviado ao GitHub (704 testes, 979 verificações visuais); relatório em [RELATORIO_PROMPT_12.md](RELATORIO_PROMPT_12.md) |
+| 13 Split, beneficiários, carteiras e saques | [PROMPT_13.md](PROMPT_13.md) | em andamento | 12 | |
 | 14 ADM Master, governança, suporte global e auditoria | [PROMPT_14.md](PROMPT_14.md) | aguardando | 13 e as duas diretrizes | |
 | 15 PWA, instalação, armazenamento local e offline | [PROMPT_15.md](PROMPT_15.md) | aguardando | 14 | |
 | 16 Auditoria integral, testes, correções e homologação | [PROMPT_16.md](PROMPT_16.md) | aguardando | 15 e autorização complementar | |
 
 ## Etapa atual
 
-- Etapa: PROMPT 12.
-- Concluído antes: PROMPT 11 (motor de distribuição individualizada com uma regra para Hoje, processamento, simulador e histórico; Central de distribuição, simulador e histórico; motor configurável e diagnóstico no ADM Master; automações, modelos, fila idempotente, envio avulso, canais, preferências e consentimentos; sugestões pessoais no Explorar; 634 testes, 888 verificações visuais, build e `npm audit` aprovados). Relatório em [RELATORIO_PROMPT_11.md](RELATORIO_PROMPT_11.md).
-- Próxima ação: ler PROMPT_12.md; reutilizar pagamentos e assinaturas do PROMPT 08 (`services/comercial.ts`, `utils/comercial.ts`), base administrativa e exportação registrada do PROMPT 09 (`services/gestao.ts`), gatilhos financeiros e cancelamento de avisos do PROMPT 11 (`services/relacionamento.ts`, DT-084). Valores sempre em centavos inteiros.
+- Etapa: PROMPT 13.
+- Concluído antes: PROMPT 12 (central financeira com 18 indicadores ligados às listas, vendas e ficha da venda, transações, PIX e cartão, recorrência, contas a receber, reembolsos com decisão refletida no app, estornos e contestações, conciliação com ajuste, tarifas versionadas, cupons, 12 relatórios financeiros, consolidado do ADM Master; 704 testes, 979 verificações visuais, build e `npm audit` aprovados). Relatório em [RELATORIO_PROMPT_12.md](RELATORIO_PROMPT_12.md).
+- Próxima ação: ler PROMPT_13.md; reutilizar vendas, parcelas, liquidação e tarifas do PROMPT 12 (`utils/financeiro.ts`, `services/financeiro.ts`); regra versionada em vez de `REGRA_FINANCEIRA_VIGENTE` fixa; carteiras calculadas só dos lançamentos; saques simulados só da carteira própria.
 
 ## Continuidade e limites de uso
 

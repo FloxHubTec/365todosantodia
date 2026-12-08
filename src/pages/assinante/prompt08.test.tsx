@@ -298,7 +298,9 @@ describe('Pagamentos (A72), comprovante (A73) e reembolso', () => {
     expect(await screen.findByText('O pedido passa por análise. A aprovação não é automática.')).toBeInTheDocument();
     await userEvent.click(await botao('Registrar pedido de reembolso'));
     expect(await screen.findByText('Pedido em análise')).toBeInTheDocument();
-    expect(screen.getByText(/não é enviado para análise/)).toBeInTheDocument();
+    // PROMPT 12: o pedido agora chega à equipe financeira; continua sem devolução real.
+    expect(screen.getByText(/a equipe analisa cada pedido/)).toBeInTheDocument();
+    expect(screen.getByText(/nenhum valor é devolvido de verdade/)).toBeInTheDocument();
   });
 });
 

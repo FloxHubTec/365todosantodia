@@ -43,19 +43,19 @@ export function SeloSituacao({ assinatura }: { assinatura: Pick<Assinatura, 'sit
 }
 
 /** Filtro do painel guardado na URL: voltar, compartilhar e abrir listas sem perder o contexto. */
-export function useFiltroPainel(): FiltroPainel {
+export function useFiltroPainel(padrao: ChavePeriodo = '30d'): FiltroPainel {
   const [p] = useSearchParams();
   const chave = p.toString();
   return useMemo(() => {
     const busca = new URLSearchParams(chave);
     const situacao = busca.get('situacao');
     return {
-      periodo: periodoDaBusca(busca),
+      periodo: periodoDaBusca(busca, new Date(), padrao),
       planoId: busca.get('planoId') || undefined,
       situacao: ehSituacao(situacao) ? situacao : undefined,
       segmentoId: busca.get('segmentoId') || undefined,
     };
-  }, [chave]);
+  }, [chave, padrao]);
 }
 
 /** Parâmetros do filtro para levar adiante em links (lista, ficha e volta ao painel). */
@@ -74,12 +74,16 @@ interface FiltrosProps {
   comSituacao?: boolean;
   /** Indicadores de posição usam a data de hoje; eventos, o período. */
   avisoPosicao?: boolean;
+  /** Período quando a URL não traz escolha (central financeira: "Este ano"). */
+  padrao?: ChavePeriodo;
+  /** Texto no lugar do aviso de posição (ex.: critério de data das listas financeiras). */
+  observacao?: string;
 }
 
 /** Filtros globais (seção 9): período, plano, situação e segmento, com limpar filtros. */
-export function FiltrosPainel({ planos = [], segmentos = [], comSituacao = true, avisoPosicao = true }: FiltrosProps) {
+export function FiltrosPainel({ planos = [], segmentos = [], comSituacao = true, avisoPosicao = true, padrao = '30d', observacao }: FiltrosProps) {
   const [parametros, setParametros] = useSearchParams();
-  const filtro = useFiltroPainel();
+  const filtro = useFiltroPainel(padrao);
   const [de, setDe] = useState(filtro.periodo.de);
   const [ate, setAte] = useState(filtro.periodo.ate);
   const personalizado = filtro.periodo.chave === 'personalizado';
@@ -125,6 +129,7 @@ export function FiltrosPainel({ planos = [], segmentos = [], comSituacao = true,
         <p className="text-admin-legenda text-texto-secundario">
           <span className="font-semibold text-texto">{descreverPeriodo(filtro.periodo)}.</span>
           {avisoPosicao && ` Situações e totais são a posição de hoje, ${formatarData(new Date())}; eventos seguem o período.`}
+          {observacao && ` ${observacao}`}
         </p>
         {temFiltro && (
           <Botao

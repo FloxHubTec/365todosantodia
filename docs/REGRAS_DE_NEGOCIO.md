@@ -274,6 +274,28 @@ Complementa RN-04 e RN-07. Valores de prazo, limite, horário, texto e modo usad
 | RN-16.16 | Pagamento confirmado cancela de imediato as comunicações de cobrança e de vencimento que deixaram de valer (RN-07.5) | [C] |
 | RN-16.17 | Diagnóstico do ADM Master por número de assinante (com ou sem o prefixo 365) mostra só referências: datas, situação, automação, canal e motivo. Nunca mostra diário, registros emocionais, texto montado ou dados financeiros protegidos | [C] |
 
+## RN-17 Central financeira, vendas e transações (PROMPT 12)
+
+Complementa RN-10 a RN-12. Tarifas, prazos de liquidação e casos financeiros da demonstração são fictícios e aguardam o provedor escolhido (PD-153). Nada é cobrado, devolvido ou transferido na Fase 1.
+
+| ID | Regra | |
+|---|---|---|
+| RN-17.1 | A venda é a contratação registrada no checkout: tentativas da mesma contratação (cartão recusado, PIX expirado ou cancelado e nova tentativa em até 24 horas, mesmo plano e operação) são cobranças da mesma venda. Não existe segunda base de vendas nem de assinantes | [C] |
+| RN-17.2 | Situação da venda (13 estados), do pagamento e da assinatura são coisas diferentes e aparecem separadas. Confirmado não é liquidado; previsão não é receita; recorrência futura não é receita garantida | [C] |
+| RN-17.3 | Transições permitidas: iniciado para aguardando ou cancelado; aguardando para processando, confirmado, recusado, expirado ou cancelado; processando para confirmado, recusado ou cancelado; confirmado para reembolsado, estornado ou em contestação; em contestação para confirmado ou estornado. Qualquer outra é recusada | [C] |
+| RN-17.4 | Cobrança em aberto pode ser cancelada pela equipe com `transacoes:gerenciar` e justificativa. Pagamento confirmado nunca é cancelado: segue pelo reembolso. Ninguém confirma pagamento à mão | [C] |
+| RN-17.5 | Reembolso: a pessoa pede no aplicativo ou a equipe registra (`reembolsos:criar`); a decisão (`reembolsos:aprovar`) aprova o valor elegível, um valor parcial ou recusa, sempre com justificativa. Elegível = pago menos o já reembolsado, estornado ou em contestação. A pessoa vê a decisão, a data e o valor, nunca a justificativa interna. Quem arca com o valor e o efeito no acesso seguem pendentes | [P] [PD-054] [PD-124] |
+| RN-17.6 | Estorno e contestação (chargeback) vêm do provedor, têm registro próprio e preservam a transação original. Contestação aberta retém a liquidação; estorno cancela a liquidação ainda não feita e a tarifa correspondente. Nenhuma decisão do banco é presumida | [C] |
+| RN-17.7 | Tarifas: sete tipos, estimadas pelos parâmetros da versão guardada em cada cobrança e registradas quando o provedor liquida. Trocar parâmetros nunca recalcula o passado. Líquido é estimado enquanto alguma tarifa não foi registrada | [C] |
+| RN-17.8 | Contas a receber: contratado, cobrado, confirmado, confirmado e não liquidado, liquidado, previsto por recorrência e em disputa, com parcelas pela data estimada de liquidação | [C] |
+| RN-17.9 | Conciliação compara, parcela a parcela, o registro interno com o do provedor (simulado): conciliado, pendente, divergência, registro ausente ou em análise. Mostra a diferença e o motivo; nunca altera valores. Marcar em análise exige `conciliacao:gerenciar` | [C] |
+| RN-17.10 | Correção financeira só por ajuste (`ajustes_financeiros:criar`, não delegável fora do ADM Master na demonstração): crédito ou débito com motivo, registro novo ao lado do original, que nunca é editado | [C] |
+| RN-17.11 | Cupom: código único, vigência, planos, limites e versão. Ativar exige que o valor final cubra a regra financeira (RN-11) em cada plano; ativo não se edita sem pausar; encerrado não volta. Nenhum cupom vale no checkout da Fase 1. O checkout recusa iniciar ou confirmar cobrança cujo valor não cubra a regra | [C] [PD-157] |
+| RN-17.12 | Todo indicador financeiro tem definição, critério de data e período visíveis, e abre a lista filtrada pela mesma função que o calcula | [C] |
+| RN-17.13 | Relatórios financeiros são gerenciais, com aviso de que não são documento contábil nem fiscal. CSV (abre no Excel) e impressão ou PDF pelo navegador exigem `relatorios:exportar` e ficam registrados | [C] [PD-156] |
+| RN-17.14 | Valores sempre em centavos inteiros; percentuais em pontos-base com arredondamento ao centavo; a soma das parcelas é sempre o total | [C] |
+| RN-17.15 | Todo cancelamento, pedido, decisão, ajuste, análise e mudança de cupom gera histórico financeiro (somente inserção) e registro de operação. Diário e registros emocionais nunca aparecem na central financeira | [C] |
+
 ## RN-13 Offline
 
 | ID | Regra | |

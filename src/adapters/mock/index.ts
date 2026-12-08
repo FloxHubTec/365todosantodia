@@ -20,6 +20,7 @@ import { conteudosMock, diagnosticoMock, distribuicaoMock, downloadsMock, usoMoc
 import { baseEditorial, editorialMock } from './editorial';
 import { diarioMock, plannerMock } from './pessoal';
 import { relacionamentoMock } from './relacionamento';
+import { financeiroMock } from './financeiro';
 import { esperar } from './latencia';
 
 /** Versões dos documentos aceitos. Demonstrativas até existirem os textos oficiais (PD-013). */
@@ -267,6 +268,7 @@ export const repositoriosMock: Repositorios = {
     },
   },
   relacionamento: relacionamentoMock,
+  financeiro: financeiroMock,
   categorias: { listar: async (modulo) => esperar((await baseEditorial()).categorias.filter((c) => c.ativa && (!modulo || c.modulo === modulo)).sort((a, b) => a.ordem - b.ordem)) },
   conteudos: conteudosMock,
   editorial: editorialMock,

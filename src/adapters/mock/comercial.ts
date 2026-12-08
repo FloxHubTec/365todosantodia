@@ -4,14 +4,17 @@
  * de cartão. A confirmação simulada atualiza a assinatura como o webhook fará na Fase 2.
  */
 import { VALIDADE_PIX_MINUTOS } from '@/config/comercial';
+import { PARAMETROS_DEMONSTRATIVOS } from '@/config/financeiro';
 import * as dados from '@/mocks/dados';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import type { Assinatura, EventoAssinatura, Pagamento } from '@/types';
 import { ErroAcesso } from '@/types/erros';
 import { montarCondicoes, novaVigencia, operacaoPara } from '@/utils/comercial';
+import { distribuicaoDaVenda } from '@/utils/financeiro';
 import type { CartaoDemonstracao, PagamentosRepository, PrivacidadeRepository, SolicitacaoExclusao } from '../contratos';
 import { assinaturasSimuladas, carregarBase } from './baseLocal';
 import { planoAtual } from './catalogo';
+import { registrarHistoricoFinanceiro } from './historicoFinanceiro';
 import { esperar } from './latencia';
 
 const pagamentosLocais = criarRepositorioLocal<Pagamento>('demo_pagamentos', { sincronizar: false });
@@ -57,6 +60,26 @@ async function obterDoTitular(assinanteId: string, id: string): Promise<Pagament
 
 const salvarPagamento = (p: Pagamento) => pagamentosLocais.salvar(p.id, { ...p, atualizadoEm: agoraIso() }).then((r) => r.dados);
 
+/** Gravação feita pela central financeira (o servidor, na Fase 2). A transição é conferida antes. */
+export const gravarPagamentoAdministrativo = salvarPagamento;
+
+/** Tentativas falhas da mesma contratação nas últimas 24 horas pertencem à mesma venda (PROMPT 12). */
+const JANELA_TENTATIVAS_MS = 24 * 60 * 60 * 1000;
+function vendaDaTentativa(existentes: Pagamento[], planoId: string, operacao: Pagamento['operacao'], agora: Date): string | null {
+  const anterior = existentes.find(
+    (p) =>
+      ['recusado', 'expirado', 'cancelado'].includes(p.situacao) &&
+      p.condicoes.planoId === planoId &&
+      p.operacao === operacao &&
+      agora.getTime() - new Date(p.criadoEm).getTime() < JANELA_TENTATIVAS_MS &&
+      !existentes.some((c) => c.confirmadoEm && c.criadoEm > p.criadoEm),
+  );
+  return anterior ? (anterior.vendaId ?? anterior.id) : null;
+}
+
+/** Valor que não cobre a regra financeira não é cobrado nem confirmado (PROMPT 12, seção 17). */
+const cobreRegraFinanceira = (p: Pick<Pagamento, 'valorCentavos' | 'condicoes'>) => distribuicaoDaVenda(p.valorCentavos, p.condicoes.meses, p.condicoes.regraFinanceiraVersao).valida;
+
 async function registrarEvento(e: Omit<EventoAssinatura, 'id' | 'em'>) {
   const id = crypto.randomUUID();
   await eventosLocais.salvar(id, { ...e, id, em: agoraIso() });
@@ -73,6 +96,7 @@ const gravarAssinatura = (assinanteId: string, assinatura: Assinatura) => assina
  * operação. Número, histórico e registros pessoais não são tocados (RN-02.5).
  */
 async function confirmar(p: Pagamento): Promise<Pagamento> {
+  if (!cobreRegraFinanceira(p)) throw new ErroAcesso('dados_invalidos');
   const confirmado = await salvarPagamento({ ...p, situacao: 'confirmado', confirmadoEm: agoraIso() });
   const atual = await assinaturaAtual(p.assinanteId);
   const agora = new Date();
@@ -128,6 +152,7 @@ export const pagamentosMock: PagamentosRepository = {
     }
     const agora = new Date();
     const id = crypto.randomUUID();
+    if (!cobreRegraFinanceira({ valorCentavos: condicoes.valorCentavos, condicoes })) throw new ErroAcesso('dados_invalidos');
     const novo: Pagamento = {
       id,
       codigo: `DEMO-${id.replace(/\D/g, '').slice(0, 8).padEnd(8, '0')}`,
@@ -147,6 +172,9 @@ export const pagamentosMock: PagamentosRepository = {
       motivoRecusa: null,
       reembolso: null,
       idExterno: null,
+      vendaId: vendaDaTentativa(existentes, planoId, operacao, agora) ?? id,
+      origem: 'aplicativo',
+      parametrosVersao: PARAMETROS_DEMONSTRATIVOS.versao,
     };
     // Primeira contratação: a assinatura fica aguardando o pagamento, sem dar acesso (seção 16).
     if (!atual && operacao === 'contratacao')
@@ -178,7 +206,9 @@ export const pagamentosMock: PagamentosRepository = {
     const p = await obterDoTitular(assinanteId, id);
     if (p.situacao !== 'confirmado') throw new ErroAcesso('dados_invalidos');
     if (p.reembolso) return esperar(p);
-    return esperar(await salvarPagamento({ ...p, reembolso: { solicitadaEm: agoraIso(), motivo: motivo?.trim() || null, situacao: 'em_analise' } }));
+    const salvo = await salvarPagamento({ ...p, reembolso: { solicitadaEm: agoraIso(), motivo: motivo?.trim() || null, situacao: 'em_analise', origem: 'assinante', valorSolicitadoCentavos: null } });
+    await registrarHistoricoFinanceiro({ por: 'Assinante pelo aplicativo', acao: 'reembolso_solicitado', alvoId: p.id, de: null, para: 'em_analise', detalhe: 'Pedido de reembolso registrado.' }).catch(() => undefined);
+    return esperar(salvo);
   },
 };
 

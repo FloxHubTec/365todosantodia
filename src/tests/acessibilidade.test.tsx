@@ -1,7 +1,7 @@
 import axe from 'axe-core';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { IDS, pagamentos } from '@/mocks/dados';
+import { IDS, idPagamentoDemo, pagamentos } from '@/mocks/dados';
 import { renderizarApp, type PerfilTeste } from './auxiliares';
 
 const COMPROVANTE = pagamentos.find((p) => p.assinanteId === IDS.assinanteDemo && p.situacao === 'confirmado')?.id ?? '';
@@ -174,6 +174,18 @@ const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> =
   ['notificações (gestão)', '/admin/notificacoes', 'master', 'Notificações'],
   ['comunicações', '/admin/relacionamento', 'master', 'Comunicações'],
   ['motor de distribuição', '/master/distribuicao', 'master', 'Motor de distribuição'],
+  ['central financeira', '/admin/financeiro', 'master', 'Central financeira'],
+  ['todas as vendas', '/admin/financeiro/vendas', 'master', 'Todas as vendas'],
+  ['ficha da venda', `/admin/financeiro/vendas/${idPagamentoDemo(0, 2)}`, 'master', /^Venda /],
+  ['transações', '/admin/financeiro/transacoes', 'master', 'Transações'],
+  ['cobranças PIX', '/admin/financeiro/pix', 'master', 'Cobranças PIX'],
+  ['contas a receber', '/admin/financeiro/a-receber', 'master', 'Contas a receber'],
+  ['reembolsos', '/admin/financeiro/reembolsos', 'master', 'Reembolsos'],
+  ['conciliação', '/admin/financeiro/conciliacao', 'master', 'Conciliação'],
+  ['tarifas', '/admin/financeiro/tarifas', 'master', 'Tarifas'],
+  ['cupons', '/admin/financeiro/cupons', 'master', 'Cupons'],
+  ['financeiro consolidado', '/master/financeiro', 'master', 'Financeiro consolidado'],
+  ['relatório financeiro', '/admin/relatorios/fin_conciliacao', 'master', 'Conciliação'],
   ['não encontrada', '/nao-existe', undefined, 'Não encontramos esta página'],
 ];
 
