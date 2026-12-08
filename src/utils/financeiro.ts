@@ -6,6 +6,7 @@
  */
 import { REGRA_FINANCEIRA_VIGENTE } from '@/config/comercial';
 import { PARAMETROS_DEMONSTRATIVOS, PARAMETROS_POR_VERSAO, ROTULO_ESTADO_FINANCEIRO, ROTULO_LIQUIDACAO, ROTULO_SITUACAO_OCORRENCIA } from '@/config/financeiro';
+import { REGRA_SPLIT_INICIAL } from '@/config/split';
 import type {
   AjusteFinanceiro,
   AnaliseConciliacao,
@@ -23,6 +24,7 @@ import type {
   ParametrosFinanceiros,
   Plano,
   RegistroExterno,
+  RegraSplit,
   SituacaoLiquidacao,
   SituacaoPagamento,
   TipoTransacao,
@@ -56,10 +58,11 @@ export interface DistribuicaoVenda {
 
 /**
  * Valores brutos por empresa (RN-11, fórmula). A versão vem das condições guardadas na
- * contratação; a Fase 1 tem uma única versão, e as regras versionadas chegam no PROMPT 13.
+ * contratação e o valor por mês vem dessa versão (PROMPT 13): nova versão nunca muda venda antiga.
  */
-export function distribuicaoDaVenda(valor: Centavos, meses: number, regraVersao: string = REGRA_FINANCEIRA_VIGENTE.versao): DistribuicaoVenda {
-  const floxhub = REGRA_FINANCEIRA_VIGENTE.valorMesFloxhubCentavos * meses;
+export function distribuicaoDaVenda(valor: Centavos, meses: number, regraVersao: string = REGRA_FINANCEIRA_VIGENTE.versao, regras: RegraSplit[] = [REGRA_SPLIT_INICIAL]): DistribuicaoVenda {
+  const regra = regras.find((r) => r.versao === regraVersao) ?? REGRA_SPLIT_INICIAL;
+  const floxhub = regra.valorMesFloxhubCentavos * meses;
   return { regraVersao, floxhubCentavos: Math.min(floxhub, valor), casa365Centavos: Math.max(0, valor - floxhub), valida: valor >= floxhub && valor > 0 };
 }
 
@@ -194,10 +197,12 @@ export interface EntradaVendas {
   ocorrencias: OcorrenciaFinanceira[];
   externos: RegistroExterno[];
   ajustes: AjusteFinanceiro[];
+  /** Versões da regra de split (PROMPT 13). Sem lista: só a inicial. */
+  regras?: RegraSplit[];
 }
 
 /** Agrupa as cobranças do checkout em vendas e calcula valores e situação. Mesmos registros, nenhuma cópia. */
-export function montarVendas({ pagamentos, ocorrencias, externos, ajustes }: EntradaVendas): VendaFinanceira[] {
+export function montarVendas({ pagamentos, ocorrencias, externos, ajustes, regras }: EntradaVendas): VendaFinanceira[] {
   const grupos = new Map<Id, Pagamento[]>();
   for (const p of pagamentos) {
     const id = p.vendaId ?? p.id;
@@ -278,7 +283,7 @@ export function montarVendas({ pagamentos, ocorrencias, externos, ajustes }: Ent
       ocorrencias: ocorr,
       ajustes: aj,
       reembolsoPendente: cobrancas.some((c) => c.reembolso?.situacao === 'em_analise'),
-      distribuicao: distribuicaoDaVenda(referencia.valorCentavos, referencia.condicoes.meses, referencia.condicoes.regraFinanceiraVersao),
+      distribuicao: distribuicaoDaVenda(referencia.valorCentavos, referencia.condicoes.meses, referencia.condicoes.regraFinanceiraVersao, regras),
     });
   }
   return vendas.sort((a, b) => b.criadaEm.localeCompare(a.criadaEm) || a.id.localeCompare(b.id));

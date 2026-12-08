@@ -84,6 +84,11 @@ import type {
   EventoAssinatura,
   AjusteFinanceiro,
   AnaliseConciliacao,
+  Beneficiario,
+  ConfiguracaoGateway,
+  HistoricoSplit,
+  RegraSplit,
+  Saque,
   Cupom,
   HistoricoFinanceiro,
   OcorrenciaFinanceira,
@@ -229,6 +234,25 @@ export interface FinanceiroRepository {
   registrarHistorico(h: Omit<HistoricoFinanceiro, 'id' | 'em'>): Promise<void>;
   /** Muda situação ou pedido de reembolso de uma cobrança. Transição incompatível é recusada. */
   atualizarCobranca(pagamentoId: string, mudanca: Pick<Partial<Pagamento>, 'situacao' | 'reembolso'>): Promise<Pagamento>;
+}
+
+/**
+ * Split, beneficiários, saques e configuração prevista do provedor (PROMPT 13). Fase 1: base local.
+ * Fase 2: backend e provedor escolhido, com autorização no servidor e confirmação reforçada nos saques.
+ */
+export interface SplitRepository {
+  listarRegras(): Promise<RegraSplit[]>;
+  /** Grava a lista encadeada de versões (a anterior ganha data de fim). Nunca recalcula vendas. */
+  salvarRegras(lista: RegraSplit[]): Promise<void>;
+  listarBeneficiarios(): Promise<Beneficiario[]>;
+  salvarBeneficiario(b: Beneficiario): Promise<void>;
+  listarSaques(): Promise<Saque[]>;
+  /** A mesma chave de idempotência devolve o pedido já registrado, sem duplicar. */
+  registrarSaque(s: Saque): Promise<Saque>;
+  obterGateway(): Promise<ConfiguracaoGateway>;
+  salvarGateway(c: ConfiguracaoGateway): Promise<void>;
+  listarHistorico(): Promise<HistoricoSplit[]>;
+  registrarHistorico(h: Omit<HistoricoSplit, 'id' | 'em'>): Promise<void>;
 }
 
 /** Pedido de exclusão da conta: diferente de cancelar a assinatura (PROMPT 08, seção 37). */
@@ -538,6 +562,7 @@ export interface Repositorios {
   assinaturas: AssinaturasRepository;
   pagamentos: PagamentosRepository;
   financeiro: FinanceiroRepository;
+  split: SplitRepository;
   privacidade: PrivacidadeRepository;
   administracao: AdministracaoRepository;
   crm: CrmRepository;

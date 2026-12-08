@@ -15,3 +15,4 @@ export type * from './editorial';
 export type * from './distribuicao';
 export type * from './relacionamento';
 export type * from './financeiro';
+export type * from './split';

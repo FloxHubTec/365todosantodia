@@ -114,6 +114,13 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-157 | Uso de cupons no checkout (campo, validação de vigência e limites, contagem de usos) e política comercial de descontos | Aberta, depende de campanha aprovada |
 | PD-158 | Identificadores externos (cobrança, transação, liquidação e contestação no provedor) e webhooks que atualizam situação e liquidação | Aberta, Fase 2 |
 | PD-159 | Envio real de documentos de defesa em contestações e acompanhamento do prazo junto ao provedor | Aberta, Fase 2 |
+| PD-160 | Responsabilidade definitiva pelas tarifas no split (uma empresa, rateio, por forma ou por tipo). Hoje: "a definir", e a tarifa sem responsável fica reservada nas duas carteiras até a decisão (RN-18.6; relaciona PD-050 e PD-154) | Aberta, decisão da responsável |
+| PD-161 | Divisão entre FloxHub e 365 de reembolsos, estornos, contestações perdidas e tarifas não recuperadas. Hoje: a venda inteira fica reservada (RN-18.7; relaciona PD-054 e PD-155) | Aberta, decisão da responsável |
+| PD-162 | Empresa emissora principal das cobranças e estrutura de contas no provedor (conta principal, subconta, carteira, conta beneficiária e conta bancária), com validação contratual e técnica | Aberta, decisão da responsável e Fase 2 |
+| PD-163 | Limites, prazos e segurança dos saques reais: valores mínimo, por saque e diário, confirmação reforçada de identidade, validação da conta de destino e aprovação adicional. Hoje: limites demonstrativos em `config/split.ts` (RN-18.11) | Aberta, Fase 2 |
+| PD-164 | Capacidades do provedor escolhido (split por valor fixo, por parcela, na recorrência, estorno do split, antecipação, saque por subconta, extrato por beneficiária), registradas como "a verificar" em C12 | Aberta, Fase 2 |
+| PD-165 | Antecipação de recebíveis: disponibilidade no provedor, tarifa e quem arca. Hoje: só cálculo, sem tarifa definida (RN-18.12) | Aberta, decisão da responsável |
+| PD-166 | Distribuição por parcela definitiva (proporcional, como hoje, ou outra ordem) e momento do repasse (confirmação ou liquidação), conforme o suporte do provedor (relaciona PD-053) | Aberta, decisão da responsável |
 
 ## Privacidade e segurança
 

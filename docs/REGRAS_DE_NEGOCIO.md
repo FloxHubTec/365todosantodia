@@ -296,6 +296,29 @@ Complementa RN-10 a RN-12. Tarifas, prazos de liquidação e casos financeiros d
 | RN-17.14 | Valores sempre em centavos inteiros; percentuais em pontos-base com arredondamento ao centavo; a soma das parcelas é sempre o total | [C] |
 | RN-17.15 | Todo cancelamento, pedido, decisão, ajuste, análise e mudança de cupom gera histórico financeiro (somente inserção) e registro de operação. Diário e registros emocionais nunca aparecem na central financeira | [C] |
 
+## RN-18 Split, beneficiários, carteiras e saques (PROMPT 13)
+
+Complementa RN-11. Na Fase 1 o split é demonstrativo: nada é dividido, transferido ou sacado de verdade, e nenhuma credencial do provedor é pedida ou guardada. Cálculo em `src/utils/split.ts`.
+
+| ID | Regra | |
+|---|---|---|
+| RN-18.1 | Remuneração da FloxHub = valor por mês da versão da regra × meses contratados. Nunca é percentual. O 365 fica com o valor final da venda menos essa remuneração | [C] |
+| RN-18.2 | Versão da regra: nome único, valor por mês, início de vigência, responsabilidade pelas tarifas e motivo (mínimo de 10 caracteres). Só o ADM Master cria. A nova versão começa a partir de amanhã e depois do início da última; a anterior termina no dia antes. A venda guarda a versão vigente no dia da contratação e nunca é recalculada | [C] |
+| RN-18.3 | Venda cujo valor final não cobre a remuneração fica "incompatível": valores bloqueados e aviso de tratamento comercial. A remuneração nunca é reduzida automaticamente. Venda que sobra menos que a remuneração depois das tarifas gera alerta | [C] [PD-051] |
+| RN-18.4 | Desconto reduz só a parte do 365 enquanto a regra definitiva não for decidida | [P] [PD-052] |
+| RN-18.5 | Parcelas: a remuneração é repartida na proporção de cada parcela, arredondada ao centavo, com a diferença na última; a soma fecha no total (proposta RN-11.8) | [P] [PD-053] [PD-166] |
+| RN-18.6 | Tarifas por parcela atribuídas por modalidade: a definir (ninguém arca e o valor fica reservado nas duas carteiras), uma empresa, rateio em pontos-base, por forma de pagamento ou por tipo. Na semente, "a definir" | [P] [PD-154] [PD-160] |
+| RN-18.7 | Reembolso aprovado ou em análise, estorno e contestação aberta reservam a venda inteira até a divisão ser definida. Estorno antes da liquidação cancela a distribuição. Ajuste financeiro aparece no extrato como informativo e não mexe no saldo | [P] [PD-054] [PD-161] |
+| RN-18.8 | Situação da distribuição: pendente (sem pagamento confirmado, nada é distribuído), prevista, parcial, concluída, bloqueada, cancelada ou incompatível. Uma parcela gera um único repasse por empresa: nada é contado duas vezes | [C] |
+| RN-18.9 | Carteira calculada só pelos lançamentos do extrato (repasse, tarifa, reserva de tarifa, saque, ajuste e venda pendente), com saldo acumulado a cada lançamento. Ninguém altera saldo à mão. Disponível = repasses liquidados menos tarifas, reservas e saques em processamento ou concluídos | [C] |
+| RN-18.10 | Cada operador vê só a carteira da própria empresa: o ADM Master opera a da FloxHub e consulta a do 365 somente para leitura; a equipe do 365 com `carteira:visualizar` vê só a do 365. Ninguém pede saque da carteira da outra empresa | [C] |
+| RN-18.11 | Saque simulado: só da carteira própria, conta de destino validada, até o saldo disponível, mínimo de R$ 10,00, até R$ 5.000,00 por saque e R$ 8.000,00 por dia; revisão com ciência explícita; a mesma chave devolve o mesmo pedido (duplo clique não duplica). Conclui na demonstração um dia depois; recusado volta ao saldo | [P] [PD-163] |
+| RN-18.12 | Recebimentos futuros: parcelas confirmadas não liquidadas, menos tarifas atribuídas e reservadas. Antecipação só calculada; sem tarifa definida, o líquido estimado é igual ao bruto e a tela avisa | [P] [PD-165] |
+| RN-18.13 | Conciliação do split compara valor da venda, confirmado, tarifas, distribuição prevista e registrada pelo provedor (simulado), líquidos, liquidações e extratos. Diferença nunca é escondida por ajuste; versão de regra não encontrada vira divergência | [C] |
+| RN-18.14 | Simulador calcula sem gravar: não cria venda, cobrança, lançamento, saque nem registro de operação | [C] |
+| RN-18.15 | Beneficiários: cadastro, contato e situação editáveis só pelo ADM Master com motivo; dados bancários e do provedor não são editáveis na Fase 1. Configuração do provedor registra só a verificação das capacidades, sem campos de credencial | [C] [PD-162] [PD-164] |
+| RN-18.16 | Exportar extrato exige `carteira:exportar`, usa as colunas escolhidas e fica registrado. Relatórios do split seguem RN-17.13 e mostram só as carteiras visíveis ao operador | [C] |
+
 ## RN-13 Offline
 
 | ID | Regra | |

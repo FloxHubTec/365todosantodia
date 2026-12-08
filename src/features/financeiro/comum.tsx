@@ -30,6 +30,7 @@ const AREAS: Array<{ para: string; texto: string; modulo: ModuloChave }> = [
   { para: '/admin/financeiro/conciliacao', texto: 'Conciliação', modulo: 'conciliacao' },
   { para: '/admin/financeiro/tarifas', texto: 'Tarifas', modulo: 'tarifas' },
   { para: '/admin/financeiro/cupons', texto: 'Cupons', modulo: 'cupons' },
+  { para: '/admin/financeiro/distribuicao', texto: 'Distribuição e carteiras', modulo: 'distribuicao_financeira' },
 ];
 
 /** Atalhos entre as telas financeiras que o perfil pode abrir. */

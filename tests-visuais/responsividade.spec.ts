@@ -179,6 +179,23 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'admin-cupons', caminho: '/admin/financeiro/cupons', perfil: 'master' },
   { nome: 'master-financeiro-consolidado', caminho: '/master/financeiro', perfil: 'master' },
   { nome: 'admin-relatorio-conciliacao', caminho: '/admin/relatorios/fin_conciliacao', perfil: 'master' },
+  { nome: 'admin-distribuicao-financeira', caminho: '/admin/financeiro/distribuicao', perfil: 'master' },
+  { nome: 'admin-distribuicao-venda', caminho: '/admin/financeiro/distribuicao/50000000-0000-4000-8000-000000000002', perfil: 'master' },
+  { nome: 'admin-simulador-split', caminho: '/admin/financeiro/simulador', perfil: 'master' },
+  { nome: 'admin-conciliacao-split', caminho: '/admin/financeiro/conciliacao-split', perfil: 'master' },
+  { nome: 'admin-carteira', caminho: '/admin/financeiro/carteira', perfil: 'master' },
+  { nome: 'admin-extrato', caminho: '/admin/financeiro/extrato', perfil: 'master' },
+  { nome: 'admin-recebimentos-futuros', caminho: '/admin/financeiro/recebimentos-futuros', perfil: 'master' },
+  { nome: 'admin-saques', caminho: '/admin/financeiro/saques', perfil: 'master' },
+  { nome: 'admin-saque', caminho: '/admin/financeiro/saques/saque-demo-1', perfil: 'master' },
+  { nome: 'admin-solicitar-saque', caminho: '/admin/financeiro/saques/novo', perfil: 'master' },
+  { nome: 'master-beneficiarios', caminho: '/master/financeiro/beneficiarios', perfil: 'master' },
+  { nome: 'master-beneficiario', caminho: '/master/financeiro/beneficiarios/floxhub', perfil: 'master' },
+  { nome: 'master-regras-split', caminho: '/master/financeiro/regras', perfil: 'master' },
+  { nome: 'master-nova-regra', caminho: '/master/financeiro/regras/nova', perfil: 'master' },
+  { nome: 'master-todos-saques', caminho: '/master/financeiro/saques', perfil: 'master' },
+  { nome: 'master-pagamentos', caminho: '/master/integracoes/pagamentos', perfil: 'master' },
+  { nome: 'admin-relatorio-split', caminho: '/admin/relatorios/spl_distribuicao', perfil: 'master' },
 ];
 
 async function preparar(page: Page, perfil?: Perfil, extras: Record<string, unknown> = {}) {
@@ -495,6 +512,27 @@ test('texto extra grande em 320px nas telas do PROMPT 12', async ({ page }) => {
     '/admin/financeiro/conciliacao',
     '/admin/financeiro/cupons',
     '/app/perfil/pagamentos',
+  ]) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
+  }
+});
+
+test('texto extra grande em 320px nas telas do PROMPT 13', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'master', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of [
+    '/admin/financeiro/distribuicao',
+    '/admin/financeiro/distribuicao/50000000-0000-4000-8000-000000000002',
+    '/admin/financeiro/simulador',
+    '/admin/financeiro/carteira',
+    '/admin/financeiro/extrato',
+    '/admin/financeiro/saques/novo',
+    '/master/financeiro/regras',
+    '/master/integracoes/pagamentos',
   ]) {
     await page.goto(caminho);
     await aguardarTela(page);

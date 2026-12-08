@@ -11,10 +11,13 @@ import type { Assinatura, EventoAssinatura, Pagamento } from '@/types';
 import { ErroAcesso } from '@/types/erros';
 import { montarCondicoes, novaVigencia, operacaoPara } from '@/utils/comercial';
 import { distribuicaoDaVenda } from '@/utils/financeiro';
+import { dataCivil } from '@/utils/formatacao';
+import { regraVigenteEm } from '@/utils/split';
 import type { CartaoDemonstracao, PagamentosRepository, PrivacidadeRepository, SolicitacaoExclusao } from '../contratos';
 import { assinaturasSimuladas, carregarBase } from './baseLocal';
 import { planoAtual } from './catalogo';
 import { registrarHistoricoFinanceiro } from './historicoFinanceiro';
+import { regrasSplit } from './split';
 import { esperar } from './latencia';
 
 const pagamentosLocais = criarRepositorioLocal<Pagamento>('demo_pagamentos', { sincronizar: false });
@@ -78,7 +81,7 @@ function vendaDaTentativa(existentes: Pagamento[], planoId: string, operacao: Pa
 }
 
 /** Valor que não cobre a regra financeira não é cobrado nem confirmado (PROMPT 12, seção 17). */
-const cobreRegraFinanceira = (p: Pick<Pagamento, 'valorCentavos' | 'condicoes'>) => distribuicaoDaVenda(p.valorCentavos, p.condicoes.meses, p.condicoes.regraFinanceiraVersao).valida;
+const cobreRegraFinanceira = async (p: Pick<Pagamento, 'valorCentavos' | 'condicoes'>) => distribuicaoDaVenda(p.valorCentavos, p.condicoes.meses, p.condicoes.regraFinanceiraVersao, await regrasSplit()).valida;
 
 async function registrarEvento(e: Omit<EventoAssinatura, 'id' | 'em'>) {
   const id = crypto.randomUUID();
@@ -96,7 +99,7 @@ const gravarAssinatura = (assinanteId: string, assinatura: Assinatura) => assina
  * operação. Número, histórico e registros pessoais não são tocados (RN-02.5).
  */
 async function confirmar(p: Pagamento): Promise<Pagamento> {
-  if (!cobreRegraFinanceira(p)) throw new ErroAcesso('dados_invalidos');
+  if (!(await cobreRegraFinanceira(p))) throw new ErroAcesso('dados_invalidos');
   const confirmado = await salvarPagamento({ ...p, situacao: 'confirmado', confirmadoEm: agoraIso() });
   const atual = await assinaturaAtual(p.assinanteId);
   const agora = new Date();
@@ -151,8 +154,10 @@ export const pagamentosMock: PagamentosRepository = {
       throw new ErroAcesso('dados_invalidos', { cause: erro });
     }
     const agora = new Date();
+    // A venda guarda a versão da regra de split vigente hoje (PROMPT 13, seção 3).
+    condicoes = { ...condicoes, regraFinanceiraVersao: regraVigenteEm(await regrasSplit(), dataCivil(agora)).versao };
     const id = crypto.randomUUID();
-    if (!cobreRegraFinanceira({ valorCentavos: condicoes.valorCentavos, condicoes })) throw new ErroAcesso('dados_invalidos');
+    if (!(await cobreRegraFinanceira({ valorCentavos: condicoes.valorCentavos, condicoes }))) throw new ErroAcesso('dados_invalidos');
     const novo: Pagamento = {
       id,
       codigo: `DEMO-${id.replace(/\D/g, '').slice(0, 8).padEnd(8, '0')}`,

@@ -2,6 +2,19 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 08/12/2026 · PROMPT 13
+
+- Split demonstrativo: remuneração da FloxHub = valor por mês da versão da regra × meses contratados, nunca percentual; o 365 fica com o restante (RN-18.1). Cálculo puro em `utils/split.ts` sobre as vendas do PROMPT 12, sem base paralela (DT-095).
+- Versões da regra com vigência encadeada, responsabilidade pelas tarifas e motivo; só o ADM Master cria (C16, C17), nunca retroativa; o checkout grava a versão vigente no dia e venda antiga nunca é recalculada (RN-18.2, DT-096).
+- Distribuição financeira (B40) com painel do 365 ligado às listas, distribuição por venda (B40V) com parcelas, tarifas por empresa, ajustes e lançamentos; simulador que não grava nada (B40S); conciliação do split venda a venda e conferência das carteiras (B40C). Venda incompatível, reservada por reembolso, estorno ou contestação, ou com tarifa sem responsável aparece em alerta.
+- Carteiras calculadas só dos lançamentos (B41), extrato com saldo acumulado e exportação com colunas escolhidas (B42), recebimentos futuros com antecipação só calculada (B43). Cada empresa vê a própria carteira; o ADM Master consulta a do 365 somente para leitura (RN-18.10, DT-097).
+- Saques simulados (B44, B44D, B45, C20): só da carteira própria, até o saldo e os limites de demonstração, com revisão, ciência explícita e pedido idempotente; conclusão calculada na leitura (RN-18.11, DT-098).
+- ADM Master: beneficiários (C14, C15) com edição cadastral por motivo, painel financeiro FloxHub em C18 com as duas carteiras, configuração do provedor (C12) só com a verificação das capacidades e sem campo de credencial (DT-100). Dez relatórios do split em B46.
+- Módulos novos `distribuicao_financeira` e `carteira` (delegáveis, carteira só no escopo `conta_365`); função Financeiro 365 com carteira e distribuição; Coordenação só consulta a distribuição.
+- Correções: o valor reservado de uma venda retida somava a reserva de tarifa já contida no repasse; a mensagem de versão de regra não encontrada mostrava a versão de reserva em vez da guardada na venda.
+- Regras RN-18.1 a RN-18.16; decisões DT-095 a DT-100; pendências PD-160 a PD-166. MAPA_DE_TELAS (217 telas), PERMISSOES, MODELO_DE_DADOS, ROADMAP, INDICE e STATUS atualizados. Versão 0.13.0. Nenhuma dependência nova.
+- Testes: 814 automatizados (110 novos: 53 de regra, 21 de serviço, 24 de tela e 12 telas no axe) e 1.082 verificações visuais no Chrome, todos aprovados; `npm audit` sem vulnerabilidades (TESTES seção 4). Pacote principal em 694,05 kB (204,52 kB comprimido), PD-151.
+
 ## 08/12/2026 · PROMPT 12
 
 - Central financeira (B37) com 18 indicadores, cada um com definição, critério de data e período, que abrem a lista com o mesmo filtro e o mesmo total (RN-17.12); 9 gráficos em reais com alternativa em tabela; alertas de reembolsos aguardando decisão, contestações e planos incompatíveis com a regra financeira. Previsão nunca se mistura com receita.

@@ -10,13 +10,15 @@ import { CartaoMetrica } from '@/components/ui/CartaoMetrica';
 import { Carregando } from '@/components/ui/Carregando';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { Tabela } from '@/components/ui/Tabela';
-import { REGRA_FINANCEIRA_VIGENTE } from '@/config/comercial';
+import { NOME_BENEFICIARIO } from '@/config/split';
 import { FiltrosPainel, useFiltroPainel, useOperador } from '@/features/administracao/comum';
 import { GraficoBarras } from '@/features/administracao/GraficoBarras';
 import { AvisoDemonstracao, linkTexto, NavegacaoFinanceira } from '@/features/financeiro/comum';
+import { CartaoIndicadorSplit } from '@/features/financeiro/split';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
 import { obterCentralFinanceira, obterConsolidado, type IndicadorFinanceiro } from '@/services/financeiro';
+import { obterPainelSplit } from '@/services/split';
 import type { ModuloChave } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
 import { formatarDataHora, formatarMoeda, formatarNumero } from '@/utils/formatacao';
@@ -144,7 +146,9 @@ export function FinanceiroConsolidado() {
   const filtro = useFiltroPainel('ano');
   const { de, ate } = filtro.periodo;
   const consulta = useConsulta(() => obterConsolidado(operador, { de, ate }), [operador, de, ate]);
+  const painel = useConsulta(() => obterPainelSplit(operador, 'floxhub', { de, ate }), [operador, de, ate]);
   const d = consulta.dados;
+  const p = painel.dados;
   const periodo = descreverPeriodo(filtro.periodo);
   const m = (v: number | undefined) => (v === undefined ? null : v);
 
@@ -159,8 +163,43 @@ export function FinanceiroConsolidado() {
         <Carregando />
       ) : (
         <div className="flex flex-col gap-8">
+          <section aria-labelledby="sec-painel-floxhub" className="flex flex-col gap-4">
+            <CabecalhoSecao variante="admin" id="sec-painel-floxhub" titulo="Painel financeiro FloxHub" descricao="Cada número abre os registros que o formam. Saldos e recebimentos são a posição de hoje." />
+            {painel.situacao === 'erro' && <EstadoErro tamanho="admin" titulo="Não foi possível carregar o painel FloxHub" descricao={mensagemDeErro(painel.erro)} aoTentarNovamente={painel.recarregar} />}
+            {p && p.alertas.length > 0 && (
+              <ul className="flex flex-col gap-2">
+                {p.alertas.map((a) => (
+                  <li key={a.texto}>
+                    <Alerta tom="atencao" titulo={a.texto} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-4">
+              {(p?.indicadores ?? []).map((i) => (
+                <CartaoIndicadorSplit key={i.chave} i={i} />
+              ))}
+            </div>
+            {p && p.carteiras.length > 0 && (
+              <Tabela
+                legenda="Carteiras das duas empresas"
+                colunas={[
+                  { chave: 'empresa', titulo: 'Carteira', cabecalhoLinha: true, render: (c) => <Link to={`/admin/financeiro/carteira?beneficiario=${c.beneficiario}`} className={linkTexto}>{NOME_BENEFICIARIO[c.beneficiario]}</Link> },
+                  { chave: 'disponivel', titulo: 'Disponível', alinhamento: 'direita', render: (c) => formatarMoeda(c.disponivelCentavos) },
+                  { chave: 'receber', titulo: 'A receber', alinhamento: 'direita', render: (c) => formatarMoeda(c.aReceberCentavos) },
+                  { chave: 'reservado', titulo: 'Reservado', alinhamento: 'direita', render: (c) => formatarMoeda(c.bloqueadoCentavos) },
+                  { chave: 'processamento', titulo: 'Em processamento', alinhamento: 'direita', render: (c) => formatarMoeda(c.emProcessamentoCentavos) },
+                  { chave: 'transferido', titulo: 'Transferido', alinhamento: 'direita', render: (c) => formatarMoeda(c.transferidoCentavos) },
+                  { chave: 'tarifas', titulo: 'Tarifas atribuídas', alinhamento: 'direita', render: (c) => formatarMoeda(c.tarifasCentavos) },
+                ]}
+                itens={p.carteiras}
+                chaveItem={(c) => c.beneficiario}
+                vazio={null}
+              />
+            )}
+          </section>
           <section aria-labelledby="sec-divisao">
-            <CabecalhoSecao variante="admin" id="sec-divisao" titulo="Divisão prevista das vendas" descricao={`${periodo}. Regra ${REGRA_FINANCEIRA_VIGENTE.versao}: ${formatarMoeda(REGRA_FINANCEIRA_VIGENTE.valorMesFloxhubCentavos)} por mês contratado para a FloxHub; o restante para o 365 Todo Santo Dia.`} />
+            <CabecalhoSecao variante="admin" id="sec-divisao" titulo="Divisão prevista das vendas" descricao={`${periodo}. Regra vigente ${p?.regraVigente.versao ?? ''}: ${p ? formatarMoeda(p.regraVigente.valorMesFloxhubCentavos) : ''} por mês contratado para a FloxHub; o restante para o 365 Todo Santo Dia. Cada venda usa a versão guardada nela.`} />
             <div className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-4">
               <CartaoMetrica titulo="Vendas confirmadas" valor={m(d.vendas)} periodo={periodo} para={`/admin/financeiro/vendas?periodo=personalizado&de=${de}&ate=${ate}&criterio=pagamento`} />
               <CartaoMetrica titulo="Valor pago" valor={m(d.brutoCentavos)} formatar={formatarMoeda} periodo={periodo} />

@@ -44,6 +44,8 @@ export const MODULOS: Record<ModuloChave, DefinicaoModulo> = {
   cupons: { chave: 'cupons', nome: 'Descontos e cupons', acoes: ['visualizar', 'criar', 'editar', 'gerenciar'], delegavel: true },
   ajustes_financeiros: { chave: 'ajustes_financeiros', nome: 'Ajustes financeiros', acoes: ['visualizar', 'criar'], delegavel: false },
   saques: { chave: 'saques', nome: 'Saques próprios', acoes: ['visualizar', 'criar'], delegavel: true },
+  distribuicao_financeira: { chave: 'distribuicao_financeira', nome: 'Distribuição financeira, simulador e conciliação do split', acoes: ['visualizar', 'exportar'], delegavel: true },
+  carteira: { chave: 'carteira', nome: 'Carteira, extrato e recebimentos futuros da própria empresa', acoes: ['visualizar', 'exportar'], delegavel: true },
   relatorios: { chave: 'relatorios', nome: 'Relatórios', acoes: ['visualizar', 'exportar'], delegavel: true },
   suporte: { chave: 'suporte', nome: 'Suporte', acoes: ['visualizar', 'criar', 'editar', 'encaminhar'], delegavel: true },
   governanca: { chave: 'governanca', nome: 'Administradores e funções', acoes: ['visualizar', 'criar', 'editar', 'excluir', 'gerenciar'], delegavel: false },
@@ -76,4 +78,5 @@ export const NOME_ACAO: Record<Acao, string> = {
 export const ESCOPOS_RESTRITOS: Partial<Record<ModuloChave, readonly string[]>> = {
   financeiro: ['conta_365', 'agregado'],
   saques: ['conta_365'],
+  carteira: ['conta_365'],
 };

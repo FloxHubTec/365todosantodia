@@ -51,15 +51,19 @@ interface Contexto {
   base: Awaited<ReturnType<typeof carregarBaseAdministrativa>>;
 }
 
+/** Mesma carga da central financeira, reaproveitada pelo split (PROMPT 13): uma base só. */
+export const carregarContextoFinanceiro = (agora: Date) => carregar(agora);
+
 async function carregar(agora: Date): Promise<Contexto> {
-  const [base, ocorrencias, externos, ajustes, historico] = await Promise.all([
+  const [base, ocorrencias, externos, ajustes, historico, regras] = await Promise.all([
     carregarBaseAdministrativa(),
     repositorios.financeiro.listarOcorrencias(),
     repositorios.financeiro.listarRegistrosExternos(agora),
     repositorios.financeiro.listarAjustes(),
     repositorios.financeiro.listarHistorico(),
+    repositorios.split.listarRegras(),
   ]);
-  const vendas = montarVendas({ pagamentos: base.pagamentos, ocorrencias, externos, ajustes });
+  const vendas = montarVendas({ pagamentos: base.pagamentos, ocorrencias, externos, ajustes, regras });
   return { vendas, transacoes: transacoesDe(vendas), pessoas: new Map(base.registros.map((r) => [r.assinante.id, r])), planos: base.planos, ocorrencias, historico, base };
 }
 

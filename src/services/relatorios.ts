@@ -16,9 +16,10 @@ import { CATEGORIA_CHAMADO, calcularMetricasSuporte, formatarDuracaoHoras, STATU
 import { noPeriodo } from '@/utils/periodos';
 import { gerarTabelaFinanceira, RELATORIOS_FINANCEIROS, type TipoRelatorioFinanceiro } from './financeiro';
 import { carregarBaseAdministrativa, exigir, obterEngajamento, registrarOperacao, type Operador } from './gestao';
+import { gerarTabelaSplit, RELATORIOS_SPLIT, type TipoRelatorioSplit } from './split';
 
 export type TipoRelatorioOperacional = 'base' | 'ativas' | 'expiradas' | 'vencimentos' | 'novos' | 'renovacoes' | 'cancelamentos' | 'reativacoes' | 'planos' | 'engajamento' | 'atendimento';
-export type TipoRelatorio = TipoRelatorioOperacional | TipoRelatorioFinanceiro;
+export type TipoRelatorio = TipoRelatorioOperacional | TipoRelatorioFinanceiro | TipoRelatorioSplit;
 
 export interface DefinicaoRelatorio {
   titulo: string;
@@ -27,8 +28,8 @@ export interface DefinicaoRelatorio {
   tipo: 'posicao' | 'evento';
   /** Permissão adicional, além de `relatorios:visualizar`. */
   exige?: ModuloChave;
-  /** Financeiros filtram só por período (seção 18 do PROMPT 12). */
-  grupo: 'operacional' | 'financeiro';
+  /** Financeiros e do split filtram só por período (PROMPT 12, seção 18; PROMPT 13, seção 25). */
+  grupo: 'operacional' | 'financeiro' | 'split';
 }
 
 export const RELATORIOS: Record<TipoRelatorio, DefinicaoRelatorio> = {
@@ -46,9 +47,13 @@ export const RELATORIOS: Record<TipoRelatorio, DefinicaoRelatorio> = {
   ...(Object.fromEntries(
     (Object.keys(RELATORIOS_FINANCEIROS) as TipoRelatorioFinanceiro[]).map((t) => [t, { titulo: RELATORIOS_FINANCEIROS[t].titulo, descricao: RELATORIOS_FINANCEIROS[t].descricao, tipo: t === 'fin_a_receber' ? 'posicao' : 'evento', exige: RELATORIOS_FINANCEIROS[t].modulo, grupo: 'financeiro' }]),
   ) as Record<TipoRelatorioFinanceiro, DefinicaoRelatorio>),
+  ...(Object.fromEntries(
+    (Object.keys(RELATORIOS_SPLIT) as TipoRelatorioSplit[]).map((t) => [t, { titulo: RELATORIOS_SPLIT[t].titulo, descricao: RELATORIOS_SPLIT[t].descricao, tipo: 'evento', exige: RELATORIOS_SPLIT[t].modulo, grupo: 'split' }]),
+  ) as Record<TipoRelatorioSplit, DefinicaoRelatorio>),
 };
 
 export const ehFinanceiro = (t: TipoRelatorio): t is TipoRelatorioFinanceiro => t in RELATORIOS_FINANCEIROS;
+export const ehSplit = (t: TipoRelatorio): t is TipoRelatorioSplit => t in RELATORIOS_SPLIT;
 
 export interface ColunaRelatorio {
   chave: string;
@@ -81,6 +86,10 @@ export async function gerarRelatorio(op: Operador | null, tipo: TipoRelatorio, f
   if (definicao.exige) exigir(op, definicao.exige, 'visualizar');
   if (ehFinanceiro(tipo)) {
     const tabela = await gerarTabelaFinanceira(op, tipo, filtro.periodo, agora);
+    return { definicao, ...tabela, geradoEm: agora.toISOString() };
+  }
+  if (ehSplit(tipo)) {
+    const tabela = await gerarTabelaSplit(op, tipo, filtro.periodo, agora);
     return { definicao, ...tabela, geradoEm: agora.toISOString() };
   }
   const base = await carregarBaseAdministrativa();

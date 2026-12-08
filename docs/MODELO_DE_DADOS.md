@@ -122,13 +122,13 @@ Proposta [P] para a Fase 2: avaliar criptografia do texto do diário (PD-062).
 
 | Entidade | Campos principais | Observações |
 |---|---|---|
-| `beneficiarios` | id, razao_social, nome_fantasia, cnpj, responsavel_legal, gateway, carteira_id_gateway, situação | Sem credenciais |
+| `beneficiarios` (PROMPT 13) | id (floxhub, casa365), razao_social, nome_fantasia, cnpj, responsavel_legal, contato_email, contato_telefone, conta_gateway, carteira_id, status_cadastral (em_preparacao, ativo, suspenso), conta_destino (id, descricao, titular, validada), chave_pix (mascarada), estruturas (conta principal, subconta, carteira, conta beneficiária, conta bancária), atualizado_em, atualizado_por | Sem credenciais. Fase 1: dados fictícios em `mocks/split.ts` |
 | `contas_bancarias` | beneficiario_id, banco, agencia, conta, chave_pix | Diferente da carteira |
-| `regras_split` | id, versao, valor_mes_floxhub_centavos, vigencia_inicio, vigencia_fim, criada_por | Versionadas (RN-11.2) |
+| `regras_split` (PROMPT 13) | versao, valor_mes_floxhub_centavos, vigente_desde, vigente_ate, tarifas (modalidade, responsavel, rateio_floxhub_bp, por_forma, por_tipo), observacao, criada_em, criada_por | Versionadas e encadeadas; nunca retroativas (RN-18.2). A venda guarda `regra_financeira_versao` |
 | `transacoes` | id, assinatura_id, provedor, id_externo, metodo, parcelas, valor_contratado_centavos, valor_bruto_centavos, tarifas_centavos, valor_liquido_centavos, situação, regra_split_id, pago_em | Guarda a regra aplicada (RN-11.3) |
 | `distribuicoes_financeiras` | transacao_id, beneficiario_id, valor_bruto_centavos, valor_liquido_centavos, parcela | |
-| `lancamentos` | beneficiario_id, tipo, valor_centavos, disponivel_em, situação, transacao_id | Extrato e recebimentos futuros |
-| `saques` | id, beneficiario_id, valor_centavos, conta_destino_id, situação, solicitado_por, solicitado_em | Só da própria conta |
+| `lancamentos` | beneficiario_id, data, tipo (venda_pendente, repasse, tarifa, reserva_tarifa, saque, ajuste), identificador, venda_id, saque_id, entrada, saida, tarifa e ajuste em centavos, status (pendente, previsto, disponivel, bloqueado, em_processamento, transferido, cancelado, informativo), afeta_saldo, saldo_centavos | Extrato e recebimentos futuros. Fase 1: calculados por `lancamentosDe`, sem tabela (DT-095) |
+| `saques` | id, codigo, beneficiario_id, valor_centavos, conta_destino_id, conta_destino_descricao, situação (em_processamento, concluido, recusado, cancelado), solicitado_em, solicitado_por, chave_idempotencia, concluido_em, historico | Só da própria carteira; a mesma chave devolve o mesmo pedido (RN-18.11) |
 | `ocorrencias_financeiras` | id, pagamento_id, assinante_id, tipo (estorno, chargeback), valor_centavos, ocorrida_em, motivo_reportado, situação (registrado, em_contestacao, contestado, encerrado), documentos, resultado, id_externo | Reembolsos ficam no pagamento (`reembolso`). Resultado nulo até o provedor decidir (RN-17.6). Fase 1: `OcorrenciaFinanceira` em `mocks/financeiro.ts` |
 | `pagamentos` (PROMPT 12) | + venda_id, origem (aplicativo, demonstracao), parametros_versao; reembolso com origem, valor_solicitado, valor_aprovado, decidido_em, decidido_por, justificativa | A venda é o agrupamento das cobranças pelo `venda_id` (RN-17.1). Nenhuma base paralela |
 | `parametros_financeiros` | versao, tarifas (7 tipos: fixo_centavos, percentual_bp, aplicada), liquidacao_pix_dias, liquidacao_cartao_dias, vigente_desde | Versionados; a cobrança guarda a versão usada (RN-17.7). Fase 1: `config/financeiro.ts` |
@@ -137,8 +137,12 @@ Proposta [P] para a Fase 2: avaliar criptografia do texto do diário (PD-062).
 | `analises_conciliacao` | venda_id, situação (em_analise), observacao, em, por | Não altera valores |
 | `cupons` | id, codigo, descricao, tipo (percentual em pontos-base, valor em centavos), valor, vigencia_inicio, vigencia_fim, planos_elegiveis, limite_usos, limite_por_pessoa, situação, versao, atualizado_em, atualizado_por | Ativar exige compatibilidade com a regra financeira (RN-17.11) |
 | `historico_financeiro` | id, em, por, acao, alvo_id, de, para, detalhe | Somente inserção (RN-17.15) |
+| `configuracao_gateway` (PROMPT 13) | provedor_em_avaliacao, capacidades (11 itens: situação de verificação e observação), atualizado_em, atualizado_por | Só a verificação; nenhum campo de chave, token ou senha (DT-100) |
+| `historico_split` (PROMPT 13) | id, em, por, acao (regra_criada, beneficiario_alterado, saque_solicitado, gateway_alterado), alvo_id, detalhe | Somente inserção |
 
 Contrato da Fase 1: `FinanceiroRepository` em `adapters/contratos.ts` (ocorrências, registros externos, ajustes, análises, cupons, histórico e `atualizarCobranca`, que confere a transição). Tipos em `types/financeiro.ts`; cálculos puros em `utils/financeiro.ts`.
+
+Contrato do split: `SplitRepository` em `adapters/contratos.ts` (regras, beneficiários, saques idempotentes, configuração do provedor e histórico). Tipos em `types/split.ts`; distribuição, carteiras, saques e conciliação calculados em `utils/split.ts` (RN-18).
 
 ## Auditoria
 

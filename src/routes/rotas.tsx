@@ -191,6 +191,21 @@ const ReembolsosAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Ocorre
 const OcorrenciasAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Ocorrencias'), 'OcorrenciasAdmin');
 const ConciliacaoAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Ocorrencias'), 'ConciliacaoAdmin');
 const CuponsAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Cupons'), 'CuponsAdmin');
+const DistribuicaoFinanceira = sobDemanda(() => import('@/pages/admin/financeiro/Split'), 'DistribuicaoFinanceira');
+const DistribuicaoVenda = sobDemanda(() => import('@/pages/admin/financeiro/Split'), 'DistribuicaoVenda');
+const SimuladorSplit = sobDemanda(() => import('@/pages/admin/financeiro/Split'), 'SimuladorSplit');
+const ConciliacaoSplitAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Split'), 'ConciliacaoSplitAdmin');
+const CarteiraAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Carteira'), 'CarteiraAdmin');
+const ExtratoAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Carteira'), 'ExtratoAdmin');
+const RecebimentosFuturosAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Carteira'), 'RecebimentosFuturosAdmin');
+const SaquesAdmin = sobDemanda(() => import('@/pages/admin/financeiro/Carteira'), 'SaquesAdmin');
+const SaqueDetalhe = sobDemanda(() => import('@/pages/admin/financeiro/Carteira'), 'SaqueDetalhe');
+const NovoSaque = sobDemanda(() => import('@/pages/admin/financeiro/Carteira'), 'NovoSaque');
+const BeneficiariosMaster = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'BeneficiariosMaster');
+const BeneficiarioMaster = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'BeneficiarioMaster');
+const RegrasSplitMaster = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'RegrasSplitMaster');
+const NovaRegraSplit = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'NovaRegraSplit');
+const PagamentosIntegracao = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'PagamentosIntegracao');
 const PainelDesenvolvimento = import.meta.env.DEV ? lazy(() => import('@/features/dev/PainelDesenvolvimento')) : null;
 const DesignSystem = import.meta.env.DEV ? sobDemanda(() => import('@/pages/dev/DesignSystem'), 'DesignSystem') : null;
 
@@ -426,6 +441,16 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'financeiro/conciliacao', element: <ExigirModulo modulo="conciliacao"><ConciliacaoAdmin /></ExigirModulo> },
           { path: 'financeiro/tarifas', element: <ExigirModulo modulo="tarifas"><TarifasAdmin /></ExigirModulo> },
           { path: 'financeiro/cupons', element: <ExigirModulo modulo="cupons"><CuponsAdmin /></ExigirModulo> },
+          { path: 'financeiro/distribuicao', element: <ExigirModulo modulo="distribuicao_financeira"><DistribuicaoFinanceira /></ExigirModulo> },
+          { path: 'financeiro/distribuicao/:id', element: <ExigirModulo modulo="distribuicao_financeira"><DistribuicaoVenda /></ExigirModulo> },
+          { path: 'financeiro/simulador', element: <ExigirModulo modulo="distribuicao_financeira"><SimuladorSplit /></ExigirModulo> },
+          { path: 'financeiro/conciliacao-split', element: <ExigirModulo modulo="distribuicao_financeira"><ConciliacaoSplitAdmin /></ExigirModulo> },
+          { path: 'financeiro/carteira', element: <ExigirModulo modulo="carteira"><CarteiraAdmin /></ExigirModulo> },
+          { path: 'financeiro/extrato', element: <ExigirModulo modulo="carteira"><ExtratoAdmin /></ExigirModulo> },
+          { path: 'financeiro/recebimentos-futuros', element: <ExigirModulo modulo="carteira"><RecebimentosFuturosAdmin /></ExigirModulo> },
+          { path: 'financeiro/saques', element: <ExigirModulo modulo="carteira"><SaquesAdmin /></ExigirModulo> },
+          { path: 'financeiro/saques/novo', element: <ExigirModulo modulo="saques" acao="criar"><NovoSaque /></ExigirModulo> },
+          { path: 'financeiro/saques/:id', element: <ExigirModulo modulo="carteira"><SaqueDetalhe /></ExigirModulo> },
           { path: 'busca', element: <BuscaPainel /> },
           { path: '*', element: <NaoEncontrada variante="admin" /> },
         ],
@@ -445,6 +470,12 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'financeiro', element: <ExigirModulo modulo="split"><FinanceiroConsolidado /></ExigirModulo> },
           { path: 'financeiro/conciliacao', element: <ExigirModulo modulo="conciliacao"><ConciliacaoAdmin base="/master/financeiro/conciliacao" /></ExigirModulo> },
           { path: 'financeiro/ocorrencias', element: <ExigirModulo modulo="transacoes"><OcorrenciasAdmin /></ExigirModulo> },
+          { path: 'financeiro/beneficiarios', element: <ExigirModulo modulo="split"><BeneficiariosMaster /></ExigirModulo> },
+          { path: 'financeiro/beneficiarios/:id', element: <ExigirModulo modulo="split"><BeneficiarioMaster /></ExigirModulo> },
+          { path: 'financeiro/regras', element: <ExigirModulo modulo="split"><RegrasSplitMaster /></ExigirModulo> },
+          { path: 'financeiro/regras/nova', element: <ExigirModulo modulo="split" acao="criar"><NovaRegraSplit /></ExigirModulo> },
+          { path: 'financeiro/saques', element: <ExigirModulo modulo="split"><SaquesAdmin todos /></ExigirModulo> },
+          { path: 'integracoes/pagamentos', element: <ExigirModulo modulo="integracoes"><PagamentosIntegracao /></ExigirModulo> },
           { path: '*', element: <NaoEncontrada variante="admin" /> },
         ],
       },

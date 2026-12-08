@@ -186,6 +186,18 @@ const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> =
   ['cupons', '/admin/financeiro/cupons', 'master', 'Cupons'],
   ['financeiro consolidado', '/master/financeiro', 'master', 'Financeiro consolidado'],
   ['relatório financeiro', '/admin/relatorios/fin_conciliacao', 'master', 'Conciliação'],
+  ['distribuição financeira', '/admin/financeiro/distribuicao', 'master', 'Distribuição financeira'],
+  ['distribuição da venda', `/admin/financeiro/distribuicao/${idPagamentoDemo(0, 2)}`, 'master', /^Distribuição da venda /],
+  ['simulador de split', '/admin/financeiro/simulador', 'master', 'Simulador de split'],
+  ['conciliação do split', '/admin/financeiro/conciliacao-split', 'master', 'Conciliação do split'],
+  ['carteira', '/admin/financeiro/carteira', 'master', 'Carteira · FloxHub'],
+  ['extrato', '/admin/financeiro/extrato', 'master', 'Extrato · FloxHub'],
+  ['recebimentos futuros', '/admin/financeiro/recebimentos-futuros', 'master', 'Recebimentos futuros · FloxHub'],
+  ['solicitar saque', '/admin/financeiro/saques/novo', 'master', 'Solicitar saque'],
+  ['beneficiário', '/master/financeiro/beneficiarios/floxhub', 'master', 'FloxHub'],
+  ['regras de split', '/master/financeiro/regras', 'master', 'Regras de split'],
+  ['nova versão de regra', '/master/financeiro/regras/nova', 'master', 'Nova versão de regra'],
+  ['pagamentos (integração)', '/master/integracoes/pagamentos', 'master', 'Pagamentos'],
   ['não encontrada', '/nao-existe', undefined, 'Não encontramos esta página'],
 ];
 

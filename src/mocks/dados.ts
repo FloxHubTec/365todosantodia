@@ -367,6 +367,7 @@ export const funcoes: Funcao[] = [
       { modulo: 'tarifas', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'reembolsos', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'cupons', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'distribuicao_financeira', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'relatorios', acao: 'visualizar', escopo: 'todos' },
     ],
   },
@@ -430,6 +431,10 @@ export const funcoes: Funcao[] = [
       { modulo: 'relatorios', acao: 'exportar', escopo: 'todos' },
       { modulo: 'saques', acao: 'visualizar', escopo: 'conta_365' },
       { modulo: 'saques', acao: 'criar', escopo: 'conta_365' },
+      { modulo: 'distribuicao_financeira', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'distribuicao_financeira', acao: 'exportar', escopo: 'todos' },
+      { modulo: 'carteira', acao: 'visualizar', escopo: 'conta_365' },
+      { modulo: 'carteira', acao: 'exportar', escopo: 'conta_365' },
     ],
   },
 ];

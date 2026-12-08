@@ -76,11 +76,13 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 | Cupons (`cupons`) | visualizar, criar, editar, gerenciar (ativar, pausar, encerrar) | Sim |
 | Ajustes financeiros (`ajustes_financeiros`) | visualizar, criar | **Não** (só ADM Master na demonstração) |
 | Saques próprios (`saques`) | visualizar, criar | Sim, somente escopo `conta_365` |
+| Distribuição financeira, simulador e conciliação do split (`distribuicao_financeira`) | visualizar, exportar | Sim |
+| Carteira, extrato e recebimentos futuros da própria empresa (`carteira`) | visualizar, exportar | Sim, somente escopo `conta_365` |
 | Relatórios (`relatorios`) | visualizar, exportar | Sim |
 | Suporte (`suporte`) | visualizar, criar (registrar pedido em nome da pessoa), editar (responder, nota interna, status, prioridade, responsável), encaminhar (à FloxHub). Status de análise técnica e ocorrências técnicas são só do ADM Master | Sim |
 | Administradores e funções (`governanca`) | todas | **Não** |
 | Integrações (`integracoes`) | todas | **Não** |
-| Beneficiários e split (`split`) | todas | **Não** (365 vê a divisão das vendas pelo módulo `financeiro`) |
+| Beneficiários e split (`split`) | todas | **Não** (365 vê a divisão das vendas pelo módulo `distribuicao_financeira`) |
 | Configuração do motor e diagnóstico (`config_distribuicao`) | todas | **Não** |
 | Logs e Auditoria (`auditoria`) | todas | **Não, em hipótese alguma** |
 | Infraestrutura e LGPD (`infraestrutura`) | todas | **Não** |
@@ -89,6 +91,13 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 - Decidir reembolso (`reembolsos:aprovar`), cancelar cobrança (`transacoes:gerenciar`), marcar conciliação em análise (`conciliacao:gerenciar`), ativar ou pausar cupom (`cupons:gerenciar`) e registrar ajuste (`ajustes_financeiros:criar`) são conferidos no serviço, não só na tela, e exigem justificativa quando mudam valores ou situações.
 - Financeiro consolidado do ADM Master (C18) exige `split:visualizar`; conciliação (C19) e ocorrências (C21) do ADM Master reutilizam as telas da administração.
 - Nenhuma tela financeira mostra diário, registros emocionais ou dados de cartão.
+
+### Regras do PROMPT 13 (split, carteiras e saques) [C]
+- Carteira própria: o ADM Master opera a da FloxHub e consulta a do 365 somente para leitura; quem tem `carteira:visualizar` na equipe do 365 vê só a do 365. O serviço confere a carteira em toda leitura, exportação e saque (RN-18.10).
+- Saque exige `saques:criar` e só sai da carteira própria; pedido para a outra empresa é recusado como falta de permissão, mesmo para o ADM Master.
+- Exportar extrato exige `carteira:exportar` e fica registrado. Indicadores de carteira só aparecem a quem abre a carteira.
+- Regras de split (C16, C17), beneficiários (C14, C15) e todos os saques (C20) exigem o módulo `split`, não delegável. A configuração do provedor (C12) exige `integracoes` e não tem campo de credencial.
+- O painel da FloxHub (C18) exige `split:visualizar`; o do 365 (B40), `distribuicao_financeira:visualizar`.
 
 ### Regras do PROMPT 09 (gestão de assinantes) [C]
 
@@ -140,8 +149,8 @@ Apenas dados fictícios de demonstração. As funções reais serão criadas pel
 |---|---|
 | Editorial | conteúdos e jornadas (criar, editar, agendar, publicar, pré-visualizar), mídias (enviar), perguntas do diário, programação dos áudios diários; visualização de categorias, autores, áreas, institucional e central editorial |
 | Relacionamento | assinantes (visualizar), CRM, notificações, automações, suporte |
-| Financeiro 365 | central financeira (`conta_365`, visualizar e exportar), vendas, transações e recebimentos (visualizar e exportar), tarifas, conciliação e cupons (visualizar), reembolsos (visualizar e registrar pedido, sem decidir), saques, relatórios (visualizar e exportar) |
-| Coordenação 365 | dashboard e visualização de todos os módulos delegáveis; na central financeira, consulta de vendas, transações, recebimentos, tarifas, reembolsos e cupons, sem exportar, decidir, cancelar nem ver conciliação |
+| Financeiro 365 | central financeira (`conta_365`, visualizar e exportar), vendas, transações e recebimentos (visualizar e exportar), tarifas, conciliação e cupons (visualizar), reembolsos (visualizar e registrar pedido, sem decidir), saques, distribuição financeira (visualizar e exportar), carteira do 365 (visualizar e exportar), relatórios (visualizar e exportar) |
+| Coordenação 365 | dashboard e visualização de todos os módulos delegáveis; na central financeira, consulta de vendas, transações, recebimentos, tarifas, reembolsos e cupons, sem exportar, decidir, cancelar nem ver conciliação; distribuição financeira só para consulta, sem carteira e sem saques |
 
 ## 6. Sessão de suporte do ADM Master (diretriz de 06/12/2026)
 

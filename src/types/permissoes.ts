@@ -34,6 +34,8 @@ export type ModuloChave =
   | 'cupons'
   | 'ajustes_financeiros'
   | 'saques'
+  | 'distribuicao_financeira'
+  | 'carteira'
   | 'relatorios'
   | 'suporte'
   | 'governanca'

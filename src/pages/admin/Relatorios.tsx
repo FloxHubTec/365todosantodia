@@ -49,6 +49,7 @@ export function Relatorios() {
   const disponiveis = TIPOS.filter((t) => !RELATORIOS[t].exige || permitido(RELATORIOS[t].exige));
   const operacionais = disponiveis.filter((t) => RELATORIOS[t].grupo === 'operacional');
   const financeiros = disponiveis.filter((t) => RELATORIOS[t].grupo === 'financeiro');
+  const split = disponiveis.filter((t) => RELATORIOS[t].grupo === 'split');
   return (
     <>
       <CabecalhoPagina variante="admin" titulo="Relatórios" descricao="Relatórios da base, das assinaturas, do engajamento autorizado, do atendimento e das finanças." />
@@ -63,6 +64,12 @@ export function Relatorios() {
             <ListaRelatorios tipos={financeiros} />
           </section>
         )}
+        {split.length > 0 && (
+          <section aria-labelledby="split" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="split" titulo="Split e carteiras" descricao="Distribuição entre FloxHub e 365, tarifas, recebimentos, extratos e saques. Cada perfil vê só as carteiras do seu escopo." />
+            <ListaRelatorios tipos={split} />
+          </section>
+        )}
       </div>
     </>
   );
@@ -74,7 +81,7 @@ export function RelatorioDetalhe() {
   const operador = useOperador();
   const permitido = usePermissao();
   // Financeiros abrem no ano corrente, como a central financeira; operacionais, nos últimos 30 dias.
-  const filtro = useFiltroPainel(tipo && RELATORIOS[tipo].grupo === 'financeiro' ? 'ano' : '30d');
+  const filtro = useFiltroPainel(tipo && RELATORIOS[tipo].grupo !== 'operacional' ? 'ano' : '30d');
   const consulta = useConsulta(async () => (tipo ? { relatorio: await gerarRelatorio(operador, tipo, filtro), base: await carregarBaseAdministrativa() } : null), [operador, tipo, filtro]);
   const [pagina, setPagina] = useState(1);
   const [exportando, setExportando] = useState(false);
@@ -82,7 +89,7 @@ export function RelatorioDetalhe() {
 
   if (!tipo) return <EstadoVazio nivelTitulo={1} titulo="Relatório não encontrado" acao={<BotaoLink to="/admin/relatorios" tamanho="admin">Ver relatórios</BotaoLink>} />;
   const definicao = RELATORIOS[tipo];
-  const financeiro = definicao.grupo === 'financeiro';
+  const financeiro = definicao.grupo !== 'operacional';
   const dados = consulta.dados;
   const relatorio = dados?.relatorio;
   const referencia = definicao.tipo === 'posicao' ? `Posição em ${formatarDataHora(relatorio?.geradoEm ?? new Date())}` : descreverPeriodo(filtro.periodo);

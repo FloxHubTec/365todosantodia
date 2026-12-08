@@ -10,7 +10,7 @@ Colunas: **ID**, **Tela**, **Rota proposta**, **Finalidade e funcionalidades**, 
 
 Toda tela listada deve ter, quando aplicável: estado de carregamento, estado vazio, mensagem de erro compreensível e retorno claro.
 
-Totais: **Ambiente 01: 89 telas. Ambiente 02: 92 telas. Ambiente 03: 32 telas. Total: 213.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09; no PROMPT 10, B14A, B14N, B14L, B15N, B15P, B16M, B16D, B20N, B25A, B13H, B16E, B17P, B18X, B26N, B26E, B27N, B27E e B27I desdobradas e B22 e B24 unificadas em B20; no PROMPT 11, B33N, B33M, B33MN, B33ME e B34F desdobradas; no PROMPT 12, B39T, B39P, B39C, B39R, B39A, B39E, B39O, B39K, B39F e B39U desdobradas.)
+Totais: **Ambiente 01: 89 telas. Ambiente 02: 96 telas. Ambiente 03: 32 telas. Total: 217.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09; no PROMPT 10, B14A, B14N, B14L, B15N, B15P, B16M, B16D, B20N, B25A, B13H, B16E, B17P, B18X, B26N, B26E, B27N, B27E e B27I desdobradas e B22 e B24 unificadas em B20; no PROMPT 11, B33N, B33M, B33MN, B33ME e B34F desdobradas; no PROMPT 12, B39T, B39P, B39C, B39R, B39A, B39E, B39O, B39K, B39F e B39U desdobradas; no PROMPT 13, B40V, B40S, B40C e B44D desdobradas.)
 
 Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Minha Espiritualidade em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
 
@@ -23,6 +23,8 @@ Implementadas no PROMPT 09 (Ambiente 02 e parte do 03): B04 a B06, B08 a B12, B3
 Implementadas no PROMPT 11: B29 a B36 com as variações B33N, B33M, B33MN, B33ME e B34F, e C22. No app, a seção "A partir do que você salvou e ouviu" em Explorar (A54) e o registro de consentimento em Preferências de notificações. Indicadores da central e das comunicações levam à lista filtrada pela URL (`?status=`, `?entregues=1`, `?acervo=`). Regras em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) RN-16.
 
 Implementadas no PROMPT 12: B37 a B39 com as variações B39T, B39P, B39C, B39R, B39A, B39E, B39O, B39K, B39F e B39U; no Ambiente 03, C18, C19 e C21 (as duas últimas reutilizam as telas da administração). Relatórios financeiros entram em B46 e B46D. No app, a situação do pedido de reembolso em A72 e A73R mostra a decisão da equipe. Indicadores e gráficos levam à lista filtrada pela URL (`?periodo=personalizado&de=&ate=&criterio=`, `?tipo=&situacao=&metodo=`). Regras em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) RN-17.
+
+Implementadas no PROMPT 13: B40 a B45 com as variações B40V, B40S, B40C e B44D; no Ambiente 03, C12, C14 a C17 e C20, além do painel FloxHub em C18. Dez relatórios do split entram em B46. Indicadores levam à lista ou ao extrato filtrado pela URL (`?beneficiario=`, `?tipo=`, `?situacao=`). Regras em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) RN-18.
 
 ---
 
@@ -306,12 +308,16 @@ Implementadas no PROMPT 10. B14 passou a ser a Central editorial; a biblioteca �
 | B39K | Conciliação | `/admin/financeiro/conciliacao` | Contagem por situação (conciliado, pendente, divergência, registro ausente, em análise), diferença e motivo por venda, marcar em análise e registrar ajuste | RegistroExterno, AjusteFinanceiro | 12 |
 | B39F | Tarifas | `/admin/financeiro/tarifas` | Estrutura com 7 tipos e versão dos parâmetros; estimadas e registradas por parcela; responsabilidade pendente | ParametrosFinanceiros | 12 |
 | B39U | Cupons | `/admin/financeiro/cupons` | Código, descrição, tipo e valor, vigência, planos, limites, situação e versão; simulação por plano com a divisão; ativar só se compatível | Cupom | 12 |
-| B40 | Distribuição financeira | `/admin/financeiro/distribuicao` | Divisão das vendas por período e beneficiária | DistribuicaoFinanceira | 13 |
-| B41 | Minha carteira | `/admin/financeiro/carteira` | Saldo disponível, a receber, transferido da conta 365 | Carteira | 13 |
-| B42 | Extrato | `/admin/financeiro/extrato` | Movimentações da conta 365 | Lançamento | 13 |
-| B43 | Recebimentos futuros | `/admin/financeiro/recebimentos-futuros` | Valores a liberar por data | Lançamento | 13 |
-| B44 | Saques | `/admin/financeiro/saques` | Histórico de saques próprios e status | Saque | 13 |
-| B45 | Solicitar saque | `/admin/financeiro/saques/novo` | Valor, conta de destino cadastrada, confirmação (simulado) | Saque, Beneficiário | 13 |
+| B40 | Distribuição financeira | `/admin/financeiro/distribuicao` | Painel do 365 (vendas, bruto, remuneração FloxHub, receita bruta e líquida, ajustes, divergências e, para quem abre a carteira, a receber, disponível, tarifas, transferido e saques), alertas e distribuição por venda com filtros | DistribuicaoSplit | 13 |
+| B40V | Distribuição da venda | `/admin/financeiro/distribuicao/:id` | Regra guardada, divisão por parcela, tarifas por empresa, ajustes, itens da conciliação e lançamentos nas duas carteiras | DistribuicaoSplit, Lancamento | 13 |
+| B40S | Simulador de split | `/admin/financeiro/simulador` | Valor, duração, forma, parcelas, desconto, tarifa e responsabilidade; viabilidade e divisão por parcela. Não grava nada | RegraSplit | 13 |
+| B40C | Conciliação do split | `/admin/financeiro/conciliacao-split` | Venda a venda: bruto, confirmado, tarifas, distribuição prevista e registrada, líquidos, liquidações e extratos; conferência das carteiras | ConciliacaoSplit | 13 |
+| B41 | Carteira | `/admin/financeiro/carteira` | Disponível, a receber, pendente, reservado, em processamento, transferido, tarifas e ajustes, calculados dos lançamentos; últimos lançamentos. Outra empresa: só leitura | Carteira | 13 |
+| B42 | Extrato | `/admin/financeiro/extrato` | Lançamentos com saldo acumulado, filtros por período, tipo e situação; exportação com colunas escolhidas e registrada | Lancamento | 13 |
+| B43 | Recebimentos futuros | `/admin/financeiro/recebimentos-futuros` | Parcelas a liquidar por data estimada, tarifa e reserva; antecipação só calculada | RecebimentoFuturo | 13 |
+| B44 | Saques | `/admin/financeiro/saques` | Saques da carteira por situação | Saque | 13 |
+| B44D | Saque | `/admin/financeiro/saques/:id` | Valor, conta de destino, situação e histórico do saque simulado | Saque | 13 |
+| B45 | Solicitar saque | `/admin/financeiro/saques/novo` | Valor validado (saldo e limites), conta de destino autorizada, revisão com ciência e pedido idempotente (simulado) | Saque, Beneficiario | 13 |
 | B46 | Relatórios | `/admin/relatorios` | 11 relatórios operacionais (base, ativas, expiradas, vencimentos, novos assinantes, renovações, cancelamentos, reativações, distribuição por plano, engajamento autorizado, atendimento) no PROMPT 09; 12 financeiros no PROMPT 12 (vendas por período e por plano, receita bruta, pagamentos, contas a receber, liquidações, renovações, cancelamentos, reembolsos, estornos e contestações, tarifas, conciliação), com aviso gerencial e impressão ou PDF | Vários | 09 e 12 |
 | B46D | Relatório | `/admin/relatorios/:tipo` | Referência (posição ou período), filtros, indicadores, tabela paginada e exportação CSV com escolha de colunas, registrada | Vários | 09 |
 
@@ -346,15 +352,15 @@ Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas
 | C09 | Usuários | `/master/usuarios` | Visão global de contas (assinantes e administradores) | Usuário | 14 |
 | C10 | Configurações gerais | `/master/configuracoes` | Parâmetros da plataforma, fuso, documentos legais vigentes | Configuração | 14 |
 | C11 | Integrações | `/master/integracoes` | Situação de cada integração | Integração | 14 |
-| C12 | Pagamentos | `/master/integracoes/pagamentos` | Provedor (Asaas ou Mercado Pago), ambiente de testes ou produção, status, webhooks, prazos. Nenhum campo de credencial na Fase 1 | Integração | 13, 14 |
+| C12 | Pagamentos | `/master/integracoes/pagamentos` | Provedor em avaliação, capacidades a verificar (split fixo, parcelas, recorrência, estorno, antecipação, saque), o que será configurado na Fase 2 e histórico das verificações. Nenhum campo de credencial na Fase 1 | ConfiguracaoGateway | 13, 14 |
 | C13 | Canais de comunicação | `/master/integracoes/comunicacao` | WhatsApp e e-mail: situação e configuração prevista | Integração | 14 |
-| C14 | Beneficiários | `/master/financeiro/beneficiarios` | FloxHub e 365 Todo Santo Dia | Beneficiário | 13 |
+| C14 | Beneficiários | `/master/financeiro/beneficiarios` | FloxHub e 365 Todo Santo Dia, situação cadastral e carteira | Beneficiario | 13 |
 | C15 | Beneficiário | `/master/financeiro/beneficiarios/:id` | Razão social, CNPJ, responsável, carteira no gateway, conta bancária, PIX, administradores financeiros, histórico | Beneficiário | 13 |
-| C16 | Regras de split | `/master/financeiro/regras` | Versões, vigência, valor por mês | RegraSplit | 13 |
-| C17 | Nova versão de regra | `/master/financeiro/regras/nova` | Criar versão com data de início, simulação, confirmação | RegraSplit | 13 |
+| C16 | Regras de split | `/master/financeiro/regras` | Versões com vigência, valor por mês, responsabilidade pelas tarifas, motivo e situação (programada, vigente, encerrada) | RegraSplit | 13 |
+| C17 | Nova versão de regra | `/master/financeiro/regras/nova` | Versão com início a partir de amanhã, valor por mês com prévia, tarifas e motivo; nunca retroativa | RegraSplit | 13 |
 | C18 | Financeiro consolidado | `/master/financeiro` | Divisão prevista entre FloxHub e 365 pela regra de cada venda, alerta de venda abaixo do repasse, tarifas estimadas e registradas, a receber, retido por contestação e últimas alterações financeiras | Venda, HistoricoFinanceiro | 12 |
 | C19 | Conciliação | `/master/financeiro/conciliacao` | Mesma tela de B39K, no ambiente do ADM Master | RegistroExterno | 12 |
-| C20 | Todos os saques | `/master/financeiro/saques` | Saques das duas empresas, saques FloxHub | Saque | 13 |
+| C20 | Todos os saques | `/master/financeiro/saques` | Saques das duas empresas, só consulta | Saque | 13 |
 | C21 | Ocorrências financeiras | `/master/financeiro/ocorrencias` | Mesma tela de B39O; reembolsos em B39E | OcorrenciaFinanceira | 12 |
 | C22 | Motor de distribuição | `/master/distribuicao` | Modo (híbrido, calendário, histórico), ordem de reutilização, alerta e horizonte, com motivo; versões; diagnóstico por número do assinante (só referências) | ConfiguracaoDistribuicao | 11 |
 | C23 | Logs e Auditoria | `/master/auditoria` | Busca e filtros por usuário, número, perfil, período, data, horário, categoria, módulo, ação, dispositivo, resultado | Log | 14 |
