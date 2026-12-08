@@ -16,7 +16,7 @@ Cada prompt só começa com autorização expressa da responsável. Situação a
 | 08 | Perfil, identificação, assinatura e checkout | A60 a A78, A81 (com A61F, A62P, A62H, A65R, A73R) | Concluído em 07/12/2026, aguardando validação |
 | 09 | Dashboard administrativo e CRM | B04 a B06, B08 a B12, B36S, B46 a B51 (com B04E, B10N, B11V, B11R, B11C, B12D, B46D, B47S, B47H), A82 a A84 e parte de C31. B01 e B02 substituídas pelo login e pela recuperação de senha únicos (A03, A07); B03 e B07 pendentes (PD-131, PD-130) | Concluído em 07/12/2026, aguardando validação |
 | 10 | Gestão de conteúdos e calendário editorial | B13 a B28 (com B13H, B14A, B14L, B14N, B15N, B15P, B16D, B16E, B16M, B17P, B18X, B20N, B25A, B26N, B26E, B27N, B27E, B27I; B22 e B24 unificadas em B20) | Concluído em 07/12/2026, aguardando validação |
-| 11 | Distribuição inteligente, automações e relacionamento | B29 a B36, C22 | Autorizado |
+| 11 | Distribuição inteligente, automações e relacionamento | B29 a B36 (com B33N, B33M, B33MN, B33ME, B34F), C22 e sugestões pessoais em A54 | Concluído em 08/12/2026, aguardando validação |
 | 12 | Central financeira e transações | B37 a B39, B46, C18, C19, C21 | Autorizado |
 | 13 | Split, beneficiários, contas e saques | B40 a B45, C12, C14 a C17, C20 | Autorizado |
 | 14 | ADM Master, administradores, permissões, logs e auditoria | C02 a C11, C13, C23 a C32 (C01 substituída pelo login único) | Autorizado |

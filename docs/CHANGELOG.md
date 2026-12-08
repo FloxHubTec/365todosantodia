@@ -2,6 +2,19 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 08/12/2026 · PROMPT 11
+
+- Motor de distribuição individualizada com uma regra só para a tela Hoje, o processamento diário, o simulador e o histórico (DT-080): ordem de decisão, elegibilidade e motivo de cada exclusão; modos híbrido, calendário e histórico; ordem do mais antigo ou própria de cada pessoa; histórico da pessoa preservado em renovação, troca de plano e reativação; dia sem inédito registrado sem repetir (RN-16.1 a RN-16.7).
+- Central de distribuição (B29) com dez indicadores ligados às listas, processar o dia, cobertura confirmada separada da projeção, por categoria, conteúdos ainda não usados, reserva por pessoa, revisão do acervo e execuções; Simular distribuição (B30) sem gravar nada; Histórico (B31) com filtros, paginação e exportação CSV registrada.
+- ADM Master: Motor de distribuição (C22) com configuração versionada e motivo, versões e diagnóstico por número do assinante só com referências.
+- "Cadastrar como conteúdo novo" no editor, com motivo e vínculo de origem; trocar o arquivo continua sendo nova versão (RN-16.3).
+- Automações (B32 a B34, B33N, B34F): 28 gatilhos em cinco grupos, editor com prazo, segmento, canal, modelo, atraso, frequência e janela, composição do público, versões, ativar, pausar, desativar, arquivar e duplicar; fila idempotente com mensagem idêntica impedida, revalidação antes de sair, novas tentativas e resumo do processamento (RN-16.8 a RN-16.11, DT-082, DT-083).
+- Modelos de mensagem (B33M, B33MN, B33ME) com variáveis autorizadas, prévia e validação; Notificações (B35) para envio avulso; Comunicações (B36) com indicadores, canais, preferências e consentimentos. E-mail e WhatsApp só em simulação.
+- No app: sugestões "A partir do que você salvou e ouviu" em Explorar, só por favoritos e progresso, com motivo (RN-16.12); mudança de preferência de notificação registra consentimento com a versão do texto (DT-085). Pagamento confirmado cancela avisos de cobrança e vencimento (DT-084).
+- Correções: aviso de conteúdo programado cancelado antes da publicação; aviso de áudio do dia depois de o dia passar; indicador "atendidos" sem lista; revisão de duplicados inundada por arquivos de amostra; diagnóstico que recusava o formato 365-12345678; editores que reiniciavam a cada renderização; paginação, grupos de campos e prévia de mensagem que alargavam a página em 320 px com texto extra grande (DT-087).
+- Regras RN-16.1 a RN-16.17; decisões DT-080 a DT-087; pendências PD-147 a PD-152 e PD-145 resolvida. MAPA_DE_TELAS (203 telas), MATRIZ_DE_CONTEUDOS, PERMISSOES, MODELO_DE_DADOS, ROADMAP, INDICE e STATUS atualizados. Versão 0.11.0. Nenhuma dependência nova.
+- Testes: 634 automatizados (86 novos: 75 de regra, serviço e tela e 11 telas no axe) e 888 verificações visuais no Chrome, todos aprovados; `npm audit` sem vulnerabilidades (TESTES seção 4).
+
 ## 07/12/2026 · PROMPT 10
 
 - Central editorial (B14) com os 16 indicadores pedidos, cada um levando à lista com o mesmo critério; Alimentação do aplicativo (B14A) por área com gerenciar e pré-visualizar; Pendências editoriais (B14N) com link para o cadastro que resolve; Calendário editorial (B28) em dia, semana, mês e lista, com conflitos, datas sem programação e períodos sazonais.

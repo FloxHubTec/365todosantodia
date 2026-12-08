@@ -254,14 +254,14 @@ function FormularioAutomacao({ inicial, novo, opcoes, versoes, aoMudar }: { inic
         {inicial.status === 'ativa' && !permitido('automacoes', 'gerenciar') && <Alerta tom="informacao" titulo="Somente leitura">Automação ativa: só quem gerencia automações altera. Peça uma cópia em rascunho, se precisar.</Alerta>}
         {g.fonte === 'fase2' && <Alerta tom="informacao" titulo="Preparada para a Fase 2">Este gatilho depende do servidor da Fase 2. A automação pode ser preparada, mas não é ativada agora.</Alerta>}
         <form onSubmit={(e) => void salvar(e)} className="flex flex-col gap-6" noValidate>
-          <fieldset disabled={!podeEditar} className="flex flex-col gap-4">
+          <fieldset disabled={!podeEditar} className="flex min-w-0 flex-col gap-4">
             <legend className="mb-2 text-admin-subtitulo font-semibold">O que é</legend>
             <Campo tamanho="admin" rotulo="Nome" value={a.nome} onChange={(e) => mudar({ nome: e.target.value })} maxLength={80} erro={erroDe('nome')} obrigatorio />
             <AreaTexto tamanho="admin" rotulo="Objetivo" value={a.objetivo} onChange={(e) => mudar({ objetivo: e.target.value })} rows={2} maxLength={200} erro={erroDe('objetivo')} obrigatorio />
             <AreaTexto tamanho="admin" rotulo="Descrição para a equipe" value={a.descricao} onChange={(e) => mudar({ descricao: e.target.value })} rows={2} maxLength={300} />
             <Campo tamanho="admin" rotulo="Responsável" value={a.responsavel} onChange={(e) => mudar({ responsavel: e.target.value })} maxLength={80} erro={erroDe('responsavel')} obrigatorio ajuda="Quem responde por esta automação na equipe." />
           </fieldset>
-          <fieldset disabled={!podeEditar} className="flex flex-col gap-4">
+          <fieldset disabled={!podeEditar} className="flex min-w-0 flex-col gap-4">
             <legend className="mb-2 text-admin-subtitulo font-semibold">Quando sai</legend>
             <Seletor
               tamanho="admin"
@@ -283,7 +283,7 @@ function FormularioAutomacao({ inicial, novo, opcoes, versoes, aoMudar }: { inic
               <p className="text-admin-corpo text-texto-secundario">Frequência: uma vez por acontecimento. A mesma pessoa nunca recebe duas vezes pelo mesmo evento.</p>
             )}
           </fieldset>
-          <fieldset disabled={!podeEditar} className="flex flex-col gap-4">
+          <fieldset disabled={!podeEditar} className="flex min-w-0 flex-col gap-4">
             <legend className="mb-2 text-admin-subtitulo font-semibold">Para quem e por onde</legend>
             <Seletor tamanho="admin" rotulo="Público" opcoes={opcoes.segmentos.map((s) => ({ valor: s.id, texto: `Só o segmento ${s.nome}` }))} opcaoVazia="Todas as pessoas do acontecimento" value={a.segmentoId ?? ''} onChange={(e) => mudar({ segmentoId: e.target.value || null })} />
             <GrupoOpcoes tamanho="admin" legenda="Canal" nome="canal" valor={a.canal} aoMudar={(v) => mudar({ canal: v as CanalComunicacao, modeloId: '' })} opcoes={CANAIS.map((c) => ({ valor: c, texto: ROTULO_CANAL[c], descricao: c === 'app' ? 'Aviso na central do aplicativo.' : `${opcoes.canais.find((k) => k.id === c)?.status === 'inativo' ? 'Desativado.' : 'Em simulação: nada é enviado.'}` }))} />
@@ -365,8 +365,8 @@ function PreviaModelo({ modelo }: { modelo: Pick<ModeloMensagem, 'canal' | 'titu
   return (
     <figure className="flex flex-col gap-2 rounded-grande border border-borda bg-card p-4">
       <figcaption className="text-admin-legenda text-texto-secundario">Prévia com dados de exemplo, {ROTULO_CANAL[modelo.canal].toLowerCase()}</figcaption>
-      {modelo.canal !== 'whatsapp' && <p className="text-admin-corpo font-semibold">{modelo.canal === 'email' ? `Assunto: ${titulo}` : titulo}</p>}
-      <p className="whitespace-pre-line text-admin-corpo">{texto}</p>
+      {modelo.canal !== 'whatsapp' && <p className="break-words text-admin-corpo font-semibold">{modelo.canal === 'email' ? `Assunto: ${titulo}` : titulo}</p>}
+      <p className="whitespace-pre-line break-words text-admin-corpo">{texto}</p>
     </figure>
   );
 }
@@ -605,7 +605,7 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
       />
       <div className="grid gap-8 notebook:grid-cols-2">
         <form onSubmit={(e) => void salvar(e)} className="flex flex-col gap-4" noValidate>
-          <fieldset disabled={!podeEditar} className="flex flex-col gap-4">
+          <fieldset disabled={!podeEditar} className="flex min-w-0 flex-col gap-4">
             <legend className="sr-only">Modelo</legend>
             <Campo tamanho="admin" rotulo="Nome" value={m.nome} onChange={(e) => mudar({ nome: e.target.value })} maxLength={80} erro={erroDe('nome')} obrigatorio />
             <Seletor tamanho="admin" rotulo="Grupo" opcoes={(Object.keys(ROTULO_GRUPO) as GrupoGatilho[]).filter((g) => g !== 'avulso').map((g) => ({ valor: g, texto: ROTULO_GRUPO[g] }))} value={m.categoria} onChange={(e) => mudar({ categoria: e.target.value as GrupoGatilho })} />

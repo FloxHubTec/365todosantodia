@@ -116,7 +116,7 @@ function FormularioMotor({ atual, podeEditar, aoSalvar }: { atual: Configuracao;
     <section aria-labelledby="titulo-config-motor" className="flex flex-col gap-4">
       <CabecalhoSecao id="titulo-config-motor" titulo={`Configuração em vigor: versão ${atual.versao}`} />
       <form onSubmit={(e) => void salvar(e)} className="flex flex-col gap-4" noValidate>
-        <fieldset disabled={!podeEditar} className="flex flex-col gap-4">
+        <fieldset disabled={!podeEditar} className="flex min-w-0 flex-col gap-4">
           <legend className="sr-only">Configuração do motor</legend>
           <GrupoOpcoes
             tamanho="admin"

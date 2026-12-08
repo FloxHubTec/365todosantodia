@@ -250,6 +250,30 @@ Valores brutos, sem tarifas.
 | RN-15.13 | Pré-visualização só para a equipe, dentro do quadro da administração: mostra itens não publicados, não grava progresso, favoritos, distribuição, diário ou planner e é identificada na própria tela | [C] |
 | RN-15.14 | Necessidades de alimentação (datas sem Evangelho ou sem pergunta programada, reserva de áudios do dia abaixo de 30, categoria vazia, aula sem conteúdo, coleção incompleta, e-book sem arquivo, conteúdo sem essenciais, publicação com mídia indisponível, programação em conflito) são calculadas da base, cada uma com link para o cadastro que resolve | [C] |
 
+## RN-16 Distribuição individualizada, automações e relacionamento (PROMPT 11)
+
+Complementa RN-04 e RN-07. Valores de prazo, limite, horário, texto e modo usados na demonstração aguardam aprovação (PD-147).
+
+| ID | Regra | |
+|---|---|---|
+| RN-16.1 | Ordem de decisão do áudio do dia: distribuição já registrada (reaproveitada, nunca refeita), data específica, calendário editorial, sazonal e atemporal reutilizável, sempre entre os elegíveis e não recebidos. Elegível: publicado e no ar na data, disponível, no espaço certo, liberado para o plano e sem restrição de data ou janela. Cada exclusão tem motivo explicável | [C] |
+| RN-16.2 | Modos do motor: híbrido (padrão), só calendário e só histórico; ordem de reutilização do mais antigo ou ordem própria de cada pessoa. A configuração é versionada com autor, data e motivo (mínimo de 10 caracteres), exclusiva do ADM Master. Cada distribuição guarda a versão usada; mudar a configuração não recalcula o passado | [C] [PD-147] |
+| RN-16.3 | Conteúdo novo só nasce por ação editorial: "Cadastrar como conteúdo novo" cria outro registro em rascunho, sem planos, com vínculo de origem e motivo. Trocar o arquivo do mesmo material é nova versão (RN-15.5) e não o torna inédito | [C] |
+| RN-16.4 | O histórico é da pessoa, não da assinatura: renovação, troca de plano, expiração e reativação não liberam repetição. Esgotado o acervo, o dia fica registrado sem conteúdo (RN-04.10) | [C] |
+| RN-16.5 | Processamento diário: elegíveis com acesso na data, uma distribuição por pessoa, data e espaço. Cada rodada registra versão da configuração, elegíveis, criadas, sem conteúdo e duplicidades impedidas. Abrir a tela Hoje e o processamento usam o mesmo motor e a mesma chave | [C] |
+| RN-16.6 | Simulador: mostra a decisão e o motivo de cada conteúdo excluído, sem gravar distribuição, progresso ou fila | [C] |
+| RN-16.7 | Cobertura editorial: dias confirmados (distribuições registradas) separados da projeção (inéditos elegíveis ÷ 1 por dia). Pessoa com reserva menor que o alerta configurado aparece como perto de esgotar | [C] |
+| RN-16.8 | Fila de comunicações com chave automação + pessoa + evento: a mesma chave nunca entra duas vezes. Mensagem idêntica (mesmo modelo, canal, pessoa e evento) de outra automação fica como duplicidade impedida. Eventos até 45 dias à frente entram como programados | [C] |
+| RN-16.9 | Ativar uma automação vale daqui para a frente: eventos anteriores à ativação ou ocorridos durante a pausa não disparam | [C] |
+| RN-16.10 | Criar e editar rascunho exige `criar` ou `editar`; editar automação ativa, ativar, pausar, desativar e arquivar exigem `gerenciar`. Ativar exige modelo ativo, canal não desativado e gatilho disponível na Fase 1. Desativar ou arquivar cancela os itens em aberto. Automação arquivada não é editada | [C] |
+| RN-16.11 | Antes de sair, cada item é revalidado: automação e modelo vigentes, evento ainda válido (renovação, pagamento confirmado ou conteúdo fora do ar cancelam), acesso, preferência, canal, janela de horário (a mais restrita entre automação e canal, horário de Recife), limite diário por canal para mensagens não operacionais e variáveis preenchidas. Falta de dado é falha definitiva; falha temporária segue o limite de tentativas e o intervalo do canal | [C] [PD-147] |
+| RN-16.12 | Sugestões pessoais ("A partir do que você salvou e ouviu") usam só favoritos, progresso, categoria e plano. Diário, humor, planner e registros emocionais não entram. Cada sugestão diz o motivo e respeita o plano | [C] |
+| RN-16.13 | Natureza da comunicação: aviso operacional no aplicativo sempre chega; solicitada e lembrete seguem a preferência por categoria e canal; comercial exige aceite de comunicações e a preferência de ofertas ligada. Cada mudança de preferência gera registro de consentimento com a versão do texto | [C] |
+| RN-16.14 | Modelos de mensagem: só variáveis autorizadas entre chaves duplas, sem travessão, com título no aplicativo e assunto no e-mail, dentro dos limites de tamanho. Modelo em uso por automação ativa ou pausada não é desativado. A fila guarda modelo e versão, nunca o texto montado | [C] |
+| RN-16.15 | Canais: o aplicativo cria aviso real na central do assinante; e-mail e WhatsApp ficam em simulação, sem provedor e sem envio, até a Fase 2. Configurar canal exige `editar` em Comunicações | [C] |
+| RN-16.16 | Pagamento confirmado cancela de imediato as comunicações de cobrança e de vencimento que deixaram de valer (RN-07.5) | [C] |
+| RN-16.17 | Diagnóstico do ADM Master por número de assinante (com ou sem o prefixo 365) mostra só referências: datas, situação, automação, canal e motivo. Nunca mostra diário, registros emocionais, texto montado ou dados financeiros protegidos | [C] |
+
 ## RN-13 Offline
 
 | ID | Regra | |

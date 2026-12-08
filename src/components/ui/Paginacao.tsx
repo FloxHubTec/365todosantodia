@@ -20,7 +20,8 @@ export function Paginacao({ pagina, tamanho, total, aoMudar, variante = 'admin' 
       <p className="text-admin-rotulo text-texto-secundario" aria-live="polite">
         Mostrando {formatarNumero(inicio)} a {formatarNumero(fim)} de {formatarNumero(total)}
       </p>
-      <div className="flex items-center gap-2">
+      {/* Quebra em linhas com texto ampliado em telas estreitas, sem rolagem lateral. */}
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <Botao variante="secundario" tamanho={t} icone={ChevronLeft} disabled={pagina <= 1} onClick={() => aoMudar(pagina - 1)}>
           Anterior
         </Botao>

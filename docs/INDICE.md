@@ -10,7 +10,7 @@ Consultar este índice antes de abrir qualquer documento. Cada assunto tem **uma
 | Situação atual e retomada | [STATUS_DO_PROJETO.md](STATUS_DO_PROJETO.md) | 1 Situação, 5 Estruturas reutilizáveis, 6 Protocolo de retomada |
 | Camadas, pastas, offline técnico, datas e moeda | [ARQUITETURA.md](ARQUITETURA.md) | 1 a 8 |
 | Requisitos funcionais e não funcionais, fora do escopo | [REQUISITOS.md](REQUISITOS.md) | RF-001 a RF-409, RNF-001 a RNF-060 |
-| Regras de negócio | [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) | RN-01 Identificação, RN-02 Assinatura, RN-03 Conteúdos, RN-04 Distribuição, RN-05 Diário, RN-06 Indicadores, RN-07 Automações, RN-08 Governança, RN-09 Logs, RN-10 Financeiro, RN-11 Split, RN-12 Transparência, RN-13 Offline |
+| Regras de negócio | [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) | RN-01 Identificação, RN-02 Assinatura, RN-03 Conteúdos, RN-04 Distribuição, RN-05 Diário, RN-06 Indicadores, RN-07 Automações, RN-08 Governança, RN-09 Logs, RN-10 Financeiro, RN-11 Split, RN-12 Transparência, RN-13 Offline, RN-14 Gestão de assinantes, RN-15 Gestão editorial, RN-16 Distribuição individualizada e relacionamento |
 | Telas, rotas e prompt de construção | [MAPA_DE_TELAS.md](MAPA_DE_TELAS.md) | A01 a A81, B01 a B50, C01 a C32; correspondência editorial ao final |
 | Perfis, módulos, ações, escopos, bloqueios, sessão de suporte do Master | [PERMISSOES.md](PERMISSOES.md) | 1 a 6 |
 | Identidade visual, cores, tipografia, tokens, ambientes, acessibilidade de projeto, player, offline, ícones, imagens, dados e finanças, responsividade, UX writing, telas conceituais | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | 1 Referências, 3 Cores, 4 Tipografia, 5 Espaço, 6 Tokens, 7 Ambientes, 8 Acessibilidade, 9 Estados, 10 Mídia, 11 Offline, 12 Ícones, 13 Imagens, 14 Dados, 15 Responsividade, 17 UX writing, 18 Telas |
@@ -35,7 +35,8 @@ Consultar este índice antes de abrir qualquer documento. Cada assunto tem **uma
 | Construir telas do assinante | MAPA_DE_TELAS (seção do módulo), REQUISITOS seção 1, DESIGN_SYSTEM, regras RN citadas |
 | Construir telas administrativas | MAPA_DE_TELAS ambiente 02 ou 03, PERMISSOES, RN-06 |
 | Qualquer coisa financeira | RN-10, RN-11, RN-12, MODELO_DE_DADOS seção Financeiro |
-| Distribuição de conteúdo | RN-03, RN-04, MODELO_DE_DADOS seção Uso do assinante |
+| Distribuição de conteúdo | RN-03, RN-04, RN-16.1 a RN-16.7, DT-080, DT-081, MODELO_DE_DADOS seção Uso do assinante |
+| Automações, modelos, fila, preferências e consentimento | RN-07, RN-16.8 a RN-16.17, DT-082 a DT-085, PERMISSOES regras do PROMPT 11, MODELO_DE_DADOS seção Relacionamento |
 | Textos visíveis | DESIGN_SYSTEM seção 17 |
 | Criar ou alterar componente | DESIGN_COMPONENTES (linha do componente) e DESIGN_SYSTEM seções 6 e 9 |
 | Offline e PWA | ARQUITETURA seção 5, RF-200 a RF-207, RN-13 |

@@ -1,29 +1,31 @@
 # Status do projeto
 
-Última atualização: 07/12/2026.
+Última atualização: 08/12/2026.
 
 ## 1. Situação
 
 | Item | Valor |
 |---|---|
 | Fase | 1 (frontend demonstrativo) |
-| Prompt atual | PROMPT 10 concluído; em seguida PROMPT 11. Execução contínua de 08 a 16 autorizada: controle em [prompts/INDICE_EXECUCAO.md](prompts/INDICE_EXECUCAO.md) |
-| Prompts concluídos | 01, 01-A, 02, 03, 04, 05, 06, 07, 08, 09 e 10 (05 a 10 aguardando validação) |
+| Prompt atual | PROMPT 11 concluído; em seguida PROMPT 12. Execução contínua de 08 a 16 autorizada: controle em [prompts/INDICE_EXECUCAO.md](prompts/INDICE_EXECUCAO.md) |
+| Prompts concluídos | 01, 01-A, 02, 03, 04, 05, 06, 07, 08, 09, 10 e 11 (05 a 11 aguardando validação) |
 | Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1); sem efeitos decorativos (06/12/2026, DESIGN_SYSTEM 12.2); acesso unificado (07/12/2026, PERMISSOES seção 7); gestão integral e compartilhada dos conteúdos (07/12/2026, PROMPTS 10, 14 e 16) |
 | Última entrega validada pela responsável | Nenhuma ainda |
-| Próxima etapa | PROMPT 11, distribuição inteligente, automações e relacionamento (autorizado) |
+| Próxima etapa | PROMPT 12, central financeira, vendas e transações (autorizado) |
 
 ## 2. Implementação
 
 | Item | Situação |
 |---|---|
 | Código-fonte | Fundação completa em `src/` (camadas em ARQUITETURA seção 9) |
-| Telas | PROMPT 10: Central editorial, Alimentação do aplicativo, Pendências, Biblioteca de conteúdos e editor, Biblioteca de mídias, séries e aulas, Travessias e retiros, editor de coleção, categorias, autores, calendário editorial, pré-visualização, Tela Hoje, áudios diários, Evangelho do dia, Espiritualidade, Mente, Pausa, Escola, Explorar, perguntas do diário, modelos do planner e Institucional (B13 a B28 e desdobramentos, MAPA_DE_TELAS). PROMPT 09: Administração 365 com Dashboard, Engajamento, Todos os assinantes, ficha, CRM, segmentos, planos (com versões e matriz de conteúdos), assinaturas, vencimentos, renovações, cancelamentos, gestão de acessos, central de suporte, solicitações, histórico, pedido de ajuda, relatórios e busca; no ADM Master, a central de suporte técnico com prévia "visualizar como"; no app, pedir ajuda e acompanhar os pedidos (A82 a A84). PROMPT 08: A60 a A78 e A81, com Meu progresso, Meu histórico, Gerenciar renovação e Pedir reembolso (MAPA_DE_TELAS). PROMPT 07: A33 a A47, Minhas reflexões, privacidade e favoritos do diário, lista de tarefas e modelos do planner. PROMPT 06: A31, A50 a A59, etapa de retiro e temas do Explorar e da Escola. PROMPT 05: A16, A17, A18, A20 a A30 A48, A49, Apoio e Categoria; o exercício de A32 funciona dentro de A30. Nenhum módulo do assinante segue em preparação. PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
+| Telas | PROMPT 11: Central de distribuição, Simular distribuição, Histórico de distribuição, Automações (lista, editor, execuções, fila), Modelos de mensagem, Notificações, Comunicações e, no ADM Master, Motor de distribuição (B29 a B36 e desdobramentos, C22); no app, sugestões pessoais em Explorar e registro de consentimento nas preferências. PROMPT 10: Central editorial, Alimentação do aplicativo, Pendências, Biblioteca de conteúdos e editor, Biblioteca de mídias, séries e aulas, Travessias e retiros, editor de coleção, categorias, autores, calendário editorial, pré-visualização, Tela Hoje, áudios diários, Evangelho do dia, Espiritualidade, Mente, Pausa, Escola, Explorar, perguntas do diário, modelos do planner e Institucional (B13 a B28 e desdobramentos, MAPA_DE_TELAS). PROMPT 09: Administração 365 com Dashboard, Engajamento, Todos os assinantes, ficha, CRM, segmentos, planos (com versões e matriz de conteúdos), assinaturas, vencimentos, renovações, cancelamentos, gestão de acessos, central de suporte, solicitações, histórico, pedido de ajuda, relatórios e busca; no ADM Master, a central de suporte técnico com prévia "visualizar como"; no app, pedir ajuda e acompanhar os pedidos (A82 a A84). PROMPT 08: A60 a A78 e A81, com Meu progresso, Meu histórico, Gerenciar renovação e Pedir reembolso (MAPA_DE_TELAS). PROMPT 07: A33 a A47, Minhas reflexões, privacidade e favoritos do diário, lista de tarefas e modelos do planner. PROMPT 06: A31, A50 a A59, etapa de retiro e temas do Explorar e da Escola. PROMPT 05: A16, A17, A18, A20 a A30 A48, A49, Apoio e Categoria; o exercício de A32 funciona dentro de A30. Nenhum módulo do assinante segue em preparação. PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
 | Sessão | Demonstrativa. Cadastro e login com e-mail e senha numa base local (DT-033 a DT-035); 3 perfis fixos com a senha `demonstracao365`; login único, todos chegam a Hoje e as contas administrativas usam o app com acesso institucional (RN-02.10). Em desenvolvimento: troca de perfil e simulação da situação da assinatura pelo botão "Desenvolvimento" |
 | Dependências | DECISOES_TECNICAS, seção "Dependências instaladas no PROMPT 03" |
 | Integrações | Nenhuma |
-| Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 07 (06/12/2026) |
+| Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 11 (08/12/2026; ver CHANGELOG) |
 | Servidor local | `npm run dev`, http://127.0.0.1:5173 |
+
+Endereços locais do PROMPT 11: `/admin/editorial/central`, `/admin/editorial/previa`, `/admin/editorial/historico`, `/admin/automacoes`, `/admin/automacoes/aut-venc-7`, `/admin/automacoes/fila`, `/admin/automacoes/modelos`, `/admin/notificacoes`, `/admin/relacionamento`, `/master/distribuicao`, `/app/explorar` (seção "A partir do que você salvou e ouviu").
 
 Endereços locais do PROMPT 10: `/admin/conteudos` (Central editorial), `/admin/conteudos/alimentacao`, `/admin/conteudos/pendencias`, `/admin/conteudos/lista`, `/admin/conteudos/cont-advento-1`, `/admin/conteudos/audios-diarios`, `/admin/midias`, `/admin/series`, `/admin/travessias`, `/admin/jornadas/jor-retiro-quaresmal`, `/admin/categorias`, `/admin/autores`, `/admin/editorial/calendario`, `/admin/previa?caminho=%2Fapp%2Fhoje`, `/admin/hoje`, `/admin/evangelho`, `/admin/modulos/espiritualidade`, `/admin/explorar`, `/admin/diario/perguntas`, `/admin/planner/modelos`, `/admin/institucional`. Todas as ações aparecem com o ADM Master; a conta Carla (Coordenação 365 e Editorial) mostra o que exige aprovação.
 
@@ -34,6 +36,8 @@ Endereços locais do PROMPT 08: `/app/perfil`, `/app/perfil/editar`, `/app/perfi
 Endereços locais do PROMPT 07: `/app/diario`, `/app/diario/escrever?tipo=pergunta`, `/app/diario/reflexoes`, `/app/diario/calendario`, `/app/diario/exportar`, `/app/planner`, `/app/planner/semana`, `/app/planner/mes`, `/app/planner/metas`, `/app/planner/habitos`, `/app/planner/gratidao`, `/app/planner/lembretes`, `/app/planner/modelos`. Endereços locais do PROMPT 06: `/app/explorar`, `/app/explorar/busca?q=perdao`, `/app/explorar/biblioteca/audios`, `/app/escola`, `/app/escola/series/conversar-melhor-em-familia`, `/app/escola/aulas/aula-familia-1`, `/app/escola/progresso`, `/app/travessias`, `/app/travessias/7-dias-de-gratidao`, `/app/conteudo/cont-ebook-oracao/ler`. Endereços locais do PROMPT 05: `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/ouvir/cont-pausa-fe`. Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
 
 ## 3. Testes realizados
+
+08/12/2026, PROMPT 11: tipos, lint, 634 testes automatizados (86 novos, com 11 telas no axe), build e 888 verificações visuais no Chrome (11 telas novas em 5 larguras e texto extra grande em 320 px), todos aprovados. `npm audit`: 0 vulnerabilidades. Pacote principal em 627,34 kB (187,65 kB comprimido), PD-151. Numa execução anterior, 7 testes de tela excederam o tempo com a máquina carregada e passaram na repetição (PD-152). Avisos fora de hora, indicador sem lista, formato do número no diagnóstico e rolagens em 320 px encontrados e corrigidos.
 
 07/12/2026, PROMPT 10: tipos, lint, 548 testes automatizados (91 novos), build e 821 verificações visuais no Chrome, todos aprovados (6 repetidas depois de reinício do servidor de desenvolvimento, 56 depois dos últimos ajustes). `npm audit`: 0 vulnerabilidades. Pacote principal em 597,29 kB (180,02 kB comprimido), PD-129. Editor que abria "não encontrado" depois de salvar, rolagens horizontais a 320 px, datas em formato técnico e colunas estreitas encontrados e corrigidos.
 
@@ -165,6 +169,11 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 | Serviço | editorial | `src/services/editorial.ts` | Operações editoriais com permissão verificada; `useBaseEditorial(id)` em `features/editorial/comum.tsx` |
 | Utilitário | editorial | `src/utils/editorial.ts` | Essenciais, fluxo, indicadores, necessidades, calendário, validação de arquivo, `filtrarConteudos` |
 | Adaptador | comPrevia | `src/adapters/previa.ts` | Modo de pré-visualização sobre os repositórios |
+| Utilitário | avaliarConteudos, decidirComExplicacao, decidirDistribuicao, reservaInedita, situacaoDaDistribuicao | `src/utils/distribuicao.ts` | Motor de distribuição puro (DT-080) |
+| Serviço | distribuicao | `src/services/distribuicao.ts` | Áudio do dia, processamento, central, simulador, histórico, configuração e diagnóstico |
+| Utilitário | detectarEventos, planejarFila, motivoDeCancelamento, processarItem, permitidoPelaPessoa, proximaJanela, validarModelo, renderizar | `src/utils/relacionamento.ts` | Regras puras das automações (DT-082) |
+| Serviço | relacionamento | `src/services/relacionamento.ts` | Automações, modelos, canais, fila, envio avulso, painel e diagnóstico com permissão verificada |
+| Utilitário | recomendarConteudos | `src/utils/recomendacoes.ts` | Sugestões pessoais por sinais autorizados (DT-086) |
 
 ## 6. Protocolo de retomada
 
@@ -190,5 +199,6 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 - Prompt 07: sincronização e conflitos (PD-113), aparelho compartilhado (PD-114), acesso após vencimento (PD-115), perguntas oficiais (PD-116), notificação real de lembretes (PD-117), calendário abaixo de 360 px (PD-119), sobreposição no cabeçalho com texto extra grande, fora do escopo (PD-120).
 - Prompt 10: textos institucionais pela equipe (PD-140), documentos jurídicos (PD-141), alterações editoriais só no navegador de quem editou (PD-142), validação de arquivos no servidor (PD-143), direitos de mídia (PD-144), recomendações por pessoa (PD-145), política de aprovação (PD-146); pacote principal em 597 kB (PD-129).
 - Prompt 09: cadastro manual (PD-130) e minha conta administrativa (PD-131) não construídos; Excel e PDF (PD-132); dados administrativos só no navegador (PD-133); SLA (PD-134); preços (PD-135); Fortemente e Retiro Quaresmal na matriz (PD-136); regras das ações de acesso (PD-137); exportação de contatos (PD-138); acesso recente (PD-139); pacote principal em 575 kB (PD-129).
+- Prompt 11: configurações demonstrativas a aprovar (PD-147), e-mail e WhatsApp reais (PD-148), agendadores no servidor (PD-149), duplicados pelo conteúdo do arquivo (PD-150), tamanho do pacote (PD-151), tempo da suíte sob carga (PD-152).
 - Continuação automática ao atingir o limite de uso (`autoContinueAtUsageLimit`) não está configurada em nenhum arquivo de configuração; retomada depende de checkpoint (prompts/INDICE_EXECUCAO.md).
 - Pendências abertas no total: ver [PENDENCIAS.md](PENDENCIAS.md).

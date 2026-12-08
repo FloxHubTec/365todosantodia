@@ -163,6 +163,17 @@ const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> =
   ['modelos do planner', '/admin/planner/modelos', 'master', 'Modelos do Planner'],
   ['editor de modelo', '/admin/planner/modelos/mod-semana', 'master', 'Organização da semana'],
   ['institucional', '/admin/institucional', 'master', 'Institucional'],
+  ['central de distribuição', '/admin/editorial/central', 'master', 'Central de distribuição'],
+  ['simulador de distribuição', '/admin/editorial/previa', 'master', 'Simular distribuição'],
+  ['histórico de distribuição', '/admin/editorial/historico', 'master', 'Histórico de distribuição'],
+  ['automações', '/admin/automacoes', 'master', 'Automações'],
+  ['editor de automação', '/admin/automacoes/aut-venc-7', 'master', 'Vencimento em 7 dias'],
+  ['fila de comunicações', '/admin/automacoes/fila', 'master', 'Fila e histórico'],
+  ['modelos de mensagem', '/admin/automacoes/modelos', 'master', 'Modelos de mensagem'],
+  ['editor de modelo de mensagem', '/admin/automacoes/modelos/novo', 'master', 'Novo modelo de mensagem'],
+  ['notificações (gestão)', '/admin/notificacoes', 'master', 'Notificações'],
+  ['comunicações', '/admin/relacionamento', 'master', 'Comunicações'],
+  ['motor de distribuição', '/master/distribuicao', 'master', 'Motor de distribuição'],
   ['não encontrada', '/nao-existe', undefined, 'Não encontramos esta página'],
 ];
 

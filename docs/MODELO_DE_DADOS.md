@@ -60,6 +60,7 @@ Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integ
 | `versoes_editoriais` | tipo, item_id, versao, em, autor_nome, resumo, dados | Cópia do item antes de cada alteração |
 | `arquivos_editoriais` | midia_id, versao, nome, tipo, tamanho_bytes, conteudo | Fase 1: no navegador; Fase 2: armazenamento do servidor (PD-142, PD-143) |
 | `distribuicoes` (PROMPT 10) | + midia_versao | Versão do arquivo entregue no dia |
+| `conteudos` (PROMPT 11) | + derivado_de | Conteúdo novo cadastrado a partir de outro, com motivo no histórico (RN-16.3) |
 
 ## Uso do assinante
 
@@ -71,8 +72,10 @@ Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integ
 | `ocorrencias_tecnicas` | assinante_id, tipo, codigo, conteudo_id, jornada_id, plano_id, online, ocorrida_em | Sem conteúdo pessoal. Só o ADM Master (DT-055) |
 | `favoritos` | assinante_id, item_id, tipo (conteudo, jornada) | Coleções favoritas no PROMPT 06 |
 | `downloads` | assinante_id, conteudo_id, dispositivo_id, baixado_em, expira_em | Metadados. Arquivo fica no dispositivo |
-| `distribuicoes_conteudo` | id, assinante_id, data, espaco, conteudo_id, regra_aplicada, criada_em | Único por (assinante_id, data, espaco) (RN-04.9) |
-| `ocorrencias_sem_inedito` | assinante_id, data, espaco | Alimenta a Central inteligente |
+| `distribuicoes_conteudo` | id, assinante_id, data, espaco, conteudo_id, regra_aplicada, criada_em, midia_versao, origem (acesso, processamento, semente), configuracao_versao | Único por (assinante_id, data, espaco) (RN-04.9). Sem conteúdo: conteudo_id nulo e regra `sem_inedito` (RN-04.10) |
+| `ocorrencias_sem_inedito` | Unificada em `distribuicoes_conteudo` com regra `sem_inedito` (PROMPT 11) | Alimenta a Central de distribuição |
+| `configuracoes_distribuicao` | versao, modo (hibrido, calendario, historico), ordem (mais_antigo, variado), alerta_dias, horizonte_dias, alterada_em, alterada_por, motivo | Versionada; só o ADM Master (RN-16.2) |
+| `execucoes_distribuicao` | id, data, espaco, iniciada_em, por, configuracao_versao, elegiveis, criadas, sem_conteudo, duplicidades_impedidas | Uma por rodada do processamento diário (RN-16.5) |
 | `notificacoes` | id, usuario_id, titulo, corpo, destino, lida_em | |
 
 ## Dados privados do titular
@@ -97,8 +100,12 @@ Proposta [P] para a Fase 2: avaliar criptografia do texto do diário (PD-062).
 
 | Entidade | Campos principais |
 |---|---|
-| `automacoes` | id, nome, gatilho, publico, canal, mensagem, agendamento, frequencia, condicoes, situação |
-| `execucoes_automacao` | id, automacao_id, assinante_id, evento_origem, chave_duplicidade (única), resultado, erro, executada_em |
+| `automacoes` | id, nome, descricao, objetivo, gatilho (28), prazo_dias, segmento_id, canal (app, email, whatsapp), modelo_id, atraso_horas, frequencia (uma_vez, diaria, semanal), horario_inicio, horario_fim, status (rascunho, ativa, pausada, desativada, arquivada), responsavel, versao, ativada_em; no envio avulso: programada_para, natureza, destino. PROMPT 11 |
+| `modelos_mensagem` | id, nome, categoria (grupo do gatilho), canal, titulo (aviso ou assunto), texto com variáveis autorizadas, status (rascunho, ativo, inativo, arquivado), versao, atualizado_em, atualizado_por |
+| `versoes_relacionamento` | tipo (automacao, modelo), item_id, versao, dados, em, por. Cópia antes de cada alteração |
+| `canais_comunicacao` | id (app, email, whatsapp), nome, status (ativo, simulacao, inativo), remetente, horario_inicio, horario_fim, limite_diario, max_tentativas, intervalo_minutos, simular_falha (só demonstração) |
+| `execucoes_automacao` | id, chave (automação + pessoa + evento, única), automacao_id, automacao_versao, destinatario_id, canal, modelo_id, evento (gatilho, referencia, em, conteudo_id, pagamento_id, vencimento), programada_para, status (8, RN-16.8), tentativas, proxima_tentativa, resultado, motivo, notificacao_id. Guarda modelo e versão, nunca o texto montado |
+| `consentimentos` | id, assinante_id, categoria, canal, ligado, em, origem (aplicativo, cadastro), versao_texto. Somente inserção (RN-16.13) |
 | `chamados_suporte` | id, numero (CH-000123), assinante_id, assunto, descricao, categoria, canal (aplicativo, equipe), prioridade, status (8, RN-14.7), nivel (primeiro nível, FloxHub), responsavel, aberto_em, atualizado_em, resolvido_em, encerrado_em, contexto_tecnico (só com consentimento). Contrato: `Chamado` em `types/administracao.ts` |
 | `interacoes_chamado` | id, chamado_id, em, tipo (abertura, mensagem, nota interna, status, atribuição, encaminhamento), autor (papel, id, nome), texto, status_de, status_para, publica. Somente inserção. Notas internas nunca são públicas |
 | `etiquetas` | id, nome, descricao, cor (token), ativa, criada_por. Calculadas não são guardadas (RN-14.1) |

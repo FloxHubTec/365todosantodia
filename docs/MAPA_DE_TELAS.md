@@ -10,7 +10,7 @@ Colunas: **ID**, **Tela**, **Rota proposta**, **Finalidade e funcionalidades**, 
 
 Toda tela listada deve ter, quando aplicável: estado de carregamento, estado vazio, mensagem de erro compreensível e retorno claro.
 
-Totais: **Ambiente 01: 89 telas. Ambiente 02: 77 telas. Ambiente 03: 32 telas. Total: 198.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09; no PROMPT 10, B14A, B14N, B14L, B15N, B15P, B16M, B16D, B20N, B25A, B13H, B16E, B17P, B18X, B26N, B26E, B27N, B27E e B27I desdobradas e B22 e B24 unificadas em B20.)
+Totais: **Ambiente 01: 89 telas. Ambiente 02: 82 telas. Ambiente 03: 32 telas. Total: 203.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09; no PROMPT 10, B14A, B14N, B14L, B15N, B15P, B16M, B16D, B20N, B25A, B13H, B16E, B17P, B18X, B26N, B26E, B27N, B27E e B27I desdobradas e B22 e B24 unificadas em B20; no PROMPT 11, B33N, B33M, B33MN, B33ME e B34F desdobradas.)
 
 Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Minha Espiritualidade em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
 
@@ -19,6 +19,8 @@ Implementadas no PROMPT 06: A31 (`/conteudo/:id/ler`), A50 a A59. Rotas reais co
 Implementadas no PROMPT 07: A33 a A47 (prefixo `/app`). Variações: Minhas reflexões em `/diario/reflexoes` (lista, busca e calendário; catálogo A35R), escrever em `/diario/escrever` (A34, também para pergunta, reflexão de etapa, gratidão e modelo), privacidade em `/diario/privacidade` (A33P), favoritos do diário em `/diario/favoritos` (A33F), lista de tarefas em `/planner/tarefas` (A41L) e modelos em `/planner/modelos` (A47M). Nova meta em `/planner/metas/nova`. Meu Planner deixou de mostrar "em preparação". Correspondência administrativa em [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md) seção 10.
 
 Implementadas no PROMPT 09 (Ambiente 02 e parte do 03): B04 a B06, B08 a B12, B36S, B46 a B51 e as variações desdobradas; no app, A82 a A84 (pedidos de ajuda). C31 tem a fila da FloxHub e a prévia "visualizar como" (somente leitura); a sessão de suporte com as telas reais (C32) segue para o PROMPT 14. B07 (cadastro manual) e B03 (minha conta administrativa) ficam pendentes (PENDENCIAS). Indicadores levam o período do dashboard na URL e a lista oferece "Voltar ao dashboard".
+
+Implementadas no PROMPT 11: B29 a B36 com as variações B33N, B33M, B33MN, B33ME e B34F, e C22. No app, a seção "A partir do que você salvou e ouviu" em Explorar (A54) e o registro de consentimento em Preferências de notificações. Indicadores da central e das comunicações levam à lista filtrada pela URL (`?status=`, `?entregues=1`, `?acervo=`). Regras em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) RN-16.
 
 ---
 
@@ -265,19 +267,24 @@ Implementadas no PROMPT 10. B14 passou a ser a Central editorial; a biblioteca �
 | ID | Tela | Rota | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
 | B28 | Calendário editorial | `/admin/editorial/calendario` | Dia, semana, mês e lista; filtros por área, tipo e situação; conflitos, datas sem programação e períodos sazonais; horário de Recife | BaseEditorial | 10 |
-| B29 | Central de distribuição | `/admin/editorial/central` | Cobertura editorial, reutilizáveis, necessidade de produção, categorias com poucos conteúdos, assinantes sem inéditos, sugestões | Motor de distribuição | 11 |
-| B30 | Prévia da distribuição | `/admin/editorial/previa` | Simular o que cada grupo ou assinante receberá em uma data | Motor de distribuição | 11 |
-| B31 | Histórico de distribuição | `/admin/editorial/historico` | Distribuições realizadas por data, conteúdo e assinante | DistribuicaoConteudo | 11 |
+| B29 | Central de distribuição | `/admin/editorial/central` | Dez indicadores do período (previstas, realizadas, pendentes, interrompidas, atendidos, sem conteúdo elegível, disponíveis, reutilizáveis, inéditos por assinante, duplicidades impedidas), cada um com a lista correspondente; processar o dia (`gerenciar`), cobertura confirmada separada da projeção, por categoria, conteúdos ainda não usados, reserva por pessoa, revisão do acervo e execuções. Período na URL | Motor de distribuição, ConfiguracaoDistribuicao, ExecucaoDistribuicao | 11 |
+| B30 | Simular distribuição | `/admin/editorial/previa` | Data, segmento, assinante, plano, categoria e conteúdo; mostra a decisão e o motivo de cada exclusão, sem gravar nada | Motor de distribuição, Segmento | 11 |
+| B31 | Histórico de distribuição | `/admin/editorial/historico` | Filtros por período, pessoa, conteúdo, regra e situação (inclusive entregues); 20 por página; exportação CSV registrada | Distribuicao | 11 |
 
-### Relacionamento (6)
+### Relacionamento (11)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| B32 | Automações | `/admin/automacoes` | Lista com status, último resultado, falhas | Automação | 11 |
-| B33 | Editor de automação | `/admin/automacoes/:id` | Nome, gatilho, público, canal, mensagem, agendamento, frequência, condições, duplicidade | Automação | 11 |
+| B32 | Automações | `/admin/automacoes` | Lista por grupo e status (`?status=`), último resultado, falhas, ações de ativar, pausar, desativar, arquivar e duplicar | Automação | 11 |
+| B33N | Nova automação | `/admin/automacoes/nova` | Mesmo editor de B33, começa em rascunho (`criar`) | Automação | 11 |
+| B33 | Editor de automação | `/admin/automacoes/:id` | Nome, objetivo, gatilho, prazo, público (segmento), canal, modelo, atraso, frequência, janela de horário, composição do público, versões; editar ativa exige `gerenciar` | Automação | 11 |
+| B33M | Modelos de mensagem | `/admin/automacoes/modelos` | Lista por canal e status, com as automações que usam cada modelo | ModeloMensagem | 11 |
+| B33MN | Novo modelo de mensagem | `/admin/automacoes/modelos/novo` | Mesmo editor de B33ME, começa em rascunho | ModeloMensagem | 11 |
+| B33ME | Editor de modelo de mensagem | `/admin/automacoes/modelos/:id` | Título ou assunto, texto, variáveis autorizadas, prévia com dados de exemplo, validação (travessão, variável, tamanho), versões | ModeloMensagem | 11 |
 | B34 | Execuções da automação | `/admin/automacoes/:id/execucoes` | Histórico, resultado e falhas (somente dados autorizados) | ExecucaoAutomacao | 11 |
-| B35 | Notificações | `/admin/notificacoes` | Criar e agendar notificação no app (simulado) | Notificação | 11 |
-| B36 | Marketing e relacionamento | `/admin/relacionamento` | Campanhas e segmentos por dados permitidos (sem dados emocionais) | Campanha, Segmento | 11 |
+| B34F | Fila e histórico de comunicações | `/admin/automacoes/fila` | Todos os itens com filtros por status, canal, automação e pessoa; processar a fila agora (`gerenciar`) com resumo | ExecucaoAutomacao | 11 |
+| B35 | Notificações | `/admin/notificacoes` | Envio avulso para segmento ou todos: modelo, natureza (conta ou comercial), tela de destino, data e hora; entra na mesma fila | Automação, Notificação | 11 |
+| B36 | Comunicações | `/admin/relacionamento` | Indicadores da fila com detalhamento, configuração dos canais, preferências por pessoa e registro de consentimentos (sem dados emocionais) | ConfiguracaoCanal, RegistroConsentimento, Segmento | 11 |
 | B36S | Segmentos | `/admin/segmentos` | Segmentos dinâmicos (critérios do CRM) e estáticos (pessoas escolhidas), com contagem, edição e exclusão confirmada. Usados pelo PROMPT 11 | Segmento | 09 |
 
 ### Financeiro (11)
@@ -337,7 +344,7 @@ Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas
 | C19 | Conciliação | `/master/financeiro/conciliacao` | Comparar transações internas com o provedor | Transação | 12 |
 | C20 | Todos os saques | `/master/financeiro/saques` | Saques das duas empresas, saques FloxHub | Saque | 13 |
 | C21 | Ocorrências financeiras | `/master/financeiro/ocorrencias` | Reembolsos, estornos, chargebacks, contestações | Transação | 12 |
-| C22 | Motor de distribuição | `/master/distribuicao` | Modo (híbrido, calendário, histórico), prioridades, ordem de reutilização | ConfiguracaoDistribuicao | 11, 14 |
+| C22 | Motor de distribuição | `/master/distribuicao` | Modo (híbrido, calendário, histórico), ordem de reutilização, alerta e horizonte, com motivo; versões; diagnóstico por número do assinante (só referências) | ConfiguracaoDistribuicao | 11 |
 | C23 | Logs e Auditoria | `/master/auditoria` | Busca e filtros por usuário, número, perfil, período, data, horário, categoria, módulo, ação, dispositivo, resultado | Log | 14 |
 | C24 | Registro de log | `/master/auditoria/:id` | Detalhe imutável | Log | 14 |
 | C25 | Linha do tempo | `/master/auditoria/linha-do-tempo/:usuarioId` | Atividades de um usuário em ordem | Log | 14 |

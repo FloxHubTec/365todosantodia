@@ -45,6 +45,7 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Data | Prompt | Testes executados | Resultado |
 |---|---|---|---|
 | 05/12/2026 | Servidor local | `tsc -b`, `vite build`, servidor HTTP 200, atualização automática | Aprovado |
+| 08/12/2026 | 11 | `tsc --noEmit` (app e Node); `eslint src tests-visuais`; `vitest run` (34 arquivos, 634 testes); `vite build` (627,34 kB no pacote principal, 187,65 kB comprimido, PD-151); Playwright (888 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Numa execução anterior da suíte completa, 7 testes de tela excederam o tempo de abertura com a máquina carregada; passaram isolados e na repetição completa (PD-152). Detalhes abaixo |
 | 07/12/2026 | 10 | `tsc --noEmit` (app e Node); `eslint src tests-visuais`; `vitest run` (30 arquivos, 548 testes); `vite build` (597,29 kB no pacote principal, 180,02 kB comprimido, PD-129); Playwright (821 verificações no Chrome; 6 telas a 320 px repetidas e aprovadas depois de o servidor de desenvolvimento reiniciar no meio da execução; 56 repetidas depois dos últimos ajustes); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 07/12/2026 | 09 | `tsc --noEmit`; `eslint src tests-visuais`; `vitest run` (28 arquivos, 457 testes); `vite build` (575,51 kB no pacote principal, 174,32 kB comprimido, PD-129); Playwright (675 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 07/12/2026 | 08 | `npm run typecheck`; `npm run lint`; `npm run test` (25 arquivos, 391 testes); `vite build` (523,69 kB no pacote principal, 159,93 kB comprimido, com aviso de pacote acima de 500 kB, PD-129); Playwright (536 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
@@ -55,6 +56,20 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | 06/12/2026 | 05 | `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (15 arquivos, 176 testes); `npm run build` (444 kB no pacote principal, 139 kB comprimido); `npm run test:visual` (215 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 04 | `npm run typecheck`; `npm run lint`; `npm run test` (12 arquivos, 123 testes); `npm run build`; `npm run test:visual` (111 verificações no Chrome); `npm audit` (0 vulnerabilidades); varredura do build de produção sem ferramentas de desenvolvimento | Aprovado. Detalhes abaixo |
 | 05/12/2026 | 03 | `npm install`; `npm audit` (0 vulnerabilidades); `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (8 arquivos, 57 testes); `npm run build`; `npm run test:visual` (51 verificações no Chrome); servidor local HTTP 200 | Aprovado. Detalhes abaixo |
+
+### PROMPT 11 · o que foi coberto
+
+| Área | Como | Arquivo |
+|---|---|---|
+| Regras puras do motor: histórico da pessoa através de renovação, troca de plano e reativação; esgotamento sem repetir; motivo de cada exclusão; modos calendário e histórico; data específica; ordem própria estável por pessoa; decisão reaproveitada; situação realizada, sem conteúdo e interrompida | Vitest | `src/utils/prompt11.regras.test.ts` |
+| Sugestões pessoais só por favoritos e progresso, no plano, com motivo; entrada sem campo de diário, humor ou planner. Modelos (travessão, variável não autorizada, chave aberta, título e assunto), variáveis faltantes, preferências por natureza e janela de horário de Recife | Vitest | `src/utils/prompt11.regras.test.ts` |
+| Serviço de distribuição: processamento diário idempotente com duplicidades contadas, configuração versionada sem recalcular o passado, simulador sem gravar, indicadores iguais às listas (inclusive entregues), cobertura confirmada e projetada, diagnóstico pelo número com ou sem prefixo, só a gestão processa o dia, conteúdo novo só por ação editorial | Vitest | `src/services/prompt11.distribuicao.test.ts` |
+| Serviço de relacionamento: fila idempotente, mensagem idêntica impedida, ativação não retroativa, editar ativa exige gerenciar, desativar cancela abertos, renovação cancela avisos de vencimento, aceite comercial e recusa respeitada, composição do público, falha simulada com novas tentativas, prazo editável e validado, envio avulso em rascunho sem `agendar`, canais sem ativar e-mail e WhatsApp, consentimento registrado, painel com números iguais às listas, diagnóstico só com referências | Vitest | `src/services/prompt11.relacionamento.test.ts` |
+| Todas as rotas do PROMPT 11 no catálogo abrem; Coordenação vê a central sem processar e não abre o motor; áudio do motor igual ao da tela Hoje; processar o dia e a fila pela tela; simulador sem registrar; aviso processado chega à central do assinante; sugestão com motivo no Explorar; preferência gera consentimento; cadastrar como conteúdo novo; modelo recusa travessão | Vitest + Testing Library | `src/routes/prompt11.telas.test.tsx` |
+| Acessibilidade automática (axe-core) em 11 telas novas | axe-core em jsdom | `src/tests/acessibilidade.test.tsx` |
+| 11 telas novas em 5 larguras sem rolagem horizontal; contraste no Chrome; texto extra grande em 320 px nas telas do PROMPT 11 | Playwright + Chrome | `tests-visuais/responsividade.spec.ts` |
+
+Problemas encontrados e corrigidos no PROMPT 11: aviso de conteúdo programado cancelado antes da hora de publicação; aviso de áudio do dia saindo depois de o dia passar; indicador "atendidos" sem lista correspondente; revisão de duplicados inundada pelos arquivos de amostra compartilhados; diagnóstico que recusava o número no formato 365-12345678; editores que reiniciavam a cada renderização; paginação, grupos de campos e endereço longo na prévia que alargavam a página em 320 px com texto extra grande.
 
 ### PROMPT 10 · o que foi coberto
 

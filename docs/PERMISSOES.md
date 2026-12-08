@@ -62,10 +62,10 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 | Hoje, Evangelho, mensagens, módulos e Explorar (`areas_app`) | visualizar, editar, agendar | Sim |
 | Institucional e canais de suporte (`institucional`) | visualizar, editar | Sim |
 | Central, calendário e pendências editoriais (`editorial`) | visualizar, exportar | Sim |
-| Central de distribuição (`distribuicao`) | visualizar | Sim |
-| Automações (`automacoes`) | visualizar, criar, editar, gerenciar | Sim |
+| Central de distribuição, histórico e simulador (`distribuicao`) | visualizar, gerenciar, exportar | Sim |
+| Automações, modelos de mensagem e fila (`automacoes`) | visualizar, criar, editar, gerenciar | Sim |
 | Notificações (`notificacoes`) | visualizar, criar, agendar | Sim |
-| Marketing (`marketing`) | visualizar, criar, editar, exportar | Sim |
+| Marketing e comunicações (`marketing`) | visualizar, criar, editar, exportar | Sim |
 | Financeiro (`financeiro`) | visualizar, exportar | Sim, escopo `conta_365` ou `agregado` |
 | Saques próprios (`saques`) | visualizar, criar | Sim, somente escopo `conta_365` |
 | Relatórios (`relatorios`) | visualizar, exportar | Sim |
@@ -73,7 +73,7 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 | Administradores e funções (`governanca`) | todas | **Não** |
 | Integrações (`integracoes`) | todas | **Não** |
 | Beneficiários e split (`split`) | todas | **Não** (365 vê a divisão das vendas pelo módulo `financeiro`) |
-| Configuração do motor (`config_distribuicao`) | todas | **Não** |
+| Configuração do motor e diagnóstico (`config_distribuicao`) | todas | **Não** |
 | Logs e Auditoria (`auditoria`) | todas | **Não, em hipótese alguma** |
 | Infraestrutura e LGPD (`infraestrutura`) | todas | **Não** |
 
@@ -96,6 +96,17 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 - A pré-visualização exige `conteudos.previsualizar` e só funciona dentro do quadro da administração, com sessão de equipe (RN-15.13, DT-076).
 - A base editorial nunca contém diário, humor, respostas ou dados de assinantes; nenhuma tela editorial mostra dado pessoal.
 - A função de demonstração Editorial cadastra conteúdos, séries e perguntas e publica o que foi aprovado; não aprova, não arquiva, não exclui e não altera categorias, áreas do aplicativo nem textos institucionais. A Coordenação 365 só visualiza.
+
+### Regras do PROMPT 11 (distribuição, automações e comunicações) [C]
+
+- Permissões verificadas em `services/distribuicao.ts` e `services/relacionamento.ts` com `exigir`; menu e botões só refletem a mesma regra.
+- Central, histórico e simulador exigem `distribuicao.visualizar`. Processar o dia exige `distribuicao.gerenciar` e é registrado; exportar o histórico exige `distribuicao.exportar` e é registrado. O simulador não grava nada.
+- Configurar o motor e diagnosticar um assinante é exclusivo do ADM Master (`config_distribuicao`, não delegável). Cada versão exige motivo e é registrada. O diagnóstico mostra só referências (RN-16.17).
+- Automações: `criar` para nova automação, novo modelo e duplicar; `editar` para rascunho e modelo; `gerenciar` para editar automação ativa ou modelo usado por ela, mudar o status de automação ou modelo e processar a fila (RN-16.10).
+- Envio avulso (B35) exige `notificacoes.criar`; programar para uma data exige `notificacoes.agendar`. Sem `agendar`, o envio fica em rascunho.
+- Configuração dos canais exige `marketing.editar`. E-mail e WhatsApp não podem ser ativados na Fase 1.
+- Nenhuma tela de automação, fila ou comunicação mostra diário, humor, planner ou texto montado da mensagem; a fila guarda só referências (RN-07.9, RN-16.14).
+- Funções de demonstração: a Coordenação 365 visualiza central, automações, notificações e comunicações e cria rascunhos de automação e de envio avulso, sem processar o dia, sem ativar e sem processar a fila; a função Editorial visualiza a central de distribuição.
 
 ## 4. Bloqueios absolutos
 

@@ -99,8 +99,14 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-142 | Alterações editoriais ficam no navegador de quem editou (IndexedDB): não chegam a outros aparelhos nem a outras pessoas. Na Fase 2 o servidor é a fonte única, com o mesmo contrato `EditorialRepository` | Aberta, Fase 2 |
 | PD-143 | Validação de arquivos no servidor (tipo real, tamanho, varredura de vírus) e armazenamento definitivo. Hoje: extensão, tipo informado, assinatura do arquivo e tamanho conferidos no navegador; SVG e HTML recusados | Aberta, Fase 2 |
 | PD-144 | Direitos de uso de fotografias, áudios e vídeos: o campo "direitos" é informativo. Definir quem autoriza e como comprovar antes de publicar material de terceiros | Aberta, decidir com a responsável |
-| PD-145 | Recomendações individualizadas no Explorar. Hoje: recomendados editoriais, iguais para todos; as personalizadas vêm com o motor (PROMPT 11) | Aberta, PROMPT 11 |
+| PD-145 | Recomendações individualizadas no Explorar. Hoje: recomendados editoriais, iguais para todos; as personalizadas vêm com o motor (PROMPT 11) | Resolvida no PROMPT 11: seção "A partir do que você salvou e ouviu" (RN-16.12); os pesos seguem em PD-147 |
 | PD-146 | Política de aprovação: na demonstração, a função Editorial cadastra e publica só o que foi aprovado; aprovar, arquivar, excluir e alterar categorias, áreas e textos institucionais ficam com quem tem essas ações. Confirmar quem aprova na operação real | Aberta, decidir com a responsável |
+| PD-147 | Configurações demonstrativas do PROMPT 11 a aprovar: motor híbrido com ordem do mais antigo, alerta de 14 dias e horizonte de 30; prazos de vencimento (15, 7, 3, 1 e 0 dias antes) e de expiração (1, 7 e 30 dias depois); atrasos (24 h instalação, 48 h apresentação, 2 h pagamento pendente); janelas (aplicativo 6h às 21h, e-mail 8h às 20h, WhatsApp 9h às 19h); limites diários (3, 2 e 1), tentativas e intervalos; textos de todos os modelos; pesos das sugestões pessoais (favorito 2, concluído 2, iniciado 1) | Aberta, decidir com a responsável |
+| PD-148 | E-mail e WhatsApp reais: provedor, domínio e remetente autenticados, número oficial e modelos de WhatsApp aprovados pela Meta antes do uso. Hoje: canais em simulação, sem provedor | Aberta, Fase 2 |
+| PD-149 | Agendadores no servidor para o processamento diário da distribuição e para a fila de comunicações. Hoje: decisão ao abrir a tela Hoje e processamento pelos botões da central e da fila | Aberta, Fase 2 |
+| PD-150 | Revisão de duplicados no acervo: a demonstração reutiliza poucos arquivos de amostra, então a revisão considera só o acervo do áudio do dia e o mesmo arquivo. Na Fase 2, comparar pelo conteúdo real do arquivo | Aberta, Fase 2 |
+| PD-151 | Bloco principal do build cresceu para 627 kB (188 kB comprimido) com o PROMPT 11. Otimizar na auditoria final (PD-129) | Aberta, PROMPT 16 |
+| PD-152 | Suíte completa sob carga da máquina: numa execução, 7 testes de tela excederam o tempo de abertura do aplicativo; passaram isolados (76 testes) e na repetição completa (623 de 623). Revisar tempos e paralelismo na auditoria final | Aberta, PROMPT 16 |
 
 ## Privacidade e segurança
 

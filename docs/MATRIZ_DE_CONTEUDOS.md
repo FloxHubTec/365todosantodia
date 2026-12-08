@@ -84,6 +84,7 @@ Ocultar na interface não é segurança: na Fase 2 o servidor nega o arquivo (SE
 | Bibliotecas | `Conteudo.bibliotecas` | `/app/explorar/biblioteca/:tipo` |
 | Temas | Categorias `explorar` e `escola` com subcategorias | `/app/explorar/tema/:slug`, `/app/escola/tema/:slug` |
 | Continuar de onde parei | Progresso e participações da própria pessoa | Explorar e Escola |
+| A partir do que você salvou e ouviu | Sugestões pessoais por tema dos favoritos e do que a pessoa acompanha, no plano dela, sem repetir o que já tocou, cada uma com o motivo (RN-16.12). Diário, humor e planner não entram | `/app/explorar`, abaixo de "Recomendados para você" |
 
 A Biblioteca de Áudios mostra também os áudios do dia já recebidos, para ouvir de novo. Isso não altera a distribuição: o áudio do dia continua sem repetir (RN-04).
 
@@ -102,7 +103,11 @@ Todo item acima tem módulo de gestão (diretriz de gestão integral; MAPA_DE_TE
 | Perguntas do diário, programação e modelos do planner | Perguntas do diário; Modelos do planner | B26, B27 | 10 |
 | Canais de suporte | Institucional | B27I | 10 |
 | Estados editoriais, programação, calendário e pendências | Painel de publicação em cada editor; Calendário; Central | B15, B28, B14, B14N | 10 |
-| Recomendações individualizadas e distribuição por pessoa | Central de distribuição | B29 a B31 | 11 |
+| Distribuição por pessoa: cobertura, simulador, histórico, processamento diário | Central de distribuição, Simular distribuição, Histórico | B29, B30, B31 | 11 |
+| Configuração do motor (modo, ordem, alerta, horizonte) e diagnóstico por assinante | Motor de distribuição (ADM Master) | C22 | 11 |
+| Sugestões pessoais do Explorar | Calculadas do acervo e da matriz de Planos; sem cadastro próprio (pesos em PD-147) | B09, B14L | 11 |
+| Conteúdo novo a partir de material existente | "Cadastrar como conteúdo novo" no editor, com motivo (RN-16.3) | B15 | 11 |
+| Avisos do aplicativo (novo áudio, aula, e-book, retiro, conteúdo programado, assinatura e pagamento) | Automações, Modelos de mensagem, Fila, Notificações, Comunicações | B32 a B36 | 11 |
 | Ocorrências técnicas e diagnóstico ("por que não abre") | Central de suporte do ADM Master | C | 14 |
 
 Planos que acessam cada conteúdo: só pela matriz de Planos (B09), RN-15.11. Persistência local da Fase 1: alterações ficam no navegador de quem editou (PD-142).

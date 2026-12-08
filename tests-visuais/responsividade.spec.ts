@@ -153,6 +153,17 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'admin-institucional', caminho: '/admin/institucional', perfil: 'master' },
   { nome: 'master-painel', caminho: '/master', perfil: 'master' },
   { nome: 'master-auditoria', caminho: '/master/auditoria', perfil: 'master' },
+  { nome: 'admin-central-distribuicao', caminho: '/admin/editorial/central', perfil: 'master' },
+  { nome: 'admin-simular-distribuicao', caminho: '/admin/editorial/previa', perfil: 'master' },
+  { nome: 'admin-historico-distribuicao', caminho: '/admin/editorial/historico', perfil: 'master' },
+  { nome: 'admin-automacoes', caminho: '/admin/automacoes', perfil: 'master' },
+  { nome: 'admin-editor-automacao', caminho: '/admin/automacoes/aut-venc-7', perfil: 'master' },
+  { nome: 'admin-fila-comunicacoes', caminho: '/admin/automacoes/fila', perfil: 'master' },
+  { nome: 'admin-modelos-mensagem', caminho: '/admin/automacoes/modelos', perfil: 'master' },
+  { nome: 'admin-editor-modelo-mensagem', caminho: '/admin/automacoes/modelos/mod-boas-vindas-app', perfil: 'master' },
+  { nome: 'admin-notificacoes', caminho: '/admin/notificacoes', perfil: 'master' },
+  { nome: 'admin-comunicacoes', caminho: '/admin/relacionamento', perfil: 'master' },
+  { nome: 'master-motor-distribuicao', caminho: '/master/distribuicao', perfil: 'master' },
 ];
 
 async function preparar(page: Page, perfil?: Perfil, extras: Record<string, unknown> = {}) {
@@ -438,6 +449,18 @@ test('texto extra grande em 320px nas telas do PROMPT 10', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await preparar(page, 'master', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
   for (const caminho of ['/admin/conteudos', '/admin/conteudos/cont-advento-1', '/admin/editorial/calendario', '/admin/diario/perguntas', '/admin/institucional']) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
+  }
+});
+
+test('texto extra grande em 320px nas telas do PROMPT 11', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'master', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of ['/admin/editorial/central', '/admin/editorial/historico', '/admin/automacoes/aut-venc-7', '/admin/relacionamento', '/master/distribuicao']) {
     await page.goto(caminho);
     await aguardarTela(page);
     await semRolagemHorizontal(page);
