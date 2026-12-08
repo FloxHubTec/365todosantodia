@@ -12,3 +12,5 @@ export type * from './uso';
 export type * from './pessoal';
 export type * from './administracao';
 export type * from './editorial';
+export type * from './distribuicao';
+export type * from './relacionamento';

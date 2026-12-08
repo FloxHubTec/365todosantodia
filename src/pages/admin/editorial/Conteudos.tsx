@@ -4,7 +4,7 @@
  * finalidade, arquivos da biblioteca única de mídias, publicação conforme permissões.
  */
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Download, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, CopyPlus, Download, Plus, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAvisos } from '@/components/feedback/Avisos';
 import { Abas } from '@/components/ui/Abas';
@@ -17,7 +17,7 @@ import { Carregando } from '@/components/ui/Carregando';
 import { CaixaSelecao, GrupoOpcoes } from '@/components/ui/Escolhas';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { Paginacao } from '@/components/ui/Paginacao';
-import { DialogoConfirmacao } from '@/components/ui/Sobreposicao';
+import { Dialogo, DialogoConfirmacao } from '@/components/ui/Sobreposicao';
 import { Tabela } from '@/components/ui/Tabela';
 import { useOperador } from '@/features/administracao/comum';
 import { DialogoExportacao } from '@/features/administracao/DialogoExportacao';
@@ -25,7 +25,7 @@ import { EscolhaDeItens, Grupo, HistoricoEditorial, LINK, ListaFaltas, ListaVinc
 import { DialogoNovaMidia } from '@/features/editorial/DialogoMidia';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
-import { COLUNAS_EXPORTACAO_CONTEUDOS, conteudoEmBranco, excluirItem, exportarConteudos, planosEfetivos, salvarConteudo } from '@/services/editorial';
+import { cadastrarComoNovo, COLUNAS_EXPORTACAO_CONTEUDOS, conteudoEmBranco, excluirItem, exportarConteudos, planosEfetivos, salvarConteudo } from '@/services/editorial';
 import { listarPlanos } from '@/services/comercial';
 import type { BaseEditorial, Biblioteca, ClassificacaoTemporal, Conteudo, ModuloConteudo, StatusEditorial, TipoMidia, TipoPratica } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
@@ -291,6 +291,7 @@ function FormularioConteudo({ base, inicial, novo, aoMudar }: { base: BaseEditor
   const [salvando, setSalvando] = useState(false);
   const [novaMidia, setNovaMidia] = useState<TipoArquivo | null>(null);
   const [excluindo, setExcluindo] = useState(false);
+  const [comoNovo, setComoNovo] = useState(false);
   const planos = useConsulta(async () => ({ efetivos: await planosEfetivos(operador), nomes: new Map((await listarPlanos()).map((p) => [p.id, p.nome])) }), [operador]);
 
   const podeEditar = novo ? permitido('conteudos', 'criar') : permitido('conteudos', 'editar');
@@ -538,13 +539,81 @@ function FormularioConteudo({ base, inicial, novo, aoMudar }: { base: BaseEditor
               </h2>
               <ListaVinculos vinculos={vinculos} vazio="Não está em séries, jornadas, vitrine ou calendário." />
             </section>
+            {(inicial.derivadoDe || permitido('conteudos', 'criar')) && (
+              <section aria-labelledby="identidade" className="flex flex-col gap-2">
+                <h2 id="identidade" className="text-admin-subtitulo font-semibold">
+                  Identidade do conteúdo
+                </h2>
+                {inicial.derivadoDe && (
+                  <p className="text-admin-corpo">
+                    Cadastrado como conteúdo novo a partir de{' '}
+                    <Link className={LINK} to={`/admin/conteudos/${inicial.derivadoDe}`}>
+                      {base.conteudos.find((x) => x.id === inicial.derivadoDe)?.titulo ?? 'conteúdo de origem'}
+                    </Link>
+                    .
+                  </p>
+                )}
+                <p className="text-admin-corpo text-texto-secundario">Trocar o arquivo, a capa, o título ou a descrição não torna este conteúdo inédito: quem já recebeu não recebe de novo. Se o material é outro, cadastre como conteúdo novo.</p>
+                {permitido('conteudos', 'criar') && (
+                  <Botao type="button" tamanho="adminPequeno" variante="secundario" icone={CopyPlus} onClick={() => setComoNovo(true)} className="self-start">
+                    Cadastrar como conteúdo novo
+                  </Botao>
+                )}
+              </section>
+            )}
             <HistoricoEditorial tipo="conteudo" id={inicial.id} versao={base.atualizacoes[`conteudo:${inicial.id}`]?.em} />
           </>
         )}
       </div>
       {novaMidia && <DialogoNovaMidia aberto tipoInicial={novaMidia} tipoFixo aoFechar={() => setNovaMidia(null)} aoCadastrar={(m) => { if (m.tipo === 'imagem') mudar({ capaMidiaId: m.id, capaUrl: null }); else mudar({ midiaId: m.id }); aoMudar(); }} />}
+      {comoNovo && <DialogoComoNovo conteudo={inicial} aoFechar={() => setComoNovo(false)} />}
       <DialogoConfirmacao tamanho="admin" aberto={excluindo} aoFechar={() => setExcluindo(false)} aoConfirmar={() => void excluir()} titulo="Excluir este rascunho?" mensagem="Ele nunca foi publicado e não poderá ser recuperado." textoConfirmar="Excluir rascunho" textoCancelar="Manter rascunho" critico />
     </>
   );
 }
 
+
+/** Ação editorial autorizada (PROMPT 11, seção 4): o material é outro e vira conteúdo novo, em rascunho. */
+function DialogoComoNovo({ conteudo, aoFechar }: { conteudo: Conteudo; aoFechar: () => void }) {
+  const operador = useOperador();
+  const navegar = useNavigate();
+  const { mostrar } = useAvisos();
+  const [motivo, setMotivo] = useState('');
+  const [erro, setErro] = useState<string | null>(null);
+  const [salvando, setSalvando] = useState(false);
+  const confirmar = async () => {
+    setSalvando(true);
+    setErro(null);
+    try {
+      const novo = await cadastrarComoNovo(operador, conteudo.id, motivo, dataCivil());
+      mostrar({ tom: 'sucesso', mensagem: 'Conteúdo novo cadastrado como rascunho.' });
+      aoFechar();
+      void navegar(`/admin/conteudos/${novo.id}`);
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    } finally {
+      setSalvando(false);
+    }
+  };
+  return (
+    <Dialogo
+      aberto
+      aoFechar={aoFechar}
+      tamanho="admin"
+      titulo="Cadastrar como conteúdo novo"
+      descricao={`Uma cópia de "${conteudo.titulo}" começa em rascunho, com outra identidade. Para a distribuição, será inédita para todos. O original continua com o histórico.`}
+      acoes={
+        <>
+          <Botao tamanho="admin" variante="secundario" onClick={aoFechar}>
+            Cancelar
+          </Botao>
+          <Botao tamanho="admin" carregando={salvando} textoCarregando="Cadastrando" onClick={() => void confirmar()}>
+            Cadastrar conteúdo novo
+          </Botao>
+        </>
+      }
+    >
+      <AreaTexto tamanho="admin" rotulo="Por que este material é outro conteúdo?" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} maxLength={300} erro={erro ?? undefined} obrigatorio ajuda="Por exemplo: nova gravação com outra reflexão, não só troca de áudio." />
+    </Dialogo>
+  );
+}

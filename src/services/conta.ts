@@ -5,7 +5,8 @@
  */
 import { repositorios } from '@/adapters';
 import type { DadosPessoais } from '@/adapters/contratos';
-import type { Sessao } from '@/types';
+import type { CanalComunicacao, RegistroConsentimento, Sessao } from '@/types';
+import { VERSAO_TEXTO_PREFERENCIAS } from '@/utils/preferenciasNotificacao';
 
 export type { DadosPessoais, SolicitacaoExclusao } from '@/adapters/contratos';
 
@@ -44,4 +45,18 @@ export async function montarExportacaoConta(sessao: Sessao, titularId: string): 
     praticas,
   };
   return JSON.stringify(copia, null, 2);
+}
+
+/**
+ * Cada mudança em Preferências de notificações fica registrada com a versão do texto que a pessoa
+ * viu (PROMPT 11, seção 21). A escolha vale pela preferência guardada; o registro é o histórico.
+ */
+export async function registrarAlteracaoPreferencia(assinanteId: string, categoria: string, canal: CanalComunicacao, ligado: boolean, agora: Date = new Date()): Promise<boolean> {
+  const r: RegistroConsentimento = { id: `cons-${assinanteId}-${agora.getTime()}-${categoria}-${canal}`, assinanteId, categoria, canal, ligado, em: agora.toISOString(), origem: 'aplicativo', versaoTexto: VERSAO_TEXTO_PREFERENCIAS };
+  try {
+    await repositorios.relacionamento.registrarConsentimento(r);
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -152,6 +152,21 @@ const EditorModelo = sobDemanda(ed.diario, 'EditorModelo');
 const CalendarioEditorial = sobDemanda(ed.calendario, 'CalendarioEditorial');
 const InstitucionalAdmin = sobDemanda(ed.institucional, 'Institucional');
 const PreviaAdmin = sobDemanda(ed.previa, 'PreviaAdmin');
+const dist = () => import('@/pages/admin/editorial/Distribuicao');
+const CentralDistribuicao = sobDemanda(dist, 'CentralDistribuicaoPagina');
+const PreviaDistribuicao = sobDemanda(dist, 'PreviaDistribuicao');
+const HistoricoDistribuicao = sobDemanda(dist, 'HistoricoDistribuicao');
+const aut = () => import('@/pages/admin/Automacoes');
+const AutomacoesAdmin = sobDemanda(aut, 'Automacoes');
+const EditorAutomacao = sobDemanda(aut, 'EditorAutomacao');
+const ExecucoesAutomacao = sobDemanda(aut, 'ExecucoesAutomacao');
+const FilaAutomacoes = sobDemanda(aut, 'FilaAutomacoes');
+const ModelosMensagem = sobDemanda(aut, 'ModelosMensagem');
+const EditorModeloMensagem = sobDemanda(aut, 'EditorModelo');
+const com = () => import('@/pages/admin/Comunicacoes');
+const NotificacoesAdmin = sobDemanda(com, 'Notificacoes');
+const ComunicacoesAdmin = sobDemanda(com, 'Comunicacoes');
+const MotorDistribuicao = sobDemanda(() => import('@/pages/master/MotorDistribuicao'), 'MotorDistribuicao');
 const SuporteMaster = sobDemanda(() => import('@/pages/master/SuporteMaster'), 'SuporteMaster');
 const NovoPedidoAjuda = sobDemanda(() => import('@/pages/assinante/PedidosAjuda'), 'NovoPedidoAjuda');
 const MeusPedidosAjuda = sobDemanda(() => import('@/pages/assinante/PedidosAjuda'), 'MeusPedidosAjuda');
@@ -360,6 +375,19 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'categorias', element: <ExigirModulo modulo="categorias"><CategoriasAdmin /></ExigirModulo> },
           { path: 'autores', element: <ExigirModulo modulo="autores"><AutoresAdmin /></ExigirModulo> },
           { path: 'editorial/calendario', element: <ExigirModulo modulo="editorial"><CalendarioEditorial /></ExigirModulo> },
+          { path: 'editorial/central', element: <ExigirModulo modulo="distribuicao"><CentralDistribuicao /></ExigirModulo> },
+          { path: 'editorial/previa', element: <ExigirModulo modulo="distribuicao"><PreviaDistribuicao /></ExigirModulo> },
+          { path: 'editorial/historico', element: <ExigirModulo modulo="distribuicao"><HistoricoDistribuicao /></ExigirModulo> },
+          { path: 'automacoes', element: <ExigirModulo modulo="automacoes"><AutomacoesAdmin /></ExigirModulo> },
+          { path: 'automacoes/nova', element: <ExigirModulo modulo="automacoes" acao="criar"><EditorAutomacao /></ExigirModulo> },
+          { path: 'automacoes/fila', element: <ExigirModulo modulo="automacoes"><FilaAutomacoes /></ExigirModulo> },
+          { path: 'automacoes/modelos', element: <ExigirModulo modulo="automacoes"><ModelosMensagem /></ExigirModulo> },
+          { path: 'automacoes/modelos/novo', element: <ExigirModulo modulo="automacoes" acao="criar"><EditorModeloMensagem /></ExigirModulo> },
+          { path: 'automacoes/modelos/:id', element: <ExigirModulo modulo="automacoes"><EditorModeloMensagem /></ExigirModulo> },
+          { path: 'automacoes/:id', element: <ExigirModulo modulo="automacoes"><EditorAutomacao /></ExigirModulo> },
+          { path: 'automacoes/:id/execucoes', element: <ExigirModulo modulo="automacoes"><ExecucoesAutomacao /></ExigirModulo> },
+          { path: 'notificacoes', element: <ExigirModulo modulo="notificacoes"><NotificacoesAdmin /></ExigirModulo> },
+          { path: 'relacionamento', element: <ExigirModulo modulo="marketing"><ComunicacoesAdmin /></ExigirModulo> },
           { path: 'previa', element: <ExigirModulo modulo="conteudos" acao="previsualizar"><PreviaAdmin /></ExigirModulo> },
           { path: 'hoje', element: <ExigirModulo modulo="areas_app"><GestaoHoje /></ExigirModulo> },
           { path: 'evangelho', element: <ExigirModulo modulo="areas_app"><EvangelhosAdmin /></ExigirModulo> },
@@ -387,6 +415,7 @@ export const definicoesRotas: RouteObject[] = [
           { index: true, element: <PainelMaster /> },
           { path: 'auditoria', element: <ExigirModulo modulo="auditoria"><Auditoria /></ExigirModulo> },
           { path: 'suporte', element: <SuporteMaster /> },
+          { path: 'distribuicao', element: <ExigirModulo modulo="config_distribuicao"><MotorDistribuicao /></ExigirModulo> },
           { path: '*', element: <NaoEncontrada variante="admin" /> },
         ],
       },

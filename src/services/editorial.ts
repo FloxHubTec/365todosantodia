@@ -213,6 +213,33 @@ export async function salvarConteudo(op: Operador | null, entrada: Conteudo): Pr
   return { conteudo, faltas };
 }
 
+/**
+ * Material realmente diferente vira conteúdo novo só por decisão editorial (PROMPT 11, seção 4;
+ * RN-16.3). A cópia começa em rascunho, com outro id: para o motor, é inédita para todos. O
+ * original segue com o histórico e as distribuições já feitas.
+ */
+export async function cadastrarComoNovo(op: Operador | null, id: Id, motivo: string, hoje: DataCivil): Promise<Conteudo> {
+  exigirSalvar(op, 'conteudos', true);
+  const base = await obterBaseEditorial(op);
+  const original = base.conteudos.find((c) => c.id === id);
+  if (!original) throw new ErroEditorial('Este conteúdo não existe mais.');
+  const explicacao = motivo.trim();
+  if (explicacao.length < 10) throw new ErroEditorial('Explique em uma frase por que este material é outro conteúdo.', [{ campo: 'motivo', texto: 'Escreva pelo menos 10 caracteres.' }]);
+  const novo: Conteudo = {
+    ...original,
+    id: novoId('cont'),
+    titulo: original.titulo,
+    statusEditorial: 'rascunho',
+    publicarEm: null,
+    dataProducao: hoje,
+    dataPublicacao: hoje,
+    planosAutorizados: [],
+    derivadoDe: original.id,
+  };
+  await gravar(op, 'conteudo', novo.id, novo, null, 'criar', `Cadastrado como conteúdo novo a partir de "${original.titulo}". Motivo: ${explicacao}`);
+  return novo;
+}
+
 /* ---------- Ações de publicação (conteúdo, jornada, pergunta, modelo) ---------- */
 
 type TipoPublicavel = 'conteudo' | 'jornada' | 'pergunta' | 'modelo';

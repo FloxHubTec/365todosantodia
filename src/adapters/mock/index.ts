@@ -6,7 +6,7 @@
 import * as dados from '@/mocks/dados';
 import { ErroArmazenamento } from '@/storage/erros';
 import { lerSessaoLocal, limparSessaoLocal, salvarSessaoLocal } from '@/storage/sessaoLocal';
-import type { AceiteDocumento, Sessao, Usuario } from '@/types';
+import type { AceiteDocumento, Notificacao, Sessao, Usuario } from '@/types';
 import { ErroAcesso } from '@/types/erros';
 import { gerarNumeroPublico } from '@/utils/assinante';
 import { normalizarEmail, validarCelular, validarEmail, validarNome, validarSenhaNova } from '@/utils/validacao';
@@ -19,6 +19,7 @@ import { acessosMock, administracaoMock, crmMock, suporteMock } from './administ
 import { conteudosMock, diagnosticoMock, distribuicaoMock, downloadsMock, usoMock } from './conteudos';
 import { baseEditorial, editorialMock } from './editorial';
 import { diarioMock, plannerMock } from './pessoal';
+import { relacionamentoMock } from './relacionamento';
 import { esperar } from './latencia';
 
 /** Versões dos documentos aceitos. Demonstrativas até existirem os textos oficiais (PD-013). */
@@ -27,6 +28,12 @@ export const VERSOES_DOCUMENTOS = { termos_uso: 'demonstracao-0', politica_priva
 const perfisDemonstracao: readonly string[] = [dados.IDS.usuarioAssinanteDemo, dados.IDS.usuarioAdminDemo, dados.IDS.usuarioMasterDemo];
 /** Leitura dos avisos guardada no aparelho (Fase 2: no servidor). */
 const notificacoesLidas = criarRepositorioLocal<{ lidaEm: string }>('notificacoes_lidas');
+/** Avisos gerados pela fila de automações (PROMPT 11), na central do próprio assinante. */
+const notificacoesGeradas = criarRepositorioLocal<Notificacao>('notificacoes_geradas');
+async function todasNotificacoes(usuarioId: string): Promise<Notificacao[]> {
+  const geradas = (await notificacoesGeradas.listar().catch(() => [])).map((r) => r.dados);
+  return [...dados.notificacoes, ...geradas].filter((n) => n.usuarioId === usuarioId);
+}
 /** Códigos de recuperação simulados (memória). Na Fase 2 o link vem do serviço de autenticação. */
 const codigosRecuperacao = new Map<string, string>();
 
@@ -240,8 +247,7 @@ export const repositoriosMock: Repositorios = {
     async listar(usuarioId) {
       const lidas = new Map((await notificacoesLidas.listar().catch(() => [])).map((r) => [r.id, r.dados.lidaEm]));
       return esperar(
-        dados.notificacoes
-          .filter((n) => n.usuarioId === usuarioId)
+        (await todasNotificacoes(usuarioId))
           .map((n) => (!n.lidaEm && lidas.has(n.id) ? { ...n, lidaEm: lidas.get(n.id) ?? null } : n))
           .sort((a, b) => b.criadaEm.localeCompare(a.criadaEm)),
       );
@@ -252,10 +258,15 @@ export const repositoriosMock: Repositorios = {
     },
     async marcarTodasComoLidas(usuarioId) {
       const agora = new Date().toISOString();
-      for (const n of dados.notificacoes.filter((x) => x.usuarioId === usuarioId && !x.lidaEm)) await notificacoesLidas.salvar(n.id, { lidaEm: agora });
+      for (const n of (await todasNotificacoes(usuarioId)).filter((x) => !x.lidaEm)) await notificacoesLidas.salvar(n.id, { lidaEm: agora });
+      await esperar(undefined);
+    },
+    async registrar(notificacao) {
+      await notificacoesGeradas.salvar(notificacao.id, notificacao);
       await esperar(undefined);
     },
   },
+  relacionamento: relacionamentoMock,
   categorias: { listar: async (modulo) => esperar((await baseEditorial()).categorias.filter((c) => c.ativa && (!modulo || c.modulo === modulo)).sort((a, b) => a.ordem - b.ordem)) },
   conteudos: conteudosMock,
   editorial: editorialMock,

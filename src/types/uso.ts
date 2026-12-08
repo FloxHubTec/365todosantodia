@@ -19,6 +19,13 @@ export interface Distribuicao {
   criadaEm: DataISO;
   /** Versão do arquivo entregue: trocar o arquivo depois não reescreve o que a pessoa recebeu. */
   midiaVersao?: number | null;
+  /**
+   * Quem criou o registro: a abertura da tela Hoje, o processamento diário ou a semente da
+   * demonstração. Reprodução voluntária nunca cria distribuição (RN-04.7).
+   */
+  origem?: 'acesso' | 'processamento' | 'semente';
+  /** Versão da configuração do motor usada na decisão (RN-16.2). */
+  configuracaoVersao?: number;
 }
 
 export interface ProgressoConteudo {

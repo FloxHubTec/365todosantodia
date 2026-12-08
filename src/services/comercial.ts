@@ -4,7 +4,7 @@
  */
 import { repositorios } from '@/adapters';
 import type { NovoPagamento, ResultadoCartao } from '@/adapters/contratos';
-import type { Conteudo, Jornada, Plano, TipoJornada } from '@/types';
+import type { Conteudo, Jornada, Pagamento, Plano, TipoJornada } from '@/types';
 import { planoLibera } from '@/utils/acessoInstitucional';
 
 export * from '@/utils/comercial';
@@ -17,8 +17,24 @@ export const listarPagamentos = (assinanteId: string) => repositorios.pagamentos
 export const obterPagamento = (assinanteId: string, id: string) => repositorios.pagamentos.obter(assinanteId, id);
 export const iniciarPagamento = (pedido: NovoPagamento) => repositorios.pagamentos.iniciar(pedido);
 export const listarCartoesDemonstracao = () => repositorios.pagamentos.listarCartoesDemonstracao();
-export const pagarComCartao = (assinanteId: string, id: string, cartao: ResultadoCartao) => repositorios.pagamentos.pagarComCartao(assinanteId, id, cartao);
-export const simularRetornoPix = (assinanteId: string, id: string, resultado: 'confirmado' | 'expirado') => repositorios.pagamentos.simularRetornoPix(assinanteId, id, resultado);
+/** Pagamento confirmado: avisos de renovação e cobrança que deixaram de valer saem da fila (PROMPT 11, seção 15). */
+async function depoisDoPagamento(assinanteId: string, p: Pagamento) {
+  if (p.situacao !== 'confirmado') return;
+  const { cancelarComunicacoesIncompativeis } = await import('./relacionamento');
+  await cancelarComunicacoesIncompativeis(assinanteId);
+}
+
+export async function pagarComCartao(assinanteId: string, id: string, cartao: ResultadoCartao) {
+  const r = await repositorios.pagamentos.pagarComCartao(assinanteId, id, cartao);
+  await depoisDoPagamento(assinanteId, r.pagamento);
+  return r;
+}
+
+export async function simularRetornoPix(assinanteId: string, id: string, resultado: 'confirmado' | 'expirado') {
+  const p = await repositorios.pagamentos.simularRetornoPix(assinanteId, id, resultado);
+  await depoisDoPagamento(assinanteId, p);
+  return p;
+}
 export const solicitarReembolso = (assinanteId: string, id: string, motivo: string | null) => repositorios.pagamentos.solicitarReembolso(assinanteId, id, motivo);
 
 export const listarEventosAssinatura = (assinanteId: string) => repositorios.assinaturas.listarEventos(assinanteId);

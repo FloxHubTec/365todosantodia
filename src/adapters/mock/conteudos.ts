@@ -3,18 +3,19 @@
  * Uso pessoal e downloads ficam no IndexedDB deste aparelho (DT-045).
  */
 import * as engajamentoSemente from '@/mocks/administracao';
-import * as acervo from '@/mocks/conteudos';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
-import type { AnotacaoAula, Conteudo, Distribuicao, DownloadConteudo, Jornada, OcorrenciaTecnica, ParticipacaoJornada, PraticaRealizada, ProgressoConteudo, ReferenciaItem, RegistroHumor, TipoFavorito } from '@/types';
-import type { ConteudosRepository, DiagnosticoRepository, DistribuicaoRepository, DownloadsRepository, OpcoesVisibilidade, UsoRepository } from '../contratos';
+import type { AnotacaoAula, ConfiguracaoDistribuicao, Conteudo, Distribuicao, ExecucaoDistribuicao, DownloadConteudo, Jornada, OcorrenciaTecnica, ParticipacaoJornada, PraticaRealizada, ProgressoConteudo, ReferenciaItem, RegistroHumor, TipoFavorito } from '@/types';
+import type { ConteudosRepository, DiagnosticoRepository, DistribuicaoRepository, DownloadsRepository, OpcoesSimulacao, OpcoesVisibilidade, UsoRepository } from '../contratos';
 import { planoDoTitular } from './baseLocal';
 import { acervoComVinculos } from './catalogo';
 import { baseEditorial } from './editorial';
 import { esperar } from './latencia';
 import { decidirDistribuicao } from './motorDistribuicao';
+import { sementesDistribuicao } from './sementeDistribuicao';
 import { buscarNoAcervo } from './motorBusca';
 import { garantirDemonstracao, listarHumores, registrosDiario } from './pessoal';
 import { visivelAoAssinante } from './publicacao';
+import { CONFIGURACAO_DISTRIBUICAO_PADRAO, chaveDistribuicao } from '@/utils/distribuicao';
 import { dataCivil } from '@/utils/formatacao';
 
 /** Só o que o assinante pode ver hoje; a pré-visualização pede também o restante. */
@@ -103,29 +104,64 @@ export const conteudosMock: ConteudosRepository = {
   },
 };
 
+const configuracoes = criarRepositorioLocal<ConfiguracaoDistribuicao>('distribuicao_configuracoes');
+const execucoes = criarRepositorioLocal<ExecucaoDistribuicao>('distribuicao_execucoes');
+
+async function versoesConfiguracao(): Promise<ConfiguracaoDistribuicao[]> {
+  const locais = (await configuracoes.listar().catch(() => [])).map((r) => r.dados);
+  return [...locais, CONFIGURACAO_DISTRIBUICAO_PADRAO].sort((a, b) => b.versao - a.versao);
+}
+
+/** Decide com a configuração vigente. A mesma chave serve à tela Hoje e ao processamento diário. */
+async function decidirDoDia(assinanteId: string, data: string, { simular = false, planoId: planoPrevia, origem = 'acesso' }: OpcoesSimulacao & { origem?: Distribuicao['origem'] } = {}) {
+  const espaco = 'audio_do_dia' as const;
+  const historico = await distribuicaoMock.listarHistorico(assinanteId);
+  const existente = historico.find((d) => d.data === data && d.espaco === espaco);
+  if (existente && !simular) return { distribuicao: existente, criada: false };
+  const planoId = simular && planoPrevia !== undefined ? planoPrevia : await planoDoTitular(assinanteId);
+  const [base, configuracao] = await Promise.all([baseEditorial(), distribuicaoMock.obterConfiguracao()]);
+  const decisao = decidirDistribuicao({ assinanteId, data, espaco, planoId, conteudos: await publicados(), historico: simular ? [] : historico, calendario: base.calendarioAudio, configuracao });
+  const midiaId = base.conteudos.find((c) => c.id === decisao.conteudoId)?.midiaId;
+  const midiaVersao = midiaId ? (base.midias.find((m) => m.id === midiaId)?.versao ?? null) : null;
+  const nova: Distribuicao = { assinanteId, data, espaco, conteudoId: decisao.conteudoId, regra: decisao.regra, criadaEm: new Date().toISOString(), midiaVersao, origem, configuracaoVersao: configuracao.versao };
+  if (simular) return { distribuicao: nova, criada: false };
+  await distribuicoes.salvar(chaveDistribuicao(assinanteId, data, espaco), nova);
+  // Ocorrência para a administração (seção 7). Sem dados pessoais além do id.
+  if (decisao.regra === 'sem_inedito') await ocorrenciasSemInedito.salvar(chaveDistribuicao(assinanteId, data, espaco), { assinanteId, data, espaco });
+  return { distribuicao: nova, criada: true };
+}
+
 export const distribuicaoMock: DistribuicaoRepository = {
-  async obterAudioDoDia(assinanteId, data, { simular = false, planoId: planoPrevia } = {}) {
-    const espaco = 'audio_do_dia' as const;
-    const historico = await this.listarHistorico(assinanteId);
-    const existente = historico.find((d) => d.data === data && d.espaco === espaco);
-    if (existente && !simular) return esperar(existente);
-    const planoId = simular && planoPrevia !== undefined ? planoPrevia : await planoDoTitular(assinanteId);
-    const base = await baseEditorial();
-    const decisao = decidirDistribuicao({ assinanteId, data, espaco, planoId, conteudos: await publicados(), historico: simular ? [] : historico, calendario: base.calendarioAudio });
-    const midiaId = base.conteudos.find((c) => c.id === decisao.conteudoId)?.midiaId;
-    const midiaVersao = midiaId ? (base.midias.find((m) => m.id === midiaId)?.versao ?? null) : null;
-    const nova: Distribuicao = { assinanteId, data, espaco, conteudoId: decisao.conteudoId, regra: decisao.regra, criadaEm: new Date().toISOString(), midiaVersao };
-    if (simular) return esperar(nova);
-    await distribuicoes.salvar(chave(assinanteId, data, espaco), nova);
-    // Sinaliza à administração (Central inteligente, PROMPT 11). Sem dados pessoais além do id.
-    if (decisao.regra === 'sem_inedito') await ocorrenciasSemInedito.salvar(chave(assinanteId, data, espaco), { assinanteId, data, espaco });
-    return esperar(nova);
+  async obterAudioDoDia(assinanteId, data, opcoes = {}) {
+    return esperar((await decidirDoDia(assinanteId, data, opcoes)).distribuicao);
+  },
+  async distribuir(assinanteId, data) {
+    return decidirDoDia(assinanteId, data, { origem: 'processamento' });
   },
   async listarHistorico(assinanteId) {
     const locais = await doAssinante(distribuicoes, assinanteId);
     const chaves = new Set(locais.map((d) => chave(d.data, d.espaco)));
-    const semente = acervo.distribuicoesSemente.filter((d) => d.assinanteId === assinanteId && !chaves.has(chave(d.data, d.espaco)));
+    const semente = sementesDistribuicao().filter((d) => d.assinanteId === assinanteId && !chaves.has(chave(d.data, d.espaco)));
     return esperar([...semente, ...locais].sort((a, b) => b.data.localeCompare(a.data)));
+  },
+  async listarTodas() {
+    const locais = (await distribuicoes.listar().catch(() => [])).map((r) => r.dados);
+    const chaves = new Set(locais.map((d) => chaveDistribuicao(d.assinanteId, d.data, d.espaco)));
+    const semente = sementesDistribuicao().filter((d) => !chaves.has(chaveDistribuicao(d.assinanteId, d.data, d.espaco)));
+    return esperar([...semente, ...locais].sort((a, b) => b.data.localeCompare(a.data) || a.assinanteId.localeCompare(b.assinanteId)));
+  },
+  listarAcervo: async () => esperar((await acervoComVinculos()).conteudos.filter((c) => c.statusEditorial !== 'arquivado')),
+  listarCalendario: async () => esperar((await baseEditorial()).calendarioAudio),
+  obterConfiguracao: async () => (await versoesConfiguracao())[0] ?? CONFIGURACAO_DISTRIBUICAO_PADRAO,
+  listarConfiguracoes: async () => esperar(await versoesConfiguracao()),
+  async salvarConfiguracao(configuracao) {
+    await configuracoes.salvar(`v${configuracao.versao}`, configuracao);
+    await esperar(undefined);
+  },
+  listarExecucoes: async () => esperar((await execucoes.listar().catch(() => [])).map((r) => r.dados).sort((a, b) => b.iniciadaEm.localeCompare(a.iniciadaEm))),
+  async registrarExecucao(execucao) {
+    await execucoes.salvar(execucao.id, execucao);
+    await esperar(undefined);
   },
 };
 

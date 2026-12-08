@@ -3,8 +3,15 @@
  * Fase 1: implementação em adapters/mock. Fase 2: Supabase, gateway e mensageria.
  * Os contratos não seguem o formato de nenhum provedor específico.
  */
+import type { PreferenciasNotificacao } from '@/utils/preferenciasNotificacao';
 import type {
   AcaoAcesso,
+  Automacao,
+  ConfiguracaoCanal,
+  ExecucaoAutomacao,
+  ModeloMensagem,
+  RegistroConsentimento,
+  VersaoRelacionamento,
   AlteracaoEditorial,
   ArquivoEnviado,
   AutorEditorial,
@@ -49,7 +56,10 @@ import type {
   Categoria,
   Conteudo,
   DataCivil,
+  ConfiguracaoDistribuicao,
   Distribuicao,
+  EspacoDistribuicao,
+  ExecucaoDistribuicao,
   DownloadConteudo,
   EvangelhoDoDia,
   Funcao,
@@ -285,6 +295,30 @@ export interface NotificacoesRepository {
   listar(usuarioId: string): Promise<Notificacao[]>;
   marcarComoLida(id: string): Promise<void>;
   marcarTodasComoLidas(usuarioId: string): Promise<void>;
+  /** Aviso gerado pela fila de automações no canal do aplicativo (PROMPT 11). */
+  registrar(notificacao: Notificacao): Promise<void>;
+}
+
+/**
+ * Automações, modelos, canais, fila e consentimentos (PROMPT 11). Fase 1: no aparelho, sem
+ * provedor. Fase 2: servidor, com envio real só depois de aprovação e credenciais oficiais.
+ */
+export interface RelacionamentoRepository {
+  listarAutomacoes(): Promise<Automacao[]>;
+  /** Grava e guarda a versão anterior no histórico. */
+  salvarAutomacao(automacao: Automacao, por: string): Promise<void>;
+  listarVersoesAutomacao(id: string): Promise<VersaoRelacionamento<Automacao>[]>;
+  listarModelos(): Promise<ModeloMensagem[]>;
+  salvarModelo(modelo: ModeloMensagem, por: string): Promise<void>;
+  listarVersoesModelo(id: string): Promise<VersaoRelacionamento<ModeloMensagem>[]>;
+  listarCanais(): Promise<ConfiguracaoCanal[]>;
+  salvarCanal(canal: ConfiguracaoCanal): Promise<void>;
+  listarFila(): Promise<ExecucaoAutomacao[]>;
+  salvarItensFila(itens: ExecucaoAutomacao[]): Promise<void>;
+  listarConsentimentos(): Promise<RegistroConsentimento[]>;
+  registrarConsentimento(registro: RegistroConsentimento): Promise<void>;
+  /** Preferências que a pessoa escolheu. Null: nunca mudou, vale o padrão. */
+  obterPreferencias(assinanteId: string): Promise<PreferenciasNotificacao | null>;
 }
 
 export interface CategoriasRepository {
@@ -366,7 +400,23 @@ export interface DistribuicaoRepository {
    * sem gravar (pré-visualização administrativa), com o plano demonstrativo informado.
    */
   obterAudioDoDia(assinanteId: string, data: DataCivil, opcoes?: OpcoesSimulacao): Promise<Distribuicao>;
+  /** Processamento diário (PROMPT 11): mesma decisão e mesma chave da tela Hoje; diz se criou. */
+  distribuir(assinanteId: string, data: DataCivil): Promise<{ distribuicao: Distribuicao; criada: boolean }>;
+  /** Histórico da pessoa, preservado em renovação, troca de plano, cancelamento e reativação (RN-04.8). */
   listarHistorico(assinanteId: string): Promise<Distribuicao[]>;
+  /** Administração: todas as distribuições. Só ids e regras, nenhum dado pessoal além do id. */
+  listarTodas(): Promise<Distribuicao[]>;
+  /** Acervo que o motor avalia (com os vínculos de plano da matriz), sem os arquivados. */
+  listarAcervo(): Promise<Conteudo[]>;
+  /** Programação do áudio do dia no calendário editorial. */
+  listarCalendario(): Promise<Array<{ data: DataCivil; espaco: EspacoDistribuicao; conteudoId: Id }>>;
+  /** Configuração vigente do motor (RN-16.2). */
+  obterConfiguracao(): Promise<ConfiguracaoDistribuicao>;
+  /** Versões da configuração, mais recente primeiro. */
+  listarConfiguracoes(): Promise<ConfiguracaoDistribuicao[]>;
+  salvarConfiguracao(configuracao: ConfiguracaoDistribuicao): Promise<void>;
+  listarExecucoes(): Promise<ExecucaoDistribuicao[]>;
+  registrarExecucao(execucao: ExecucaoDistribuicao): Promise<void>;
 }
 
 /** Uso pessoal do assinante. Humor é privado do titular (RN-05). */
@@ -466,6 +516,7 @@ export interface Repositorios {
   suporte: SuporteRepository;
   acessos: AcessosRepository;
   notificacoes: NotificacoesRepository;
+  relacionamento: RelacionamentoRepository;
   categorias: CategoriasRepository;
   conteudos: ConteudosRepository;
   editorial: EditorialRepository;

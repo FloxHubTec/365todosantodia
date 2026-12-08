@@ -14,6 +14,7 @@ import { CardJornada, rotaDaEtapa, rotaDaJornada } from '@/features/conteudos/jo
 import { BIBLIOTECAS, TIPO_RESULTADO } from '@/features/conteudos/rotulos';
 import { useAutores, useCategorias } from '@/features/conteudos/useAcervo';
 import { ContinuarDeOndeParei } from '@/features/explorar/Continuidade';
+import { ParaVoce } from '@/features/explorar/ParaVoce';
 import { CarrosselDestaques, ListaAreas, ListaVitrine, useItensReferenciados } from '@/features/explorar/Vitrine';
 import { useConsulta } from '@/hooks/useConsulta';
 import { buscarConteudos, listarConteudos, listarJornadas, obterVitrine } from '@/services/conteudos';
@@ -53,6 +54,7 @@ export function Explorar() {
           </section>
           {destaques.dados && <CarrosselDestaques itens={destaques.dados} titulo="Em destaque" id="titulo-destaques" />}
           <ListaVitrine refs={vitrine.dados?.recomendados} titulo="Recomendados para você" id="titulo-recomendados" />
+          <ParaVoce />
           <ListaVitrine refs={vitrine.dados?.novidades} titulo="Novidades" id="titulo-novidades" />
           <Temas />
         </>

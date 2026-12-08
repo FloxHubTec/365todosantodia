@@ -151,6 +151,11 @@ export interface Conteudo {
   reutilizavel: boolean;
   espacos: EspacoDistribuicao[];
   statusEditorial: StatusEditorial;
+  /**
+   * Cadastrado como conteúdo novo a partir deste (PROMPT 11, seção 4). Só por ação editorial
+   * autorizada; trocar arquivo, capa ou texto nunca cria conteúdo inédito sozinho.
+   */
+  derivadoDe?: Id | null;
   /** Quando `programado`, a partir de quando fica visível. */
   publicarEm: DataISO | null;
   /** Vazio significa todos os planos. */

@@ -17,7 +17,7 @@ import { AvisoSemInternet } from '@/features/acesso/AvisoSemInternet';
 import { ListaAtalhos, ListaDados } from '@/features/perfil/Blocos';
 import { CANAIS, CATEGORIAS_NOTIFICACAO, normalizarNotificacoes, usePreferenciasNotificacao, type Canal } from '@/features/perfil/preferencias';
 import { useConsulta } from '@/hooks/useConsulta';
-import { alterarSenha, atualizarDadosPessoais, desistirExclusao, montarExportacaoConta, obterSolicitacaoExclusao, solicitarExclusao } from '@/services/conta';
+import { alterarSenha, atualizarDadosPessoais, desistirExclusao, montarExportacaoConta, obterSolicitacaoExclusao, registrarAlteracaoPreferencia, solicitarExclusao } from '@/services/conta';
 import { ErroAcesso, mensagemDeErro } from '@/types/erros';
 import { salvarNoAparelho } from '@/utils/arquivo';
 import { dataCivil, formatarData, formatarDataHora, formatarTelefone } from '@/utils/formatacao';
@@ -143,7 +143,9 @@ export function PreferenciasNotificacoes() {
   const alternar = (categoria: string, canal: Canal, ligado: boolean) => {
     const anterior = atual[categoria];
     if (!anterior) return;
-    setSalvo(mudar(normalizarNotificacoes({ ...atual, [categoria]: { ...anterior, [canal]: ligado } })));
+    const guardou = mudar(normalizarNotificacoes({ ...atual, [categoria]: { ...anterior, [canal]: ligado } }));
+    setSalvo(guardou);
+    if (guardou && titularId) void registrarAlteracaoPreferencia(titularId, categoria, canal, ligado);
   };
 
   return (

@@ -278,7 +278,7 @@ export const funcoes: Funcao[] = [
   {
     id: IDS.funcaoCoordenacao,
     nome: 'Coordenação 365',
-    descricao: 'Acompanha a operação, atende pedidos de ajuda e organiza o relacionamento. Não altera preços, acessos nem exporta dados.',
+    descricao: 'Acompanha a operação, atende pedidos de ajuda e organiza o relacionamento: prepara automações e avisos, que só entram em funcionamento com aprovação. Não altera preços, acessos nem exporta dados.',
     ativa: true,
     permissoes: [
       { modulo: 'dashboard', acao: 'visualizar', escopo: 'todos' },
@@ -296,6 +296,13 @@ export const funcoes: Funcao[] = [
       { modulo: 'conteudos', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'jornadas', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'editorial', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'distribuicao', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'automacoes', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'automacoes', acao: 'criar', escopo: 'todos' },
+      { modulo: 'automacoes', acao: 'editar', escopo: 'todos' },
+      { modulo: 'notificacoes', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'notificacoes', acao: 'criar', escopo: 'todos' },
+      { modulo: 'marketing', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'suporte', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'suporte', acao: 'criar', escopo: 'todos' },
       { modulo: 'suporte', acao: 'editar', escopo: 'todos' },
@@ -338,6 +345,7 @@ export const funcoes: Funcao[] = [
       { modulo: 'areas_app', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'institucional', acao: 'visualizar', escopo: 'todos' },
       { modulo: 'editorial', acao: 'visualizar', escopo: 'todos' },
+      { modulo: 'distribuicao', acao: 'visualizar', escopo: 'todos' },
     ],
   },
   {
