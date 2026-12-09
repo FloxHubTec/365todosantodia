@@ -196,6 +196,26 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'master-todos-saques', caminho: '/master/financeiro/saques', perfil: 'master' },
   { nome: 'master-pagamentos', caminho: '/master/integracoes/pagamentos', perfil: 'master' },
   { nome: 'admin-relatorio-split', caminho: '/admin/relatorios/spl_distribuicao', perfil: 'master' },
+  { nome: 'master-painel-executivo', caminho: '/master', perfil: 'master' },
+  { nome: 'master-administradores', caminho: '/master/administradores', perfil: 'master' },
+  { nome: 'master-administrador', caminho: '/master/administradores/20000000-0000-4000-8000-000000000002', perfil: 'master' },
+  { nome: 'master-novo-administrador', caminho: '/master/administradores/novo', perfil: 'master' },
+  { nome: 'master-usuarios', caminho: '/master/usuarios', perfil: 'master' },
+  { nome: 'master-funcoes', caminho: '/master/funcoes', perfil: 'master' },
+  { nome: 'master-editor-funcao', caminho: '/master/funcoes/funcao-financeiro-365', perfil: 'master' },
+  { nome: 'master-matriz', caminho: '/master/permissoes', perfil: 'master' },
+  { nome: 'master-simulador-permissoes', caminho: '/master/permissoes/simulador?administrador=20000000-0000-4000-8000-000000000002', perfil: 'master' },
+  { nome: 'master-modulos', caminho: '/master/modulos', perfil: 'master' },
+  { nome: 'master-configuracoes', caminho: '/master/configuracoes', perfil: 'master' },
+  { nome: 'master-seguranca', caminho: '/master/configuracoes/seguranca', perfil: 'master' },
+  { nome: 'master-integracoes', caminho: '/master/integracoes', perfil: 'master' },
+  { nome: 'master-canais', caminho: '/master/integracoes/comunicacao', perfil: 'master' },
+  { nome: 'master-monitoramento', caminho: '/master/infraestrutura', perfil: 'master' },
+  { nome: 'master-privacidade', caminho: '/master/privacidade', perfil: 'master' },
+  { nome: 'master-minha-conta', caminho: '/master/minha-conta', perfil: 'master' },
+  { nome: 'master-registro-auditoria', caminho: '/master/auditoria/aud-demo-02', perfil: 'master' },
+  { nome: 'master-linha-do-tempo', caminho: '/master/auditoria/linha-do-tempo/00000000-0000-4000-8000-000000000002', perfil: 'master' },
+  { nome: 'master-exportacoes', caminho: '/master/auditoria/exportacoes', perfil: 'master' },
 ];
 
 async function preparar(page: Page, perfil?: Perfil, extras: Record<string, unknown> = {}) {
@@ -533,6 +553,28 @@ test('texto extra grande em 320px nas telas do PROMPT 13', async ({ page }) => {
     '/admin/financeiro/saques/novo',
     '/master/financeiro/regras',
     '/master/integracoes/pagamentos',
+  ]) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
+  }
+});
+
+test('texto extra grande em 320px nas telas do PROMPT 14', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'master', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of [
+    '/master',
+    '/master/administradores',
+    '/master/administradores/20000000-0000-4000-8000-000000000002',
+    '/master/funcoes/funcao-financeiro-365',
+    '/master/permissoes',
+    '/master/permissoes/simulador?administrador=20000000-0000-4000-8000-000000000002',
+    '/master/auditoria',
+    '/master/configuracoes',
+    '/master/suporte',
   ]) {
     await page.goto(caminho);
     await aguardarTela(page);

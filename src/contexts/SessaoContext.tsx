@@ -5,11 +5,13 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { confirmarPrevia, pedidoDePrevia } from '@/services/previa';
+import { confirmarSuporte, pedidoDeSuporte, prepararSessaoDoQuadro } from '@/services/sessaoSuporte';
 import { avaliarAcesso, obterAssinaturaAtual, type SituacaoAcesso } from '@/services/acessoAssinatura';
 import { listarFuncoes } from '@/services/administracao';
 import * as autenticacao from '@/services/autenticacao';
 import type { ContextoAutorizacao } from '@/services/permissoes';
-import type { Assinatura, CredenciaisEntrada, DadosCadastro, Funcao, Sessao } from '@/types';
+import type { Assinatura, CredenciaisEntrada, DadosCadastro, Funcao, Sessao, SessaoSuporte } from '@/types';
+import { SessaoSuporteRecusada } from '@/features/suporte/SessaoSuporteRecusada';
 import { ACESSO_INSTITUCIONAL, temAcessoInstitucional } from '@/utils/acessoInstitucional';
 
 interface ValorSessao {
@@ -32,6 +34,13 @@ interface ValorSessao {
   assinatura: Assinatura | null;
   /** Situação da assinatura. Null quando o acesso é institucional (não depende de assinatura). */
   acesso: SituacaoAcesso | null;
+  /**
+   * Sessão de suporte do ADM Master dentro do quadro (PROMPT 14). Quando presente, `sessao` é a
+   * identidade de leitura da conta atendida e nada é gravado em nome dela.
+   */
+  suporte: SessaoSuporte | null;
+  /** O quadro pediu uma sessão de suporte que não vale (encerrada, vencida ou de outra conta). */
+  suporteRecusado: boolean;
   entrar: (credenciais: CredenciaisEntrada) => Promise<Sessao>;
   cadastrar: (dados: DadosCadastro) => Promise<Sessao>;
   entrarDemonstracao: (usuarioId: string) => Promise<Sessao>;
@@ -52,6 +61,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   const [funcoes, setFuncoes] = useState<Funcao[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [sessaoEncerrada, setSessaoEncerrada] = useState(false);
+  const [suporte, setSuporte] = useState<SessaoSuporte | null>(null);
+  const [suporteRecusado, setSuporteRecusado] = useState(false);
 
   const aplicar = useCallback(async (nova: Sessao | null) => {
     const vigente = await assinaturaDe(nova);
@@ -64,6 +75,23 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     let ativo = true;
     Promise.all([autenticacao.restaurarSessao(), listarFuncoes()])
       .then(async ([restauracao, lista]) => {
+        const pedidoSuporte = pedidoDeSuporte();
+        if (pedidoSuporte) {
+          // Quadro da sessão de suporte: a identidade passa a ser a da conta atendida, só leitura.
+          const preparada = await prepararSessaoDoQuadro(pedidoSuporte, restauracao.sessao);
+          const vigenteSuporte = preparada ? await assinaturaDe(preparada.identidade) : null;
+          if (!ativo) return;
+          setFuncoes(lista);
+          if (!preparada) {
+            setSuporteRecusado(true);
+            return;
+          }
+          confirmarSuporte(preparada.registro);
+          setSuporte(preparada.registro);
+          setSessao(preparada.identidade);
+          setAssinatura(vigenteSuporte);
+          return;
+        }
         const vigente = await assinaturaDe(restauracao.sessao);
         if (!ativo) return;
         confirmarPrevia(restauracao.sessao?.perfil);
@@ -109,16 +137,24 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   );
 
   const sair = useCallback(async () => {
-    await autenticacao.sair();
+    // Na sessão de suporte, sair encerraria a conta do ADM Master: o quadro só lê.
+    if (suporte) return;
+    await autenticacao.sair(sessao);
     confirmarPrevia(null);
     setSessao(null);
     setAssinatura(null);
-  }, []);
+  }, [suporte, sessao]);
 
   const recarregar = useCallback(async () => {
+    if (suporte) {
+      const atual = await autenticacao.identidadeParaSuporte(suporte.alvo.usuarioId);
+      setSessao(atual);
+      setAssinatura(await assinaturaDe(atual));
+      return;
+    }
     const { sessao: atual } = await autenticacao.restaurarSessao();
     await aplicar(atual);
-  }, [aplicar]);
+  }, [aplicar, suporte]);
 
   const autorizacao = useMemo<ContextoAutorizacao | null>(
     () => (sessao ? { perfil: sessao.perfil, administrador: sessao.administrador, funcoes } : null),
@@ -132,10 +168,10 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   const acesso = useMemo(() => (sessao && !acessoInstitucional ? avaliarAcesso(assinatura) : null), [sessao, acessoInstitucional, assinatura]);
 
   const valor = useMemo(
-    () => ({ sessao, carregando, sessaoEncerrada, autorizacao, titularId, acessoInstitucional, planoAcesso, assinatura, acesso, entrar, cadastrar, entrarDemonstracao, sair, recarregar }),
-    [sessao, carregando, sessaoEncerrada, autorizacao, titularId, acessoInstitucional, planoAcesso, assinatura, acesso, entrar, cadastrar, entrarDemonstracao, sair, recarregar],
+    () => ({ sessao, carregando, sessaoEncerrada, autorizacao, titularId, acessoInstitucional, planoAcesso, assinatura, acesso, suporte, suporteRecusado, entrar, cadastrar, entrarDemonstracao, sair, recarregar }),
+    [sessao, carregando, sessaoEncerrada, autorizacao, titularId, acessoInstitucional, planoAcesso, assinatura, acesso, suporte, suporteRecusado, entrar, cadastrar, entrarDemonstracao, sair, recarregar],
   );
-  return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
+  return <Contexto.Provider value={valor}>{suporteRecusado ? <SessaoSuporteRecusada /> : children}</Contexto.Provider>;
 }
 
 export function useSessao(): ValorSessao {

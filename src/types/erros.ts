@@ -1,5 +1,5 @@
 /** Motivos de falha no acesso, traduzidos em mensagens simples para a pessoa. */
-export type MotivoErroAcesso = 'credenciais' | 'conexao' | 'email_em_uso' | 'link_invalido' | 'dados_invalidos' | 'armazenamento' | 'sem_permissao' | 'desconhecido';
+export type MotivoErroAcesso = 'credenciais' | 'conexao' | 'email_em_uso' | 'link_invalido' | 'dados_invalidos' | 'armazenamento' | 'sem_permissao' | 'somente_leitura' | 'desconhecido';
 
 export const MENSAGENS_ERRO_ACESSO: Record<MotivoErroAcesso, string> = {
   credenciais: 'Não conseguimos entrar na sua conta. Confira seus dados e tente novamente.',
@@ -9,6 +9,7 @@ export const MENSAGENS_ERRO_ACESSO: Record<MotivoErroAcesso, string> = {
   dados_invalidos: 'Algumas informações precisam de ajuste. Confira os campos indicados.',
   armazenamento: 'Este navegador não permite guardar sua conta neste aparelho. Tente outro navegador.',
   sem_permissao: 'Esta ação não está liberada para o seu perfil. Se precisar dela, fale com a FloxHub.',
+  somente_leitura: 'Sessão de suporte somente para leitura: nada é gravado nem alterado em nome desta conta.',
   desconhecido: 'Não foi possível concluir agora. Tente de novo em alguns minutos.',
 };
 

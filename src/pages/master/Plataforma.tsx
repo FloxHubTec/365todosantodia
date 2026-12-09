@@ -1,0 +1,399 @@
+/**
+ * ADM Master (PROMPT 14, seções 17, 22 a 24): C10 · Configurações gerais, C10S · Segurança,
+ * C11 · Integrações, C13 · Canais de comunicação, C27 · Monitoramento e infraestrutura,
+ * C28 · Privacidade e LGPD e C29 · Minha conta Master. Nada aqui conecta serviço externo, pede
+ * credencial ou mostra métrica que não existe.
+ */
+import { useState, type FormEvent } from 'react';
+import { LogOut } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
+import { Alerta } from '@/components/ui/Alerta';
+import { Botao } from '@/components/ui/Botao';
+import { CabecalhoPagina, CabecalhoSecao } from '@/components/ui/Cabecalhos';
+import { AreaTexto, Campo } from '@/components/ui/Campo';
+import { Carregando } from '@/components/ui/Carregando';
+import { CartaoMetrica } from '@/components/ui/CartaoMetrica';
+import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
+import { Tabela } from '@/components/ui/Tabela';
+import { useAvisos } from '@/components/feedback/Avisos';
+import { CANAIS_PREVISTOS, INTEGRACOES } from '@/config/integracoes';
+import { useSessao } from '@/contexts/SessaoContext';
+import { useOperador } from '@/features/administracao/comum';
+import { useConsulta } from '@/hooks/useConsulta';
+import { obterConfiguracoes, obterMonitoramento, obterPrivacidade, PARAMETROS_PLATAFORMA, salvarConfiguracoes } from '@/services/plataforma';
+import { ErroEditorial, mensagemDeErro } from '@/types/erros';
+import { formatarDataHora, formatarNumero } from '@/utils/formatacao';
+
+const link = 'font-semibold text-link underline underline-offset-4 foco-visivel rounded-pequeno';
+const errosDoCampo = (e: unknown): Record<string, string> => (e instanceof ErroEditorial ? Object.fromEntries(e.faltas.map((f) => [f.campo, f.texto])) : {});
+
+function ListaDados({ itens }: { itens: ReadonlyArray<readonly [string, string]> }) {
+  return (
+    <dl className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-3">
+      {itens.map(([t, v]) => (
+        <div key={t} className="min-w-0 rounded-medio border border-borda bg-superficie p-4">
+          <dt className="text-admin-legenda text-texto-secundario">{t}</dt>
+          <dd className="text-admin-corpo font-semibold wrap-anywhere">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/* ---------- C10 · Configurações gerais ---------- */
+
+const ONDE_CONFIGURAR = [
+  { titulo: 'Informações institucionais e canais de suporte', para: '/admin/institucional', texto: 'Textos institucionais, contatos e canais exibidos no aplicativo.' },
+  { titulo: 'Configurações editoriais', para: '/admin/editorial/calendario', texto: 'Calendário, pendências e alimentação do aplicativo.' },
+  { titulo: 'Configurações comerciais', para: '/admin/planos', texto: 'Planos, versões, preços e benefícios.' },
+  { titulo: 'Configurações financeiras', para: '/master/financeiro/regras', texto: 'Regras de split, beneficiários e tarifas.' },
+  { titulo: 'Parâmetros de distribuição', para: '/master/distribuicao', texto: 'Modo do motor, reutilização, alertas e horizonte.' },
+  { titulo: 'Segurança', para: '/master/configuracoes/seguranca', texto: 'O que é simulado agora e o que a segunda fase exige.' },
+  { titulo: 'Privacidade e retenção', para: '/master/privacidade', texto: 'Pedidos de titulares, documentos legais e retenção em preparação.' },
+];
+
+export function ConfiguracoesMaster() {
+  const operador = useOperador();
+  const { mostrar } = useAvisos();
+  const consulta = useConsulta(() => obterConfiguracoes(operador), [operador]);
+  const [erros, setErros] = useState<Record<string, string>>({});
+  const [erroGeral, setErroGeral] = useState<string | null>(null);
+  const [versao, setVersao] = useState(0);
+  if (consulta.situacao === 'erro') return <EstadoErro tamanho="admin" titulo="Não foi possível carregar as configurações" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />;
+  const d = consulta.dados;
+  const salvar = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setErros({});
+    setErroGeral(null);
+    try {
+      await salvarConfiguracoes(operador, { periodoPadraoLogsDias: Number(f.get('periodo')), avisoEquipe: String(f.get('aviso') ?? '') }, String(f.get('motivo') ?? ''));
+      mostrar({ tom: 'sucesso', mensagem: 'Configurações salvas e registradas no histórico.' });
+      setVersao((v) => v + 1);
+      consulta.recarregar();
+    } catch (x) {
+      setErros(errosDoCampo(x));
+      setErroGeral(mensagemDeErro(x));
+    }
+  };
+  return (
+    <>
+      <CabecalhoPagina variante="admin" titulo="Configurações gerais" descricao="Parâmetros da plataforma e preferências operacionais autorizadas. Definições jurídicas, comerciais e financeiras definitivas dependem de decisão da responsável." />
+      {!d ? (
+        <Carregando />
+      ) : (
+        <div className="flex flex-col gap-10">
+          <section aria-labelledby="sec-conf-plat" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="sec-conf-plat" titulo="Plataforma" descricao="Definidos no projeto. Mudança exige nova versão do aplicativo." />
+            <ListaDados itens={PARAMETROS_PLATAFORMA} />
+          </section>
+          <section aria-labelledby="sec-conf-oper" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="sec-conf-oper" titulo="Preferências operacionais" descricao={`Atualizadas em ${formatarDataHora(d.config.atualizadoEm)} por ${d.config.atualizadoPor}.`} />
+            <form key={versao} onSubmit={salvar} className="flex max-w-2xl flex-col gap-4 rounded-grande border border-borda bg-superficie p-5" aria-label="Preferências operacionais" noValidate>
+              <Campo tamanho="admin" rotulo="Período padrão da Central de Logs (dias)" name="periodo" type="number" min={1} max={365} defaultValue={String(d.config.periodoPadraoLogsDias)} ajuda="Período mostrado quando nenhuma data é escolhida. Nenhum registro é apagado." erro={erros.periodo} obrigatorio />
+              <AreaTexto tamanho="admin" rotulo="Aviso para a equipe" name="aviso" defaultValue={d.config.avisoEquipe} ajuda="Aparece no topo dos painéis administrativos. Deixe vazio para não mostrar." erro={erros.aviso} />
+              <AreaTexto tamanho="admin" rotulo="Motivo da alteração" name="motivo" erro={erros.motivo} obrigatorio />
+              {erroGeral && !Object.keys(erros).length && <Alerta tom="erro" titulo={erroGeral} />}
+              <div>
+                <Botao type="submit" tamanho="admin">
+                  Salvar configurações
+                </Botao>
+              </div>
+            </form>
+          </section>
+          <section aria-labelledby="sec-conf-onde" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="sec-conf-onde" titulo="Onde cada configuração fica" descricao="Cada assunto tem um módulo próprio. Nada é duplicado aqui." />
+            <ul className="grid gap-3 tablet:grid-cols-2">
+              {ONDE_CONFIGURAR.map((c) => (
+                <li key={c.para} className="flex flex-col gap-1 rounded-medio border border-borda bg-superficie p-4">
+                  <Link to={c.para} className={link}>
+                    {c.titulo}
+                  </Link>
+                  <p className="text-admin-corpo text-texto-secundario">{c.texto}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="sec-conf-hist" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="sec-conf-hist" titulo="Histórico das configurações" descricao="Somente inserção." />
+            <Tabela
+              legenda="Histórico das configurações"
+              colunas={[
+                { chave: 'em', titulo: 'Quando', render: (h) => formatarDataHora(h.em) },
+                { chave: 'd', titulo: 'O que mudou', cabecalhoLinha: true, render: (h) => h.detalhe },
+                { chave: 'm', titulo: 'Motivo', render: (h) => h.motivo },
+                { chave: 'p', titulo: 'Responsável', render: (h) => h.por.nome },
+              ]}
+              itens={d.historico}
+              chaveItem={(h) => h.id}
+              vazio={<EstadoVazio titulo="Nenhuma alteração registrada" />}
+            />
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ---------- C10S · Segurança ---------- */
+
+const SEGURANCA: Array<[string, string, string]> = [
+  ['Sessões administrativas', 'A sessão fica neste aparelho; sair encerra a sessão local.', 'Sessão no servidor com prazo, renovação e encerramento remoto.'],
+  ['Autenticação reforçada', 'Não existe na demonstração.', 'Segundo fator obrigatório para o ADM Master no mesmo fluxo de entrada.'],
+  ['Autorização efetiva', 'Conferida no aplicativo, só para demonstrar as regras.', 'Conferida no servidor e no banco (RLS) a cada leitura e gravação.'],
+  ['Controle de dispositivos', 'Só o aparelho atual aparece.', 'Lista de aparelhos conectados com nome, data e encerramento.'],
+  ['Revogação de sessões', 'Suspender ou arquivar um administrador vale na próxima leitura da sessão.', 'Revogação imediata no servidor.'],
+  ['Alertas de segurança', 'Tentativas negadas e falhas aparecem na Central de Logs.', 'Alertas automáticos para a FloxHub em padrões suspeitos.'],
+  ['Backup', 'Não há servidor; os dados de demonstração ficam neste aparelho.', 'Cópias periódicas do banco com teste de restauração.'],
+  ['Recuperação', 'Recuperação de senha simulada, sem e-mail.', 'Recuperação por e-mail autenticado e procedimento de desastre.'],
+  ['Retenção', 'Nada é apagado automaticamente.', 'Política de retenção aprovada por categoria de dado (PD-167).'],
+  ['Proteção de dados', 'Diário e registros emocionais nunca saem do repositório da pessoa para a administração.', 'Criptografia em repouso, acesso mínimo e registro protegido contra alteração.'],
+];
+
+export function SegurancaMaster() {
+  return (
+    <>
+      <CabecalhoPagina variante="admin" titulo="Configurações de segurança" descricao="Preparação dos requisitos da segunda fase. Nada aqui é segurança efetiva antes da integração real." />
+      <Alerta tom="atencao" titulo="Fase 1: segurança simulada" className="mb-6">
+        Ocultar na interface não é segurança. Autorização, autenticação reforçada e auditoria protegida só valem quando estiverem no servidor.
+      </Alerta>
+      <Tabela
+        legenda="Requisitos de segurança"
+        colunas={[
+          { chave: 'i', titulo: 'Item', cabecalhoLinha: true, render: (x) => x[0] },
+          { chave: 'h', titulo: 'Hoje, na demonstração', render: (x) => x[1] },
+          { chave: 'f', titulo: 'Segunda fase', render: (x) => x[2] },
+        ]}
+        itens={SEGURANCA}
+        chaveItem={(x) => x[0]}
+        vazio={null}
+      />
+    </>
+  );
+}
+
+/* ---------- C11 · Integrações ---------- */
+
+export function IntegracoesMaster() {
+  return (
+    <>
+      <CabecalhoPagina variante="admin" titulo="Integrações" descricao="Situação de cada serviço externo previsto. Nenhum está conectado e nenhuma credencial é pedida ou guardada." />
+      <Tabela
+        legenda="Integrações previstas"
+        colunas={[
+          { chave: 'n', titulo: 'Serviço', cabecalhoLinha: true, render: (i) => (i.para ? <Link to={i.para} className={link}>{i.nome}</Link> : i.nome) },
+          { chave: 's', titulo: 'Situação', render: () => 'Não conectada' },
+          { chave: 'f', titulo: 'Para que serve', render: (i) => i.finalidade },
+          { chave: 'h', titulo: 'Hoje', render: (i) => i.hoje },
+          { chave: 'r', titulo: 'Antes de conectar', render: (i) => i.requisitos },
+        ]}
+        itens={INTEGRACOES}
+        chaveItem={(i) => i.chave}
+        vazio={null}
+      />
+    </>
+  );
+}
+
+/* ---------- C13 · Canais de comunicação ---------- */
+
+export function CanaisComunicacao() {
+  return (
+    <>
+      <CabecalhoPagina variante="admin" titulo="Canais de comunicação" descricao="WhatsApp e e-mail: situação e configuração prevista. Modelos e automações continuam na Administração 365, só em simulação." />
+      <div className="flex flex-col gap-8">
+        {CANAIS_PREVISTOS.map((c) => (
+          <section key={c.chave} aria-labelledby={`canal-${c.chave}`} className="flex flex-col gap-3 rounded-grande border border-borda bg-superficie p-5">
+            <CabecalhoSecao variante="admin" id={`canal-${c.chave}`} titulo={c.nome} descricao={c.situacao} />
+            <ul className="flex list-disc flex-col gap-1 pl-5 text-admin-corpo">
+              {c.previsto.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <p className="text-admin-corpo">
+          Modelos de mensagem em{' '}
+          <Link to="/admin/automacoes/modelos" className={link}>
+            Modelos de mensagem
+          </Link>
+          ; envios simulados em{' '}
+          <Link to="/admin/relacionamento" className={link}>
+            Comunicações
+          </Link>
+          . Decisões pendentes em PD-148.
+        </p>
+      </div>
+    </>
+  );
+}
+
+/* ---------- C27 · Monitoramento e infraestrutura ---------- */
+
+export function MonitoramentoMaster() {
+  const operador = useOperador();
+  const consulta = useConsulta(() => obterMonitoramento(operador), [operador]);
+  if (consulta.situacao === 'erro') return <EstadoErro tamanho="admin" titulo="Não foi possível carregar o monitoramento" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />;
+  const d = consulta.dados;
+  const periodo = 'Registros deste aparelho';
+  return (
+    <>
+      <CabecalhoPagina variante="admin" titulo="Monitoramento e infraestrutura" descricao="Só o que o aplicativo registra de fato. Disponibilidade, desempenho e infraestrutura serão medidos no servidor na segunda fase." />
+      <Alerta tom="informacao" titulo="Dados demonstrativos" className="mb-6">
+        Os números vêm da base local deste aparelho e das simulações. Não há servidor nem métricas de infraestrutura nesta fase.
+      </Alerta>
+      {!d ? (
+        <Carregando />
+      ) : (
+        <div className="flex flex-col gap-10">
+          <section aria-labelledby="sec-mon-servicos" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="sec-mon-servicos" titulo={`Versão ${d.versao} e serviços`} />
+            <ListaDados itens={d.servicos.map((s) => [s.nome, s.situacao] as const)} />
+          </section>
+          <section aria-labelledby="sec-mon-ind" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="sec-mon-ind" titulo="Ocorrências e falhas" descricao="Cada número abre a lista correspondente." />
+            <div className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-3">
+              <CartaoMetrica titulo="Falhas registradas" valor={d.falhasRegistradas} formatar={formatarNumero} periodo={periodo} para="/master/auditoria?resultado=falha" />
+              <CartaoMetrica titulo="Problemas de permissão" valor={d.problemasPermissao} formatar={formatarNumero} periodo={periodo} para="/master/auditoria?resultado=negado" />
+              <CartaoMetrica titulo="Registros aguardando o servidor" valor={d.sincronizacaoPendente} formatar={formatarNumero} periodo="Fila de sincronização local" para="/master/auditoria?categoria=sincronizacao" />
+              <CartaoMetrica titulo="Falhas de automação" valor={d.falhasAutomacao} formatar={formatarNumero} periodo="Fila de comunicações simuladas" para="/admin/automacoes/fila?status=falhou" />
+              <CartaoMetrica titulo="Divergências financeiras" valor={d.divergenciasFinanceiras} formatar={formatarNumero} periodo="Divergências e registros ausentes" para="/admin/financeiro/conciliacao?situacao=divergencia" />
+              <CartaoMetrica titulo="Divergências do split" valor={d.divergenciasSplit} formatar={formatarNumero} periodo="Conciliação do split" para="/admin/financeiro/conciliacao-split?situacao=divergencia" />
+            </div>
+          </section>
+          <section aria-labelledby="sec-mon-oc" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="sec-mon-oc" titulo="Ocorrências técnicas por tipo" descricao={`${formatarNumero(d.totalOcorrencias)} ocorrências registradas no aplicativo, só com códigos. O detalhe por pessoa fica na Central de suporte.`} />
+            <Tabela
+              legenda="Ocorrências técnicas por tipo"
+              colunas={[
+                { chave: 'n', titulo: 'Tipo', cabecalhoLinha: true, render: (o) => o.nome },
+                { chave: 'q', titulo: 'Quantidade', alinhamento: 'direita', render: (o) => formatarNumero(o.quantidade) },
+              ]}
+              itens={d.ocorrencias}
+              chaveItem={(o) => o.tipo}
+              vazio={null}
+            />
+            <Link to="/master/suporte" className={link}>
+              Investigar uma pessoa na Central de suporte
+            </Link>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ---------- C28 · Privacidade e LGPD ---------- */
+
+const RETENCAO: Array<[string, string]> = [
+  ['Conta e cadastro', 'Enquanto a conta existir; depois da exclusão, conforme política a aprovar.'],
+  ['Diário, humor e planner', 'Só da pessoa. Nunca na administração; exclusão junto com a conta.'],
+  ['Pagamentos e notas', 'Prazo legal a confirmar com a contabilidade.'],
+  ['Logs e auditoria', 'Nada é apagado automaticamente. Prazo a aprovar.'],
+];
+
+export function PrivacidadeMaster() {
+  const operador = useOperador();
+  const consulta = useConsulta(() => obterPrivacidade(operador), [operador]);
+  return (
+    <>
+      <CabecalhoPagina variante="admin" titulo="Privacidade e LGPD" descricao="Pedidos de titulares, documentos legais vigentes e retenção em preparação. Nenhuma exclusão definitiva acontece nesta fase." />
+      <div className="flex flex-col gap-10">
+        <section aria-labelledby="sec-priv-pedidos" className="flex flex-col gap-3">
+          <CabecalhoSecao variante="admin" id="sec-priv-pedidos" titulo="Pedidos de exclusão de conta" descricao="Registrados pela própria pessoa no aplicativo. A exclusão definitiva fica para a segunda fase." />
+          {consulta.situacao === 'erro' ? (
+            <EstadoErro tamanho="admin" titulo="Não foi possível carregar os pedidos" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
+          ) : (
+            <Tabela
+              legenda="Pedidos de exclusão de conta"
+              carregando={consulta.situacao === 'carregando'}
+              colunas={[
+                { chave: 'n', titulo: 'Número', cabecalhoLinha: true, render: (p) => p.numero },
+                { chave: 'e', titulo: 'Pedido em', render: (p) => formatarDataHora(p.solicitacao.solicitadaEm) },
+                { chave: 's', titulo: 'Situação', render: () => 'Registrado, aguardando a segunda fase' },
+              ]}
+              itens={consulta.dados?.pedidos ?? []}
+              chaveItem={(p) => p.usuarioId}
+              vazio={<EstadoVazio titulo="Nenhum pedido registrado" descricao="Quando alguém pedir a exclusão da conta no aplicativo, o pedido aparece aqui." />}
+            />
+          )}
+        </section>
+        <section aria-labelledby="sec-priv-docs" className="flex flex-col gap-3">
+          <CabecalhoSecao variante="admin" id="sec-priv-docs" titulo="Documentos legais vigentes" descricao="Versões de demonstração, sem texto jurídico definitivo." />
+          <ul className="flex flex-col gap-2">
+            <li>
+              <a href="/termos" className={link} target="_blank" rel="noreferrer">
+                Termos de uso (abre em nova aba)
+              </a>
+            </li>
+            <li>
+              <a href="/privacidade" className={link} target="_blank" rel="noreferrer">
+                Política de privacidade (abre em nova aba)
+              </a>
+            </li>
+          </ul>
+        </section>
+        <section aria-labelledby="sec-priv-ret" className="flex flex-col gap-3">
+          <CabecalhoSecao variante="admin" id="sec-priv-ret" titulo="Retenção de dados (preparação)" descricao="Política a aprovar pela responsável e pela assessoria jurídica (PD-167)." />
+          <Tabela
+            legenda="Retenção de dados"
+            colunas={[
+              { chave: 'c', titulo: 'Dados', cabecalhoLinha: true, render: (x) => x[0] },
+              { chave: 'r', titulo: 'Situação', render: (x) => x[1] },
+            ]}
+            itens={RETENCAO}
+            chaveItem={(x) => x[0]}
+            vazio={null}
+          />
+        </section>
+      </div>
+    </>
+  );
+}
+
+/* ---------- C29 · Minha conta Master ---------- */
+
+export function MinhaContaMaster() {
+  const { sessao, sair } = useSessao();
+  const navegar = useNavigate();
+  if (!sessao) return <Carregando />;
+  return (
+    <>
+      <CabecalhoPagina variante="admin" titulo="Minha conta Master" descricao="Dados da conta, sessão atual e segurança. Senha e foto são alteradas em Minha conta, no aplicativo." />
+      <div className="flex flex-col gap-10">
+        <ListaDados
+          itens={[
+            ['Nome', sessao.usuario.nome],
+            ['E-mail', sessao.usuario.email],
+            ['Perfil', 'ADM Master FloxHub'],
+            ['Sessão iniciada em', formatarDataHora(sessao.iniciadaEm)],
+            ['Aparelhos conectados', 'Só este aparelho aparece nesta fase'],
+            ['Segundo fator', 'Previsto para a segunda fase'],
+          ]}
+        />
+        <div className="flex flex-wrap gap-3">
+          <Link to="/app/perfil/seguranca" className={link}>
+            Trocar a senha em Minha conta
+          </Link>
+          <Link to={`/master/auditoria/linha-do-tempo/${sessao.usuario.id}`} className={link}>
+            Ver minhas atividades na auditoria
+          </Link>
+        </div>
+        <div>
+          <Botao
+            tamanho="admin"
+            variante="secundario"
+            icone={LogOut}
+            onClick={() =>
+              void sair().then(() => {
+                void navegar('/entrar', { replace: true });
+              })
+            }
+          >
+            Sair deste aparelho
+          </Botao>
+        </div>
+      </div>
+    </>
+  );
+}

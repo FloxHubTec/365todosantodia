@@ -52,7 +52,10 @@ export type CanalChamado = 'aplicativo' | 'equipe';
 /** Primeiro nível: equipe 365. Segundo: suporte tecnológico FloxHub. */
 export type NivelSuporte = 'primeiro_nivel' | 'floxhub';
 
-export type TipoInteracaoChamado = 'abertura' | 'mensagem' | 'nota_interna' | 'status' | 'atribuicao' | 'encaminhamento';
+export type TipoInteracaoChamado = 'abertura' | 'mensagem' | 'nota_interna' | 'status' | 'atribuicao' | 'encaminhamento' | 'registro_tecnico';
+
+/** Registro técnico da FloxHub no chamado (PROMPT 14, seção 15). Nunca visível à pessoa. */
+export type CategoriaRegistroTecnico = 'classificacao' | 'analise' | 'evento' | 'correcao';
 
 export interface InteracaoChamado {
   id: Id;
@@ -205,7 +208,7 @@ export interface RegistroAdministrativo {
   autor: AutorAdministrativo & { perfil: 'administrador' | 'master' };
   modulo: ModuloChave;
   acao: string;
-  alvo: { tipo: 'assinante' | 'plano' | 'chamado' | 'segmento' | 'etiqueta' | 'observacao' | 'relatorio' | 'exportacao' | 'administrador' | 'distribuicao' | 'configuracao' | 'automacao' | 'modelo' | 'canal' | 'notificacao' | 'venda' | 'cobranca' | 'reembolso' | 'cupom' | 'ajuste' | 'saque' | 'regra_split' | 'beneficiario' | 'integracao'; id: Id | null; rotulo: string };
+  alvo: { tipo: 'assinante' | 'plano' | 'chamado' | 'segmento' | 'etiqueta' | 'observacao' | 'relatorio' | 'exportacao' | 'administrador' | 'distribuicao' | 'configuracao' | 'automacao' | 'modelo' | 'canal' | 'notificacao' | 'venda' | 'cobranca' | 'reembolso' | 'cupom' | 'ajuste' | 'saque' | 'regra_split' | 'beneficiario' | 'integracao' | 'funcao' | 'sessao_suporte'; id: Id | null; rotulo: string };
   detalhe: string;
 }
 

@@ -7,12 +7,13 @@
 import * as semente from '@/mocks/administracao';
 import * as dados from '@/mocks/dados';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
-import type { AcaoAcesso, AtribuicaoEtiqueta, BaseAdministrativa, Chamado, Etiqueta, InteracaoChamado, ObservacaoAdministrativa, RegistroAdministrativo, RegistroCRM, Segmento } from '@/types';
+import type { AcaoAcesso, AtribuicaoEtiqueta, BaseAdministrativa, Chamado, Etiqueta, InteracaoChamado, ObservacaoAdministrativa, RegistroAdministrativo, RegistroCRM, Segmento, Usuario } from '@/types';
 import { ErroAcesso } from '@/types/erros';
 import { podeEncaminhar, transicaoPermitida } from '@/utils/suporte';
 import type { AcessosRepository, AdministracaoRepository, CrmRepository, MudancaChamado, SuporteRepository } from '../contratos';
 import { assinaturasSimuladas, carregarBase, contasLocais } from './baseLocal';
 import { todosOsEventos, todosOsPagamentos } from './comercial';
+import { fichasAtuais, funcoesAtuais } from './governanca';
 import { esperar } from './latencia';
 
 const acessosLocais = criarRepositorioLocal<{ em: string }>('demo_ultimo_acesso', { sincronizar: false });
@@ -106,14 +107,26 @@ async function montarBase(): Promise<BaseAdministrativa> {
 }
 
 export const administracaoMock: AdministracaoRepository = {
-  obterAdministrador: (usuarioId) => esperar(dados.administradores.find((a) => a.usuarioId === usuarioId) ?? null),
-  listarFuncoes: () => esperar(dados.funcoes),
-  listarAdministradores: () =>
+  // Fichas e funções vêm da governança (PROMPT 14): o que o ADM Master muda vale aqui.
+  obterAdministrador: async (usuarioId) => esperar((await fichasAtuais()).find((f) => f.administrador.usuarioId === usuarioId)?.administrador ?? null),
+  listarFuncoes: async () => esperar(await funcoesAtuais()),
+  listarAdministradores: async () =>
     esperar(
-      dados.administradores.flatMap((administrador) => {
-        const usuario = dados.usuarios.find((u) => u.id === administrador.usuarioId);
-        return usuario ? [{ administrador, usuario }] : [];
-      }),
+      (await fichasAtuais())
+        .filter((f) => !f.arquivado)
+        .map((f) => {
+          const usuario: Usuario = dados.usuarios.find((u) => u.id === f.administrador.usuarioId) ?? {
+            id: f.administrador.usuarioId,
+            tipo: 'administrador',
+            nome: f.nome,
+            email: f.email,
+            telefone: f.telefone,
+            situacao: f.administrador.situacao,
+            fotoUrl: f.fotoUrl,
+            criadoEm: f.criadoEm,
+          };
+          return { administrador: f.administrador, usuario };
+        }),
     ),
   carregarBase: async () => esperar(await montarBase()),
   async registrarOperacao(registro) {
@@ -194,6 +207,12 @@ function aplicarMudanca(c: Chamado, m: MudancaChamado): Chamado {
       // A resposta do assinante devolve o pedido para a fila de atendimento.
       if (!ehEquipe && c.status === 'aguardando_informacoes') return { ...mudarStatus('em_atendimento', null), historico: [...comMensagem.historico, interacao(m, { tipo: 'status', statusDe: c.status, statusPara: 'em_atendimento' })] };
       return comMensagem;
+    }
+    case 'registro_tecnico': {
+      // Só a FloxHub registra análise técnica; nunca aparece para a pessoa.
+      if (!ehFloxhub || m.texto.trim().length < 5) throw new ErroAcesso('dados_invalidos');
+      const nomes = { classificacao: 'Classificação', analise: 'Análise', evento: 'Evento técnico relacionado', correcao: 'Correção' } as const;
+      return { ...c, historico: [...c.historico, interacao(m, { tipo: 'registro_tecnico', texto: `${nomes[m.categoria]}: ${m.texto.trim()}`, publica: false })] };
     }
     case 'nota_interna':
       if (!ehEquipe || !m.texto.trim()) throw new ErroAcesso('dados_invalidos');

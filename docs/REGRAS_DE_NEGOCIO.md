@@ -319,6 +319,29 @@ Complementa RN-11. Na Fase 1 o split é demonstrativo: nada é dividido, transfe
 | RN-18.15 | Beneficiários: cadastro, contato e situação editáveis só pelo ADM Master com motivo; dados bancários e do provedor não são editáveis na Fase 1. Configuração do provedor registra só a verificação das capacidades, sem campos de credencial | [C] [PD-162] [PD-164] |
 | RN-18.16 | Exportar extrato exige `carteira:exportar`, usa as colunas escolhidas e fica registrado. Relatórios do split seguem RN-17.13 e mostram só as carteiras visíveis ao operador | [C] |
 
+## RN-19 ADM Master, governança, suporte global e auditoria (PROMPT 14)
+
+Complementa RN-08 e RN-09 e as seções 6 e 7 de PERMISSOES. Fase 1: tudo demonstrativo, conferido no aplicativo; na Fase 2 o servidor repete cada verificação.
+
+| ID | Regra | |
+|---|---|---|
+| RN-19.1 | Só o ADM Master cria, edita, suspende, reativa e arquiva administradores, cria e edita funções e concede ou revoga permissões (módulo `governanca`, não delegável). Toda mudança pede motivo de pelo menos 10 caracteres e fica no histórico da governança (somente inserção) e no registro de operações | [C] |
+| RN-19.2 | Ninguém altera a própria conta administrativa nem as próprias permissões; a conta ADM Master não é alterada pela governança e não recebe permissões individuais | [C] |
+| RN-19.3 | Resolução determinística, a mesma no `pode`, no simulador e na matriz: ação inexistente no módulo; ADM Master; conta não administrativa; administrador suspenso ou arquivado; módulo não delegável; negação individual; concessão individual; união das funções ativas; senão negada | [C] |
+| RN-19.4 | Sem elevação de privilégio: nenhuma função nem concessão individual recebe módulo exclusivo do ADM Master (governança, integrações, split, motor de distribuição, ajustes financeiros, infraestrutura, auditoria). Escopo inválido para o módulo é recusado | [C] |
+| RN-19.5 | Suspender ou arquivar tira o acesso aos painéis na próxima leitura da sessão; arquivar exige suspensão antes e tira das listas; nada é apagado. Arquivar uma função tira o que ela concede de todos que a têm, na hora | [C] |
+| RN-19.6 | Administrador criado na demonstração é um convite: não recebe e-mail e não entra com senha na Fase 1 | [C] [PD-169] |
+| RN-19.7 | Simulador de permissões mostra módulos, ações com o motivo de cada decisão, menu, rotas, escopo financeiro, restrições e conflitos de um administrador ou de uma combinação de funções, sem gravar nada | [C] |
+| RN-19.8 | Sessão de suporte: só o ADM Master abre, com motivo e chamado opcional; vale até ser encerrada ou por 4 horas; usa as telas reais num quadro, com a identidade de leitura da conta atendida, sem senha | [C] |
+| RN-19.9 | Na sessão de suporte nada é gravado em nome da pessoa: uso, progresso, favoritos e downloads não são registrados; toda gravação local é recusada como somente leitura; ações administrativas diferentes de visualizar são bloqueadas. Diário, rascunhos, planner, registros emocionais, gratidão, metas, tarefas, anotações e práticas chegam vazios da origem. Não é possível sair da conta atendida | [C] |
+| RN-19.10 | Início e encerramento de cada sessão de suporte vão para a Central de Logs com o mesmo identificador de correlação, o responsável, a conta vista, o motivo e o chamado | [C] |
+| RN-19.11 | Central de Logs e Auditoria exclusiva do ADM Master: autenticação, sessão, acesso negado, navegação nos painéis, operações administrativas, permissões, publicações, finanças, beneficiários, split, saques, automações, exportações, suporte, integrações, erros e sincronização. Filtros por pessoa, número, período, horário, categoria, módulo, ação, resultado, dispositivo, correlação, chamado e origem; detalhe, linha do tempo e exportação registrada | [C] |
+| RN-19.12 | Nenhum evento é editado ou apagado pela interface nem apagado automaticamente. Detalhe nunca contém senha, token, chave, dado de cartão, diário ou registro emocional; entrada recusada não registra o e-mail digitado; erros registram só o tipo. Armazenamento local não garante imutabilidade | [C] [PD-167] |
+| RN-19.13 | Exemplos de eventos criados para a demonstração aparecem identificados como exemplo e nunca como ocorrência real | [C] |
+| RN-19.14 | Painel executivo, monitoramento e integrações mostram só o que existe nos dados: nenhuma métrica de disponibilidade, infraestrutura, segurança ou desempenho; serviço não conectado aparece como não conectado | [C] |
+| RN-19.15 | Configurações operacionais com efeito real (período padrão da Central de Logs e aviso para a equipe nos painéis), com motivo e histórico. Definições jurídicas, comerciais e financeiras definitivas não são inventadas | [C] |
+| RN-19.16 | Chamados técnicos: a FloxHub registra classificação, análise, evento relacionado e correção no histórico do chamado, nunca visíveis à pessoa. Nenhum prazo de atendimento é prometido | [C] |
+
 ## RN-13 Offline
 
 | ID | Regra | |

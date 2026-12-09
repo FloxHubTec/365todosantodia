@@ -5,7 +5,7 @@
  * "Voltar ao aplicativo" fica sempre no cabeçalho; os atalhos entre painéis, no menu
  * (diretriz de acesso unificado, seção 7). A sessão é a mesma em todos os ambientes.
  */
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { ArrowLeft, LayoutDashboard, LogOut, Menu, Search, ShieldCheck } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import logo from '@/assets/logotipo-365-256.webp';
@@ -16,6 +16,10 @@ import { Carregando } from '@/components/ui/Carregando';
 import { Dialogo } from '@/components/ui/Sobreposicao';
 import { ehDesenvolvimento } from '@/config/ambiente';
 import { CATALOGO_ROTAS, type EntradaCatalogo } from '@/config/rotas';
+import { FaixaSessaoSuporte } from '@/features/suporte/FaixaSessaoSuporte';
+import { useConsulta } from '@/hooks/useConsulta';
+import { registrarEvento } from '@/services/registroAuditoria';
+import { obterAvisoEquipe } from '@/services/avisoEquipe';
 import { useSessao } from '@/contexts/SessaoContext';
 import { useAmbienteVisual } from '@/hooks/useAmbienteVisual';
 import { atalhosDeAmbiente, INICIO_APLICATIVO } from '@/routes/destinos';
@@ -159,12 +163,25 @@ function ConteudoMenu({ ambiente, atual, aoNavegar }: { ambiente: AmbientePainel
 }
 
 export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
-  const { sessao, sair } = useSessao();
+  const { sessao, sair, suporte } = useSessao();
   // O ADM Master mantém sua identificação mesmo dentro dos módulos da Administração 365.
   const visual: AmbientePainel = sessao?.perfil === 'master' ? 'master' : ambiente;
   useAmbienteVisual(visual);
   const [menuAberto, setMenuAberto] = useState(false);
   const navegar = useNavigate();
+  const aviso = useConsulta(() => obterAvisoEquipe(), []);
+  useEffect(() => {
+    // Abrir um painel conta como navegação na auditoria, uma vez por sessão do navegador.
+    if (!sessao || suporte) return;
+    const chave = `painel-aberto:${ambiente}:${sessao.usuario.id}`;
+    try {
+      if (sessionStorage.getItem(chave)) return;
+      sessionStorage.setItem(chave, '1');
+    } catch {
+      return;
+    }
+    void registrarEvento({ categoria: 'navegacao', acao: 'abrir_painel', responsavel: { id: sessao.usuario.id, nome: sessao.usuario.nome, perfil: sessao.perfil }, resultado: 'sucesso', origem: ambiente === 'master' ? 'adm_master' : 'administracao_365', detalhe: `Abriu ${NOME_AMBIENTE[ambiente]}.` });
+  }, [sessao, suporte, ambiente]);
 
   const encerrar = async () => {
     await sair();
@@ -181,6 +198,7 @@ export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        <FaixaSessaoSuporte variante="admin" />
         <header className="camada-cabecalho sticky top-0 flex print:hidden min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-borda bg-superficie px-4 py-2 tablet:px-8">
           <div className="flex items-center gap-3">
             <Botao variante="secundario" tamanho="admin" icone={Menu} onClick={() => setMenuAberto(true)} className="notebook:hidden">
@@ -200,12 +218,20 @@ export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
             <BotaoLink to={INICIO_APLICATIVO} variante="secundario" tamanho="admin" icone={ArrowLeft}>
               Voltar ao aplicativo
             </BotaoLink>
-            <Botao variante="secundario" tamanho="admin" icone={LogOut} onClick={() => void encerrar()}>
-              Sair
-            </Botao>
+            {!suporte && (
+              <Botao variante="secundario" tamanho="admin" icone={LogOut} onClick={() => void encerrar()}>
+                Sair
+              </Botao>
+            )}
           </div>
         </header>
         <IndicadorConexao variante="admin" />
+        {aviso.dados && (
+          <div role="note" aria-label="Aviso para a equipe" className="border-b border-borda bg-fundo-secundario px-4 py-2 text-admin-corpo tablet:px-8 print:hidden">
+            <span className="font-semibold">Aviso da FloxHub: </span>
+            {aviso.dados}
+          </div>
+        )}
         <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-painel flex-1 px-4 py-8 tablet:px-8 focus:outline-none">
           <Suspense fallback={<Carregando />}>
             <Outlet />

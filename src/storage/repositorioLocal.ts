@@ -5,6 +5,7 @@
  */
 import type { SituacaoSincronizacao } from '@/types';
 import { abrirBanco, type RegistroArmazenado } from './bancoLocal';
+import { ErroAcesso } from '@/types/erros';
 import { ErroArmazenamento } from './erros';
 
 export interface RegistroLocal<T> {
@@ -52,6 +53,16 @@ export interface OpcoesRepositorio {
   sincronizar?: boolean;
 }
 
+/**
+ * Bloqueio de gravação da sessão de suporte (PROMPT 14): enquanto definido, salvar e remover são
+ * recusados nas coleções bloqueadas, antes de tocar no banco. Leitura continua igual.
+ */
+let bloqueioDeEscrita: ((colecao: string) => boolean) | null = null;
+export function definirBloqueioDeEscrita(bloquear: ((colecao: string) => boolean) | null) {
+  bloqueioDeEscrita = bloquear;
+}
+const escritaBloqueada = (colecao: string) => (bloqueioDeEscrita?.(colecao) ? Promise.reject(new ErroAcesso('somente_leitura')) : null);
+
 export function criarRepositorioLocal<T>(colecao: string, { sincronizar = true }: OpcoesRepositorio = {}): RepositorioLocal<T> {
   return {
     obter: (id) =>
@@ -67,6 +78,7 @@ export function criarRepositorioLocal<T>(colecao: string, { sincronizar = true }
       }, 'listar registros locais'),
 
     salvar: (id, dados) =>
+      escritaBloqueada(colecao) ??
       executar(async () => {
         const db = await abrirBanco();
         const tx = db.transaction(['registros', 'fila_sincronizacao'], 'readwrite');
@@ -95,6 +107,7 @@ export function criarRepositorioLocal<T>(colecao: string, { sincronizar = true }
       }, 'salvar registro local'),
 
     remover: (id) =>
+      escritaBloqueada(colecao) ??
       executar(async () => {
         const db = await abrirBanco();
         const tx = db.transaction(['registros', 'fila_sincronizacao'], 'readwrite');

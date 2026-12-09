@@ -121,6 +121,10 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-164 | Capacidades do provedor escolhido (split por valor fixo, por parcela, na recorrência, estorno do split, antecipação, saque por subconta, extrato por beneficiária), registradas como "a verificar" em C12 | Aberta, Fase 2 |
 | PD-165 | Antecipação de recebíveis: disponibilidade no provedor, tarifa e quem arca. Hoje: só cálculo, sem tarifa definida (RN-18.12) | Aberta, decisão da responsável |
 | PD-166 | Distribuição por parcela definitiva (proporcional, como hoje, ou outra ordem) e momento do repasse (confirmação ou liquidação), conforme o suporte do provedor (relaciona PD-053) | Aberta, decisão da responsável |
+| PD-167 | Retenção, proteção contra alteração e armazenamento seguro da auditoria e política de retenção por categoria de dado (conta, diário, pagamentos, logs). Hoje: nada é apagado e os registros ficam neste aparelho, sem garantia de imutabilidade (RN-19.12) | Aberta, decisão da responsável e Fase 2 |
+| PD-168 | Ativar e desativar módulos inteiros para a Administração 365 (C08). Hoje: catálogo só para consulta; a liberação é feita pelas funções | Aberta, decisão da responsável |
+| PD-169 | Convite real de administradores (e-mail, primeiro acesso, segundo fator) e último acesso registrado no servidor. Hoje: convite só registrado, sem entrada (RN-19.6) | Aberta, Fase 2 |
+| PD-170 | Filtros de chamados por módulo afetado e por administrador que abriu, e prazos de atendimento da FloxHub. Hoje: filtros por situação, categoria, prioridade, responsável, pessoa e período; nenhum prazo prometido | Aberta, decisão da responsável |
 
 ## Privacidade e segurança
 

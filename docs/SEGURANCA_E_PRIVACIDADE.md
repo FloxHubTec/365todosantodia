@@ -20,7 +20,21 @@ Regras de negócio de privacidade (diário, logs, transparência) estão em [REG
 
 ## 1.1 Sessão de suporte do ADM Master
 
-Regras em [PERMISSOES.md](PERMISSOES.md) seção 6. Na Fase 1, simulada (PROMPT 14). Na Fase 2: sessão com escopo e prazo definidos no servidor, somente leitura imposta pelo banco (RLS), dados íntimos e financeiros protegidos nunca retornados à sessão, registro imutável de início, fim e ações. Transparência ao titular: PD-091.
+Regras em [PERMISSOES.md](PERMISSOES.md) seção 6 e RN-19.8 a RN-19.10. Implementada no PROMPT 14 como demonstração (DT-103):
+
+- Só a conta ADM Master que abriu a sessão consegue usá-la, enquanto ela estiver aberta (até 4 horas). O quadro com `?suporte=<id>` não vale fora disso e mostra "Sessão de suporte indisponível".
+- A identidade de leitura da conta atendida é montada sem senha e sem guardar sessão; sair e recarregar não trocam a conta do ADM Master.
+- Na origem dos dados: diário, rascunhos, planner, registros emocionais, gratidão, metas, tarefas, anotações e práticas chegam vazios; uso, progresso, favoritos e downloads não são gravados; o armazenamento local recusa qualquer gravação, salvo os registros da própria sessão na auditoria; serviços administrativos recusam ações diferentes de visualizar.
+- Início e encerramento ficam na Central de Logs com correlação, responsável, conta vista, motivo e chamado.
+
+Limitações da segurança simulada: tudo isso roda no navegador do ADM Master e pode ser contornado por quem altera o código local. Não é autorização efetiva. Na Fase 2: sessão com escopo e prazo definidos no servidor, somente leitura imposta pelo banco (RLS), dados íntimos e financeiros protegidos nunca retornados à sessão, registro imutável de início, fim e ações.
+
+## 1.2 Governança e auditoria na Fase 1
+
+- Administradores, funções e permissões individuais são editados só pelo ADM Master e valem na próxima leitura da sessão. A regra de resolução (RN-19.3) é a mesma no menu, nas rotas, nos botões, nos serviços e no simulador.
+- A Central de Logs junta eventos de entrada, saída, sessão, acesso negado, navegação nos painéis, sessão de suporte, erros e todas as operações administrativas. Entrada recusada não guarda o e-mail; erros guardam só o tipo; detalhes com cara de senha, token ou cartão são recusados antes de gravar.
+- Os registros ficam no IndexedDB deste aparelho, sem edição nem exclusão pela interface e sem exclusão automática, mas sem garantia de imutabilidade nem integridade criptográfica (PD-167).
+- Configurações de segurança (C10S) descrevem o que é simulado hoje e o que a Fase 2 exige; nenhuma delas é declarada como segurança efetiva.
 
 ## 2. Fase 2 (produção)
 

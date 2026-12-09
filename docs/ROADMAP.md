@@ -19,7 +19,7 @@ Cada prompt só começa com autorização expressa da responsável. Situação a
 | 11 | Distribuição inteligente, automações e relacionamento | B29 a B36 (com B33N, B33M, B33MN, B33ME, B34F), C22 e sugestões pessoais em A54 | Concluído em 08/12/2026, aguardando validação |
 | 12 | Central financeira e transações | B37 a B39 (com B39T, B39P, B39C, B39R, B39A, B39E, B39O, B39K, B39F, B39U), B46 financeiros, C18, C19, C21 | Concluído em 08/12/2026, aguardando validação |
 | 13 | Split, beneficiários, contas e saques | B40 a B45 (com B40V, B40S, B40C, B44D), C12, C14 a C17, C20 e painel FloxHub em C18 | Concluído em 08/12/2026, aguardando validação |
-| 14 | ADM Master, administradores, permissões, logs e auditoria | C02 a C11, C13, C23 a C32 (C01 substituída pelo login único) | Autorizado |
+| 14 | ADM Master, administradores, permissões, logs e auditoria | C02 a C11, C13, C23 a C32, com C06M, C06S, C07N e C10S (C01 substituída pelo login único) | Concluído em 08/12/2026, aguardando validação |
 | 15 | PWA, instalação e offline | A11 e A64 (complemento), A79 | Autorizado |
 | 16 | Auditoria, testes e homologação completa | revisão de todas | Autorizado |
 

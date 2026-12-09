@@ -10,7 +10,7 @@ Colunas: **ID**, **Tela**, **Rota proposta**, **Finalidade e funcionalidades**, 
 
 Toda tela listada deve ter, quando aplicável: estado de carregamento, estado vazio, mensagem de erro compreensível e retorno claro.
 
-Totais: **Ambiente 01: 89 telas. Ambiente 02: 96 telas. Ambiente 03: 32 telas. Total: 217.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09; no PROMPT 10, B14A, B14N, B14L, B15N, B15P, B16M, B16D, B20N, B25A, B13H, B16E, B17P, B18X, B26N, B26E, B27N, B27E e B27I desdobradas e B22 e B24 unificadas em B20; no PROMPT 11, B33N, B33M, B33MN, B33ME e B34F desdobradas; no PROMPT 12, B39T, B39P, B39C, B39R, B39A, B39E, B39O, B39K, B39F e B39U desdobradas; no PROMPT 13, B40V, B40S, B40C e B44D desdobradas.)
+Totais: **Ambiente 01: 89 telas. Ambiente 02: 96 telas. Ambiente 03: 36 telas. Total: 221.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09; no PROMPT 10, B14A, B14N, B14L, B15N, B15P, B16M, B16D, B20N, B25A, B13H, B16E, B17P, B18X, B26N, B26E, B27N, B27E e B27I desdobradas e B22 e B24 unificadas em B20; no PROMPT 11, B33N, B33M, B33MN, B33ME e B34F desdobradas; no PROMPT 12, B39T, B39P, B39C, B39R, B39A, B39E, B39O, B39K, B39F e B39U desdobradas; no PROMPT 13, B40V, B40S, B40C e B44D desdobradas; no PROMPT 14, C06M, C06S, C07N e C10S desdobradas.)
 
 Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Minha Espiritualidade em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
 
@@ -25,6 +25,8 @@ Implementadas no PROMPT 11: B29 a B36 com as variações B33N, B33M, B33MN, B33M
 Implementadas no PROMPT 12: B37 a B39 com as variações B39T, B39P, B39C, B39R, B39A, B39E, B39O, B39K, B39F e B39U; no Ambiente 03, C18, C19 e C21 (as duas últimas reutilizam as telas da administração). Relatórios financeiros entram em B46 e B46D. No app, a situação do pedido de reembolso em A72 e A73R mostra a decisão da equipe. Indicadores e gráficos levam à lista filtrada pela URL (`?periodo=personalizado&de=&ate=&criterio=`, `?tipo=&situacao=&metodo=`). Regras em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) RN-17.
 
 Implementadas no PROMPT 13: B40 a B45 com as variações B40V, B40S, B40C e B44D; no Ambiente 03, C12, C14 a C17 e C20, além do painel FloxHub em C18. Dez relatórios do split entram em B46. Indicadores levam à lista ou ao extrato filtrado pela URL (`?beneficiario=`, `?tipo=`, `?situacao=`). Regras em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) RN-18.
+
+Implementadas no PROMPT 14: todo o Ambiente 03. C02 (painel executivo com indicadores ligados às listas e navegação global), C03 a C09 com C06M e C06S (governança, matriz e simulador), C10 e C10S, C11, C13, C23 a C29, C31 consolidada (fila, prévias, sessões e registro técnico no chamado) e C32 (sessão de suporte com as telas reais, somente leitura). C01 segue substituída pelo login único; C30 são os estados de sem permissão e não encontrado, já usados em todas as rotas. Regras em RN-19.
 
 ---
 
@@ -342,18 +344,22 @@ Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
 | C01 | Entrar | não se aplica | Substituída pelo login único A03. O segundo fator da Fase 2 é pedido nesse mesmo fluxo quando a conta for ADM Master | Auth | 14 |
-| C02 | Painel consolidado | `/master` | Visão geral da operação, financeiro consolidado, saúde das integrações, alertas | Vários | 14 |
-| C03 | Administradores | `/master/administradores` | Lista, situação, funções | Administrador | 14 |
-| C04 | Administrador | `/master/administradores/:id` | Funções, permissões individuais e especiais, suspender, revogar, histórico | Administrador, Permissão | 14 |
-| C05 | Novo administrador | `/master/administradores/novo` | Convite e atribuição inicial | Administrador | 14 |
-| C06 | Funções | `/master/funcoes` | Funções dinâmicas | Função | 14 |
-| C07 | Editor de função | `/master/funcoes/:id` | Matriz módulo × ação × escopo | Função, Permissão | 14 |
-| C08 | Módulos da plataforma | `/master/modulos` | Ativar e desativar módulos para a Administração 365 | Módulo | 14 |
-| C09 | Usuários | `/master/usuarios` | Visão global de contas (assinantes e administradores) | Usuário | 14 |
-| C10 | Configurações gerais | `/master/configuracoes` | Parâmetros da plataforma, fuso, documentos legais vigentes | Configuração | 14 |
-| C11 | Integrações | `/master/integracoes` | Situação de cada integração | Integração | 14 |
+| C02 | Painel Master | `/master` | Visão executiva (assinantes, assinaturas, vendas, receita contratada, remuneração FloxHub, conteúdos, automações, administradores, chamados, ocorrências, falhas, integrações) ligada às listas; situação operacional sem métricas inventadas; navegação global | Vários | 14 |
+| C03 | Administradores | `/master/administradores` | Lista com busca, situação, funções, último acesso, ações liberadas e conflitos | FichaAdministrador | 14 |
+| C04 | Administrador | `/master/administradores/:id` | Dados, funções, concessões e negações individuais, suspender, reativar, arquivar e restaurar com motivo, conflitos, permissões efetivas, histórico, operações recentes, visualizar como | FichaAdministrador, Permissão | 14 |
+| C05 | Novo administrador | `/master/administradores/novo` | Convite com dados, departamento, funções e motivo (sem e-mail na demonstração) | FichaAdministrador | 14 |
+| C06 | Funções e permissões | `/master/funcoes` | Funções dinâmicas com administradores, módulos e operações críticas; arquivadas sob filtro | Função | 14 |
+| C06M | Matriz de permissões | `/master/permissoes` | Ambiente, área, módulo e ação por função, com escopo e operações críticas | Função | 14 |
+| C06S | Simulador de permissões | `/master/permissoes/simulador` | Administrador ou combinação de funções: ações com motivo, menu, rotas, escopo financeiro, restrições e conflitos, sem gravar | Função, Permissão | 14 |
+| C07 | Editor de função | `/master/funcoes/:id` | Matriz módulo × ação × escopo só com módulos delegáveis, motivo, duplicar, arquivar e reativar, administradores vinculados, histórico | Função, Permissão | 14 |
+| C07N | Nova função | `/master/funcoes/nova` | Mesmo editor para criar | Função | 14 |
+| C08 | Módulos da plataforma | `/master/modulos` | Catálogo de módulos, ações, escopos, se pode ser concedido e funções que usam. Ativar e desativar módulos depende de decisão (PD-168) | Módulo | 14 |
+| C09 | Usuários | `/master/usuarios` | Contas de assinantes e da equipe com busca, tipo, situação, último acesso e visualizar como, sem dados íntimos | Usuário | 14 |
+| C10 | Configurações gerais | `/master/configuracoes` | Parâmetros da plataforma, preferências operacionais com efeito (período padrão dos logs, aviso para a equipe) com motivo e histórico, onde fica cada configuração | ConfiguracaoOperacional | 14 |
+| C10S | Segurança | `/master/configuracoes/seguranca` | O que é simulado hoje e o que a segunda fase exige, sem declarar segurança efetiva | | 14 |
+| C11 | Integrações | `/master/integracoes` | 11 serviços previstos, todos não conectados, com finalidade, uso atual e requisitos; nenhuma credencial | Integração | 14 |
 | C12 | Pagamentos | `/master/integracoes/pagamentos` | Provedor em avaliação, capacidades a verificar (split fixo, parcelas, recorrência, estorno, antecipação, saque), o que será configurado na Fase 2 e histórico das verificações. Nenhum campo de credencial na Fase 1 | ConfiguracaoGateway | 13, 14 |
-| C13 | Canais de comunicação | `/master/integracoes/comunicacao` | WhatsApp e e-mail: situação e configuração prevista | Integração | 14 |
+| C13 | Canais de comunicação | `/master/integracoes/comunicacao` | WhatsApp e e-mail: situação e configuração prevista, sem conexão | Integração | 14 |
 | C14 | Beneficiários | `/master/financeiro/beneficiarios` | FloxHub e 365 Todo Santo Dia, situação cadastral e carteira | Beneficiario | 13 |
 | C15 | Beneficiário | `/master/financeiro/beneficiarios/:id` | Razão social, CNPJ, responsável, carteira no gateway, conta bancária, PIX, administradores financeiros, histórico | Beneficiário | 13 |
 | C16 | Regras de split | `/master/financeiro/regras` | Versões com vigência, valor por mês, responsabilidade pelas tarifas, motivo e situação (programada, vigente, encerrada) | RegraSplit | 13 |
@@ -363,16 +369,16 @@ Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas
 | C20 | Todos os saques | `/master/financeiro/saques` | Saques das duas empresas, só consulta | Saque | 13 |
 | C21 | Ocorrências financeiras | `/master/financeiro/ocorrencias` | Mesma tela de B39O; reembolsos em B39E | OcorrenciaFinanceira | 12 |
 | C22 | Motor de distribuição | `/master/distribuicao` | Modo (híbrido, calendário, histórico), ordem de reutilização, alerta e horizonte, com motivo; versões; diagnóstico por número do assinante (só referências) | ConfiguracaoDistribuicao | 11 |
-| C23 | Logs e Auditoria | `/master/auditoria` | Busca e filtros por usuário, número, perfil, período, data, horário, categoria, módulo, ação, dispositivo, resultado | Log | 14 |
-| C24 | Registro de log | `/master/auditoria/:id` | Detalhe imutável | Log | 14 |
-| C25 | Linha do tempo | `/master/auditoria/linha-do-tempo/:usuarioId` | Atividades de um usuário em ordem | Log | 14 |
-| C26 | Exportações de auditoria | `/master/auditoria/exportacoes` | Gerar Excel, CSV, PDF (cada exportação é registrada) | Log | 14 |
-| C27 | Infraestrutura | `/master/infraestrutura` | Situação de serviços, backups, versões | Infra | 14 |
-| C28 | Privacidade e LGPD | `/master/privacidade` | Pedidos de titulares, retenção, documentos legais | Privacidade | 14 |
-| C29 | Minha conta Master | `/master/minha-conta` | Segurança da conta, sessões | Administrador | 14 |
-| C30 | Sem permissão e não encontrado | `/master/*` | Estados de erro | | 14 |
-| C31 | Central de suporte | `/master/suporte` [P] | Buscar usuário por nome, e-mail ou número; diagnóstico: situação da assinatura, conteúdos disponibilizados, falhas de acesso, erros de reprodução, dispositivo, conexão, downloads e sincronização; atalhos para a funcionalidade administrativa de correção. **PROMPT 09:** fila "Com a FloxHub", prévia somente leitura do que um assinante vê e das permissões efetivas de um administrador, registradas na auditoria | Usuário, Assinatura, Log, Diagnóstico | 09 e 14 |
-| C32 | Sessão de suporte (visualizar como) | `/master/suporte/sessao/:id` [P] | Abre as telas reais do assinante ou da Administração 365 em modo somente leitura, com faixa fixa "Sessão de suporte" e botão Encerrar; simular permissões; pré-visualizar conteúdos. Diário, registros emocionais, senhas, credenciais e dados financeiros protegidos ficam ocultos | Sessão de suporte, Log | 14 |
+| C23 | Logs e auditoria | `/master/auditoria` | 19 categorias com contagem; filtros por pessoa, número, período, horário, categoria, módulo, ação, resultado, dispositivo, correlação, chamado e origem; exportação CSV e impressão registradas; período padrão das configurações | EventoAuditoria | 14 |
+| C24 | Registro de auditoria | `/master/auditoria/:id` | Todos os campos do evento, exemplos identificados, registros relacionados pela correlação; sem edição | EventoAuditoria | 14 |
+| C25 | Linha do tempo | `/master/auditoria/linha-do-tempo/:usuarioId` | Atividades de uma pessoa em ordem cronológica | EventoAuditoria | 14 |
+| C26 | Exportações | `/master/auditoria/exportacoes` | Toda exportação e impressão de qualquer módulo, com responsável e filtros (CSV abre no Excel; PDF pela impressão) | EventoAuditoria | 14 |
+| C27 | Monitoramento e infraestrutura | `/master/infraestrutura` | Versão, serviços simulados, falhas, negações, sincronização pendente, falhas de automação, divergências financeiras e do split, ocorrências por tipo; sem métricas de infraestrutura | Vários | 14 |
+| C28 | Privacidade e LGPD | `/master/privacidade` | Pedidos de exclusão de conta, documentos legais vigentes, retenção em preparação (PD-167) | SolicitacaoExclusao | 14 |
+| C29 | Minha conta Master | `/master/minha-conta` | Dados da conta, sessão atual, atalhos para senha e atividades, sair | Administrador | 14 |
+| C30 | Sem permissão e não encontrado | `/master/*` | Estados de erro, com o acesso negado registrado na auditoria | | 14 |
+| C31 | Central de suporte | `/master/suporte` | Buscar usuário por nome, e-mail ou número; diagnóstico: situação da assinatura, conteúdos disponibilizados, falhas de acesso, erros de reprodução, dispositivo, conexão, downloads e sincronização; atalhos para a funcionalidade administrativa de correção. **PROMPT 09:** fila "Com a FloxHub", prévia somente leitura do que um assinante vê e das permissões efetivas de um administrador, registradas na auditoria | Usuário, Assinatura, Log, Diagnóstico | 09, 14 |
+| C32 | Sessão de suporte (visualizar como) | `/master/suporte/sessao/:id` | Telas reais do aplicativo ou da Administração 365 num quadro, identidade de leitura sem senha, faixa fixa, largura celular, tablet ou computador, conteúdo privado bloqueado na origem, nada gravado; encerrar volta ao ADM Master; início e fim na auditoria | SessaoSuporte | 14 |
 
 ---
 

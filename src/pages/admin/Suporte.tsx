@@ -23,7 +23,7 @@ import { GraficoBarras } from '@/features/administracao/GraficoBarras';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
 import { atualizarChamado, listarChamadosAdmin, obterChamadoAdmin, type AcaoChamado, type LinhaChamado } from '@/services/suporte';
-import type { Chamado, CriteriosCRM, InteracaoChamado, PrioridadeChamado, StatusChamado } from '@/types';
+import type { CategoriaRegistroTecnico, Chamado, CriteriosCRM, InteracaoChamado, PrioridadeChamado, StatusChamado } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
 import { avaliarAcesso } from '@/utils/acesso';
 import { criteriosDaBusca } from '@/utils/crm';
@@ -209,6 +209,7 @@ const TITULO_INTERACAO: Record<InteracaoChamado['tipo'], string> = {
   status: 'Mudou a situação',
   atribuicao: 'Responsável',
   encaminhamento: 'Encaminhou à FloxHub',
+  registro_tecnico: 'Registro técnico da FloxHub',
 };
 
 export function PedidoAjudaAdmin() {
@@ -329,6 +330,15 @@ export function PedidoAjudaAdmin() {
           ) : (
             <p className="text-admin-corpo text-texto-secundario">Seu perfil consulta os pedidos, mas não atende.</p>
           )}
+          {ehFloxhub && (
+            <RegistroTecnico
+              aoRegistrar={(categoria, textoTecnico) => executar({ tipo: 'registro_tecnico', categoria, texto: textoTecnico }, 'Registro técnico salvo. A pessoa não vê.')}
+              numero={dados.registro?.assinante.numeroPublico ?? null}
+              assinanteId={dados.registro?.assinante.id ?? null}
+              chamadoId={c.id}
+              enviando={enviando}
+            />
+          )}
         </div>
 
         <aside className="flex flex-col gap-6" aria-label="Detalhes do pedido">
@@ -433,5 +443,61 @@ export function PedidoAjudaAdmin() {
         </aside>
       </div>
     </>
+  );
+}
+
+const CATEGORIAS_TECNICAS: Array<{ valor: CategoriaRegistroTecnico; texto: string }> = [
+  { valor: 'classificacao', texto: 'Classificar a ocorrência' },
+  { valor: 'analise', texto: 'Registrar análise' },
+  { valor: 'evento', texto: 'Relacionar evento técnico' },
+  { valor: 'correcao', texto: 'Registrar correção' },
+];
+
+/** Seção 15 do PROMPT 14: registros técnicos da FloxHub, nunca visíveis à pessoa. */
+function RegistroTecnico({ aoRegistrar, numero, assinanteId, chamadoId, enviando }: { aoRegistrar: (c: CategoriaRegistroTecnico, t: string) => Promise<void>; numero: string | null; assinanteId: string | null; chamadoId: string; enviando: boolean }) {
+  const [categoria, setCategoria] = useState<CategoriaRegistroTecnico>('analise');
+  const [texto, setTexto] = useState('');
+  return (
+    <section aria-labelledby="registro-tecnico" className="flex flex-col gap-3 rounded-grande border border-dashed border-borda bg-fundo-secundario p-4">
+      <h2 id="registro-tecnico" className="text-admin-subtitulo font-semibold">
+        Registro técnico da FloxHub
+      </h2>
+      <p className="text-admin-corpo text-texto-secundario">Classificação, análise, eventos relacionados e correção. Fica no histórico, só para a equipe. Prazos de atendimento não são prometidos.</p>
+      <Seletor tamanho="admin" rotulo="Tipo de registro" value={categoria} onChange={(e) => setCategoria(e.target.value as CategoriaRegistroTecnico)} opcoes={CATEGORIAS_TECNICAS} />
+      <AreaTexto
+        tamanho="admin"
+        rotulo="Registro"
+        ajuda={categoria === 'evento' ? 'Cole o identificador do registro de auditoria ou da ocorrência técnica.' : 'Ao menos 5 caracteres. Não inclua senhas nem dados de cartão.'}
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        rows={3}
+        maxLength={2000}
+      />
+      <Botao
+        tamanho="admin"
+        variante="secundario"
+        className="self-start"
+        carregando={enviando}
+        disabled={texto.trim().length < 5}
+        onClick={() => void aoRegistrar(categoria, texto).then(() => setTexto(''))}
+      >
+        Salvar registro técnico
+      </Botao>
+      <div className="flex flex-wrap gap-x-4 gap-y-2">
+        {assinanteId && (
+          <Link to={`/master/suporte?assinante=${assinanteId}`} className={link}>
+            Consultar diagnóstico e abrir sessão de suporte
+          </Link>
+        )}
+        {numero && (
+          <Link to={`/master/auditoria?numero=${encodeURIComponent(numero)}`} className={link}>
+            Eventos desta pessoa na auditoria
+          </Link>
+        )}
+        <Link to={`/master/auditoria?chamado=${encodeURIComponent(chamadoId)}`} className={link}>
+          Eventos ligados a este chamado
+        </Link>
+      </div>
+    </section>
   );
 }

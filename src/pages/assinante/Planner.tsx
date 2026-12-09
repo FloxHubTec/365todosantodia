@@ -284,8 +284,8 @@ export function Semana() {
                       <p className="text-texto-secundario">Nenhuma tarefa.</p>
                     )}
                     {habitos.length > 0 && <p className="text-apoio text-texto-secundario">Hábitos: {registrados} de {habitos.length} registrados.</p>}
-                    <Link to={`/app/planner/tarefas/nova?data=${dia}`} className="inline-flex toque-minimo items-center gap-2 self-start font-semibold text-link underline underline-offset-4 foco-visivel">
-                      <Plus aria-hidden size={18} /> Adicionar tarefa<span className="sr-only"> em {formatarDiaMes(dia)}</span>
+                    <Link to={`/app/planner/tarefas/nova?data=${dia}`} aria-label={`Adicionar tarefa em ${formatarDiaMes(dia)}`} className="inline-flex toque-minimo items-center gap-2 self-start font-semibold text-link underline underline-offset-4 foco-visivel">
+                      <Plus aria-hidden size={18} /> Adicionar tarefa
                     </Link>
                   </section>
                 );
@@ -687,8 +687,8 @@ function DetalheMeta({ p, meta: m, categorias }: { p: Planner; meta: Meta; categ
                 {m.etapas.map((e) => (
                   <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-medio border border-borda px-3">
                     <CaixaSelecao rotulo={e.titulo} checked={Boolean(e.concluidaEm)} onChange={() => void salvar({ etapas: m.etapas.map((x) => (x.id === e.id ? { ...x, concluidaEm: x.concluidaEm ? null : agora() } : x)) })} />
-                    <Botao variante="terciario" tamanho="compacto" icone={Trash2} onClick={() => void salvar({ etapas: m.etapas.filter((x) => x.id !== e.id) })}>
-                      Remover<span className="sr-only"> etapa {e.titulo}</span>
+                    <Botao variante="terciario" tamanho="compacto" icone={Trash2} aria-label={`Remover etapa ${e.titulo}`} onClick={() => void salvar({ etapas: m.etapas.filter((x) => x.id !== e.id) })}>
+                      Remover
                     </Botao>
                   </li>
                 ))}

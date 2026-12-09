@@ -22,17 +22,19 @@ import { listarAdministradoresParaPrevia, previaAdministrador, previaAssinante }
 import { mensagemDeErro } from '@/types/erros';
 import { formatarData, formatarDataHora, formatarNumero } from '@/utils/formatacao';
 import { CATEGORIA_CHAMADO, STATUS_CHAMADO } from '@/utils/suporte';
+import { AbrirSessaoSuporte, SessoesRecentes } from './SessaoSuporte';
 
 const link = 'font-semibold text-link underline underline-offset-4 foco-visivel rounded-pequeno';
 
 export function SuporteMaster() {
   return (
     <>
-      <CabecalhoPagina variante="admin" icone={ShieldCheck} titulo="Central de suporte técnico" descricao="Pedidos encaminhados à FloxHub e prévias do que cada conta vê. Tudo aqui é somente leitura e fica registrado." />
+      <CabecalhoPagina variante="admin" icone={ShieldCheck} titulo="Central de suporte técnico" descricao="Pedidos encaminhados à FloxHub, prévias e sessões de suporte com as telas reais. Tudo aqui é somente leitura e fica registrado." />
       <div className="flex flex-col gap-12">
         <FilaFloxhub />
         <PreviaAssinante />
         <PreviaAdministrador />
+        <SessoesRecentes />
       </div>
     </>
   );
@@ -84,7 +86,7 @@ function PreviaAssinante() {
 
   return (
     <section aria-labelledby="ver-assinante" className="flex flex-col gap-4">
-      <CabecalhoSecao variante="admin" id="ver-assinante" titulo="Visualizar como assinante" descricao="Resumo do que a pessoa vê, pelas mesmas regras do aplicativo. A sessão com as telas reais chega na consolidação do ADM Master." />
+      <CabecalhoSecao variante="admin" id="ver-assinante" titulo="Visualizar como assinante" descricao="Resumo do que a pessoa vê, pelas mesmas regras do aplicativo, e sessão de suporte com as telas reais." />
       <CampoBusca tamanho="admin" rotulo="Buscar assinante" placeholder="Nome, e-mail, número ou código técnico" valorInicial={termo} aoBuscar={(t) => definir('buscar', t.trim() || null)} />
       {busca.dados && (
         <ul className="flex flex-col gap-1" aria-label="Resultados">
@@ -122,6 +124,7 @@ function PreviaAssinante() {
           )}
         </div>
       )}
+      {p && <AbrirSessaoSuporte tipo="assinante" alvoId={p.registro.assinante.id} rotulo={p.registro.assinante.numeroPublico} />}
     </section>
   );
 }
@@ -184,6 +187,7 @@ function PreviaAdministrador() {
           />
         </div>
       )}
+      {p && escolhido && <AbrirSessaoSuporte tipo="administrador" alvoId={escolhido} rotulo={p.nome} />}
     </section>
   );
 }

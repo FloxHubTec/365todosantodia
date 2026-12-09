@@ -99,6 +99,13 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 - Regras de split (C16, C17), beneficiários (C14, C15) e todos os saques (C20) exigem o módulo `split`, não delegável. A configuração do provedor (C12) exige `integracoes` e não tem campo de credencial.
 - O painel da FloxHub (C18) exige `split:visualizar`; o do 365 (B40), `distribuicao_financeira:visualizar`.
 
+
+### Regras do PROMPT 14 (governança, suporte global e auditoria) [C]
+- Regra de resolução, a mesma em menu, rota, botão, serviço, simulador e matriz (`utils/permissoes.ts`): ação inexistente no módulo, negada; ADM Master, permitida; conta não administrativa, negada; administrador suspenso ou arquivado, negada; módulo não delegável, negada (mesmo com função ou concessão); negação individual, negada; concessão individual com escopo válido, permitida; alguma função ativa com a permissão, permitida; senão, negada (RN-19.3).
+- Administradores, funções, concessões e revogações: só o ADM Master (`governanca`), com motivo e histórico. Ninguém altera as próprias permissões; a conta ADM Master não recebe individuais e não é suspensa pela governança. Função e concessão nunca levam módulo exclusivo do ADM Master (sem elevação de privilégio).
+- Simulador de permissões e matriz só leem: nada muda nas permissões reais.
+- Sessão de suporte (seção 6) implementada: telas reais num quadro, identidade de leitura sem senha, gravação recusada na origem, dados íntimos vazios na origem, ações administrativas bloqueadas, início e fim na auditoria.
+- Configurações gerais, monitoramento e privacidade exigem `infraestrutura`; integrações e canais, `integracoes`; Central de Logs, `auditoria`. Todos não delegáveis.
 ### Regras do PROMPT 09 (gestão de assinantes) [C]
 
 - Cada ação é verificada no serviço, não só escondida na tela (`exigir` em `services/gestao.ts`, `gestaoPlanos.ts`, `suporte.ts` e `relatorios.ts`). Sem a permissão, o serviço recusa com a mensagem de acesso negado.

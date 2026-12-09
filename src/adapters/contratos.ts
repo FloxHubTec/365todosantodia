@@ -6,6 +6,13 @@
 import type { PreferenciasNotificacao } from '@/utils/preferenciasNotificacao';
 import type {
   AcaoAcesso,
+  CategoriaRegistroTecnico,
+  ConfiguracaoOperacional,
+  EventoAuditoria,
+  FichaAdministrador,
+  HistoricoGovernanca,
+  NovoEventoAuditoria,
+  SessaoSuporte,
   Automacao,
   ConfiguracaoCanal,
   ExecucaoAutomacao,
@@ -122,6 +129,11 @@ export interface AutenticacaoAdapter {
   /** Somente Fase 1: perfis de demonstração e entrada sem senha para testes. */
   listarPerfisDemonstracao(): Promise<Usuario[]>;
   entrarDemonstracao(usuarioId: string): Promise<Sessao>;
+  /**
+   * Sessão de suporte (PROMPT 14): monta a identidade de outra conta para leitura, sem senha e sem
+   * guardar nada neste aparelho. Fase 2: o servidor emite um acesso de leitura com escopo e prazo.
+   */
+  identidadeParaSuporte(usuarioId: string): Promise<Sessao | null>;
 }
 
 export interface FiltroAssinantes {
@@ -265,6 +277,8 @@ export interface PrivacidadeRepository {
   obterSolicitacaoExclusao(usuarioId: string): Promise<SolicitacaoExclusao | null>;
   solicitarExclusao(usuarioId: string): Promise<SolicitacaoExclusao>;
   desistirExclusao(usuarioId: string): Promise<void>;
+  /** Pedidos de titulares para o ADM Master (PROMPT 14). */
+  listarSolicitacoesExclusao(): Promise<Array<{ usuarioId: string; solicitacao: SolicitacaoExclusao }>>;
 }
 
 export interface AdministracaoRepository {
@@ -314,6 +328,7 @@ export type MudancaChamado = { autor: InteracaoChamado['autor'] } & (
   | { tipo: 'atribuicao'; responsavel: AutorAdministrativo | null }
   | { tipo: 'encaminhamento'; texto: string }
   | { tipo: 'prioridade'; prioridade: PrioridadeChamado }
+  | { tipo: 'registro_tecnico'; categoria: CategoriaRegistroTecnico; texto: string }
 );
 
 /** Pedidos de ajuda técnica (PROMPT 09, seções 27 a 31). Fase 2: servidor e central de atendimento. */
@@ -533,6 +548,8 @@ export interface DownloadsRepository {
 export interface DiagnosticoRepository {
   registrar(ocorrencia: OcorrenciaTecnica): Promise<void>;
   listar(assinanteId: string): Promise<OcorrenciaTecnica[]>;
+  /** Todas as ocorrências, para o monitoramento do ADM Master (PROMPT 14). Só códigos, nunca texto pessoal. */
+  listarTodas(): Promise<OcorrenciaTecnica[]>;
 }
 
 /* Contratos reservados para a Fase 2. Sem implementação na Fase 1. */
@@ -555,6 +572,27 @@ export interface ServicoSincronizacao {
   sincronizarPendentes(): Promise<{ enviados: number; falhas: number }>;
 }
 
+/**
+ * Governança do ADM Master (PROMPT 14): fichas de administradores, funções, histórico, eventos de
+ * auditoria, sessões de suporte e configurações. Histórico e eventos só recebem inserções.
+ */
+export interface GovernancaRepository {
+  listarFichas(): Promise<FichaAdministrador[]>;
+  salvarFicha(f: FichaAdministrador): Promise<void>;
+  listarFuncoes(): Promise<Funcao[]>;
+  salvarFuncao(f: Funcao): Promise<void>;
+  listarHistorico(): Promise<HistoricoGovernanca[]>;
+  registrarHistorico(h: Omit<HistoricoGovernanca, 'id' | 'em'>): Promise<HistoricoGovernanca>;
+  listarEventos(): Promise<EventoAuditoria[]>;
+  registrarEvento(e: NovoEventoAuditoria): Promise<EventoAuditoria>;
+  listarSessoesSuporte(): Promise<SessaoSuporte[]>;
+  salvarSessaoSuporte(s: SessaoSuporte): Promise<void>;
+  /** Último acesso conhecido por usuário. */
+  listarUltimosAcessos(): Promise<Record<string, string>>;
+  obterConfiguracao(): Promise<ConfiguracaoOperacional>;
+  salvarConfiguracao(c: ConfiguracaoOperacional): Promise<void>;
+}
+
 export interface Repositorios {
   autenticacao: AutenticacaoAdapter;
   assinantes: AssinantesRepository;
@@ -563,6 +601,7 @@ export interface Repositorios {
   pagamentos: PagamentosRepository;
   financeiro: FinanceiroRepository;
   split: SplitRepository;
+  governanca: GovernancaRepository;
   privacidade: PrivacidadeRepository;
   administracao: AdministracaoRepository;
   crm: CrmRepository;

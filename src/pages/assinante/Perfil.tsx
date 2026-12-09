@@ -73,7 +73,7 @@ function atalhosAssinatura(condicao: CondicaoAcesso | null): Atalho[] {
 
 /** A60 Meu Perfil (PROMPT 08): identificação, caminhada, conteúdos, assinatura e conta. */
 export function Perfil() {
-  const { sessao, sair, acesso } = useSessao();
+  const { sessao, sair, acesso, suporte } = useSessao();
   const navegar = useNavigate();
   const [confirmarSaida, setConfirmarSaida] = useState(false);
   const assinanteId = sessao?.assinante?.id ?? '';
@@ -109,11 +109,14 @@ export function Perfil() {
 
       <AreaAdministrativa />
 
-      <div className="mt-10">
-        <Botao variante="secundario" icone={LogOut} larguraTotal onClick={() => setConfirmarSaida(true)}>
-          Sair da conta
-        </Botao>
-      </div>
+      {/* Na sessão de suporte do ADM Master não existe saída da conta atendida. */}
+      {!suporte && (
+        <div className="mt-10">
+          <Botao variante="secundario" icone={LogOut} larguraTotal onClick={() => setConfirmarSaida(true)}>
+            Sair da conta
+          </Botao>
+        </div>
+      )}
 
       <DialogoConfirmacao
         aberto={confirmarSaida}

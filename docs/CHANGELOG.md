@@ -2,6 +2,19 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 08/12/2026 · PROMPT 14
+
+- Painel Master (C02) com visão executiva ligada às listas (contas, assinaturas, vendas, receita contratada, remuneração FloxHub, conteúdos, automações, administradores, chamados, ocorrências, falhas e integrações), situação operacional sem métricas inventadas e navegação global; menu do ADM Master pelas áreas da seção 4 (DT-106).
+- Governança (C03 a C09, C06M, C06S): administradores com convite, edição, funções, concessões e negações individuais, suspender, reativar, arquivar e restaurar com motivo e confirmação reforçada; funções dinâmicas com criar, editar, duplicar, arquivar e histórico com o que entrou e saiu; matriz por ambiente, área, módulo, ação e escopo; simulador de permissões sem gravar; catálogo de módulos; visão global de usuários. Tudo vale na próxima leitura da sessão (DT-102).
+- Regra de resolução única em `utils/permissoes.ts`, usada pelo `pode`, pelo simulador e pela matriz (RN-19.3, DT-101). Sem elevação de privilégio: nenhum módulo exclusivo do ADM Master entra em função ou concessão; ninguém altera as próprias permissões.
+- Sessão de suporte (C31, C32): o ADM Master abre com motivo e chamado opcional e vê as telas reais num quadro, com a identidade de leitura da conta atendida, sem senha, em largura de celular, tablet ou computador. Somente leitura na origem: dados íntimos chegam vazios, uso não é gravado, gravação local é recusada, ações administrativas são bloqueadas, não é possível sair da conta atendida. Início e fim na auditoria com correlação (RN-19.8 a RN-19.10, DT-103).
+- Central de Logs e Auditoria (C23 a C26): eventos de entrada, saída, sessão, acesso negado, navegação, suporte e erros, mais todas as operações administrativas, em 19 categorias; filtros completos, detalhe, registros relacionados, linha do tempo, exportação CSV e impressão registradas; exemplos da demonstração identificados; nada editado ou apagado (RN-19.11 a RN-19.13, DT-104, DT-105).
+- Plataforma: configurações gerais com efeito real (período padrão dos logs e aviso para a equipe), segurança (C10S) sem declarar segurança efetiva, integrações e canais não conectados e sem credenciais, monitoramento só com dados existentes, privacidade e LGPD com pedidos de exclusão e retenção em preparação, minha conta Master.
+- Chamados: registro técnico da FloxHub (classificação, análise, evento relacionado e correção), nunca visível à pessoa (RN-19.16).
+- Correções: nomes acessíveis que juntavam palavras por causa do espaço dentro do texto só para leitores de tela, nas telas novas e em três pontos antigos (mostrar senha e dois botões do Planner); texto oculto em tabelas que alargava a página no celular; e-mail longo sem quebra com texto extra grande.
+- Regras RN-19.1 a RN-19.16; decisões DT-101 a DT-106; pendências PD-167 a PD-170. MAPA_DE_TELAS (221 telas), PERMISSOES, SEGURANCA_E_PRIVACIDADE, MODELO_DE_DADOS, ROADMAP, INDICE e STATUS atualizados. Versão 0.14.0. Nenhuma dependência nova.
+- Testes: 886 automatizados (72 novos: 14 de regra, 13 de serviço, 31 de tela e 14 telas no axe) e 1.203 verificações visuais no Chrome, todos aprovados; `npm audit` sem vulnerabilidades (TESTES seção 4). Pacote principal em 732,52 kB (214,38 kB comprimido), PD-151.
+
 ## 08/12/2026 · PROMPT 13
 
 - Split demonstrativo: remuneração da FloxHub = valor por mês da versão da regra × meses contratados, nunca percentual; o 365 fica com o restante (RN-18.1). Cálculo puro em `utils/split.ts` sobre as vendas do PROMPT 12, sem base paralela (DT-095).

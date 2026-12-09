@@ -281,4 +281,7 @@ export const diagnosticoMock: DiagnosticoRepository = {
   async listar(assinanteId) {
     return esperar((await doAssinante(ocorrencias, assinanteId)).sort((a, b) => b.ocorridaEm.localeCompare(a.ocorridaEm)));
   },
+  async listarTodas() {
+    return esperar((await ocorrencias.listar().catch(() => [])).map((r) => r.dados).sort((a, b) => b.ocorridaEm.localeCompare(a.ocorridaEm)));
+  },
 };

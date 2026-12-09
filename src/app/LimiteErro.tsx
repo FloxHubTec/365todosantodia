@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { ehDesenvolvimento } from '@/config/ambiente';
+import { registrarEvento } from '@/services/registroAuditoria';
 
 interface Estado {
   erro: Error | null;
@@ -18,6 +19,8 @@ export class LimiteErro extends Component<{ children: ReactNode }, Estado> {
 
   override componentDidCatch(erro: Error, info: ErrorInfo) {
     if (ehDesenvolvimento) console.error(erro, info.componentStack);
+    // Só o tipo do erro: a mensagem pode conter dados digitados (PROMPT 14, seção 19).
+    void registrarEvento({ categoria: 'erros', acao: 'erro_inesperado', responsavel: { id: null, nome: 'Aplicativo', perfil: 'sistema' }, resultado: 'falha', origem: 'sistema', detalhe: `Falha inesperada na tela (${erro.name}).` });
   }
 
   override render() {

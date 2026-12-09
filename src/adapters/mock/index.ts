@@ -22,6 +22,7 @@ import { diarioMock, plannerMock } from './pessoal';
 import { relacionamentoMock } from './relacionamento';
 import { financeiroMock } from './financeiro';
 import { splitMock } from './split';
+import { fichasAtuais, governancaMock } from './governanca';
 import { esperar } from './latencia';
 
 /** Versões dos documentos aceitos. Demonstrativas até existirem os textos oficiais (PD-013). */
@@ -39,12 +40,18 @@ async function todasNotificacoes(usuarioId: string): Promise<Notificacao[]> {
 /** Códigos de recuperação simulados (memória). Na Fase 2 o link vem do serviço de autenticação. */
 const codigosRecuperacao = new Map<string, string>();
 
-function montarSessao(usuario: Usuario, base: Base): Sessao {
+/**
+ * Sessão da conta. O vínculo administrativo vem da ficha atual da governança (PROMPT 14): suspender
+ * ou arquivar um administrador tira o acesso aos painéis na próxima leitura da sessão.
+ */
+async function montarSessao(usuario: Usuario, base: Base): Promise<Sessao> {
+  const ficha = (await fichasAtuais()).find((f) => f.administrador.usuarioId === usuario.id);
+  const administrador = ficha ? { ...ficha.administrador, situacao: ficha.arquivado ? ('suspenso' as const) : ficha.administrador.situacao } : null;
   return {
     usuario,
     perfil: usuario.tipo,
     assinante: base.assinantes.find((a) => a.usuarioId === usuario.id) ?? null,
-    administrador: dados.administradores.find((a) => a.usuarioId === usuario.id) ?? null,
+    administrador,
     iniciadaEm: new Date().toISOString(),
     demonstrativa: true,
   };
@@ -89,7 +96,7 @@ export const repositoriosMock: Repositorios = {
       }
       salvarSessaoLocal(usuario.id, manterConectado);
       await administracaoMock.registrarAcesso(usuario.id);
-      return esperar(montarSessao(usuario, base));
+      return esperar(await montarSessao(usuario, base));
     },
 
     cadastrar(d) {
@@ -126,7 +133,7 @@ export const repositoriosMock: Repositorios = {
         });
         await credenciaisLocais.salvar(usuario.id, await criarCredencial(d.senha));
         salvarSessaoLocal(usuario.id, true);
-        return esperar(montarSessao(usuario, await carregarBase()));
+        return esperar(await montarSessao(usuario, await carregarBase()));
       });
     },
 
@@ -162,7 +169,7 @@ export const repositoriosMock: Repositorios = {
         return { sessao: null, invalida: true };
       }
       await administracaoMock.registrarAcesso(usuario.id);
-      return { sessao: montarSessao(usuario, base), invalida: false };
+      return { sessao: await montarSessao(usuario, base), invalida: false };
     },
 
     async sair() {
@@ -187,7 +194,17 @@ export const repositoriosMock: Repositorios = {
       if (!usuario) throw new ErroAcesso('credenciais');
       salvarSessaoLocal(usuario.id, true);
       await administracaoMock.registrarAcesso(usuario.id);
-      return esperar(montarSessao(usuario, await carregarBase()));
+      return esperar(await montarSessao(usuario, await carregarBase()));
+    },
+    async identidadeParaSuporte(usuarioId) {
+      const base = await carregarBase();
+      const usuario = base.usuarios.find((u) => u.id === usuarioId);
+      if (usuario) return montarSessao(usuario, base);
+      // Administrador convidado pela governança: ainda não tem conta de entrada na Fase 1.
+      const ficha = (await fichasAtuais()).find((f) => f.administrador.usuarioId === usuarioId);
+      if (!ficha) return null;
+      const convidado: Usuario = { id: usuarioId, tipo: 'administrador', nome: ficha.nome, email: ficha.email, telefone: ficha.telefone, situacao: ficha.administrador.situacao === 'ativo' && !ficha.arquivado ? 'ativo' : 'suspenso', fotoUrl: ficha.fotoUrl, criadoEm: ficha.criadoEm };
+      return montarSessao(convidado, base);
     },
   },
   assinantes: {
@@ -271,6 +288,7 @@ export const repositoriosMock: Repositorios = {
   relacionamento: relacionamentoMock,
   financeiro: financeiroMock,
   split: splitMock,
+  governanca: governancaMock,
   categorias: { listar: async (modulo) => esperar((await baseEditorial()).categorias.filter((c) => c.ativa && (!modulo || c.modulo === modulo)).sort((a, b) => a.ordem - b.ordem)) },
   conteudos: conteudosMock,
   editorial: editorialMock,

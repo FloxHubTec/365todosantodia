@@ -245,6 +245,7 @@ export const operacoesAssinaturaMock = {
 
 export const privacidadeMock: PrivacidadeRepository = {
   obterSolicitacaoExclusao: async (usuarioId) => esperar((await exclusoesLocais.obter(usuarioId).catch(() => null))?.dados ?? null),
+  listarSolicitacoesExclusao: async () => esperar((await exclusoesLocais.listar().catch(() => [])).map((r) => ({ usuarioId: r.id, solicitacao: r.dados }))),
   async solicitarExclusao(usuarioId) {
     const pedido: SolicitacaoExclusao = { solicitadaEm: agoraIso(), situacao: 'registrada' };
     await exclusoesLocais.salvar(usuarioId, pedido);

@@ -206,6 +206,26 @@ const BeneficiarioMaster = sobDemanda(() => import('@/pages/master/FinanceiroMas
 const RegrasSplitMaster = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'RegrasSplitMaster');
 const NovaRegraSplit = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'NovaRegraSplit');
 const PagamentosIntegracao = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'PagamentosIntegracao');
+const AdministradoresMaster = sobDemanda(() => import('@/pages/master/Governanca'), 'AdministradoresMaster');
+const AdministradorMaster = sobDemanda(() => import('@/pages/master/Governanca'), 'AdministradorMaster');
+const NovoAdministrador = sobDemanda(() => import('@/pages/master/Governanca'), 'NovoAdministrador');
+const FuncoesMaster = sobDemanda(() => import('@/pages/master/Governanca'), 'FuncoesMaster');
+const EditorFuncao = sobDemanda(() => import('@/pages/master/Governanca'), 'EditorFuncao');
+const MatrizPermissoes = sobDemanda(() => import('@/pages/master/Governanca'), 'MatrizPermissoes');
+const SimuladorPermissoes = sobDemanda(() => import('@/pages/master/Governanca'), 'SimuladorPermissoes');
+const ModulosPlataforma = sobDemanda(() => import('@/pages/master/Governanca'), 'ModulosPlataforma');
+const UsuariosMaster = sobDemanda(() => import('@/pages/master/Governanca'), 'UsuariosMaster');
+const RegistroAuditoria = sobDemanda(() => import('@/pages/master/Auditoria'), 'RegistroAuditoria');
+const LinhaDoTempoAuditoria = sobDemanda(() => import('@/pages/master/Auditoria'), 'LinhaDoTempoAuditoria');
+const ExportacoesAuditoria = sobDemanda(() => import('@/pages/master/Auditoria'), 'ExportacoesAuditoria');
+const ConfiguracoesMaster = sobDemanda(() => import('@/pages/master/Plataforma'), 'ConfiguracoesMaster');
+const SegurancaMaster = sobDemanda(() => import('@/pages/master/Plataforma'), 'SegurancaMaster');
+const IntegracoesMaster = sobDemanda(() => import('@/pages/master/Plataforma'), 'IntegracoesMaster');
+const CanaisComunicacao = sobDemanda(() => import('@/pages/master/Plataforma'), 'CanaisComunicacao');
+const MonitoramentoMaster = sobDemanda(() => import('@/pages/master/Plataforma'), 'MonitoramentoMaster');
+const PrivacidadeMaster = sobDemanda(() => import('@/pages/master/Plataforma'), 'PrivacidadeMaster');
+const MinhaContaMaster = sobDemanda(() => import('@/pages/master/Plataforma'), 'MinhaContaMaster');
+const SessaoSuporteMaster = sobDemanda(() => import('@/pages/master/SessaoSuporte'), 'SessaoSuporteMaster');
 const PainelDesenvolvimento = import.meta.env.DEV ? lazy(() => import('@/features/dev/PainelDesenvolvimento')) : null;
 const DesignSystem = import.meta.env.DEV ? sobDemanda(() => import('@/pages/dev/DesignSystem'), 'DesignSystem') : null;
 
@@ -465,7 +485,28 @@ export const definicoesRotas: RouteObject[] = [
         children: [
           { index: true, element: <PainelMaster /> },
           { path: 'auditoria', element: <ExigirModulo modulo="auditoria"><Auditoria /></ExigirModulo> },
+          { path: 'auditoria/exportacoes', element: <ExigirModulo modulo="auditoria"><ExportacoesAuditoria /></ExigirModulo> },
+          { path: 'auditoria/linha-do-tempo/:usuarioId', element: <ExigirModulo modulo="auditoria"><LinhaDoTempoAuditoria /></ExigirModulo> },
+          { path: 'auditoria/:id', element: <ExigirModulo modulo="auditoria"><RegistroAuditoria /></ExigirModulo> },
           { path: 'suporte', element: <SuporteMaster /> },
+          { path: 'suporte/sessao/:id', element: <SessaoSuporteMaster /> },
+          { path: 'administradores', element: <ExigirModulo modulo="governanca"><AdministradoresMaster /></ExigirModulo> },
+          { path: 'administradores/novo', element: <ExigirModulo modulo="governanca" acao="criar"><NovoAdministrador /></ExigirModulo> },
+          { path: 'administradores/:id', element: <ExigirModulo modulo="governanca"><AdministradorMaster /></ExigirModulo> },
+          { path: 'usuarios', element: <ExigirModulo modulo="governanca"><UsuariosMaster /></ExigirModulo> },
+          { path: 'funcoes', element: <ExigirModulo modulo="governanca"><FuncoesMaster /></ExigirModulo> },
+          { path: 'funcoes/nova', element: <ExigirModulo modulo="governanca" acao="criar"><EditorFuncao /></ExigirModulo> },
+          { path: 'funcoes/:id', element: <ExigirModulo modulo="governanca"><EditorFuncao /></ExigirModulo> },
+          { path: 'permissoes', element: <ExigirModulo modulo="governanca"><MatrizPermissoes /></ExigirModulo> },
+          { path: 'permissoes/simulador', element: <ExigirModulo modulo="governanca"><SimuladorPermissoes /></ExigirModulo> },
+          { path: 'modulos', element: <ExigirModulo modulo="governanca"><ModulosPlataforma /></ExigirModulo> },
+          { path: 'configuracoes', element: <ExigirModulo modulo="infraestrutura"><ConfiguracoesMaster /></ExigirModulo> },
+          { path: 'configuracoes/seguranca', element: <ExigirModulo modulo="infraestrutura"><SegurancaMaster /></ExigirModulo> },
+          { path: 'infraestrutura', element: <ExigirModulo modulo="infraestrutura"><MonitoramentoMaster /></ExigirModulo> },
+          { path: 'privacidade', element: <ExigirModulo modulo="infraestrutura"><PrivacidadeMaster /></ExigirModulo> },
+          { path: 'minha-conta', element: <MinhaContaMaster /> },
+          { path: 'integracoes', element: <ExigirModulo modulo="integracoes"><IntegracoesMaster /></ExigirModulo> },
+          { path: 'integracoes/comunicacao', element: <ExigirModulo modulo="integracoes"><CanaisComunicacao /></ExigirModulo> },
           { path: 'distribuicao', element: <ExigirModulo modulo="config_distribuicao"><MotorDistribuicao /></ExigirModulo> },
           { path: 'financeiro', element: <ExigirModulo modulo="split"><FinanceiroConsolidado /></ExigirModulo> },
           { path: 'financeiro/conciliacao', element: <ExigirModulo modulo="conciliacao"><ConciliacaoAdmin base="/master/financeiro/conciliacao" /></ExigirModulo> },

@@ -149,3 +149,12 @@ Contrato do split: `SplitRepository` em `adapters/contratos.ts` (regras, benefic
 | Entidade | Campos principais | Observações |
 |---|---|---|
 | `logs` | id, ocorrido_em, usuario_id, numero_publico, perfil, categoria, modulo, acao, alvo, dispositivo, ip_parcial, resultado, metadados | Somente inserção. Sem dados proibidos (RN-09.3) |
+| `eventos_auditoria` (PROMPT 14) | id, categoria (19), acao, em, responsavel (id, nome, perfil), modulo, recurso (tipo, id, rótulo), resultado (sucesso, negado, falha), correlacao, origem (aplicativo, administração 365, ADM Master, sistema), contexto (dispositivo, online, versão), assinante_numero, chamado_id, detalhe, demonstracao | Somente inserção. Fase 1: `demo_eventos_auditoria` mais os registros de operação vistos como eventos (DT-104). Sem senha, token, cartão, diário ou registro emocional (RN-19.12) |
+| `sessoes_suporte` (PROMPT 14) | id, responsavel, alvo (tipo, usuario_id, rótulo, número), motivo, chamado_id, iniciada_em, encerrada_em | Vale até encerrar ou por 4 horas (RN-19.8) |
+| `fichas_administradores` (PROMPT 14) | administrador (id, usuario_id, situação, funções, permissões individuais), nome, email, telefone, departamento, foto, criado_em, arquivado, convite | Fase 1: `demo_administradores` mesclado com as sementes; a sessão lê a ficha atual (DT-102) |
+| `funcoes` (PROMPT 14) | id, nome, descricao, ativa, permissoes (módulo, ação, escopo) | Arquivar = `ativa` falso; nunca contém módulo não delegável (RN-19.4) |
+| `historico_governanca` (PROMPT 14) | id, em, por, acao, alvo (administrador, função, configuração), motivo, detalhe | Somente inserção |
+| `configuracao_operacional` (PROMPT 14) | periodo_padrao_logs_dias, aviso_equipe, atualizado_em, atualizado_por | Com motivo e histórico (RN-19.15) |
+| `chamados.historico` (PROMPT 14) | + tipo `registro_tecnico` (classificação, análise, evento, correção), sempre não público | RN-19.16 |
+
+Contrato da governança: `GovernancaRepository` em `adapters/contratos.ts`. Tipos em `types/governanca.ts`; resolução de permissões em `utils/permissoes.ts`; classificação e filtros de auditoria em `utils/auditoria.ts`.

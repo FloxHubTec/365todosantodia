@@ -191,7 +191,7 @@ const TIPO_CONTA = { assinante: 'Assinante', administrador: 'Equipe do 365', mas
  * cópia dos dados e pedido de exclusão. Excluir a conta é diferente de cancelar a assinatura.
  */
 export function SegurancaPrivacidade() {
-  const { sessao, titularId, sair } = useSessao();
+  const { sessao, titularId, sair, suporte } = useSessao();
   const { estado } = useConexao();
   const navegar = useNavigate();
   const usuarioId = sessao?.usuario.id ?? '';
@@ -257,9 +257,11 @@ export function SegurancaPrivacidade() {
           <CabecalhoSecao id="sec-sessao" titulo="Onde sua conta está conectada" />
           <ListaDados itens={[{ rotulo: 'Este aparelho', valor: `Conectado desde ${formatarDataHora(sessao.iniciadaEm)}` }]} />
           <p className="text-apoio text-texto-secundario">Por enquanto, o 365 mostra apenas este aparelho.</p>
-          <Botao variante="secundario" icone={LogOut} larguraTotal onClick={() => setConfirmarSaida(true)}>
-            Sair deste aparelho
-          </Botao>
+          {!suporte && (
+            <Botao variante="secundario" icone={LogOut} larguraTotal onClick={() => setConfirmarSaida(true)}>
+              Sair deste aparelho
+            </Botao>
+          )}
         </section>
 
         <section aria-labelledby="sec-documentos" className="flex flex-col gap-3">

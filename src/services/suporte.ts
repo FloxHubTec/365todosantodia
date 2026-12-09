@@ -126,9 +126,10 @@ export type AcaoChamado = DistributiveOmit<MudancaChamado, 'autor'>;
 /** Atender: editar; encaminhar à FloxHub: encaminhar; análise técnica: só o ADM Master. */
 export async function atualizarChamado(op: Operador | null, id: Id, acao: AcaoChamado): Promise<Chamado> {
   exigir(op, 'suporte', acao.tipo === 'encaminhamento' ? 'encaminhar' : 'editar');
+  if (acao.tipo === 'registro_tecnico' && op.perfil !== 'master') throw new ErroAcesso('sem_permissao');
   const papel = op.perfil === 'master' ? 'floxhub' : 'equipe_365';
   const c = await repositorios.suporte.atualizar(id, { ...acao, autor: { papel, ...op.autor } } as MudancaChamado);
-  const detalhe = acao.tipo === 'status' ? `Situação: ${STATUS_CHAMADO[acao.para].texto}` : acao.tipo === 'atribuicao' ? `Responsável: ${acao.responsavel?.nome ?? 'ninguém'}` : acao.tipo;
+  const detalhe = acao.tipo === 'status' ? `Situação: ${STATUS_CHAMADO[acao.para].texto}` : acao.tipo === 'atribuicao' ? `Responsável: ${acao.responsavel?.nome ?? 'ninguém'}` : acao.tipo === 'registro_tecnico' ? `Registro técnico: ${acao.categoria}` : acao.tipo;
   // O texto das mensagens não vai para o registro de operações.
   await registrarOperacao(op, 'suporte', acao.tipo, { tipo: 'chamado', id, rotulo: c.numero }, detalhe);
   return c;

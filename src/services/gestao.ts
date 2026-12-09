@@ -6,6 +6,7 @@
  * Isto não é segurança: na Fase 2 a autorização efetiva acontece no servidor (RN-08.6).
  */
 import { repositorios } from '@/adapters';
+import { suporteAtivo } from '@/adapters/suporte';
 import type { PedidoAcaoAcesso } from '@/adapters/contratos';
 import type {
   Acao,
@@ -53,6 +54,8 @@ export function operadorDa(sessao: Sessao | null, ctx: ContextoAutorizacao | nul
 /** Verificação simulada também nas ações, não só nos menus (seção 39). */
 export function exigir(op: Operador | null, modulo: ModuloChave, acao: Acao): asserts op is Operador {
   if (!op || !pode(op.ctx, modulo, acao)) throw new ErroAcesso('sem_permissao');
+  // Sessão de suporte (PROMPT 14): os botões aparecem como a pessoa vê, mas nada é executado.
+  if (suporteAtivo() && acao !== 'visualizar' && acao !== 'previsualizar') throw new ErroAcesso('somente_leitura');
 }
 
 export async function registrarOperacao(op: Operador, modulo: ModuloChave, acao: string, alvo: RegistroAdministrativo['alvo'], detalhe: string): Promise<void> {

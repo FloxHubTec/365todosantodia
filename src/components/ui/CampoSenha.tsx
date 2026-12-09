@@ -23,11 +23,11 @@ export const CampoSenha = forwardRef<HTMLInputElement, Props>(function CampoSenh
           type="button"
           onClick={() => setVisivel((v) => !v)}
           aria-pressed={visivel}
+          aria-label={visivel ? 'Ocultar senha' : 'Mostrar senha'}
           className="inline-flex items-center gap-1.5 rounded-medio px-3 font-semibold text-link foco-visivel toque-minimo"
         >
           {visivel ? <EyeOff aria-hidden size={20} /> : <Eye aria-hidden size={20} />}
           {visivel ? 'Ocultar' : 'Mostrar'}
-          <span className="sr-only"> senha</span>
         </button>
       }
     />
