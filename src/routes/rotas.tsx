@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ComponentType } from 'react';
+import { Carregando } from '@/components/ui/Carregando';
 import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { AppLayout } from '@/layouts/AppLayout';
-import { PainelLayout } from '@/layouts/PainelLayout';
 import { PublicoLayout } from '@/layouts/PublicoLayout';
 import { pedidoNaUrl } from '@/services/previa';
 import { ErroRota } from '@/pages/publico/ErroRota';
@@ -14,6 +14,9 @@ import { ExigirAcessoConteudo, ExigirAmbiente, ExigirModulo } from './guardas';
 function sobDemanda<M extends Record<K, ComponentType<any>>, K extends keyof M>(carregar: () => Promise<M>, nome: K) {
   return lazy<M[K]>(async () => ({ default: (await carregar())[nome] }));
 }
+
+/** Painéis só carregam para quem entra neles: fora do pacote do aplicativo do assinante. */
+const PainelLayout = sobDemanda(() => import('@/layouts/PainelLayout'), 'PainelLayout');
 
 const Abertura = sobDemanda(() => import('@/pages/publico/Abertura'), 'Abertura');
 const Entrar = sobDemanda(() => import('@/pages/publico/Entrar'), 'Entrar');
@@ -383,7 +386,9 @@ export const definicoesRotas: RouteObject[] = [
         path: 'admin',
         element: (
           <ExigirAmbiente ambiente="admin">
-            <PainelLayout ambiente="admin" />
+            <Suspense fallback={<Carregando texto="Abrindo o painel..." className="min-h-dvh" />}>
+              <PainelLayout ambiente="admin" />
+            </Suspense>
           </ExigirAmbiente>
         ),
         children: [
@@ -481,7 +486,9 @@ export const definicoesRotas: RouteObject[] = [
         path: 'master',
         element: (
           <ExigirAmbiente ambiente="master">
-            <PainelLayout ambiente="master" />
+            <Suspense fallback={<Carregando texto="Abrindo o painel..." className="min-h-dvh" />}>
+              <PainelLayout ambiente="master" />
+            </Suspense>
           </ExigirAmbiente>
         ),
         children: [

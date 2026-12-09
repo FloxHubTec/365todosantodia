@@ -9,7 +9,8 @@ import { funcoes, IDS } from '@/mocks/dados';
 import { pode } from '@/services/permissoes';
 import type { Acao, Administrador, EventoAuditoria, ModuloChave, RegistroAdministrativo } from '@/types';
 import { categoriaDaOperacao, contarPorCategoria, detalheSeguro, eventoDaOperacao, filtrarEventos, linhaDoTempo } from './auditoria';
-import { AREAS_MODULOS, conflitosDoAdministrador, normalizarPermissoes, resolverPermissao, simularPermissoes, validarFuncao, validarPermissaoIndividual } from './permissoes';
+import { AREAS_MODULOS, conflitosDoAdministrador, normalizarPermissoes, resolverPermissao, validarFuncao, validarPermissaoIndividual } from './permissoes';
+import { simularPermissoes } from './simuladorPermissoes';
 
 const adm = (a: Partial<Administrador> = {}): Administrador => ({ id: 'adm-teste', usuarioId: 'usuario-teste', situacao: 'ativo', funcaoIds: [IDS.funcaoCoordenacao], permissoesIndividuais: [], ...a });
 const ctx = (a: Partial<Administrador> = {}) => ({ perfil: 'administrador' as const, administrador: adm(a), funcoes });

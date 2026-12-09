@@ -49,7 +49,8 @@ import {
 import type { Acao, Escopo, Funcao, HistoricoGovernanca, ModuloChave, Permissao, PermissaoIndividual } from '@/types';
 import { ErroEditorial, mensagemDeErro } from '@/types/erros';
 import { formatarDataHora, formatarNumero, formatarTelefone } from '@/utils/formatacao';
-import { AREAS_MODULOS, escoposDoModulo, TEXTO_MOTIVO_PERMISSAO, type ResultadoSimulacaoPermissoes } from '@/utils/permissoes';
+import { AREAS_MODULOS, escoposDoModulo, TEXTO_MOTIVO_PERMISSAO } from '@/utils/permissoes';
+import type { ResultadoSimulacaoPermissoes } from '@/utils/simuladorPermissoes';
 
 const link = 'font-semibold text-link underline underline-offset-4 foco-visivel rounded-pequeno';
 const errosDoCampo = (e: unknown): Record<string, string> => (e instanceof ErroEditorial ? Object.fromEntries(e.faltas.map((f) => [f.campo, f.texto])) : {});

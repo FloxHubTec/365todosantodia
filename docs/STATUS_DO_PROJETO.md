@@ -7,11 +7,11 @@
 | Item | Valor |
 |---|---|
 | Fase | 1 (frontend demonstrativo) |
-| Prompt atual | PROMPT 15 concluído; em seguida PROMPT 16. Execução contínua de 08 a 16 autorizada: controle em [prompts/INDICE_EXECUCAO.md](prompts/INDICE_EXECUCAO.md) |
-| Prompts concluídos | 01, 01-A, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14 e 15 (05 a 15 aguardando validação) |
+| Prompt atual | PROMPT 16 e autorização complementar concluídos. Fase 1 encerrada para homologação humana; a Fase 2 não foi iniciada. Execução contínua de 08 a 16 autorizada: controle em [prompts/INDICE_EXECUCAO.md](prompts/INDICE_EXECUCAO.md) |
+| Prompts concluídos | 01 a 16, com 01-A (05 a 16 aguardando validação da responsável) |
 | Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1); sem efeitos decorativos (06/12/2026, DESIGN_SYSTEM 12.2); acesso unificado (07/12/2026, PERMISSOES seção 7); gestão integral e compartilhada dos conteúdos (07/12/2026, PROMPTS 10, 14 e 16) |
 | Última entrega validada pela responsável | Nenhuma ainda |
-| Próxima etapa | PROMPT 16, auditoria integral, testes, correções e homologação (autorizado) |
+| Próxima etapa | Homologação humana pela responsável (roteiro em HOMOLOGACAO_FASE_1). Fase 2 só com nova autorização |
 
 ## 2. Implementação
 
@@ -22,7 +22,7 @@
 | Sessão | Demonstrativa. Cadastro e login com e-mail e senha numa base local (DT-033 a DT-035); 3 perfis fixos com a senha `demonstracao365`; login único, todos chegam a Hoje e as contas administrativas usam o app com acesso institucional (RN-02.10). Em desenvolvimento: troca de perfil e simulação da situação da assinatura pelo botão "Desenvolvimento" |
 | Dependências | DECISOES_TECNICAS, seção "Dependências instaladas no PROMPT 03" |
 | Integrações | Nenhuma |
-| Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 15 (08/12/2026; ver CHANGELOG) |
+| Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 16 (08/12/2026; ver CHANGELOG) |
 | Servidor local | `npm run dev`, http://127.0.0.1:5173 |
 
 Endereços locais do PROMPT 15: `/instalar`, `/app/sem-internet`, `/app/perfil/downloads`. O service worker só existe no build de produção: `npm run build` e `npx vite preview --port 4173`, abrir http://127.0.0.1:4173, entrar, esperar alguns segundos e então testar sem internet (modo offline do navegador). Teste automático: `npx playwright test -c playwright.pwa.config.ts`.
@@ -44,6 +44,8 @@ Endereços locais do PROMPT 08: `/app/perfil`, `/app/perfil/editar`, `/app/perfi
 Endereços locais do PROMPT 07: `/app/diario`, `/app/diario/escrever?tipo=pergunta`, `/app/diario/reflexoes`, `/app/diario/calendario`, `/app/diario/exportar`, `/app/planner`, `/app/planner/semana`, `/app/planner/mes`, `/app/planner/metas`, `/app/planner/habitos`, `/app/planner/gratidao`, `/app/planner/lembretes`, `/app/planner/modelos`. Endereços locais do PROMPT 06: `/app/explorar`, `/app/explorar/busca?q=perdao`, `/app/explorar/biblioteca/audios`, `/app/escola`, `/app/escola/series/conversar-melhor-em-familia`, `/app/escola/aulas/aula-familia-1`, `/app/escola/progresso`, `/app/travessias`, `/app/travessias/7-dias-de-gratidao`, `/app/conteudo/cont-ebook-oracao/ler`. Endereços locais do PROMPT 05: `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/ouvir/cont-pausa-fe`. Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
 
 ## 3. Testes realizados
+
+08/12/2026, PROMPT 16: tipos, lint, 915 testes automatizados (8 novos da auditoria), 8 testes no build de produção e 1.211 verificações visuais no Chrome (com alvos de toque de 48 px), todos aprovados. `npm audit`: 0 vulnerabilidades. Pacote principal em 633,31 kB (191,43 kB comprimido). Varreduras de texto, segredos e dados pessoais sem achados. Relatórios: RELATORIO_FINAL_FASE_1, RELATORIO_OTIMIZACAO_FASE_1, HOMOLOGACAO_FASE_1.
 
 08/12/2026, PROMPT 15: tipos, lint, 907 testes automatizados (21 novos), 6 testes do aplicativo instalável no build de produção (reabertura e navegação sem internet, diário e áudio sem internet, limpeza, troca de conta, atualização) e 1.210 verificações visuais no Chrome, todos aprovados. `npm audit`: 0 vulnerabilidades. Pacote principal em 736,04 kB (215,48 kB comprimido), PD-151. Emulação no computador; celulares físicos pendentes (PD-172).
 

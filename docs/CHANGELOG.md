@@ -2,6 +2,16 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 08/12/2026 · PROMPT 16 e autorização complementar
+
+- Auditoria integral da Fase 1: matriz dos 157 requisitos com evidência ([HOMOLOGACAO_FASE_1.md](HOMOLOGACAO_FASE_1.md)), inventário das 220 rotas do catálogo com cobertura de testes ([INVENTARIO_TELAS_FASE_1.md](INVENTARIO_TELAS_FASE_1.md)), roteiro de homologação humana e roteiro com pessoas idosas (não realizado), backlog técnico da Fase 2 em INTEGRACOES_FUTURAS.
+- Varreduras sem achados a corrigir: nenhum travessão em texto visível, emojis só no registro de humor, nenhum ícone com estética de IA, nenhum termo técnico nas telas do assinante, nenhum segredo nos arquivos nem no histórico do Git, nenhum dado pessoal real.
+- Correções: entrada sem senha pelos perfis de demonstração recusada fora do desenvolvimento (DT-116); link "Ver todos" do Planner com alvo de toque de 48 px; testes para seis rotas que não eram abertas por endereço e para o cenário "contratar e ver na ficha".
+- Otimização medida: pacote principal de 736,04 para 633,31 kB (215,48 para 191,43 kB comprimido) com repositórios administrativos e layout dos painéis sob demanda (DT-114). Limite por teste do Vitest em 15 s para a instabilidade sob carga (DT-115). Relatório em [RELATORIO_OTIMIZACAO_FASE_1.md](RELATORIO_OTIMIZACAO_FASE_1.md).
+- Testes novos: alvos de toque de 48 px em 14 telas do assinante; ferramentas de desenvolvimento ausentes e painéis sob demanda no build de produção.
+- Relatório final em [RELATORIO_FINAL_FASE_1.md](RELATORIO_FINAL_FASE_1.md). PD-129, PD-151 e PD-152 tratadas. Versão 0.16.0. Nenhuma dependência nova.
+- Testes: 915 automatizados, 8 no build de produção e 1.211 verificações visuais, todos aprovados; `npm audit` sem vulnerabilidades.
+
 ## 08/12/2026 · PROMPT 15
 
 - Aplicativo instalável: manifesto com nome, ícones comuns e mascaráveis gerados do logotipo oficial candidato sem deformar, abertura independente e orientação livre; service worker sem dependência nova, com lista do que guardar gerada no build e um cache por versão (DT-107, DT-112).

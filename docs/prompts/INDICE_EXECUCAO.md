@@ -25,13 +25,13 @@ Controle da execução contínua autorizada em [AUTORIZACAO_EXECUCAO_CONTINUA.md
 | 13 Split, beneficiários, carteiras e saques | [PROMPT_13.md](PROMPT_13.md) | concluída | 12 | commit de 08/12/2026 enviado ao GitHub (814 testes, 1.082 verificações visuais); relatório em [RELATORIO_PROMPT_13.md](RELATORIO_PROMPT_13.md) |
 | 14 ADM Master, governança, suporte global e auditoria | [PROMPT_14.md](PROMPT_14.md) | concluída | 13 e as duas diretrizes | commit de 08/12/2026 enviado ao GitHub (886 testes, 1.203 verificações visuais); relatório em [RELATORIO_PROMPT_14.md](RELATORIO_PROMPT_14.md) |
 | 15 PWA, instalação, armazenamento local e offline | [PROMPT_15.md](PROMPT_15.md) | concluída | 14 | commit de 08/12/2026 enviado ao GitHub (907 testes, 6 testes do aplicativo instalável, 1.210 verificações visuais); relatório em [RELATORIO_PROMPT_15.md](RELATORIO_PROMPT_15.md) |
-| 16 Auditoria integral, testes, correções e homologação | [PROMPT_16.md](PROMPT_16.md) | em andamento | 15 e autorização complementar | |
+| 16 Auditoria integral, testes, correções e homologação | [PROMPT_16.md](PROMPT_16.md) | concluída | 15 e autorização complementar | commit de 08/12/2026 enviado ao GitHub (915 testes, 8 no build de produção, 1.211 verificações visuais); relatório em [RELATORIO_FINAL_FASE_1.md](../RELATORIO_FINAL_FASE_1.md) |
 
 ## Etapa atual
 
-- Etapa: PROMPT 16.
-- Concluído antes: PROMPT 15 (aplicativo instalável com manifesto e service worker, abertura e reabertura sem internet, atualização com escolha, tela Sem internet, Meus downloads com limpeza e download automático, diagnóstico do aparelho, regra de conflitos, matriz em PWA_E_OFFLINE). Relatório em [RELATORIO_PROMPT_15.md](RELATORIO_PROMPT_15.md).
-- Próxima ação: ler PROMPT_16.md e AUTORIZACAO_COMPLEMENTAR.md; auditoria integral, testes das diretrizes, otimização (PD-129, PD-151, PD-152), relatórios finais, commit e push; depois parar, sem iniciar a Fase 2.
+- Etapa: execução dos PROMPTS 08 a 16 e da autorização complementar encerrada em 08/12/2026.
+- Concluído: PROMPT 16 (auditoria, correções, testes, otimização, relatórios finais, commit e push).
+- Próxima ação: nenhuma automática. Homologação humana pela responsável; a Fase 2 depende de nova autorização.
 
 ## Continuidade e limites de uso
 

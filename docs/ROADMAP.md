@@ -21,7 +21,7 @@ Cada prompt só começa com autorização expressa da responsável. Situação a
 | 13 | Split, beneficiários, contas e saques | B40 a B45 (com B40V, B40S, B40C, B44D), C12, C14 a C17, C20 e painel FloxHub em C18 | Concluído em 08/12/2026, aguardando validação |
 | 14 | ADM Master, administradores, permissões, logs e auditoria | C02 a C11, C13, C23 a C32, com C06M, C06S, C07N e C10S (C01 substituída pelo login único) | Concluído em 08/12/2026, aguardando validação |
 | 15 | PWA, instalação e offline | A11 e A64 (complemento), A79 | Concluído em 08/12/2026, aguardando validação |
-| 16 | Auditoria, testes e homologação completa | revisão de todas | Autorizado |
+| 16 | Auditoria, testes e homologação completa | revisão de todas | Concluído em 08/12/2026; homologação humana pendente |
 
 ## Diretriz de gestão integral, visão global e suporte (06/12/2026)
 

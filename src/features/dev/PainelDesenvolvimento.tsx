@@ -30,6 +30,7 @@ export default function PainelDesenvolvimento() {
     <>
       <button
         type="button"
+        data-desenvolvimento
         onClick={() => setAberto(true)}
         className="camada-aviso fixed bottom-24 left-3 inline-flex items-center gap-2 rounded-total border border-borda-controle bg-superficie px-3 py-2 text-legenda font-semibold text-texto shadow-elevacao-2 foco-visivel"
       >

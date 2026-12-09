@@ -10,6 +10,7 @@ Consultar este índice antes de abrir qualquer documento. Cada assunto tem **uma
 | Situação atual e retomada | [STATUS_DO_PROJETO.md](STATUS_DO_PROJETO.md) | 1 Situação, 5 Estruturas reutilizáveis, 6 Protocolo de retomada |
 | Camadas, pastas, offline técnico, datas e moeda | [ARQUITETURA.md](ARQUITETURA.md) | 1 a 8 |
 | Requisitos funcionais e não funcionais, fora do escopo | [REQUISITOS.md](REQUISITOS.md) | RF-001 a RF-409, RNF-001 a RNF-060 |
+| Encerramento da Fase 1: relatório final, otimização, homologação e inventário de rotas | [RELATORIO_FINAL_FASE_1.md](RELATORIO_FINAL_FASE_1.md), [RELATORIO_OTIMIZACAO_FASE_1.md](RELATORIO_OTIMIZACAO_FASE_1.md), [HOMOLOGACAO_FASE_1.md](HOMOLOGACAO_FASE_1.md), [INVENTARIO_TELAS_FASE_1.md](INVENTARIO_TELAS_FASE_1.md) | todas |
 | Aplicativo instalável, offline, cache, downloads e matriz de funcionalidades | [PWA_E_OFFLINE.md](PWA_E_OFFLINE.md) | 1 a 7 |
 | Regras de negócio | [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md) | RN-01 Identificação, RN-02 Assinatura, RN-03 Conteúdos, RN-04 Distribuição, RN-05 Diário, RN-06 Indicadores, RN-07 Automações, RN-08 Governança, RN-09 Logs, RN-10 Financeiro, RN-11 Split, RN-12 Transparência, RN-13 Offline, RN-14 Gestão de assinantes, RN-15 Gestão editorial, RN-16 Distribuição individualizada e relacionamento, RN-17 Central financeira, RN-18 Split, carteiras e saques, RN-19 ADM Master, governança e auditoria |
 | Telas, rotas e prompt de construção | [MAPA_DE_TELAS.md](MAPA_DE_TELAS.md) | A01 a A81, B01 a B50, C01 a C32; correspondência editorial ao final |

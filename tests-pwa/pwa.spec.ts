@@ -139,3 +139,21 @@ test('nova versão espera a escolha da pessoa e preserva os registros', async ({
   await page.goto('/app/diario');
   await expect(page.getByText('Anotação antes da atualização').first()).toBeVisible();
 });
+
+test('ferramentas de desenvolvimento não existem no build de produção', async ({ context, page }) => {
+  await entrarComo(context, MARIA);
+  await page.goto('/app/hoje');
+  await page.locator('h1').first().waitFor();
+  await expect(page.locator('[data-desenvolvimento]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Desenvolvimento' })).toHaveCount(0);
+  await page.goto('/dev/design-system');
+  await expect(page.getByRole('heading', { name: 'Não encontramos esta página' })).toBeVisible();
+});
+
+test('painel administrativo abre sob demanda no build de produção', async ({ context, page }) => {
+  await entrarComo(context, '00000000-0000-4000-8000-000000000003');
+  await page.goto('/master/financeiro');
+  await expect(page.getByRole('heading', { level: 1, name: 'Financeiro consolidado' })).toBeVisible({ timeout: 20_000 });
+  await page.goto('/admin/financeiro/carteira');
+  await expect(page.getByRole('heading', { level: 1, name: /^Carteira/ })).toBeVisible({ timeout: 20_000 });
+});

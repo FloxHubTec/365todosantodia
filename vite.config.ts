@@ -51,5 +51,8 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
     restoreMocks: true,
+    // PD-152: telas inteiras no jsdom passavam do limite padrão de 5 s com a máquina carregada,
+    // sem falha real (isoladas, passam em 1 a 2 s). O limite maior não muda nenhuma verificação.
+    testTimeout: 15_000,
   },
 });

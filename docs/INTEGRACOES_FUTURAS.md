@@ -45,3 +45,33 @@ A interface do usuário depende só desse contrato. A escolha do provedor é con
 4. Funcionamento de saques por subconta ou carteira.
 5. Assinatura e verificação de webhooks.
 6. Ambiente de testes (sandbox) disponível.
+
+## Backlog técnico da Fase 2 (PROMPT 16, seção 34)
+
+Nada abaixo foi executado. Prioridade: P1 é pré-requisito do lançamento; P2 vem logo depois; P3 pode seguir em ondas. Cada item implementa o contrato que já existe em `src/adapters/contratos.ts`, sem mudar as telas (DT-004).
+
+| Item | O que fazer | Depende de | Contrato ou base da Fase 1 | Prioridade |
+|---|---|---|---|---|
+| Supabase (projeto e ambientes) | Ambientes de teste e produção, variáveis fora do código | Decisão de hospedagem | `config/ambiente.ts` | P1 |
+| Banco e migrações | Esquema a partir de MODELO_DE_DADOS, migrações versionadas, sementes só de teste | Supabase | `types/*`, MODELO_DE_DADOS | P1 |
+| Autenticação | E-mail e senha, recuperação por e-mail, sessão revogável, segundo fator do ADM Master | Banco, e-mail | `AutenticacaoAdapter` | P1 |
+| RLS e permissões efetivas | Mesma regra de resolução de `utils/permissoes.ts` no banco e no servidor; diário e registros emocionais só do titular | Banco, autenticação | PERMISSOES, RN-19.3 | P1 |
+| Armazenamento de mídias e proteção de conteúdos | Buckets, URLs assinadas com validade, varredura de arquivos, política de validade sem internet | Banco | `DownloadsRepository`, PD-060, PD-171 | P1 |
+| Distribuição real | Motor no servidor com agendamento diário e histórico | Banco | `DistribuicaoRepository`, RN-16 | P2 |
+| Sincronização | Fila local enviada ao servidor, resolução de conflitos com as duas versões | Banco, autenticação | `fila_sincronizacao`, `utils/sincronizacao.ts`, PD-061 | P2 |
+| Gateway (Asaas ou o aprovado) | Cobranças PIX e cartão, recorrência, estornos, contestações | Contrato do provedor, validações acima | `PagamentosRepository`, `FinanceiroRepository` | P1 |
+| Webhooks | Endereço no servidor, assinatura verificada, reprocessamento idempotente | Gateway | PD-158 | P1 |
+| Split | Divisão por valor fixo por mês contratado no provedor, versões da regra | Gateway, beneficiários validados | `SplitRepository`, RN-18, PD-160 a PD-166 | P1 |
+| Conciliação | Registros externos reais por parcela, divergências e ajustes | Webhooks | `RegistroExterno`, RN-17.9 | P2 |
+| Saques | Saque por subconta com confirmação reforçada e limites aprovados | Split, segurança | PD-163 | P2 |
+| WhatsApp | Número oficial, modelos aprovados, consentimento | Provedor (PD-070) | `RelacionamentoRepository`, PD-148 | P2 |
+| E-mail | Provedor, domínio autenticado, remetente | Provedor (PD-071) | PD-148 | P1 |
+| Notificações push | Chaves do servidor, permissão por pessoa, iOS só com app instalado | Service worker (PROMPT 15) | PD-173 | P3 |
+| Automações | Agendadores no servidor para fila e distribuição | Banco, canais | PD-149 | P2 |
+| Monitoramento | Observabilidade sem dados pessoais, alertas para a FloxHub | Hospedagem | C27 | P2 |
+| Logs protegidos | Auditoria imutável, retenção aprovada, exportação Excel e PDF nativos | Banco | `GovernancaRepository`, PD-156, PD-167 | P1 |
+| Backup e recuperação | Cópias periódicas, teste de restauração, plano de desastre | Banco | C10S | P1 |
+| Segurança | Revisão de RLS, cabeçalhos, limites de taxa, segredos em cofre | Todos acima | SEGURANCA_E_PRIVACIDADE seção 2 | P1 |
+| Infraestrutura | Domínio 365todosantodia.com.br, HTTPS, CDN, ambientes | Hospedagem | Nenhum contrato: configuração externa | P1 |
+| Testes integrados | Testes de contrato dos adaptadores reais contra sandbox | Cada integração | Suítes por prompt (TESTES) | P1 |
+| Publicação | Homologação humana aprovada, celulares físicos (PD-172), lojas não se aplicam (PWA) | Todos os P1 | HOMOLOGACAO_FASE_1 | P1 |

@@ -19,10 +19,8 @@ import { acessosMock, administracaoMock, crmMock, suporteMock } from './administ
 import { conteudosMock, diagnosticoMock, distribuicaoMock, downloadsMock, usoMock } from './conteudos';
 import { baseEditorial, editorialMock } from './editorial';
 import { diarioMock, plannerMock } from './pessoal';
-import { relacionamentoMock } from './relacionamento';
-import { financeiroMock } from './financeiro';
-import { splitMock } from './split';
 import { fichasAtuais, governancaMock } from './governanca';
+import { repositorioSobDemanda } from './sobDemanda';
 import { esperar } from './latencia';
 
 /** Versões dos documentos aceitos. Demonstrativas até existirem os textos oficiais (PD-013). */
@@ -188,8 +186,10 @@ export const repositoriosMock: Repositorios = {
       });
     },
 
-    listarPerfisDemonstracao: () => esperar(dados.usuarios.filter((u) => perfisDemonstracao.includes(u.id))),
+    // Entrada sem senha só existe no desenvolvimento: no build de produção é recusada, não só escondida.
+    listarPerfisDemonstracao: () => esperar(import.meta.env.DEV ? dados.usuarios.filter((u) => perfisDemonstracao.includes(u.id)) : []),
     async entrarDemonstracao(usuarioId) {
+      if (!import.meta.env.DEV) throw new ErroAcesso('sem_permissao');
       const usuario = dados.usuarios.find((u) => u.id === usuarioId && perfisDemonstracao.includes(u.id));
       if (!usuario) throw new ErroAcesso('credenciais');
       salvarSessaoLocal(usuario.id, true);
@@ -285,9 +285,10 @@ export const repositoriosMock: Repositorios = {
       await esperar(undefined);
     },
   },
-  relacionamento: relacionamentoMock,
-  financeiro: financeiroMock,
-  split: splitMock,
+  // Só a administração usa: carregados na primeira chamada, fora do pacote principal.
+  relacionamento: repositorioSobDemanda(() => import('./relacionamento').then((m) => m.relacionamentoMock)),
+  financeiro: repositorioSobDemanda(() => import('./financeiro').then((m) => m.financeiroMock)),
+  split: repositorioSobDemanda(() => import('./split').then((m) => m.splitMock)),
   governanca: governancaMock,
   categorias: { listar: async (modulo) => esperar((await baseEditorial()).categorias.filter((c) => c.ativa && (!modulo || c.modulo === modulo)).sort((a, b) => a.ordem - b.ordem)) },
   conteudos: conteudosMock,

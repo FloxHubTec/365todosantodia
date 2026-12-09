@@ -10,7 +10,8 @@ import { repositorios } from '@/adapters';
 import { MODULOS, NOME_ACAO } from '@/config/modulos';
 import type { AcaoGovernanca, Administrador, AlvoGovernanca, DataISO, FichaAdministrador, Funcao, HistoricoGovernanca, Id, ModuloChave, NovoAdministrador, Permissao, PermissaoIndividual, RegistroAdministrativo } from '@/types';
 import { ErroAcesso, ErroEditorial } from '@/types/erros';
-import { AREAS_MODULOS, conflitosDoAdministrador, ehCritica, normalizarPermissoes, resolverPermissao, simularPermissoes, validarFuncao, validarPermissaoIndividual, type RascunhoFuncao } from '@/utils/permissoes';
+import { AREAS_MODULOS, conflitosDoAdministrador, ehCritica, normalizarPermissoes, resolverPermissao, validarFuncao, validarPermissaoIndividual, type RascunhoFuncao } from '@/utils/permissoes';
+import { simularPermissoes } from '@/utils/simuladorPermissoes';
 import { exigir, registrarOperacao, type Operador } from './gestao';
 
 const MOTIVO_MINIMO = 10;

@@ -7,7 +7,7 @@ Legenda da coluna **Fase**:
 
 Legenda da coluna **Origem**: **C** confirmado pela responsável (PROMPT 01). **D** diretriz permanente da responsável (06/12/2026, gestão integral, visão global e suporte do ADM Master). **P** proposta técnica a validar.
 
-Todos os requisitos abaixo estão **documentados, não implementados**.
+Situação de cada requisito ao fim da Fase 1 (implementado e testado, parcial, dependente da segunda fase), com evidência: [HOMOLOGACAO_FASE_1.md](HOMOLOGACAO_FASE_1.md).
 
 ## 1. Requisitos funcionais do Aplicativo do Assinante
 

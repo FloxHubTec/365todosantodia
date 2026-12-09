@@ -16,7 +16,6 @@
  * Isto não é segurança: na Fase 2 a mesma regra roda no servidor e no banco.
  */
 import { ESCOPOS_RESTRITOS, MODULOS, NOME_ACAO } from '@/config/modulos';
-import { CATALOGO_ROTAS } from '@/config/rotas';
 import type { Acao, Administrador, Escopo, Funcao, ModuloChave, Permissao, PermissaoIndividual, TipoUsuario } from '@/types';
 
 export interface ContextoPermissao {
@@ -193,7 +192,7 @@ export interface Conflito {
   texto: string;
 }
 
-const rotulo = (p: Permissao) => `${MODULOS[p.modulo]?.nome ?? p.modulo}: ${NOME_ACAO[p.acao]}`;
+export const rotuloPermissao = (p: Permissao) => `${MODULOS[p.modulo]?.nome ?? p.modulo}: ${NOME_ACAO[p.acao]}`;
 
 export function conflitosDoAdministrador(adm: Administrador, funcoes: Funcao[]): Conflito[] {
   const lista: Conflito[] = [];
@@ -208,71 +207,17 @@ export function conflitosDoAdministrador(adm: Administrador, funcoes: Funcao[]):
   for (const p of adm.permissoesIndividuais) {
     const problema = problemaDaPermissao(p);
     if (problema) {
-      lista.push({ tipo: 'permissao_invalida', texto: `${rotulo(p)}: ${problema} Fica sem efeito.` });
+      lista.push({ tipo: 'permissao_invalida', texto: `${rotuloPermissao(p)}: ${problema} Fica sem efeito.` });
       continue;
     }
     if (p.tipo === 'negacao') {
       const fs = daFuncao(p);
-      if (fs.length) lista.push({ tipo: 'negacao_sobre_funcao', texto: `${rotulo(p)}: a negação individual bloqueia o que ${fs.map((f) => f.nome).join(', ')} concede.` });
-      if (adm.permissoesIndividuais.some((x) => x.tipo === 'concessao' && x.modulo === p.modulo && x.acao === p.acao)) lista.push({ tipo: 'negacao_e_concessao', texto: `${rotulo(p)}: concessão e negação ao mesmo tempo. Vale a negação.` });
+      if (fs.length) lista.push({ tipo: 'negacao_sobre_funcao', texto: `${rotuloPermissao(p)}: a negação individual bloqueia o que ${fs.map((f) => f.nome).join(', ')} concede.` });
+      if (adm.permissoesIndividuais.some((x) => x.tipo === 'concessao' && x.modulo === p.modulo && x.acao === p.acao)) lista.push({ tipo: 'negacao_e_concessao', texto: `${rotuloPermissao(p)}: concessão e negação ao mesmo tempo. Vale a negação.` });
     } else {
       const fs = daFuncao(p);
-      if (fs.length) lista.push({ tipo: 'concessao_redundante', texto: `${rotulo(p)}: a concessão individual repete o que ${fs.map((f) => f.nome).join(', ')} já concede.` });
+      if (fs.length) lista.push({ tipo: 'concessao_redundante', texto: `${rotuloPermissao(p)}: a concessão individual repete o que ${fs.map((f) => f.nome).join(', ')} já concede.` });
     }
   }
   return lista;
-}
-
-export interface ResultadoSimulacaoPermissoes {
-  areas: Array<{
-    area: string;
-    ambiente: AreaModulos['ambiente'];
-    modulos: Array<{ modulo: ModuloChave; nome: string; acoes: Array<{ acao: Acao; nome: string; permitida: boolean; motivo: MotivoPermissao; funcoes: string[]; critica: boolean }> }>;
-  }>;
-  menu: Array<{ grupo: string; titulo: string; caminho: string }>;
-  rotas: Array<{ id: string; titulo: string; caminho: string; permitida: boolean }>;
-  escopoFinanceiro: string;
-  restricoes: string[];
-  conflitos: Conflito[];
-  permitidas: number;
-  bloqueadas: number;
-}
-
-/** O que uma combinação de funções e permissões individuais libera. Não grava nada. */
-export function simularPermissoes(adm: Administrador, funcoes: Funcao[]): ResultadoSimulacaoPermissoes {
-  const ctx: ContextoPermissao = { perfil: 'administrador', administrador: adm, funcoes };
-  const areas = AREAS_MODULOS.map((a) => ({
-    area: a.area,
-    ambiente: a.ambiente,
-    modulos: a.modulos.map((m) => ({
-      modulo: m,
-      nome: MODULOS[m].nome,
-      acoes: MODULOS[m].acoes.map((acao) => {
-        const r = resolverPermissao(ctx, m, acao);
-        return { acao, nome: NOME_ACAO[acao], permitida: r.permitida, motivo: r.motivo, funcoes: r.funcoes, critica: ehCritica(m, acao) };
-      }),
-    })),
-  }));
-  const todas = areas.flatMap((a) => a.modulos.flatMap((m) => m.acoes));
-  const doAdmin = CATALOGO_ROTAS.filter((r) => r.ambiente === 'admin' && r.situacao !== 'planejada');
-  const permitidaRota = (r: (typeof doAdmin)[number]) => !r.modulo || resolverPermissao(ctx, r.modulo, r.acao ?? 'visualizar').permitida;
-  const rotas = doAdmin.map((r) => ({ id: r.id, titulo: r.titulo, caminho: r.caminho, permitida: permitidaRota(r) }));
-  const menu = doAdmin.filter((r) => r.menu !== false && !r.caminho.includes(':') && permitidaRota(r)).map((r) => ({ grupo: r.grupo ?? 'Geral', titulo: r.titulo, caminho: r.caminho }));
-  const fin = (e: Escopo) => resolverPermissao(ctx, 'financeiro', 'visualizar', e).permitida;
-  const escopoFinanceiro = fin('agregado') && fin('conta_365') ? 'Conta 365 e visão agregada' : fin('conta_365') ? 'Somente a conta 365' : fin('agregado') ? 'Somente a visão agregada' : 'Sem acesso à central financeira';
-  const restricoes = [
-    'Central de Logs e Auditoria, administradores, funções, integrações, beneficiários, regras de split, motor de distribuição e infraestrutura: exclusivos do ADM Master.',
-    'Diário, registros emocionais, gratidão, metas, tarefas, senhas e dados de cartão nunca aparecem na administração.',
-    ...adm.permissoesIndividuais.filter((p) => p.tipo === 'negacao').map((p) => `Negado individualmente: ${rotulo(p)}. Motivo: ${p.motivo}`),
-  ];
-  return {
-    areas,
-    menu,
-    rotas,
-    escopoFinanceiro,
-    restricoes,
-    conflitos: conflitosDoAdministrador(adm, funcoes),
-    permitidas: todas.filter((a) => a.permitida).length,
-    bloqueadas: todas.filter((a) => !a.permitida).length,
-  };
 }

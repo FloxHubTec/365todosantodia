@@ -595,3 +595,35 @@ test('texto extra grande em 320px nas telas do PROMPT 15', async ({ page }) => {
     await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
   }
 });
+
+/**
+ * PROMPT 16, seção 10: alvos de toque de pelo menos 48 px no aplicativo do assinante. Links dentro
+ * de frases ficam de fora (exceção do WCAG 2.5.8), assim como o atalho "Pular para o conteúdo",
+ * que só aparece com foco, e o botão do painel de desenvolvimento, que não existe no build.
+ */
+test('alvos de toque do assinante com pelo menos 48 px', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await preparar(page, 'assinante');
+  for (const caminho of ['/app/hoje', '/app/perfil', '/app/diario', '/app/planner', '/app/explorar', '/app/espiritualidade', '/app/mente', '/app/pausa', '/app/escola', '/app/travessias', '/app/perfil/downloads', '/app/perfil/visualizacao', '/app/sem-internet', '/app/avisos']) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    const pequenos = await page.evaluate(() => {
+      const els = [...document.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=tab], [role=switch]')] as HTMLElement[];
+      return els
+        .filter((e) => {
+          const r = e.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0 || getComputedStyle(e).visibility === 'hidden') return false;
+          if (e.closest('[data-desenvolvimento]') || e.classList.contains('sr-only')) return false;
+          const pai = e.parentElement;
+          const emFrase = e.tagName === 'A' && pai !== null && ['P', 'LI', 'SPAN', 'DD'].includes(pai.tagName) && (pai.textContent ?? '').trim().length > (e.textContent ?? '').trim().length + 3;
+          if (emFrase) return false;
+          const marcavel = e.tagName === 'INPUT' && ['checkbox', 'radio'].includes((e as HTMLInputElement).type);
+          const alvo = marcavel ? (e.closest('label') ?? e.parentElement ?? e).getBoundingClientRect() : r;
+          return alvo.height < 47.5 || alvo.width < 47.5;
+        })
+        .map((e) => `${e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 30)}"`);
+    });
+    expect(pequenos, `alvos menores que 48 px em ${caminho}`).toEqual([]);
+  }
+});

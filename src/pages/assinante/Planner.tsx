@@ -132,7 +132,7 @@ export function Planner() {
               )}
               {habitos.length > 0 && (
                 <section aria-labelledby="titulo-habitos-dia">
-                  <CabecalhoSecao id="titulo-habitos-dia" titulo="Hábitos deste dia" acao={<Link to="/app/planner/habitos" className="font-semibold text-link underline underline-offset-4 foco-visivel">Ver todos</Link>} />
+                  <CabecalhoSecao id="titulo-habitos-dia" titulo="Hábitos deste dia" acao={<Link to="/app/planner/habitos" className="toque-minimo inline-flex items-center rounded-pequeno font-semibold text-link underline underline-offset-4 foco-visivel">Ver todos</Link>} />
                   <ul className="flex flex-col gap-2">
                     {habitos.map((h) => (
                       <li key={h.id}>

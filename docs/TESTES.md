@@ -45,6 +45,7 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | Data | Prompt | Testes executados | Resultado |
 |---|---|---|---|
 | 05/12/2026 | Servidor local | `tsc -b`, `vite build`, servidor HTTP 200, atualização automática | Aprovado |
+| 08/12/2026 | 16 | `tsc` (aplicação e Node); `eslint src tests-visuais tests-pwa`; `vitest run` (46 arquivos, 915 testes, 62,40 s); `vite build` (633,31 kB no pacote principal, 191,43 kB comprimido); Playwright no build de produção (8 testes); Playwright no desenvolvimento (1.211 verificações no Chrome); `npm audit` (0 vulnerabilidades); varreduras de texto, segredos e dados pessoais | Aprovado. Detalhes abaixo e em RELATORIO_FINAL_FASE_1 |
 | 08/12/2026 | 15 | `tsc` (aplicação e Node, com `tests-pwa` e `playwright.pwa.config.ts`); `eslint src tests-visuais tests-pwa`; `vitest run` (45 arquivos, 907 testes); `vite build` (736,04 kB no pacote principal, 215,48 kB comprimido, PD-151); Playwright no build de produção (6 testes do aplicativo instalável); Playwright no desenvolvimento (1.210 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Emulação no computador; celulares físicos pendentes (PD-172). Detalhes abaixo |
 | 08/12/2026 | 14 | `tsc --noEmit`; `eslint src tests-visuais`; `vitest run` (43 arquivos, 886 testes); `vite build` (732,52 kB no pacote principal, 214,38 kB comprimido, PD-151); Playwright (1.203 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. A rodada completa teve 1.200 de 1.203: Usuários rolava na horizontal em 320 e 390 px e a ficha do administrador, com texto extra grande em 320 px. Depois da correção, as 24 verificações dessas telas foram repetidas e passaram. Detalhes abaixo |
 | 08/12/2026 | 13 | `tsc --noEmit`; `eslint src tests-visuais`; `vitest run` (40 arquivos, 814 testes); `vite build` (694,05 kB no pacote principal, 204,52 kB comprimido, PD-151); Playwright (1.082 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. A rodada visual foi interrompida em 813 de 1.082, sem falhas, quando a sessão anterior terminou; a repetição completa passou inteira. Detalhes abaixo |
@@ -60,6 +61,17 @@ Política incremental: em cada prompt, testar o módulo alterado e sua regressã
 | 06/12/2026 | 05 | `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (15 arquivos, 176 testes); `npm run build` (444 kB no pacote principal, 139 kB comprimido); `npm run test:visual` (215 verificações no Chrome); `npm audit` (0 vulnerabilidades) | Aprovado. Detalhes abaixo |
 | 06/12/2026 | 04 | `npm run typecheck`; `npm run lint`; `npm run test` (12 arquivos, 123 testes); `npm run build`; `npm run test:visual` (111 verificações no Chrome); `npm audit` (0 vulnerabilidades); varredura do build de produção sem ferramentas de desenvolvimento | Aprovado. Detalhes abaixo |
 | 05/12/2026 | 03 | `npm install`; `npm audit` (0 vulnerabilidades); `npm run typecheck` (app e Node); `npm run lint`; `npm run test` (8 arquivos, 57 testes); `npm run build`; `npm run test:visual` (51 verificações no Chrome); servidor local HTTP 200 | Aprovado. Detalhes abaixo |
+
+### PROMPT 16 · auditoria final
+
+| Área | Como | Arquivo |
+|---|---|---|
+| Seis rotas que não eram abertas por endereço (A08, A20C, A50T, B10N, B47H, C32); cenário 6 da correspondência administrativa (assinatura contratada no app aparece na ficha); entrada de demonstração só no desenvolvimento | Vitest + Testing Library | `src/routes/prompt16.auditoria.test.tsx` |
+| Alvos de toque de pelo menos 48 px em 14 telas do assinante a 390 px | Playwright + Chrome | `tests-visuais/responsividade.spec.ts` |
+| Ferramentas de desenvolvimento ausentes no build de produção; painéis administrativos abrindo sob demanda no build de produção | Playwright, build de produção | `tests-pwa/pwa.spec.ts` |
+| Varreduras: travessão em texto visível, emojis fora do humor, ícones com estética de IA, termos técnicos nas telas do assinante, segredos e dados pessoais nos arquivos e no histórico do Git | Busca no código (TESTES seção 4, linha do PROMPT 16) | RELATORIO_FINAL_FASE_1 |
+
+Correspondência administrativa (seção 13): os cenários 1 a 5 e 7 a 9 já tinham teste de ponta a ponta (`services/prompt10.editorial.test.ts`: áudio, aula na série, e-book, pergunta programada, despublicar; `services/prompt09.gestao.test.ts`: plano e preço; `routes/prompt09.telas.test.tsx`: pedido de ajuda na central; `services/prompt14.governanca.test.ts`: permissão alterada na experiência do administrador). O cenário 6 foi acrescentado. Problemas encontrados e corrigidos: link "Ver todos" do Planner com 26 px de altura; entrada sem senha disponível no código de produção (agora recusada); seis rotas sem teste direto.
 
 ### PROMPT 15 · o que foi coberto
 
