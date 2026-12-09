@@ -14,13 +14,16 @@ import { Seletor } from '@/components/ui/Campo';
 import { EsqueletoLista } from '@/components/ui/Carregando';
 import { Interruptor } from '@/components/ui/Escolhas';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
+import { DialogoConfirmacao } from '@/components/ui/Sobreposicao';
 import { SeloStatus, type TomStatus } from '@/components/ui/SeloStatus';
 import { useBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
 import { useSessao } from '@/contexts/SessaoContext';
+import { destinoConteudo } from '@/features/conteudos/destino';
 import { rotaDaJornada } from '@/features/conteudos/jornadas';
 import { TIPO_MIDIA, VOCABULARIO } from '@/features/conteudos/rotulos';
 import { ListaDados } from '@/features/perfil/Blocos';
 import { conexaoIdentificavel, usePreferenciasDownload } from '@/features/perfil/preferencias';
+import { downloadsVencidos, porTamanho } from '@/utils/downloadAutomatico';
 import { useConsulta } from '@/hooks/useConsulta';
 import { listarConteudos, listarJornadas } from '@/services/conteudos';
 import { listarDownloads } from '@/services/downloads';
@@ -32,8 +35,6 @@ import { formatarTamanho, normalizar } from '@/utils/texto';
 
 const voltarPerfil = <BotaoVoltar destinoPadrao="/app/perfil" />;
 
-const destinoConteudo = (c: Pick<Conteudo, 'id' | 'tipoMidia'>) =>
-  c.tipoMidia === 'audio' ? `/app/ouvir/${c.id}` : c.tipoMidia === 'texto' || c.tipoMidia === 'pdf' ? `/app/conteudo/${c.id}/ler` : `/app/conteudo/${c.id}`;
 
 type TipoFavoritoTela = 'audio' | 'video' | 'reflexao' | 'oracao' | 'ebook' | 'aula' | 'ferramenta' | 'serie' | 'travessia' | 'retiro' | 'treinamento' | 'modelo';
 
@@ -214,6 +215,11 @@ export function MeusDownloads() {
   const { titularId } = useSessao();
   const biblioteca = useBibliotecaPessoal();
   const espaco = useEspacoUsado();
+  const [prefs] = usePreferenciasDownload(titularId ?? 'sem-conta');
+  const [ordem, setOrdem] = useState<'recentes' | 'maiores'>('recentes');
+  const [confirmarLimpeza, setConfirmarLimpeza] = useState(false);
+  const [limpando, setLimpando] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
   const estados = [...biblioteca.downloads.entries()].map(([id, e]) => `${id}:${e.situacao}`).join(',');
   const consulta = useConsulta(async () => {
     if (!titularId) return { registros: [], conteudos: [] };
@@ -221,8 +227,31 @@ export function MeusDownloads() {
     const ids = registros.map((r) => r.conteudoId);
     return { registros, conteudos: ids.length ? await listarConteudos({ ids }) : [] };
   }, [titularId, estados]);
-  const registros = consulta.dados?.registros ?? [];
-  const totalBytes = registros.filter((r) => r.situacao === 'concluido').reduce((s, r) => s + r.bytes, 0);
+  const todos = consulta.dados?.registros ?? [];
+  const registros = ordem === 'maiores' ? porTamanho(todos) : todos;
+  const totalBytes = todos.filter((r) => r.situacao === 'concluido').reduce((s, r) => s + r.bytes, 0);
+  const vencidos = downloadsVencidos(todos, prefs.removerAposDias, new Date()).map((r) => r.conteudoId).join(',');
+
+  // Preferência "Remover downloads antigos": aplicada ao abrir esta tela. Só arquivos de mídia.
+  useEffect(() => {
+    if (!vencidos) return;
+    const ids = vencidos.split(',');
+    void (async () => {
+      for (const id of ids) await biblioteca.removerDoAparelho(id, true);
+      setAviso(`${ids.length === 1 ? '1 download antigo foi removido' : `${ids.length} downloads antigos foram removidos`} conforme sua preferência.`);
+      consulta.recarregar();
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vencidos]);
+
+  const limparTudo = async () => {
+    setLimpando(true);
+    for (const r of todos.filter((x) => x.situacao !== 'baixando')) await biblioteca.removerDoAparelho(r.conteudoId, true);
+    setLimpando(false);
+    setConfirmarLimpeza(false);
+    setAviso('Todos os downloads foram removidos deste aparelho. Seu diário e seu planner continuam guardados.');
+    consulta.recarregar();
+  };
 
   return (
     <>
@@ -241,6 +270,17 @@ export function MeusDownloads() {
               espaco !== null && { rotulo: 'Espaço usado pelo aplicativo', valor: formatarTamanho(espaco) },
             ]}
           />
+          {aviso && (
+            <Alerta tom="informacao" titulo={aviso} />
+          )}
+          {registros.length > 0 && (
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <Seletor rotulo="Ordenar" value={ordem} onChange={(e) => setOrdem(e.target.value as 'recentes' | 'maiores')} opcoes={[{ valor: 'recentes', texto: 'Mais recentes' }, { valor: 'maiores', texto: 'Maiores primeiro' }]} />
+              <Botao variante="secundario" icone={Trash2} onClick={() => setConfirmarLimpeza(true)}>
+                Remover todos os downloads
+              </Botao>
+            </div>
+          )}
           {registros.length === 0 ? (
             <EstadoVazio icone={HardDrive} titulo="Nenhum download neste aparelho" descricao="Nos conteúdos com a opção Baixar, você guarda o arquivo para usar sem internet." />
           ) : (
@@ -293,6 +333,17 @@ export function MeusDownloads() {
           <PreferenciasDownloadSecao />
         </div>
       )}
+      <DialogoConfirmacao
+        aberto={confirmarLimpeza}
+        aoFechar={() => setConfirmarLimpeza(false)}
+        aoConfirmar={() => void limparTudo()}
+        titulo="Remover todos os downloads?"
+        mensagem="Os arquivos de áudio, vídeo e leitura saem deste aparelho. Seu diário, seu planner, seus favoritos e seu progresso continuam guardados. Você pode baixar de novo com internet."
+        textoConfirmar="Remover todos"
+        textoCancelar="Manter os downloads"
+        critico
+        carregando={limpando}
+      />
     </>
   );
 }
@@ -307,13 +358,13 @@ function PreferenciasDownloadSecao() {
       <div className="flex flex-col gap-3 rounded-grande border border-borda bg-card p-5">
         <Interruptor
           rotulo="Baixar o áudio do dia sozinho"
-          descricao="Começa desligado para não gastar seus dados. A escolha fica guardada; o download automático passa a funcionar quando o aplicativo instalado permitir."
+          descricao="Começa desligado para não gastar seus dados. Baixa o áudio do dia quando você abre o aplicativo com internet. Com o aplicativo fechado, nenhum navegador garante o download."
           ligado={prefs.automaticoAudioDiario}
           aoMudar={(v) => mudar({ ...prefs, automaticoAudioDiario: v })}
         />
         <Interruptor
           rotulo="Baixar só no Wi-Fi"
-          descricao={identificavel ? 'Downloads automáticos esperam uma rede Wi-Fi.' : 'Seu navegador não informa o tipo de conexão. A escolha fica guardada, mas ainda não pode ser aplicada neste aparelho.'}
+          descricao={identificavel ? 'Downloads automáticos esperam uma rede Wi-Fi.' : 'Seu navegador não informa se a conexão é Wi-Fi. Com esta opção ligada, o download automático espera. Para baixar em qualquer conexão, desligue.'}
           ligado={prefs.somenteWifi}
           aoMudar={(v) => mudar({ ...prefs, somenteWifi: v })}
         />

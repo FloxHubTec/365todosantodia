@@ -216,6 +216,7 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'master-registro-auditoria', caminho: '/master/auditoria/aud-demo-02', perfil: 'master' },
   { nome: 'master-linha-do-tempo', caminho: '/master/auditoria/linha-do-tempo/00000000-0000-4000-8000-000000000002', perfil: 'master' },
   { nome: 'master-exportacoes', caminho: '/master/auditoria/exportacoes', perfil: 'master' },
+  { nome: 'app-sem-internet', caminho: '/app/sem-internet', perfil: 'assinante' },
 ];
 
 async function preparar(page: Page, perfil?: Perfil, extras: Record<string, unknown> = {}) {
@@ -576,6 +577,18 @@ test('texto extra grande em 320px nas telas do PROMPT 14', async ({ page }) => {
     '/master/configuracoes',
     '/master/suporte',
   ]) {
+    await page.goto(caminho);
+    await aguardarTela(page);
+    await semRolagemHorizontal(page);
+    await page.screenshot({ path: `${PASTA}/texto-extra${caminho.replaceAll(/[/?=%&]/g, '-')}.png`, fullPage: true });
+  }
+});
+
+test('texto extra grande em 320px nas telas do PROMPT 15', async ({ page }) => {
+  test.setTimeout(TEMPO_VARIAS_TELAS);
+  await page.setViewportSize({ width: 320, height: 900 });
+  await preparar(page, 'assinante', { visualizacao: { tamanhoTexto: 'extra', contrasteAmpliado: false, reduzirAnimacoes: false } });
+  for (const caminho of ['/app/sem-internet', '/app/perfil/downloads', '/instalar', '/app/hoje']) {
     await page.goto(caminho);
     await aguardarTela(page);
     await semRolagemHorizontal(page);

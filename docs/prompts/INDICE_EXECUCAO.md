@@ -24,14 +24,14 @@ Controle da execução contínua autorizada em [AUTORIZACAO_EXECUCAO_CONTINUA.md
 | 12 Central financeira, vendas e transações | [PROMPT_12.md](PROMPT_12.md) | concluída | 11 | commit de 08/12/2026 enviado ao GitHub (704 testes, 979 verificações visuais); relatório em [RELATORIO_PROMPT_12.md](RELATORIO_PROMPT_12.md) |
 | 13 Split, beneficiários, carteiras e saques | [PROMPT_13.md](PROMPT_13.md) | concluída | 12 | commit de 08/12/2026 enviado ao GitHub (814 testes, 1.082 verificações visuais); relatório em [RELATORIO_PROMPT_13.md](RELATORIO_PROMPT_13.md) |
 | 14 ADM Master, governança, suporte global e auditoria | [PROMPT_14.md](PROMPT_14.md) | concluída | 13 e as duas diretrizes | commit de 08/12/2026 enviado ao GitHub (886 testes, 1.203 verificações visuais); relatório em [RELATORIO_PROMPT_14.md](RELATORIO_PROMPT_14.md) |
-| 15 PWA, instalação, armazenamento local e offline | [PROMPT_15.md](PROMPT_15.md) | em andamento | 14 | |
-| 16 Auditoria integral, testes, correções e homologação | [PROMPT_16.md](PROMPT_16.md) | aguardando | 15 e autorização complementar | |
+| 15 PWA, instalação, armazenamento local e offline | [PROMPT_15.md](PROMPT_15.md) | concluída | 14 | commit de 08/12/2026 enviado ao GitHub (907 testes, 6 testes do aplicativo instalável, 1.210 verificações visuais); relatório em [RELATORIO_PROMPT_15.md](RELATORIO_PROMPT_15.md) |
+| 16 Auditoria integral, testes, correções e homologação | [PROMPT_16.md](PROMPT_16.md) | em andamento | 15 e autorização complementar | |
 
 ## Etapa atual
 
-- Etapa: PROMPT 15.
-- Concluído antes: PROMPT 14 (Painel Master executivo, governança de administradores e funções com regra de resolução única, matriz e simulador, sessão de suporte com as telas reais somente leitura na origem, Central de Logs e Auditoria com 19 categorias, configurações, integrações, monitoramento, privacidade e registro técnico nos chamados). Relatório em [RELATORIO_PROMPT_14.md](RELATORIO_PROMPT_14.md).
-- Próxima ação: ler PROMPT_15.md; reutilizar o service worker e o manifest existentes, `storage/` (IndexedDB e fila de sincronização), o indicador de conexão e a seção 7 de PERMISSOES (sessão única preservada entre ambientes, depois de recarregar e sem internet).
+- Etapa: PROMPT 16.
+- Concluído antes: PROMPT 15 (aplicativo instalável com manifesto e service worker, abertura e reabertura sem internet, atualização com escolha, tela Sem internet, Meus downloads com limpeza e download automático, diagnóstico do aparelho, regra de conflitos, matriz em PWA_E_OFFLINE). Relatório em [RELATORIO_PROMPT_15.md](RELATORIO_PROMPT_15.md).
+- Próxima ação: ler PROMPT_16.md e AUTORIZACAO_COMPLEMENTAR.md; auditoria integral, testes das diretrizes, otimização (PD-129, PD-151, PD-152), relatórios finais, commit e push; depois parar, sem iniciar a Fase 2.
 
 ## Continuidade e limites de uso
 

@@ -20,6 +20,7 @@ import {
 } from '@/services/uso';
 import type { Conteudo, Jornada, ParticipacaoJornada, PraticaRealizada, ProgressoConteudo, SituacaoDownload, TipoFavorito, TipoPratica } from '@/types';
 import { dataCivil } from '@/utils/formatacao';
+import { ErroArmazenamento } from '@/storage/erros';
 import { useSessao } from './SessaoContext';
 
 export interface EstadoDownload {
@@ -50,7 +51,8 @@ interface ValorBiblioteca {
   arquivoLocal: (conteudoId: string) => string | null;
   baixar: (conteudo: Conteudo) => Promise<void>;
   cancelarDownload: (conteudoId: string) => void;
-  removerDoAparelho: (conteudoId: string) => Promise<void>;
+  /** `silencioso`: sem aviso por item, para a limpeza de vários downloads. */
+  removerDoAparelho: (conteudoId: string, silencioso?: boolean) => Promise<void>;
 }
 
 const Contexto = createContext<ValorBiblioteca | null>(null);
@@ -217,10 +219,14 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
         }
         atualizarDownload(conteudo.id, { situacao: 'concluido', fracao: 1, bytes: pronto.bytes });
         mostrar({ tom: 'sucesso', mensagem: conteudo.tipoMidia === 'audio' ? 'Este áudio está disponível para ouvir sem internet.' : 'Disponível sem internet neste aparelho.' });
-      } catch {
+      } catch (erro) {
         const interrompido = controle.signal.aborted;
         atualizarDownload(conteudo.id, { situacao: interrompido ? 'interrompido' : 'falha', fracao: null, bytes: 0 });
-        if (!interrompido) registrarOcorrencia({ tipo: 'falha_download', assinanteId, planoId, conteudoId: conteudo.id, codigo: conteudo.midiaId ?? 'sem_midia' });
+        if (!interrompido) {
+          const semEspaco = erro instanceof ErroArmazenamento;
+          registrarOcorrencia({ tipo: semEspaco ? 'armazenamento_indisponivel' : 'falha_download', assinanteId, planoId, conteudoId: conteudo.id, codigo: conteudo.midiaId ?? 'sem_midia' });
+          mostrar({ tom: 'erro', mensagem: semEspaco ? erro.mensagemUsuario : 'Não foi possível concluir o download. Tente de novo quando a conexão estiver estável.' });
+        }
       } finally {
         cancelamentos.current.delete(conteudo.id);
       }
@@ -231,7 +237,7 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
   const cancelarDownload = useCallback((conteudoId: string) => cancelamentos.current.get(conteudoId)?.abort(), []);
 
   const removerDoAparelho = useCallback(
-    async (conteudoId: string) => {
+    async (conteudoId: string, silencioso = false) => {
       if (!assinanteId) return;
       await removerDownload(assinanteId, conteudoId);
       const url = urlsRef.current.get(conteudoId);
@@ -242,7 +248,7 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
         return nova;
       });
       atualizarDownload(conteudoId, null);
-      mostrar({ tom: 'informacao', mensagem: 'Download removido deste aparelho.' });
+      if (!silencioso) mostrar({ tom: 'informacao', mensagem: 'Download removido deste aparelho.' });
     },
     [assinanteId, mostrar],
   );

@@ -15,6 +15,7 @@ import { tutorialResolvido } from '@/features/tutorial/estado';
 import { useConsulta } from '@/hooks/useConsulta';
 import { obterConteudo, obterMensagemDoDia } from '@/services/conteudos';
 import { obterAudioDoDia } from '@/services/distribuicao';
+import { DownloadAutomaticoDoDia } from '@/features/conteudos/DownloadAutomatico';
 import { dataCivil, formatarDataExtenso, primeiroNome, saudacao } from '@/utils/formatacao';
 
 interface Atalho {
@@ -52,6 +53,7 @@ export function Hoje() {
       <AvisoAssinatura />
       <ConviteNotificacoes />
       <CardPausaDiaria situacao={pausa.situacao} conteudo={pausa.dados ?? null} autor={pausa.dados ? autores.get(pausa.dados.autorId) : undefined} aoTentarNovamente={pausa.recarregar} />
+      {pausa.situacao !== 'carregando' && <DownloadAutomaticoDoDia conteudo={pausa.dados ?? null} />}
       {assinanteId && <SeletorHumor assinanteId={assinanteId} />}
       <ModulosAcessoRapido />
       <ContinuarDeOndeParou ignorar={pausa.dados?.id} />

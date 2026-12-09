@@ -37,6 +37,7 @@ const MeuHistorico = sobDemanda(() => import('@/pages/assinante/MinhaJornada'), 
 const MeuProgresso = sobDemanda(() => import('@/pages/assinante/MinhaJornada'), 'MeuProgresso');
 const MeusFavoritos = sobDemanda(() => import('@/pages/assinante/MeusConteudos'), 'MeusFavoritos');
 const MeusDownloads = sobDemanda(() => import('@/pages/assinante/MeusConteudos'), 'MeusDownloads');
+const SemInternet = sobDemanda(() => import('@/pages/assinante/SemInternet'), 'SemInternet');
 const Planos = sobDemanda(() => import('@/pages/assinante/Planos'), 'Planos');
 const Checkout = sobDemanda(() => import('@/pages/assinante/Checkout'), 'Checkout');
 const PagamentoPix = sobDemanda(() => import('@/pages/assinante/Checkout'), 'PagamentoPix');
@@ -353,6 +354,7 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'perfil/historico', element: <MeuHistorico /> },
           { path: 'perfil/favoritos', element: <MeusFavoritos /> },
           { path: 'perfil/downloads', element: <MeusDownloads /> },
+          { path: 'sem-internet', element: <SemInternet /> },
           // Assinatura, planos e pagamentos ficam abertos em qualquer situação: é por eles que se renova ou reativa.
           { path: 'perfil/assinatura', element: <MinhaAssinatura /> },
           { path: 'perfil/assinatura/renovacao', element: <GerenciarRenovacao /> },

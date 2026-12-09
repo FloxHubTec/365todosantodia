@@ -80,6 +80,16 @@ export interface ContextoTecnico {
   online: boolean;
   armazenamento: 'disponivel' | 'indisponivel' | 'desconhecido';
   reportadoEm: DataISO;
+  /** PROMPT 15: só o que o navegador informa; ausente em pedidos antigos. */
+  aplicativo?: {
+    instalado: boolean;
+    serviceWorker: 'ativo' | 'inativo' | 'indisponivel';
+    versaoCache: string | null;
+    downloads: number;
+    bytesDownloads: number;
+    espacoUsadoBytes: number | null;
+    pendentesSincronizacao: number;
+  };
 }
 
 export interface Chamado {

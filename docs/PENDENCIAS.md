@@ -125,6 +125,10 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-168 | Ativar e desativar módulos inteiros para a Administração 365 (C08). Hoje: catálogo só para consulta; a liberação é feita pelas funções | Aberta, decisão da responsável |
 | PD-169 | Convite real de administradores (e-mail, primeiro acesso, segundo fator) e último acesso registrado no servidor. Hoje: convite só registrado, sem entrada (RN-19.6) | Aberta, Fase 2 |
 | PD-170 | Filtros de chamados por módulo afetado e por administrador que abriu, e prazos de atendimento da FloxHub. Hoje: filtros por situação, categoria, prioridade, responsável, pessoa e período; nenhum prazo prometido | Aberta, decisão da responsável |
+| PD-171 | Validade da autorização sem internet (por quanto tempo o conteúdo baixado vale sem reconectar) e proteção de arquivos baixados. Hoje: sem prazo; a interface não declara proteção contra uso indevido (relaciona PD-060) | Aberta, decisão da responsável e Fase 2 |
+| PD-172 | Validação em celulares físicos (Android com Chrome, iPhone com Safari): instalação, abertura pelo ícone, áreas seguras, teclado, reprodução com tela bloqueada e em segundo plano. Hoje: só emulação no Chrome do computador | Aberta, antes da homologação |
+| PD-173 | Download do áudio do dia com o aplicativo fechado (sincronização periódica em segundo plano ou notificação push). Hoje: só com o aplicativo aberto | Aberta, Fase 2 |
+| PD-174 | O que fazer com os registros locais ao sair da conta num aparelho compartilhado (manter, criptografar ou apagar depois de sincronizar). Hoje: ficam isolados por conta, sem exclusão | Aberta, decisão da responsável e Fase 2 |
 
 ## Privacidade e segurança
 

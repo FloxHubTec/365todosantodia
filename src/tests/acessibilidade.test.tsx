@@ -212,6 +212,7 @@ const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> =
   ['configurações gerais', '/master/configuracoes', 'master', 'Configurações gerais'],
   ['monitoramento', '/master/infraestrutura', 'master', 'Monitoramento e infraestrutura'],
   ['integrações', '/master/integracoes', 'master', 'Integrações'],
+  ['sem internet', '/app/sem-internet', 'assinante', 'Sem internet'],
   ['não encontrada', '/nao-existe', undefined, 'Não encontramos esta página'],
 ];
 

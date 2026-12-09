@@ -12,5 +12,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "tests-visuais"]
+  "include": ["vite.config.ts", "playwright.config.ts", "playwright.pwa.config.ts", "tests-visuais", "tests-pwa"]
 }

@@ -20,6 +20,7 @@ import { CANAIS_PREVISTOS, INTEGRACOES } from '@/config/integracoes';
 import { useSessao } from '@/contexts/SessaoContext';
 import { useOperador } from '@/features/administracao/comum';
 import { useConsulta } from '@/hooks/useConsulta';
+import { estadoAplicacaoInstalavel } from '@/pwa/registrar';
 import { obterConfiguracoes, obterMonitoramento, obterPrivacidade, PARAMETROS_PLATAFORMA, salvarConfiguracoes } from '@/services/plataforma';
 import { ErroEditorial, mensagemDeErro } from '@/types/erros';
 import { formatarDataHora, formatarNumero } from '@/utils/formatacao';
@@ -261,6 +262,7 @@ export function MonitoramentoMaster() {
               <CartaoMetrica titulo="Divergências do split" valor={d.divergenciasSplit} formatar={formatarNumero} periodo="Conciliação do split" para="/admin/financeiro/conciliacao-split?situacao=divergencia" />
             </div>
           </section>
+          <EsteAparelho />
           <section aria-labelledby="sec-mon-oc" className="flex flex-col gap-3">
             <CabecalhoSecao variante="admin" id="sec-mon-oc" titulo="Ocorrências técnicas por tipo" descricao={`${formatarNumero(d.totalOcorrencias)} ocorrências registradas no aplicativo, só com códigos. O detalhe por pessoa fica na Central de suporte.`} />
             <Tabela
@@ -280,6 +282,29 @@ export function MonitoramentoMaster() {
         </div>
       )}
     </>
+  );
+}
+
+/** Aplicativo instalável neste aparelho (PROMPT 15, seção 25). De outra pessoa, só pelo pedido de ajuda. */
+function EsteAparelho() {
+  const consulta = useConsulta(() => estadoAplicacaoInstalavel(), []);
+  const d = consulta.dados;
+  return (
+    <section aria-labelledby="sec-mon-aparelho" className="flex flex-col gap-3">
+      <CabecalhoSecao variante="admin" id="sec-mon-aparelho" titulo="Este aparelho" descricao="Instalação, preparação para uso sem internet e versão guardada. De um assinante, estas informações chegam pelo pedido de ajuda, com autorização dele." />
+      {!d ? (
+        <Carregando />
+      ) : (
+        <ListaDados
+          itens={[
+            ['Aberto como aplicativo instalado', d.instalado ? 'Sim' : 'Não'],
+            ['Uso sem internet', !d.suportado ? 'Navegador sem suporte' : d.ativo ? 'Preparado' : 'Não preparado (só no build de produção, depois da primeira abertura)'],
+            ['Versão guardada', d.versao ?? 'Nenhuma'],
+            ['Caches do aplicativo', d.caches.length ? d.caches.join(', ') : 'Nenhum'],
+          ]}
+        />
+      )}
+    </section>
   );
 }
 

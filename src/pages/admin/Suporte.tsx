@@ -28,7 +28,7 @@ import { mensagemDeErro } from '@/types/erros';
 import { avaliarAcesso } from '@/utils/acesso';
 import { criteriosDaBusca } from '@/utils/crm';
 import { formatarDataHora, formatarNumero } from '@/utils/formatacao';
-import { normalizar } from '@/utils/texto';
+import { formatarTamanho, normalizar } from '@/utils/texto';
 import { descreverPeriodo, periodoNaBusca } from '@/utils/periodos';
 import { calcularMetricasSuporte, CATEGORIA_CHAMADO, filtroChamadosDaBusca, formatarDuracaoHoras, NIVEL_SUPORTE, podeEncaminhar, PRIORIDADE_CHAMADO, STATUS_CHAMADO, TIPO_OCORRENCIA, TRANSICOES, transicaoPermitida } from '@/utils/suporte';
 
@@ -408,6 +408,20 @@ export function PedidoAjudaAdmin() {
                   <dd>{ctxTec.online ? 'Conectado' : 'Sem conexão'}</dd>
                   <dt className="text-texto-secundario">Armazenamento</dt>
                   <dd>{ctxTec.armazenamento === 'disponivel' ? 'Disponível' : ctxTec.armazenamento === 'indisponivel' ? 'Indisponível' : 'Não informado'}</dd>
+                  {ctxTec.aplicativo && (
+                    <>
+                      <dt className="text-texto-secundario">Instalado</dt>
+                      <dd>{ctxTec.aplicativo.instalado ? 'Sim, aberto pelo ícone' : 'Não, aberto no navegador'}</dd>
+                      <dt className="text-texto-secundario">Uso sem internet</dt>
+                      <dd>{ctxTec.aplicativo.serviceWorker === 'ativo' ? `Preparado (versão ${ctxTec.aplicativo.versaoCache ?? 'não informada'})` : ctxTec.aplicativo.serviceWorker === 'inativo' ? 'Ainda não preparado' : 'Navegador sem suporte'}</dd>
+                      <dt className="text-texto-secundario">Downloads</dt>
+                      <dd>{`${formatarNumero(ctxTec.aplicativo.downloads)} (${formatarTamanho(ctxTec.aplicativo.bytesDownloads)})`}</dd>
+                      <dt className="text-texto-secundario">Espaço usado</dt>
+                      <dd>{ctxTec.aplicativo.espacoUsadoBytes === null ? 'Não informado' : formatarTamanho(ctxTec.aplicativo.espacoUsadoBytes)}</dd>
+                      <dt className="text-texto-secundario">Aguardando o servidor</dt>
+                      <dd>{formatarNumero(ctxTec.aplicativo.pendentesSincronizacao)} registros</dd>
+                    </>
+                  )}
                 </dl>
               </>
             ) : (

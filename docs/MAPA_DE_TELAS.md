@@ -28,6 +28,8 @@ Implementadas no PROMPT 13: B40 a B45 com as variações B40V, B40S, B40C e B44D
 
 Implementadas no PROMPT 14: todo o Ambiente 03. C02 (painel executivo com indicadores ligados às listas e navegação global), C03 a C09 com C06M e C06S (governança, matriz e simulador), C10 e C10S, C11, C13, C23 a C29, C31 consolidada (fila, prévias, sessões e registro técnico no chamado) e C32 (sessão de suporte com as telas reais, somente leitura). C01 segue substituída pelo login único; C30 são os estados de sem permissão e não encontrado, já usados em todas as rotas. Regras em RN-19.
 
+Implementadas no PROMPT 15: A79 (Sem internet), A11 e A64 consolidadas com o aplicativo instalável (manifesto, service worker, atualização com escolha da pessoa, abertura sem internet, downloads com limpeza e download automático). Matriz e condições em [PWA_E_OFFLINE.md](PWA_E_OFFLINE.md).
+
 ---
 
 ## Ambiente 01 · Aplicativo do Assinante
@@ -48,7 +50,7 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 | A08 | Criar nova senha | `/redefinir-senha` | Nova senha e confirmação | Auth | 04 |
 | A09 | Recuperar acesso | `/recuperar-acesso` | Para quem não lembra o e-mail: orientação e contato com a Ajuda | Ajuda | 04 |
 | A10 | Tutorial | `/tutorial` | Passo a passo interativo, narração opcional, pular e rever | Preferências | 04 |
-| A11 | Instalar no celular | `/instalar` | Instruções separadas para Android e iPhone, detecção do sistema | PWA | 04, 15 |
+| A11 | Instalar no celular | `/instalar` | Botão de instalar quando o navegador oferece (manifesto e service worker do PROMPT 15), passo a passo para Android, iPhone e computador, instalar depois; nunca declara instalado sem confirmação do navegador | PWA | 04, 15 |
 | A12 | Ajuda com o aplicativo | `/ajuda` | Tópicos de dúvidas, abrir pedido de ajuda | Suporte | 04 |
 | A13 | Tópico de ajuda | `/ajuda/:topico` | Explicação passo a passo, "Isso resolveu?" | Suporte | 04 |
 | A82 | Pedir ajuda com o aplicativo | `/app/ajuda/pedido` | Categoria, assunto (3 a 120), descrição (10 a 2.000), consentimento para enviar informações básicas do aparelho; separa do "Preciso de uma Pausa"; nada sai por e-mail ou WhatsApp | Chamado | 09 |
@@ -159,7 +161,7 @@ Implementadas no PROMPT 08. Rotas sob `/app`. Assinatura, planos, checkout e pag
 | A62P | Meu progresso | `/perfil/progresso` | Continuar de onde parei; jornadas por tipo; conteúdos em andamento e concluídos | Progresso | 08 |
 | A62H | Meu histórico | `/perfil/historico` | Registros por período e tipo, do mais recente ao mais antigo | Progresso, Prática, Participação | 08 |
 | A63 | Meus favoritos | `/perfil/favoritos` | Busca, filtro por tipo, baixar, remover; item que saiu do acervo continua listado | Favorito | 08 |
-| A64 | Meus downloads | `/perfil/downloads` | Espaço usado, situação de cada arquivo, abrir, cancelar, baixar de novo, remover; preferências de download | Download, PWA | 08, 15 |
+| A64 | Meus downloads | `/perfil/downloads` | Espaço usado, situação de cada arquivo, ordenar pelos maiores, abrir, cancelar, baixar de novo, remover um ou todos sem tocar nos registros pessoais, remoção automática dos antigos e download automático do áudio do dia pelas preferências | Download, PWA | 08, 15 |
 | A65 | Minha assinatura | `/perfil/assinatura` | Plano e condições contratadas, situação em detalhe (conta, assinatura, último pagamento, renovação, acesso), benefícios, pagamento em aberto, troca programada, ações conforme a situação e histórico | Assinatura, Evento, Pagamento | 08 |
 | A65R | Gerenciar renovação | `/perfil/assinatura/renovacao` | Renovação automática só em plano recorrente; confirmação ao ligar; próxima cobrança prevista | Assinatura | 08 |
 | A66 | Planos | `/planos` | Valor total, duração, cobrança, parcelas, equivalente mensal só para comparar, benefícios e jornadas incluídas lidas do acervo. `?acao=renovar` põe o plano atual primeiro | Plano, Jornada, Conteúdo | 08 |
@@ -182,7 +184,7 @@ Implementadas no PROMPT 08. Rotas sob `/app`. Assinatura, planos, checkout e pag
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| A79 | Sem conexão | `/offline` e estado global | Explica o que funciona offline e mostra downloads | PWA | 15 |
+| A79 | Sem internet | `/app/sem-internet` e aviso global de conexão | O que funciona sem internet, o que está guardado no aparelho e o que precisa de conexão; o aviso de conexão leva até aqui | PWA, Download | 15 |
 | A80 | Página não encontrada | `*` | Mensagem simples e botão para Hoje | | 03 |
 | A81 | Conteúdo indisponível no plano | estado em `/conteudo/:id` e outras | Explica o motivo (plano ou assinatura vencida) e mostra caminho para A66 e A65 | Assinatura | 08 |
 

@@ -17,6 +17,7 @@ import { Dialogo } from '@/components/ui/Sobreposicao';
 import { ehDesenvolvimento } from '@/config/ambiente';
 import { CATALOGO_ROTAS, type EntradaCatalogo } from '@/config/rotas';
 import { FaixaSessaoSuporte } from '@/features/suporte/FaixaSessaoSuporte';
+import { AvisoAtualizacao } from '@/features/pwa/AvisoAtualizacao';
 import { useConsulta } from '@/hooks/useConsulta';
 import { registrarEvento } from '@/services/registroAuditoria';
 import { obterAvisoEquipe } from '@/services/avisoEquipe';
@@ -199,6 +200,7 @@ export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <FaixaSessaoSuporte variante="admin" />
+        <AvisoAtualizacao variante="admin" />
         <header className="camada-cabecalho sticky top-0 flex print:hidden min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-borda bg-superficie px-4 py-2 tablet:px-8">
           <div className="flex items-center gap-3">
             <Botao variante="secundario" tamanho="admin" icone={Menu} onClick={() => setMenuAberto(true)} className="notebook:hidden">

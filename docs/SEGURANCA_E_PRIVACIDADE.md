@@ -36,6 +36,13 @@ Limitações da segurança simulada: tudo isso roda no navegador do ADM Master e
 - Os registros ficam no IndexedDB deste aparelho, sem edição nem exclusão pela interface e sem exclusão automática, mas sem garantia de imutabilidade nem integridade criptográfica (PD-167).
 - Configurações de segurança (C10S) descrevem o que é simulado hoje e o que a Fase 2 exige; nenhuma delas é declarada como segurança efetiva.
 
+## 1.3 Aplicativo instalável e armazenamento local (PROMPT 15)
+
+- O service worker guarda só arquivos da aplicação da versão atual. Mídias, registros pessoais e dados financeiros nunca entram no cache dele (DT-107, DT-109).
+- Registros pessoais e downloads ficam no IndexedDB, isolados por titular. Limpar downloads não apaga registros pessoais; sair da conta não apaga registros ainda não sincronizados (PD-174).
+- O diagnóstico enviado no pedido de ajuda leva só números e situações (instalação, uso sem internet, versão, quantidade e tamanho dos downloads, espaço usado, pendências), nunca nomes de arquivos ou conteúdo.
+- Armazenamento local não substitui autenticação nem autorização reais, e não impede o uso indevido de arquivos guardados (PD-171).
+
 ## 2. Fase 2 (produção)
 
 | Área | Controle planejado |

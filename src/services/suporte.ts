@@ -9,10 +9,12 @@ import type { CategoriaChamado, Chamado, ContextoTecnico, CriteriosCRM, Id, Sess
 import { ErroAcesso } from '@/types/erros';
 import { filtrarRegistros } from '@/utils/crm';
 import { filtrarChamados, STATUS_CHAMADO, type FiltroChamados } from '@/utils/suporte';
+import { estadoAplicacaoInstalavel } from '@/pwa/registrar';
+import { contarPendentes } from '@/storage/filaSincronizacao';
 import { exigir, registrarOperacao, type Operador } from './gestao';
 
 /** Só o que o aparelho informa agora; sem identificar o aparelho nem acessar nada remotamente. */
-export async function coletarContextoTecnico(): Promise<ContextoTecnico> {
+export async function coletarContextoTecnico(assinanteId: Id | null = null): Promise<ContextoTecnico> {
   const ua = navigator.userAgent;
   const navegador = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Outro navegador';
   const dispositivo = /iPad|Tablet/i.test(ua) ? 'tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'celular' : 'computador';
@@ -22,7 +24,30 @@ export async function coletarContextoTecnico(): Promise<ContextoTecnico> {
   } catch {
     armazenamento = 'indisponivel';
   }
-  return { versaoAplicativo: __VERSAO_APLICACAO__, navegador, dispositivo, online: navigator.onLine, armazenamento, reportadoEm: new Date().toISOString() };
+  return { versaoAplicativo: __VERSAO_APLICACAO__, navegador, dispositivo, online: navigator.onLine, armazenamento, reportadoEm: new Date().toISOString(), aplicativo: await estadoDoAplicativo(assinanteId) };
+}
+
+/**
+ * Instalação, service worker, cache, downloads, espaço e sincronização deste aparelho (PROMPT 15,
+ * seção 25). Só números e situações; nunca nomes de arquivos pessoais ou conteúdo íntimo.
+ */
+async function estadoDoAplicativo(assinanteId: string | null): Promise<NonNullable<ContextoTecnico['aplicativo']>> {
+  const [pwa, downloads, espaco, pendentes] = await Promise.all([
+    estadoAplicacaoInstalavel().catch(() => null),
+    assinanteId ? repositorios.downloads.listar(assinanteId).catch(() => []) : Promise.resolve([]),
+    navigator.storage?.estimate?.().catch(() => null) ?? Promise.resolve(null),
+    contarPendentes().catch(() => 0),
+  ]);
+  const concluidos = downloads.filter((d) => d.situacao === 'concluido');
+  return {
+    instalado: pwa?.instalado ?? false,
+    serviceWorker: !pwa?.suportado ? 'indisponivel' : pwa.ativo ? 'ativo' : 'inativo',
+    versaoCache: pwa?.versao ?? null,
+    downloads: concluidos.length,
+    bytesDownloads: concluidos.reduce((t, d) => t + d.bytes, 0),
+    espacoUsadoBytes: espaco && typeof espaco.usage === 'number' ? espaco.usage : null,
+    pendentesSincronizacao: pendentes,
+  };
 }
 
 /* Aplicativo do assinante (seção 31) */
@@ -43,7 +68,7 @@ export async function abrirPedidoDeAjuda(sessao: Sessao | null, assinanteId: Id 
     categoria: p.categoria,
     canal: 'aplicativo',
     prioridade: 'normal',
-    contextoTecnico: p.enviarContexto ? await coletarContextoTecnico() : null,
+    contextoTecnico: p.enviarContexto ? await coletarContextoTecnico(assinanteId) : null,
     autor: { papel: 'assinante', id: assinanteId, nome: sessao.usuario.nome },
   });
 }

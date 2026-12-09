@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CircleCheck, WifiOff } from 'lucide-react';
+import { Link } from 'react-router';
 import { useConexao } from '@/contexts/ConexaoContext';
 import { cx } from '@/utils/classes';
 
@@ -27,7 +28,17 @@ export function IndicadorConexao({ variante = 'app' }: { variante?: 'app' | 'adm
         <p className={cx(classe, 'border-atencao bg-card')}>
           <WifiOff aria-hidden size={20} className="shrink-0 text-atencao" />
           <span>
-            <strong className="font-semibold">Você está sem internet.</strong> O que foi baixado continua disponível.
+            <strong className="font-semibold">Você está sem internet.</strong>{' '}
+            {variante === 'app' ? (
+              <>
+                O que foi baixado continua disponível.{' '}
+                <Link to="/app/sem-internet" className="font-semibold text-link underline underline-offset-4 foco-visivel rounded-pequeno">
+                  Ver o que funciona sem internet
+                </Link>
+              </>
+            ) : (
+              'Os dados mostrados são os guardados neste aparelho e podem não estar atualizados.'
+            )}
           </span>
         </p>
       ) : voltou ? (

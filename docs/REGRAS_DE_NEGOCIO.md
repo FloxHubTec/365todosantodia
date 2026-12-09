@@ -350,3 +350,9 @@ Complementa RN-08 e RN-09 e as seções 6 e 7 de PERMISSOES. Fase 1: tudo demons
 | RN-13.2 | Política de expiração de downloads offline definida na Fase 2 | [C] [PD-060] |
 | RN-13.3 | Não guardar credenciais, dados financeiros sensíveis ou dados privados desnecessários no dispositivo | [C] |
 | RN-13.4 | Operações offline entram em fila com identificador, data e versão. Conflitos: proposta de "último a gravar vence" para planner e de manter as duas versões para o diário, pedindo escolha ao titular | [P] [PD-061] |
+| RN-13.5 | Aplicativo instalável (PROMPT 15): abre sem internet depois de aberto uma vez com conexão no build de produção e preparado; primeiro acesso, cadastro, recuperação de senha, pagamento e downloads novos exigem internet | [C] |
+| RN-13.6 | Cache do service worker só para arquivos da aplicação da versão atual; mídias, dados privados e financeiros nunca entram nele. Cada versão tem o próprio cache e a anterior sai ao ativar | [C] |
+| RN-13.7 | Nova versão espera a escolha da pessoa ("Atualizar agora" ou "Depois") e nunca apaga registros pessoais | [C] |
+| RN-13.8 | Download automático do áudio do dia só com a opção ligada, o aplicativo aberto, internet, espaço livre e, se pedido, Wi-Fi informado pelo navegador; nunca na prévia da equipe nem na sessão de suporte | [C] [PD-173] |
+| RN-13.9 | Limpar downloads (um, todos ou os antigos pela preferência) remove só arquivos de mídia; diário, planner, favoritos e progresso ficam | [C] |
+| RN-13.10 | Na sincronização futura nada é sobrescrito em silêncio: edição ou exclusão nos dois lados guarda as duas versões até a escolha da pessoa (`utils/sincronizacao.ts`) | [P] [PD-061] |

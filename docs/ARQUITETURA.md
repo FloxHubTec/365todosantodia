@@ -79,7 +79,7 @@ O código de `/admin` e `/master` é carregado sob demanda (lazy loading), para 
 ## 5. Dados locais e offline
 
 - IndexedDB para: rascunhos e registros do diário, planner, progresso, fila de sincronização, metadados de downloads.
-- Cache Storage (service worker) para: arquivos estáticos do app e mídias baixadas com autorização.
+- Cache Storage (service worker, PROMPT 15) só para os arquivos da aplicação da versão atual. Mídias baixadas ficam no IndexedDB, por pessoa. Estratégias, atualização e matriz em [PWA_E_OFFLINE.md](PWA_E_OFFLINE.md).
 - `localStorage` apenas para preferências não sensíveis (tamanho de fonte, tutorial concluído).
 - Nunca armazenar no dispositivo: senhas, tokens além do necessário à sessão, dados de cartão, chaves. Exceção só da Fase 1: derivação PBKDF2 das senhas das contas de demonstração (DT-034).
 - Fila de sincronização com identificador de operação, carimbo de tempo e versão do registro, preparada para resolução de conflitos na Fase 2. Detalhes em [REGRAS_DE_NEGOCIO.md](REGRAS_DE_NEGOCIO.md), seção Offline.

@@ -2,6 +2,19 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 08/12/2026 · PROMPT 15
+
+- Aplicativo instalável: manifesto com nome, ícones comuns e mascaráveis gerados do logotipo oficial candidato sem deformar, abertura independente e orientação livre; service worker sem dependência nova, com lista do que guardar gerada no build e um cache por versão (DT-107, DT-112).
+- Estratégias por tipo de recurso: arquivos da aplicação guardados na instalação, páginas com rede primeiro e casca guardada, mídias e dados privados ou financeiros nunca no cache do service worker (RN-13.6, DT-109).
+- Abertura e reabertura sem internet depois da primeira abertura com conexão, inclusive em telas ainda não visitadas; correção do `Vary` que impedia a reabertura (DT-108).
+- Atualização com escolha da pessoa ("Atualizar agora" ou "Depois"), sem recarregar no meio de uma anotação e sem tocar nos registros (RN-13.7, DT-110).
+- Tela Sem internet (A79), ligada ao aviso de conexão; aviso dos painéis explica que os dados são deste aparelho.
+- Meus downloads: ordenar pelos maiores, remover todos com confirmação sem tocar em diário, planner, favoritos e progresso, remoção automática dos antigos pela preferência, aviso de falta de espaço. Download automático do áudio do dia com o aplicativo aberto, respeitando internet, espaço e Wi-Fi informado pelo navegador (RN-13.8, RN-13.9, DT-113).
+- Diagnóstico para o ADM Master: o pedido de ajuda leva instalação, uso sem internet, versão, downloads, espaço e pendências; o Monitoramento mostra este aparelho.
+- Regra de conflitos da sincronização futura sem sobrescrita silenciosa (RN-13.10).
+- Documento [PWA_E_OFFLINE.md](PWA_E_OFFLINE.md) com configuração, estratégias, condições, matriz de funcionalidades e segurança do armazenamento. Decisões DT-107 a DT-113; pendências PD-171 a PD-174. Versão 0.15.0. Nenhuma dependência nova.
+- Testes: 907 automatizados (21 novos), 6 testes do aplicativo instalável no build de produção e 1.210 verificações visuais no Chrome, todos aprovados; `npm audit` sem vulnerabilidades (TESTES seção 4). Pacote principal em 736,04 kB (215,48 kB comprimido), PD-151.
+
 ## 08/12/2026 · PROMPT 14
 
 - Painel Master (C02) com visão executiva ligada às listas (contas, assinaturas, vendas, receita contratada, remuneração FloxHub, conteúdos, automações, administradores, chamados, ocorrências, falhas e integrações), situação operacional sem métricas inventadas e navegação global; menu do ADM Master pelas áreas da seção 4 (DT-106).
