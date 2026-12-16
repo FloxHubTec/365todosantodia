@@ -13,11 +13,19 @@ Diretrizes permanentes para qualquer agente que trabalhe neste projeto. Leia ant
 
 ## Fase atual
 
-FASE 1, frontend demonstrativo com dados fictícios. Ver [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md) e [docs/ROADMAP.md](docs/ROADMAP.md).
+FASE 2, backend e integrações, em andamento. A Fase 1 permanece preservada. Ver [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md), [docs/ROADMAP.md](docs/ROADMAP.md) e [TASK.md](TASK.md).
 
-Execução contínua dos PROMPTS 08 a 16 autorizada; textos, diretrizes e controle em [docs/prompts/INDICE_EXECUCAO.md](docs/prompts/INDICE_EXECUCAO.md).
+O repositório tem duas aplicações:
 
-Proibido na Fase 1: conectar Supabase, backend real, gateways reais, pagamentos reais, envio real de mensagens, streaming ao vivo, deploy, pedir credenciais ou tokens, usar dados pessoais reais.
+- Frontend: SPA em React e Vite na raiz (`src/`), instalável como PWA.
+- Servidor e API: Next.js (App Router) em `servidor/`. É o único lugar com a chave de serviço do Supabase e as credenciais do Asaas.
+
+O modo de dados é escolhido por `VITE_PROVEDOR_DADOS`:
+
+- `mock`: demonstração com dados fictícios no aparelho, usada em testes e na apresentação.
+- `supabase`: adaptadores reais, com Supabase para banco, autenticação e armazenamento, e Asaas como gateway de pagamento.
+
+Autorizado na Fase 2: backend real, banco Supabase, gateway em Sandbox, envio de mensagens com provedor autorizado, deploy e homologação. Continuam proibidos: usar dados pessoais reais de terceiros, commitar segredos, expor a chave de serviço ao navegador, processar pagamento real sem Sandbox e ambiente aprovados, e publicar sem autorização da responsável.
 
 ## Metodologia obrigatória de cada prompt
 
@@ -36,9 +44,10 @@ Proibido na Fase 1: conectar Supabase, backend real, gateways reais, pagamentos 
 - Não alterar regras de negócio, identidade visual ou módulos aprovados.
 - Não remover funcionalidades. Não trocar módulos por soluções genéricas.
 - Não criar botão sem comportamento. Não criar indicador desconectado dos dados.
-- Não executar comandos destrutivos, não sobrescrever arquivos sem análise, não fazer git push.
+- Não executar comandos destrutivos, não sobrescrever arquivos sem análise, não fazer git push sem autorização explícita da responsável.
+- Nenhum segredo no repositório. Chaves e tokens ficam só em `.env` (raiz) e `servidor/.env.local`, ambos ignorados pelo Git, ou em variáveis da infraestrutura. Os arquivos versionados são apenas os modelos `.env.example`.
 - Não expor textos técnicos ao assinante.
-- Ocultar na interface não é segurança. Autorização real só no backend (Fase 2).
+- Ocultar na interface não é segurança. A autorização é revalidada no serviço, no servidor e no banco (RLS), não só no menu.
 - Conteúdo do diário e registros emocionais nunca aparecem em administração, relatórios, marketing ou logs.
 - Central de Logs e Auditoria é exclusiva do ADM Master FloxHub e não é delegável.
 - Valores monetários sempre em centavos inteiros. Regras financeiras versionadas; nunca recalcular histórico.
@@ -65,11 +74,30 @@ Proibido na Fase 1: conectar Supabase, backend real, gateways reais, pagamentos 
 
 WCAG 2.2 AA. Público prioritário: adultos e idosos. Toque mínimo de 48 px, ícone sempre com texto, ajuste de tamanho de fonte, sem áudio automático, sem gesto complexo como única via. Facilidade de uso vence sofisticação visual.
 
-## Stack planejada
+## Stack
 
-React, TypeScript, Vite, Tailwind CSS, React Router, Lucide Icons, PWA (manifest e service worker), IndexedDB. Toda dependência nova é registrada em [docs/DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md) com sua finalidade.
+- Frontend: React, TypeScript, Vite, Tailwind CSS, React Router, Lucide Icons, PWA (manifest e service worker) e IndexedDB.
+- Servidor: Next.js (App Router) em `servidor/`, exclusivamente API.
+- Integrações: Supabase (Postgres, Auth e Storage) e Asaas (pagamentos).
+- Qualidade: Vitest, Testing Library e Playwright.
 
-Camadas separadas: páginas e componentes não chamam provedores externos. Usam `services/`, que usam `adapters/` (mock na Fase 1, Supabase e gateways na Fase 2).
+Toda dependência nova é registrada em [docs/DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md) com sua finalidade.
+
+Camadas separadas: páginas e componentes não chamam provedores externos. Usam `services/`, que usam `adapters/` (mock ou Supabase, escolhidos por `VITE_PROVEDOR_DADOS`). O navegador nunca carrega a chave de serviço.
+
+## Banco, permissões e escrita
+
+- Esquema versionado em `supabase/migrations/`, com RLS em todas as tabelas e testes SQL em `supabase/tests/`. Instruções em [supabase/README.md](supabase/README.md).
+- A permissão é decidida por perfil, função e concessão individual, com a negação individual vencendo. A mesma regra vale no menu, na rota, no botão, no serviço, no servidor e no banco ([docs/PERMISSOES.md](docs/PERMISSOES.md)).
+- Módulos marcados como não delegáveis são exclusivos do ADM Master.
+- Escrita privilegiada passa pelas rotas do servidor (`/api/escrita`, `/api/escrita/conta`, `/api/midias/upload`), que revalidam a permissão e registram a operação na auditoria.
+- Diário, humor e registros íntimos nunca são lidos pela administração.
+
+## Comandos
+
+- Raiz (frontend): `npm run dev`, `npm run test`, `npm run typecheck`, `npm run lint`, `npm run build`, `npm run verificar`.
+- Servidor: `cd servidor` e depois `npm run dev`, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
+- Conferência do ambiente: `npm run verificar:ambiente`.
 
 ## Eficiência de contexto
 
@@ -99,4 +127,9 @@ Obrigatório seguir [docs/TOKEN_EFFICIENCY.md](docs/TOKEN_EFFICIENCY.md). Em res
 | Situação atual | [docs/STATUS_DO_PROJETO.md](docs/STATUS_DO_PROJETO.md) |
 | Eficiência de tokens | [docs/TOKEN_EFFICIENCY.md](docs/TOKEN_EFFICIENCY.md) |
 | Índice central | [docs/INDICE.md](docs/INDICE.md) |
+| Fase 2 e ordem de execução | [TASK.md](TASK.md) |
+| Banco, migrações e RLS | [supabase/README.md](supabase/README.md) |
+| Deploy na Vercel | [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md) |
+| Deploy na VPS | [docs/DEPLOY_VPS.md](docs/DEPLOY_VPS.md) |
+| Diretrizes do servidor Next.js | [servidor/AGENTS.md](servidor/AGENTS.md) |
 | Referências visuais | [referencias/README.md](referencias/README.md) |

@@ -2,6 +2,18 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 16/12/2026 · CLAUDE.md alinhado à Fase 2
+
+- Fase atual atualizada para a Fase 2 em andamento, com as duas aplicações (SPA na raiz e servidor Next em `servidor/`), o modo de dados por `VITE_PROVEDOR_DADOS` e o que segue autorizado ou proibido.
+- Stack atualizada com Next.js, Supabase, Asaas e as ferramentas de teste. Novas seções de banco, permissões, escrita pelo servidor e comandos.
+- Regras de segredo no repositório e de revalidação da autorização no serviço, servidor e banco. Push passa a exigir autorização explícita.
+- Mapa de documentação com TASK.md, supabase/README.md, guias de deploy e servidor/AGENTS.md.
+- `AGENTS.md` na raiz aponta para o CLAUDE.md e para as regras do servidor. `servidor/AGENTS.md` não é editado à mão porque o `next dev` recria os blocos.
+
+## 16/12/2026 · Guia de deploy na VPS
+
+- `docs/DEPLOY_VPS.md` com instalação em Ubuntu (Node, nginx, certbot, ufw), serviço `systemd` da API, bloco do nginx com fallback da SPA e proxy `/api`, HTTPS, timer diário do agendador, atualização, verificação e diagnóstico.
+
 ## 15/12/2026 · Guia de deploy na Vercel
 
 - `vercel.json` na raiz com rewrite para `index.html`, para links diretos e recarregamento da SPA não darem 404 na Vercel (o `_redirects` da Netlify é ignorado lá).
