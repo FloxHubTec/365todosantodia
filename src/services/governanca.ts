@@ -13,6 +13,7 @@ import { ErroAcesso, ErroEditorial } from '@/types/erros';
 import { AREAS_MODULOS, conflitosDoAdministrador, ehCritica, normalizarPermissoes, resolverPermissao, validarFuncao, validarPermissaoIndividual, type RascunhoFuncao } from '@/utils/permissoes';
 import { simularPermissoes } from '@/utils/simuladorPermissoes';
 import { exigir, registrarOperacao, type Operador } from './gestao';
+import { criarAdministradorNoServidor, governancaNoServidor } from '@/adapters/supabase/governancaRemota';
 
 const MOTIVO_MINIMO = 10;
 const exigirMotivo = (motivo: string) => {
@@ -124,8 +125,18 @@ function validarDados(n: Pick<NovoAdministrador, 'nome' | 'email' | 'telefone' |
 }
 
 /** Cadastro demonstrativo: vira um convite. A pessoa não entra com senha na Fase 1. */
-export async function criarAdministrador(op: Operador | null, n: NovoAdministrador, motivo: string, agora: Date = new Date()): Promise<FichaAdministrador> {
+export async function criarAdministrador(op: Operador | null, n: NovoAdministrador, motivo: string, agora: Date = new Date()): Promise<FichaAdministrador & { senhaTemporaria?: string }> {
   exigir(op, 'governanca', 'criar');
+
+  if (governancaNoServidor()) {
+    const { ficha, senhaTemporaria } = await criarAdministradorNoServidor({
+      nome: n.nome, email: n.email, telefone: n.telefone, departamento: n.departamento,
+      funcaoIds: n.funcaoIds, motivo,
+    });
+    await registrar(op, 'administrador_criado', { tipo: 'administrador', id: ficha.administrador.id, rotulo: ficha.nome }, motivo, 'Administrador criado no servidor.', { acao: 'criar', tipo: 'administrador' });
+    return { ...ficha, senhaTemporaria };
+  }
+
   const { fichas, funcoes } = await carregar();
   const base = await repositorios.administracao.carregarBase();
   const faltas = validarDados(n, fichas, base.registros.map((r) => r.email.toLowerCase()));

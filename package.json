@@ -12,11 +12,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:visual": "playwright test",
-    "verificar": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "verificar:ambiente": "node scripts/verificar-ambiente.mjs",
+    "verificar": "npm run verificar:ambiente && npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/lora": "^5.3.0",
     "@fontsource-variable/source-sans-3": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0",
     "idb": "^8.0.4",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",

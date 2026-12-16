@@ -134,7 +134,8 @@ function bloquearSeNecessario(status: StatusEditorial | 'bloqueado', anterior: S
   throw new ErroEditorial('Este item está no ar. Preencha as informações essenciais antes de salvar, ou despublique para ajustar com calma.', faltas);
 }
 
-const novoId = (prefixo: string) => `${prefixo}-${crypto.randomUUID().slice(0, 8)}`;
+// Identificador completo: as tabelas reais usam uuid, e a demonstração aceita qualquer texto.
+const novoId = () => crypto.randomUUID();
 
 /* ---------- Conteúdos ---------- */
 
@@ -157,7 +158,7 @@ function limparConteudo(c: Conteudo): Conteudo {
 /** Novo conteúdo em branco do tipo escolhido. Começa como rascunho, liberado em todos os planos. */
 export function conteudoEmBranco(tipoMidia: Conteudo['tipoMidia'], extras: Partial<Conteudo> = {}, hoje: DataCivil): Conteudo {
   return {
-    id: novoId('cont'),
+    id: novoId(),
     titulo: '',
     autorId: '',
     descricao: '',
@@ -227,7 +228,7 @@ export async function cadastrarComoNovo(op: Operador | null, id: Id, motivo: str
   if (explicacao.length < 10) throw new ErroEditorial('Explique em uma frase por que este material é outro conteúdo.', [{ campo: 'motivo', texto: 'Escreva pelo menos 10 caracteres.' }]);
   const novo: Conteudo = {
     ...original,
-    id: novoId('cont'),
+    id: novoId(),
     titulo: original.titulo,
     statusEditorial: 'rascunho',
     publicarEm: null,
@@ -316,7 +317,7 @@ export async function excluirItem(op: Operador | null, tipo: 'conteudo' | 'jorna
 /* ---------- Jornadas, séries, cursos, treinamentos e retiros ---------- */
 
 export function jornadaEmBranco(tipo: Jornada['tipo'], modulo: Jornada['modulo']): Jornada {
-  const id = novoId('jor');
+  const id = novoId();
   return {
     id,
     tipo,
@@ -348,8 +349,8 @@ export function jornadaEmBranco(tipo: Jornada['tipo'], modulo: Jornada['modulo']
   };
 }
 
-export const novaEtapa = (numero: number): Jornada['etapas'][number] => ({ id: novoId('etapa'), numero, titulo: '', descricao: null, moduloId: null, texto: null, conteudoIds: [], pergunta: null, materiais: [], liberaEm: null, planosAutorizados: [], permiteAnotacoes: true });
-export const novoModulo = (): Jornada['modulos'][number] => ({ id: novoId('modulo'), titulo: '', descricao: null });
+export const novaEtapa = (numero: number): Jornada['etapas'][number] => ({ id: novoId(), numero, titulo: '', descricao: null, moduloId: null, texto: null, conteudoIds: [], pergunta: null, materiais: [], liberaEm: null, planosAutorizados: [], permiteAnotacoes: true });
+export const novoModulo = (): Jornada['modulos'][number] => ({ id: novoId(), titulo: '', descricao: null });
 
 export async function salvarJornada(op: Operador | null, entrada: Jornada): Promise<{ jornada: Jornada; faltas: Falta[] }> {
   const base = await obterBaseEditorial(op);
@@ -421,10 +422,10 @@ export async function cadastrarMidia(op: Operador | null, tipo: TipoArquivo, arq
   exigirSalvar(op, 'midias', true);
   conferirArquivo(tipo, arquivo);
   const d = limparDadosMidia(dados);
-  const id = novoId('midia');
+  const id = novoId();
   const formato = mimeDoArquivo(tipo, arquivo.tipo);
-  await repositorios.editorial.guardarArquivo(id, 1, { ...arquivo, tipo: formato });
-  const midia: ArquivoMidia = { id, tipo, nome: d.nome, formato, tamanhoBytes: arquivo.tamanhoBytes, duracaoSegundos: d.duracaoSegundos, paginas: d.paginas, url: '', origem: d.origem, direitos: d.direitos, versao: 1, status: 'ativo', permiteDownload: d.permiteDownload, autor: d.autor, cadastradoEm: new Date().toISOString(), local: true };
+  const url = (await repositorios.editorial.guardarArquivo(id, 1, { ...arquivo, tipo: formato })) ?? '';
+  const midia: ArquivoMidia = { id, tipo, nome: d.nome, formato, tamanhoBytes: arquivo.tamanhoBytes, duracaoSegundos: d.duracaoSegundos, paginas: d.paginas, url, origem: d.origem, direitos: d.direitos, versao: 1, status: 'ativo', permiteDownload: d.permiteDownload, autor: d.autor, cadastradoEm: new Date().toISOString(), local: !url };
   await gravar(op, 'midia', id, midia, null, 'criar', `Arquivo ${arquivo.nome} cadastrado`);
   return midia;
 }
@@ -454,8 +455,8 @@ export async function substituirArquivo(op: Operador | null, id: Id, arquivo: Ar
   if (resumo.length < 5) throw new ErroEditorial('Explique em poucas palavras o que mudou no arquivo.', [{ campo: 'motivo', texto: 'Explique o que mudou.' }]);
   const versao = atual.versao + 1;
   const formato = mimeDoArquivo(atual.tipo, arquivo.tipo);
-  await repositorios.editorial.guardarArquivo(id, versao, { ...arquivo, tipo: formato });
-  const nova: ArquivoMidia = { ...atual, url: '', local: true, formato, tamanhoBytes: arquivo.tamanhoBytes, versao, status: 'ativo' };
+  const url = (await repositorios.editorial.guardarArquivo(id, versao, { ...arquivo, tipo: formato })) ?? '';
+  const nova: ArquivoMidia = { ...atual, url, local: !url, formato, tamanhoBytes: arquivo.tamanhoBytes, versao, status: 'ativo' };
   await repositorios.editorial.salvar('midia', id, nova, { acao: 'substituir_arquivo', resumo: `Versão ${versao}: ${resumo}`, autor: autorDe(op), versionarAnterior: { versao: atual.versao, dados: atual } });
   return nova;
 }
@@ -612,7 +613,7 @@ export async function programarAudioDoDia(op: Operador | null, data: DataCivil, 
 /* ---------- Diário e Planner ---------- */
 
 export function perguntaEmBranco(): PerguntaDiario {
-  return { id: novoId('perg'), titulo: null, texto: '', descricao: null, categoriaId: '', modo: 'atemporal', dataReferencia: null, janela: null, jornadaId: null, autorId: null, statusEditorial: 'rascunho', publicarEm: null, planosAutorizados: [], materiais: [], demonstrativo: true };
+  return { id: novoId(), titulo: null, texto: '', descricao: null, categoriaId: '', modo: 'atemporal', dataReferencia: null, janela: null, jornadaId: null, autorId: null, statusEditorial: 'rascunho', publicarEm: null, planosAutorizados: [], materiais: [], demonstrativo: true };
 }
 
 /**
@@ -653,7 +654,7 @@ export async function programarPergunta(op: Operador | null, data: DataCivil, pe
   await gravar(op, 'programacao_pergunta', 'lista', lista, base.programacaoPerguntas, perguntaId ? 'programar' : 'retirar_programacao', perguntaId ? `Pergunta do dia ${formatarDataCivil(data)}` : `Programação de ${formatarDataCivil(data)} retirada`);
 }
 
-export const novaCategoriaPergunta = (nome: string): CategoriaPergunta => ({ id: novoId('catp'), nome });
+export const novaCategoriaPergunta = (nome: string): CategoriaPergunta => ({ id: novoId(), nome });
 
 export async function salvarCategoriaPergunta(op: Operador | null, entrada: CategoriaPergunta): Promise<void> {
   const base = await obterBaseEditorial(op);
@@ -665,7 +666,7 @@ export async function salvarCategoriaPergunta(op: Operador | null, entrada: Cate
 }
 
 export function modeloEmBranco(tipo: ModeloPlanner['tipo']): ModeloPlanner {
-  return { id: novoId('mod'), tipo, titulo: '', descricao: '', itens: [], categoriaMeta: null, statusEditorial: 'rascunho', publicarEm: null, versao: 1, demonstrativo: true };
+  return { id: novoId(), tipo, titulo: '', descricao: '', itens: [], categoriaMeta: null, statusEditorial: 'rascunho', publicarEm: null, versao: 1, demonstrativo: true };
 }
 
 /** Mudar itens ou título cria nova versão do modelo. Cópias pessoais já feitas não mudam. */

@@ -46,3 +46,23 @@ export async function entrarDemonstracao(usuarioId: string): Promise<Sessao> {
 }
 /** Identidade de leitura da sessão de suporte (PROMPT 14). Sem senha e sem guardar a sessão. */
 export const identidadeParaSuporte = (usuarioId: string) => repositorios.autenticacao.identidadeParaSuporte(usuarioId);
+
+/** Recarrega o quadro de suporte: no servidor real, revalida escopo e prazo e audita. */
+export async function recarregarIdentidadeSuporte(sessaoId: string, usuarioId: string): Promise<Sessao | null> {
+  const servidor = repositorios.autenticacao.suporteServidor;
+  if (servidor) return (await servidor.prepararQuadro(sessaoId))?.identidade ?? null;
+  return repositorios.autenticacao.identidadeParaSuporte(usuarioId);
+}
+
+/* Segundo fator (TOTP). Só o adaptador real oferece; na demonstração não existe. */
+
+const semSegundoFator = (): Promise<never> => Promise.reject(new ErroAcesso('segundo_fator'));
+
+export const segundoFatorDisponivel = () => Boolean(repositorios.autenticacao.mfa);
+export const listarFatores = () => repositorios.autenticacao.mfa?.listar() ?? Promise.resolve([]);
+export const iniciarInscricaoSegundoFator = (nome: string) => repositorios.autenticacao.mfa?.iniciarInscricao(nome) ?? semSegundoFator();
+export const confirmarInscricaoSegundoFator = (fatorId: string, codigo: string) => repositorios.autenticacao.mfa?.confirmarInscricao(fatorId, codigo) ?? semSegundoFator();
+export const removerFator = (fatorId: string) => repositorios.autenticacao.mfa?.remover(fatorId) ?? semSegundoFator();
+export const desafioSegundoFator = () => repositorios.autenticacao.mfa?.desafioPendente() ?? Promise.resolve(null);
+export const verificarDesafioSegundoFator = (fatorId: string, codigo: string) => repositorios.autenticacao.mfa?.verificarDesafio(fatorId, codigo) ?? semSegundoFator();
+export const concluirEntradaSegundoFator = () => repositorios.autenticacao.mfa?.concluirEntrada() ?? semSegundoFator();

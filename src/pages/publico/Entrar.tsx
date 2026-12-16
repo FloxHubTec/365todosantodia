@@ -14,6 +14,7 @@ import { useSessao } from '@/contexts/SessaoContext';
 import { AvisoSemInternet } from '@/features/acesso/AvisoSemInternet';
 import { LinksApoio } from '@/features/acesso/LinksApoio';
 import { INICIO_APLICATIVO } from '@/routes/destinos';
+import { desafioSegundoFator, verificarDesafioSegundoFator } from '@/services/autenticacao';
 import { ErroAcesso, mensagemDeErro } from '@/types/erros';
 import { validarEmail } from '@/utils/validacao';
 
@@ -26,7 +27,7 @@ const linkClasse = 'font-semibold text-link underline underline-offset-4 foco-vi
 
 /** A03 Entrar. E-mail e senha na Fase 1 (PD-011 define outras modalidades na Fase 2). */
 export function Entrar() {
-  const { sessao, carregando, sessaoEncerrada, entrar } = useSessao();
+  const { sessao, carregando, sessaoEncerrada, entrar, concluirEntradaSegundoFator, sair } = useSessao();
   const { estado } = useConexao();
   const local = useLocation();
   const navegar = useNavigate();
@@ -37,8 +38,12 @@ export function Entrar() {
   const [erros, setErros] = useState<{ email?: string; senha?: string }>({});
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [desafio, setDesafio] = useState<{ fatorId: string } | null>(null);
+  const [codigo, setCodigo] = useState('');
+  const [erroCodigo, setErroCodigo] = useState<string | undefined>();
   const campoEmail = useRef<HTMLInputElement>(null);
   const campoSenha = useRef<HTMLInputElement>(null);
+  const campoCodigo = useRef<HTMLInputElement>(null);
   const alerta = useRef<HTMLDivElement>(null);
 
   if (carregando) return <Carregando />;
@@ -60,11 +65,76 @@ export function Entrar() {
       await entrar({ modalidade: 'email_senha', email, senha, manterConectado: manter });
       void navegar(de ?? INICIO_APLICATIVO, { replace: true });
     } catch (erro) {
+      if (erro instanceof ErroAcesso && erro.motivo === 'segundo_fator') {
+        // A senha conferiu, mas a conta pede o código do aplicativo autenticador.
+        const pendente = await desafioSegundoFator();
+        setDesafio(pendente ?? { fatorId: '' });
+        setErroGeral(null);
+        setEnviando(false);
+        requestAnimationFrame(() => campoCodigo.current?.focus());
+        return;
+      }
       setEnviando(false);
       setErroGeral(mensagemDeErro(erro));
       requestAnimationFrame(() => alerta.current?.focus());
     }
   };
+
+  const confirmarCodigo = async (e: FormEvent) => {
+    e.preventDefault();
+    const limpo = codigo.replace(/\D/g, '');
+    setErroCodigo(limpo.length === 6 ? undefined : 'Digite os 6 dígitos do aplicativo autenticador.');
+    if (limpo.length !== 6 || !desafio) return campoCodigo.current?.focus();
+    setEnviando(true);
+    setErroGeral(null);
+    try {
+      await verificarDesafioSegundoFator(desafio.fatorId, limpo);
+      await concluirEntradaSegundoFator();
+      void navegar(de ?? INICIO_APLICATIVO, { replace: true });
+    } catch (erro) {
+      setErroGeral(mensagemDeErro(erro));
+      requestAnimationFrame(() => alerta.current?.focus());
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const voltarParaEntrada = async () => {
+    setDesafio(null);
+    setCodigo('');
+    setErroGeral(null);
+    await sair();
+  };
+
+  if (desafio) {
+    return (
+      <>
+        <CabecalhoPagina titulo="Confirme que é você" descricao="Abra o aplicativo autenticador da sua conta e digite o código de 6 dígitos." />
+        {erroGeral && (
+          <div ref={alerta} tabIndex={-1} className="mb-6 focus:outline-none">
+            <Alerta tom="erro" titulo={erroGeral} urgente />
+          </div>
+        )}
+        <form noValidate onSubmit={(e) => void confirmarCodigo(e)} className="flex flex-col gap-5" aria-label="Confirmar código do segundo fator">
+          <Campo
+            ref={campoCodigo}
+            rotulo="Código de 6 dígitos"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            value={codigo}
+            onChange={(e) => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            erro={erroCodigo}
+          />
+          <Botao type="submit" larguraTotal carregando={enviando} textoCarregando="Conferindo...">
+            Confirmar código
+          </Botao>
+          <Botao type="button" variante="terciario" larguraTotal onClick={() => void voltarParaEntrada()}>
+            Voltar para a entrada
+          </Botao>
+        </form>
+      </>
+    );
+  }
 
   return (
     <>

@@ -103,9 +103,9 @@ export async function criarCredencial(senha: string): Promise<CredencialLocal> {
   return { sal: paraBase64(sal), hash: await derivar(senha, sal) };
 }
 
-/** Perfis fixos aceitam a senha de demonstração até que alguém a troque neste aparelho. */
+/** Perfis fixos aceitam a senha de demonstração até que alguém a troque neste aparelho. Só em desenvolvimento: no build ela não vale, como a entrada sem senha. */
 export async function conferirSenha(usuarioId: string, senha: string): Promise<boolean> {
   const credencial = await seguro(() => credenciaisLocais.obter(usuarioId), null);
   if (credencial) return (await derivar(senha, deBase64(credencial.dados.sal))) === credencial.dados.hash;
-  return dados.usuarios.some((u) => u.id === usuarioId) && senha === SENHA_DEMONSTRACAO;
+  return import.meta.env.DEV && dados.usuarios.some((u) => u.id === usuarioId) && senha === SENHA_DEMONSTRACAO;
 }

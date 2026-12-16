@@ -11,9 +11,10 @@ import { useConsulta } from '@/hooks/useConsulta';
 import { INICIO_APLICATIVO } from '@/routes/destinos';
 import type { TipoUsuario } from '@/types';
 
+// Sem fixar funções aqui: elas vêm da ficha e podem mudar na governança.
 const DESCRICAO: Record<TipoUsuario, string> = {
   assinante: 'Assinante',
-  administrador: 'Administrador 365 (Coordenação e Editorial)',
+  administrador: 'Administrador 365',
   master: 'ADM Master FloxHub',
 };
 

@@ -1,27 +1,29 @@
 # Status do projeto
 
-Última atualização: 08/12/2026.
+Última atualização: 15/12/2026.
 
 ## 1. Situação
 
 | Item | Valor |
 |---|---|
-| Fase | 1 (frontend demonstrativo) |
-| Prompt atual | PROMPT 16 e autorização complementar concluídos. Fase 1 encerrada para homologação humana; a Fase 2 não foi iniciada. Execução contínua de 08 a 16 autorizada: controle em [prompts/INDICE_EXECUCAO.md](prompts/INDICE_EXECUCAO.md) |
+| Fase | 2 (backend e integrações), em andamento. Fase 1 preservada |
+| Prompt atual | Fase 2 autorizada por Douglas Cuimar em 14/12/2026. Etapas 1 a 9 executadas e todos os repositórios com adaptador real. Restam infraestrutura externa, credenciais e homologação. Controle em [TASK.md](../TASK.md) |
 | Prompts concluídos | 01 a 16, com 01-A (05 a 16 aguardando validação da responsável) |
 | Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1); sem efeitos decorativos (06/12/2026, DESIGN_SYSTEM 12.2); acesso unificado (07/12/2026, PERMISSOES seção 7); gestão integral e compartilhada dos conteúdos (07/12/2026, PROMPTS 10, 14 e 16) |
 | Última entrega validada pela responsável | Nenhuma ainda |
-| Próxima etapa | Homologação humana pela responsável (roteiro em HOMOLOGACAO_FASE_1). Fase 2 só com nova autorização |
+| Próxima etapa | Etapa 4 do TASK.md: catálogo real no adaptador do Supabase. O deploy e a homologação da Fase 1 continuam pendentes em paralelo |
 
 ## 2. Implementação
 
 | Item | Situação |
 |---|---|
 | Código-fonte | Fundação completa em `src/` (camadas em ARQUITETURA seção 9) |
+| Servidor | `servidor/`: Next.js 16.5.1 só API (App Router), rota de saúde, leitura de ambiente com falha clara, erro padronizado e log técnico (DT-117) |
+| Banco | Supabase Postgres: 34 tabelas, todas com RLS, 39 políticas, migrações versionadas em `supabase/`, semente só de teste e tipos gerados (DT-118) |
 | Telas | PROMPT 15: aplicativo instalável com manifesto e service worker, Sem internet (A79), Instalar (A11) e Meus downloads (A64) consolidados; matriz em PWA_E_OFFLINE. PROMPT 14: todo o ADM Master, com Painel Master executivo, Administradores, Novo administrador, ficha do administrador, Usuários, Funções e permissões, editor de função, Matriz, Simulador de permissões, Módulos, Configurações gerais e Segurança, Integrações, Canais, Monitoramento, Privacidade e LGPD, Minha conta Master, Central de Logs e Auditoria com registro, linha do tempo e exportações, Central de suporte com sessões e a Sessão de suporte com as telas reais (C02 a C32). PROMPT 13: Distribuição financeira com painel do 365, distribuição por venda, simulador e conciliação do split, Carteira, Extrato, Recebimentos futuros, Saques e Solicitar saque (B40 a B45 e desdobramentos); no ADM Master, Pagamentos (verificação do provedor, sem credenciais), Beneficiários, Regras de split, Nova versão de regra e Todos os saques (C12, C14 a C17, C20), painel FloxHub em C18 e 10 relatórios do split em B46. PROMPT 12: Central financeira, Todas as vendas e ficha da venda, Transações, cobranças PIX e cartão, Recorrência, Contas a receber, Reembolsos, Estornos e contestações, Conciliação, Tarifas e Cupons (B37 a B39 e desdobramentos), 12 relatórios financeiros em B46 e, no ADM Master, Financeiro consolidado, Conciliação e Ocorrências (C18, C19, C21); no app, a decisão do reembolso em Meus pagamentos. PROMPT 11: Central de distribuição, Simular distribuição, Histórico de distribuição, Automações (lista, editor, execuções, fila), Modelos de mensagem, Notificações, Comunicações e, no ADM Master, Motor de distribuição (B29 a B36 e desdobramentos, C22); no app, sugestões pessoais em Explorar e registro de consentimento nas preferências. PROMPT 10: Central editorial, Alimentação do aplicativo, Pendências, Biblioteca de conteúdos e editor, Biblioteca de mídias, séries e aulas, Travessias e retiros, editor de coleção, categorias, autores, calendário editorial, pré-visualização, Tela Hoje, áudios diários, Evangelho do dia, Espiritualidade, Mente, Pausa, Escola, Explorar, perguntas do diário, modelos do planner e Institucional (B13 a B28 e desdobramentos, MAPA_DE_TELAS). PROMPT 09: Administração 365 com Dashboard, Engajamento, Todos os assinantes, ficha, CRM, segmentos, planos (com versões e matriz de conteúdos), assinaturas, vencimentos, renovações, cancelamentos, gestão de acessos, central de suporte, solicitações, histórico, pedido de ajuda, relatórios e busca; no ADM Master, a central de suporte técnico com prévia "visualizar como"; no app, pedir ajuda e acompanhar os pedidos (A82 a A84). PROMPT 08: A60 a A78 e A81, com Meu progresso, Meu histórico, Gerenciar renovação e Pedir reembolso (MAPA_DE_TELAS). PROMPT 07: A33 a A47, Minhas reflexões, privacidade e favoritos do diário, lista de tarefas e modelos do planner. PROMPT 06: A31, A50 a A59, etapa de retiro e temas do Explorar e da Escola. PROMPT 05: A16, A17, A18, A20 a A30 A48, A49, Apoio e Categoria; o exercício de A32 funciona dentro de A30. Nenhum módulo do assinante segue em preparação. PROMPT 04: A01 a A15 completas, Minha assinatura (leitura), Minha foto, Ajuda no app e Ajustar visualização pública. Fundação (PROMPT 03): A16, A33, A54, A60, A75, A80, B04, B05, C02, C23. Total planejado: 163 |
-| Sessão | Demonstrativa. Cadastro e login com e-mail e senha numa base local (DT-033 a DT-035); 3 perfis fixos com a senha `demonstracao365`; login único, todos chegam a Hoje e as contas administrativas usam o app com acesso institucional (RN-02.10). Em desenvolvimento: troca de perfil e simulação da situação da assinatura pelo botão "Desenvolvimento" |
+| Sessão | Autenticação real disponível pelo adaptador do Supabase Auth (`VITE_PROVEDOR_DADOS=supabase`), com entrar, cadastrar, recuperar, restaurar, sair e alterar senha; a demonstração continua no mock com os 3 perfis fixos. Segundo fator e sessão de suporte pendentes (PD-175, PD-176) |
 | Dependências | DECISOES_TECNICAS, seção "Dependências instaladas no PROMPT 03" |
-| Integrações | Nenhuma |
+| Integrações | Supabase conectado em modo real para os 23 repositórios. Dados financeiros protegidos passam pelo servidor Next com `service_role`. Asaas, Resend e WhatsApp seguem parciais ou pendentes de credenciais |
 | Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 16 (08/12/2026; ver CHANGELOG) |
 | Servidor local | `npm run dev`, http://127.0.0.1:5173 |
 
@@ -44,6 +46,24 @@ Endereços locais do PROMPT 08: `/app/perfil`, `/app/perfil/editar`, `/app/perfi
 Endereços locais do PROMPT 07: `/app/diario`, `/app/diario/escrever?tipo=pergunta`, `/app/diario/reflexoes`, `/app/diario/calendario`, `/app/diario/exportar`, `/app/planner`, `/app/planner/semana`, `/app/planner/mes`, `/app/planner/metas`, `/app/planner/habitos`, `/app/planner/gratidao`, `/app/planner/lembretes`, `/app/planner/modelos`. Endereços locais do PROMPT 06: `/app/explorar`, `/app/explorar/busca?q=perdao`, `/app/explorar/biblioteca/audios`, `/app/escola`, `/app/escola/series/conversar-melhor-em-familia`, `/app/escola/aulas/aula-familia-1`, `/app/escola/progresso`, `/app/travessias`, `/app/travessias/7-dias-de-gratidao`, `/app/conteudo/cont-ebook-oracao/ler`. Endereços locais do PROMPT 05: `/app/hoje`, `/app/avisos`, `/app/espiritualidade`, `/app/mente`, `/app/pausa`, `/app/apoio`, `/app/ouvir/cont-pausa-fe`. Endereços locais: `/` abertura, `/boas-vindas`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/tutorial`, `/instalar`, `/ajuda`, `/visualizacao`, `/termos`, `/privacidade`, `/app/hoje`, `/app/perfil/assinatura`, `/app/perfil/foto`, `/app/perfil/visualizacao`, `/admin`, `/admin/assinantes`, `/master`, `/master/auditoria`, `/dev/design-system`.
 
 ## 3. Testes realizados
+
+15/12/2026, CRUD no modo real: tipos e lint aprovados nos dois projetos; 4 testes novos do adaptador editorial real; 51 testes nas suítes afetadas (editorial, matriz de perfis e autenticação); 37 testes do servidor; teste SQL de escrita do Master aprovado em transação revertida, provando que o navegador não escreve direto no catálogo e que a escrita privilegiada grava. Conferência visual no navegador pendente (PD-183).
+
+15/12/2026, alinhamento dos menus: tipos e lint aprovados; 10 testes da matriz de perfis com as contas reais da demonstração aprovados; migração das funções de demonstração aplicada (Coordenação 365 com 35 permissões, Editorial com 30). `rotas.test.tsx`: 14 ou 15 de 15 por execução, com falhas intermitentes de tempo sob carga em telas diferentes a cada rodada (PD-152, PD-177), sem regressão nos arquivos alterados.
+
+14/12/2026, Fase 2, Etapa 9: 37 testes no servidor aprovados e build limpo sem avisos; execução real com os seis cabeçalhos de segurança presentes; varredura de 578 arquivos versionados sem segredos; `.env` e `.env.local` ignorados confirmados. Pendências: backup, domínio, LGPD, celulares físicos e cofre (PD-041, PD-042, PD-172, PD-181).
+
+14/12/2026, Fase 2, Etapa 4: contrato do catálogo com 22 verificações aprovadas, 11 no adaptador simulado e 11 no Supabase real com a chave pública, depois da correção de leitura anônima; tipos, lint e build da SPA aprovados; servidor com tipos, lint e build aprovados; varredura do pacote sem chave de serviço nem token de acesso.
+
+14/12/2026, Fase 2, Etapa 3 (interface): tipos e lint da SPA aprovados; 88 testes das telas e serviços afetados aprovados; servidor com tipos, lint e build aprovados. Teste ponta a ponta com conta Master real pendente.
+
+14/12/2026, Fase 2, Etapa 3 (complemento): teste SQL de auditoria e sessão de suporte aprovado em transação revertida; tipos, lint e build do servidor aprovados; rotas de suporte e de sessão respondendo 401 sem token e a rota de saúde 200.
+
+14/12/2026, Fase 2, Etapa 3: tipos e lint aprovados; 10 testes novos aprovados; teste SQL de conta nova aprovado em transação revertida; `/api/saude` em 200 e `/api/sessao` em 401 no build de produção. Suíte completa: 925 testes, com falhas intermitentes de tempo sob carga, todas em telas que passam isoladas (PD-152, PD-177).
+
+14/12/2026, Fase 2, Etapa 2: ensaio das 5 migrações em transação revertida; aplicação no projeto Supabase de teste; conferência de 34 tabelas com RLS em todas e 39 políticas; teste de RLS aprovado (anônimo, titular, administrador sem permissão, administrador autorizado e negação individual vencendo a função), com rollback ao final. `supabase db reset` não executado por falta de Docker. Tipos do banco gerados e confrontados com `src/types` (mapa em `supabase/README.md`).
+
+14/12/2026, Fase 2, Etapa 1: tipos, lint e build do servidor Next.js aprovados; rota `/api/saude` respondendo HTTP 200 no build de produção; lint da raiz aprovado depois de isolar `servidor/`. Deploy na Vercel pendente. Nenhum teste visual executado porque a SPA não foi alterada.
 
 08/12/2026, PROMPT 16: tipos, lint, 915 testes automatizados (8 novos da auditoria), 8 testes no build de produção e 1.211 verificações visuais no Chrome (com alvos de toque de 48 px), todos aprovados. `npm audit`: 0 vulnerabilidades. Pacote principal em 633,31 kB (191,43 kB comprimido). Varreduras de texto, segredos e dados pessoais sem achados. Relatórios: RELATORIO_FINAL_FASE_1, RELATORIO_OTIMIZACAO_FASE_1, HOMOLOGACAO_FASE_1.
 

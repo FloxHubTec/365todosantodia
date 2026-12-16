@@ -19,6 +19,7 @@ import { MiniPlayer } from '@/features/player/MiniPlayer';
 import { ProvedorPlayer, usePlayer } from '@/features/player/ProvedorPlayer';
 import { useLembretesNoAplicativo } from '@/features/planner/useLembretesNoAplicativo';
 import { useAmbienteVisual } from '@/hooks/useAmbienteVisual';
+import { useSincronizacaoAutomatica } from '@/hooks/useSincronizacaoAutomatica';
 import { cx } from '@/utils/classes';
 
 const ITENS: Array<{ para: string; texto: string; icone: LucideIcon }> = [
@@ -38,6 +39,7 @@ export function PularParaConteudo() {
 
 export function AppLayout() {
   useAmbienteVisual('assinante');
+  useSincronizacaoAutomatica();
   return (
     <ProvedorBibliotecaPessoal>
       <ProvedorPlayer>

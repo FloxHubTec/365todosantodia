@@ -42,6 +42,8 @@ interface ValorSessao {
   /** O quadro pediu uma sessão de suporte que não vale (encerrada, vencida ou de outra conta). */
   suporteRecusado: boolean;
   entrar: (credenciais: CredenciaisEntrada) => Promise<Sessao>;
+  /** Depois do código do segundo fator, aplica a sessão já verificada. */
+  concluirEntradaSegundoFator: () => Promise<Sessao>;
   cadastrar: (dados: DadosCadastro) => Promise<Sessao>;
   entrarDemonstracao: (usuarioId: string) => Promise<Sessao>;
   sair: () => Promise<void>;
@@ -126,6 +128,13 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     [aplicar],
   );
 
+  const concluirEntradaSegundoFator = useCallback(async () => {
+    const nova = await autenticacao.concluirEntradaSegundoFator();
+    await aplicar(nova);
+    setSessaoEncerrada(false);
+    return nova;
+  }, [aplicar]);
+
   const entrarDemonstracao = useCallback(
     async (usuarioId: string) => {
       const nova = await autenticacao.entrarDemonstracao(usuarioId);
@@ -146,8 +155,10 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   }, [suporte, sessao]);
 
   const recarregar = useCallback(async () => {
+    // Funções e permissões podem ter mudado na governança desde o login: relê junto.
+    setFuncoes(await listarFuncoes());
     if (suporte) {
-      const atual = await autenticacao.identidadeParaSuporte(suporte.alvo.usuarioId);
+      const atual = await autenticacao.recarregarIdentidadeSuporte(suporte.id, suporte.alvo.usuarioId);
       setSessao(atual);
       setAssinatura(await assinaturaDe(atual));
       return;
@@ -168,8 +179,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   const acesso = useMemo(() => (sessao && !acessoInstitucional ? avaliarAcesso(assinatura) : null), [sessao, acessoInstitucional, assinatura]);
 
   const valor = useMemo(
-    () => ({ sessao, carregando, sessaoEncerrada, autorizacao, titularId, acessoInstitucional, planoAcesso, assinatura, acesso, suporte, suporteRecusado, entrar, cadastrar, entrarDemonstracao, sair, recarregar }),
-    [sessao, carregando, sessaoEncerrada, autorizacao, titularId, acessoInstitucional, planoAcesso, assinatura, acesso, suporte, suporteRecusado, entrar, cadastrar, entrarDemonstracao, sair, recarregar],
+    () => ({ sessao, carregando, sessaoEncerrada, autorizacao, titularId, acessoInstitucional, planoAcesso, assinatura, acesso, suporte, suporteRecusado, entrar, concluirEntradaSegundoFator, cadastrar, entrarDemonstracao, sair, recarregar }),
+    [sessao, carregando, sessaoEncerrada, autorizacao, titularId, acessoInstitucional, planoAcesso, assinatura, acesso, suporte, suporteRecusado, entrar, concluirEntradaSegundoFator, cadastrar, entrarDemonstracao, sair, recarregar],
   );
   return <Contexto.Provider value={valor}>{suporteRecusado ? <SessaoSuporteRecusada /> : children}</Contexto.Provider>;
 }

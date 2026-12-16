@@ -32,8 +32,9 @@ export interface AceiteDocumento {
 }
 
 export interface SolicitacaoRecuperacao {
-  /** Fase 1: nada é enviado. O código permite simular a abertura do link. */
-  simulada: true;
+  /** Fase 1: nada é enviado. Fase 2: e-mail enviado pelo Supabase Auth. */
+  simulada: boolean;
+  /** Só na simulação. Vazio quando o link chega por e-mail. */
   codigoDemonstracao: string;
 }
 

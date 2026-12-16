@@ -32,7 +32,9 @@ import type {
   ContextoTecnico,
   DataISO,
   Etiqueta,
+  FatorSegundoFator,
   InteracaoChamado,
+  InscricaoSegundoFator,
   ItemVinculavel,
   ObservacaoAdministrativa,
   PlanoCatalogo,
@@ -115,6 +117,41 @@ import type {
  * Erros de acesso são lançados como ErroAcesso (types/erros), com motivo e mensagem simples.
  * Fase 2: Supabase Auth implementa este contrato; as telas não mudam.
  */
+/** Fator de segundo fator já inscrito. */
+/**
+ * Segundo fator (TOTP) no mesmo molde da autenticação. Opcional: só o adaptador
+ * real oferece. Na demonstração não existe, e a interface não mostra a seção.
+ */
+export interface SegundoFatorAdapter {
+  listar(): Promise<FatorSegundoFator[]>;
+  iniciarInscricao(nome: string): Promise<InscricaoSegundoFator>;
+  confirmarInscricao(fatorId: string, codigo: string): Promise<void>;
+  remover(fatorId: string): Promise<void>;
+  /** Desafio pendente depois da senha, quando a conta tem fator verificado. */
+  desafioPendente(): Promise<{ fatorId: string } | null>;
+  verificarDesafio(fatorId: string, codigo: string): Promise<void>;
+  /** Depois de verificar, monta a sessão da conta. */
+  concluirEntrada(): Promise<Sessao>;
+}
+
+/** Candidatos da sessão de suporte. */
+export interface AlvosSuporte {
+  assinantes: Array<{ id: string; nome: string; numero: string; email: string }>;
+  administradores: Array<{ id: string; nome: string; email: string; departamento: string }>;
+}
+
+/**
+ * Sessão de suporte apoiada no servidor real: escopo, prazo e auditoria ficam lá.
+ * Só o adaptador real oferece; a demonstração continua com o repositório local.
+ */
+export interface SuporteServidor {
+  listarAlvos(): Promise<AlvosSuporte>;
+  listarSessoes(): Promise<SessaoSuporte[]>;
+  iniciar(pedido: { tipo: 'assinante' | 'administrador'; alvoId: string; motivo: string; chamadoId: string | null }): Promise<SessaoSuporte>;
+  encerrar(id: string): Promise<SessaoSuporte | null>;
+  prepararQuadro(id: string): Promise<{ registro: SessaoSuporte; identidade: Sessao } | null>;
+}
+
 export interface AutenticacaoAdapter {
   entrar(credenciais: CredenciaisEntrada): Promise<Sessao>;
   /** Cria a conta e já inicia a sessão. Conta criada não significa assinatura ativa. */
@@ -134,6 +171,10 @@ export interface AutenticacaoAdapter {
    * guardar nada neste aparelho. Fase 2: o servidor emite um acesso de leitura com escopo e prazo.
    */
   identidadeParaSuporte(usuarioId: string): Promise<Sessao | null>;
+  /** Segundo fator, quando o provedor real oferece. */
+  mfa?: SegundoFatorAdapter;
+  /** Sessão de suporte no servidor, quando o provedor real oferece. */
+  suporteServidor?: SuporteServidor;
 }
 
 export interface FiltroAssinantes {
@@ -448,7 +489,8 @@ export interface EditorialRepository {
   ): Promise<void>;
   /** Exclusão de item nunca publicado e sem vínculos: deixa de existir para todos os ambientes. */
   remover(tipo: TipoItemEditorial, id: string, alteracao: { resumo: string; autor: AutorEditorial }): Promise<void>;
-  guardarArquivo(midiaId: string, versao: number, arquivo: ArquivoEnviado): Promise<void>;
+  /** Guarda o arquivo e devolve o endereço definitivo, quando o provedor tem armazenamento remoto. */
+  guardarArquivo(midiaId: string, versao: number, arquivo: ArquivoEnviado): Promise<string | null>;
   listarVersoes(tipo: TipoItemEditorial, id: string): Promise<VersaoEditorial<unknown>[]>;
   listarAlteracoes(filtro?: { tipo?: TipoItemEditorial; itemId?: string }): Promise<AlteracaoEditorial[]>;
 }
@@ -618,4 +660,6 @@ export interface Repositorios {
   diagnostico: DiagnosticoRepository;
   diario: DiarioRepository;
   planner: PlannerRepository;
+  /** Fila local enviada ao servidor, quando o provedor real oferece. */
+  sincronizacao?: ServicoSincronizacao;
 }

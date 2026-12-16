@@ -48,12 +48,20 @@ export function RecuperarSenha() {
       <>
         <CabecalhoPagina titulo="Pedido registrado" descricao={`Se houver uma conta com ${email.trim()}, as instruções para criar uma nova senha serão enviadas para esse e-mail.`} />
         <div className="flex flex-col gap-5">
-          <AvisoDemonstracao>
-            Nesta versão, nenhum e-mail é enviado. Use o botão abaixo para simular o link que chegaria na sua caixa de entrada.
-          </AvisoDemonstracao>
-          <BotaoLink to={`/redefinir-senha?codigo=${encodeURIComponent(resultado.codigoDemonstracao)}`} larguraTotal>
-            Abrir o link de demonstração
-          </BotaoLink>
+          {resultado.simulada ? (
+            <>
+              <AvisoDemonstracao>
+                Nesta versão, nenhum e-mail é enviado. Use o botão abaixo para simular o link que chegaria na sua caixa de entrada.
+              </AvisoDemonstracao>
+              <BotaoLink to={`/redefinir-senha?codigo=${encodeURIComponent(resultado.codigoDemonstracao)}`} larguraTotal>
+                Abrir o link de demonstração
+              </BotaoLink>
+            </>
+          ) : (
+            <p className="text-texto-secundario">
+              Abra o link que enviamos para o seu e-mail para criar a nova senha. Se não chegar em alguns minutos, confira a caixa de spam ou peça de novo.
+            </p>
+          )}
           <p className="text-texto-secundario">
             Não lembra qual e-mail usou?{' '}
             <Link to="/recuperar-acesso" className={linkClasse}>

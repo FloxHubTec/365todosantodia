@@ -92,6 +92,11 @@ export const repositoriosMock: Repositorios = {
         await esperar(undefined);
         throw new ErroAcesso('credenciais');
       }
+      // Conta suspensa não entra, como no adaptador real (autenticacao.ts, montarSessao).
+      if (usuario.situacao !== 'ativo') {
+        await esperar(undefined);
+        throw new ErroAcesso('sem_permissao');
+      }
       salvarSessaoLocal(usuario.id, manterConectado);
       await administracaoMock.registrarAcesso(usuario.id);
       return esperar(await montarSessao(usuario, base));

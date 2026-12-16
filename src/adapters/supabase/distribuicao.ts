@@ -1,0 +1,122 @@
+/** Distribuição real: decisão pura no cliente, persistência idempotente no banco. */
+import type {
+  ConfiguracaoDistribuicao,
+  Conteudo,
+  Distribuicao,
+  ExecucaoDistribuicao,
+} from '@/types';
+import type { DistribuicaoRepository, OpcoesSimulacao } from '../contratos';
+import { chaveDistribuicao, decidirDistribuicao, type EntradaMotor } from '@/utils/distribuicao';
+import { ACESSO_INSTITUCIONAL } from '@/utils/acessoInstitucional';
+import { listarAdmin, listarPessoais, obterAdmin, obterPessoal, salvarAdmin, salvarPessoal, titularDe } from './auxiliares';
+import { conteudosSupabase } from './catalogo';
+
+async function planoDoTitular(assinanteId: string): Promise<string | null> {
+  const { clienteSupabase } = await import('./auxiliares');
+  const { data: assinante } = await clienteSupabase.from('assinantes').select('usuario_id').eq('id', assinanteId).maybeSingle();
+  if (!assinante) return null;
+  const { data: usuario } = await clienteSupabase.from('usuarios').select('tipo, situacao').eq('id', assinante.usuario_id).maybeSingle();
+  if (usuario?.situacao === 'ativo' && (usuario.tipo === 'master' || usuario.tipo === 'administrador')) return ACESSO_INSTITUCIONAL;
+  const { data: assinatura } = await clienteSupabase.from('assinaturas').select('plano_id').eq('assinante_id', assinanteId).order('criado_em', { ascending: false }).limit(1).maybeSingle();
+  return (assinatura?.plano_id as string | null) ?? null;
+}
+
+async function entrada(
+  assinanteId: string,
+  data: string,
+  opcoes: OpcoesSimulacao,
+): Promise<EntradaMotor> {
+  const [conteudos, historico, calendario, configuracao] = await Promise.all([
+    conteudosSupabase.listar({ incluirNaoPublicados: false }),
+    distribuicaoSupabase.listarHistorico(assinanteId),
+    distribuicaoSupabase.listarCalendario(),
+    distribuicaoSupabase.obterConfiguracao(),
+  ]);
+  const planoId = opcoes.simular && opcoes.planoId !== undefined ? opcoes.planoId : await planoDoTitular(assinanteId);
+  return {
+    assinanteId,
+    data,
+    espaco: 'audio_do_dia',
+    planoId,
+    conteudos: conteudos as Conteudo[],
+    historico: opcoes.simular ? [] : historico,
+    calendario,
+    configuracao: { modo: configuracao.modo, ordem: configuracao.ordem },
+  };
+}
+
+export const distribuicaoSupabase: DistribuicaoRepository = {
+  async obterAudioDoDia(assinanteId, data, opcoes = {}) {
+    const existente = await obterPessoal<Distribuicao>('distribuicoes', assinanteId, chaveDistribuicao(assinanteId, data, 'audio_do_dia'));
+    if (existente && !opcoes.simular) return existente;
+    const decisao = decidirDistribuicao(await entrada(assinanteId, data, opcoes));
+    const config = await this.obterConfiguracao();
+    return {
+      assinanteId,
+      data,
+      espaco: 'audio_do_dia',
+      conteudoId: decisao.conteudoId,
+      regra: decisao.regra,
+      criadaEm: new Date().toISOString(),
+      midiaVersao: null,
+      origem: 'acesso',
+      configuracaoVersao: config.versao,
+    };
+  },
+  async distribuir(assinanteId, data) {
+    const chave = chaveDistribuicao(assinanteId, data, 'audio_do_dia');
+    const existente = await obterPessoal<Distribuicao>('distribuicoes', assinanteId, chave);
+    if (existente) return { distribuicao: existente, criada: false };
+    const decisao = decidirDistribuicao(await entrada(assinanteId, data, {}));
+    const config = await this.obterConfiguracao();
+    const distribuicao: Distribuicao = {
+      assinanteId,
+      data,
+      espaco: 'audio_do_dia',
+      conteudoId: decisao.conteudoId,
+      regra: decisao.regra,
+      criadaEm: new Date().toISOString(),
+      midiaVersao: null,
+      origem: 'processamento',
+      configuracaoVersao: config.versao,
+    };
+    await salvarPessoal('distribuicoes', assinanteId, distribuicao, chave);
+    return { distribuicao, criada: true };
+  },
+  async listarHistorico(assinanteId) {
+    const itens = await listarPessoais<Distribuicao>('distribuicoes', assinanteId);
+    return itens.sort((a, b) => b.data.localeCompare(a.data));
+  },
+  async listarTodas() {
+    return listarAdmin<Distribuicao>('distribuicao', 'distribuicoes');
+  },
+  async listarAcervo() {
+    return (await conteudosSupabase.listar({ incluirNaoPublicados: true })).filter((c) => c.statusEditorial !== 'arquivado');
+  },
+  listarCalendario: () => listarAdmin<{ data: string; espaco: 'audio_do_dia'; conteudoId: string }>('conteudos', 'calendario_audio'),
+  async obterConfiguracao() {
+    return (await obterAdmin<ConfiguracaoDistribuicao>('config_distribuicao', 'configuracao', 'principal')) ?? {
+      versao: 1,
+      modo: 'hibrido',
+      ordem: 'mais_antigo',
+      alertaDias: 14,
+      horizonteDias: 30,
+      alteradaEm: new Date().toISOString(),
+      alteradaPor: 'sistema',
+      motivo: null,
+    };
+  },
+  async listarConfiguracoes() {
+    const atual = await this.obterConfiguracao();
+    const anteriores = await listarAdmin<ConfiguracaoDistribuicao>('config_distribuicao', 'versoes');
+    return [atual, ...anteriores].sort((a, b) => b.versao - a.versao);
+  },
+  async salvarConfiguracao(configuracao) {
+    await salvarAdmin('config_distribuicao', 'configuracao', { ...configuracao, id: 'principal' });
+  },
+  listarExecucoes: () => listarAdmin<ExecucaoDistribuicao>('distribuicao', 'execucoes'),
+  registrarExecucao: (execucao) => salvarAdmin('distribuicao', 'execucoes', execucao),
+};
+
+/** Resolve o titular quando precisarmos gravar no nome do assinante. */
+export const titular = titularDe;

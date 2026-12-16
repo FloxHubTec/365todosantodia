@@ -60,6 +60,19 @@ Limitações da segurança simulada: tudo isso roda no navegador do ADM Master e
 | Cabeçalhos | CSP, HSTS, proteção contra clickjacking |
 | Dependências | Atualização e verificação periódica de vulnerabilidades |
 
+## 2.1 Separação dos ambientes na Fase 2
+
+O Vite lê `.env` na raiz e só expõe ao navegador variáveis com prefixo `VITE_`. O Next.js lê `servidor/.env.local`. Por isso existem dois arquivos, com escopos distintos e sem repetição de credenciais:
+
+| Arquivo | Conteúdo | Exposição |
+|---|---|---|
+| `.env` (raiz) | `VITE_PROVEDOR_DADOS`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SERVIDOR_URL` | Pública, por desenho |
+| `servidor/.env.local` | `SUPABASE_SERVICE_ROLE_KEY`, Asaas, Resend, agendadores, Meta e criptografia | Somente servidor |
+
+A URL do projeto aparece nos dois, como `VITE_SUPABASE_URL` e `SUPABASE_URL`, porque são processos diferentes. A versão do navegador é pública; a do servidor acompanha a chave privilegiada.
+
+`npm run verificar:ambiente` falha se aparecer uma variável `VITE_` no servidor ou uma variável privada no `.env` da raiz. Os dois arquivos são ignorados pelo git; os modelos são `.env.example` e `servidor/.env.example`.
+
 ## 3. LGPD
 
 | Tema | Diretriz |

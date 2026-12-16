@@ -14,6 +14,8 @@ import { useConexao } from '@/contexts/ConexaoContext';
 import { useSessao } from '@/contexts/SessaoContext';
 import { AvisoDemonstracao } from '@/features/acesso/AvisoDemonstracao';
 import { AvisoSemInternet } from '@/features/acesso/AvisoSemInternet';
+import { SegundoFator } from '@/features/seguranca/SegundoFator';
+import { segundoFatorDisponivel } from '@/services/autenticacao';
 import { ListaAtalhos, ListaDados } from '@/features/perfil/Blocos';
 import { CANAIS, CATEGORIAS_NOTIFICACAO, normalizarNotificacoes, usePreferenciasNotificacao, type Canal } from '@/features/perfil/preferencias';
 import { useConsulta } from '@/hooks/useConsulta';
@@ -238,6 +240,8 @@ export function SegurancaPrivacidade() {
       <CabecalhoPagina antes={<BotaoVoltar destinoPadrao="/app/perfil" />} titulo="Segurança e privacidade" />
       <div className="flex flex-col gap-10">
         <AlterarSenha usuarioId={usuarioId} offline={offline} />
+
+        {segundoFatorDisponivel() && <SegundoFator />}
 
         <section aria-labelledby="sec-conta" className="flex flex-col gap-3">
           <CabecalhoSecao id="sec-conta" titulo="Sua conta" />

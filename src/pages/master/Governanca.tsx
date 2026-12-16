@@ -221,11 +221,13 @@ export function NovoAdministrador() {
   const [erros, setErros] = useState<Record<string, string>>({});
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [senhaTemporaria, setSenhaTemporaria] = useState<string | null>(null);
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setErros({});
     setErroGeral(null);
+    setSenhaTemporaria(null);
     setEnviando(true);
     try {
       const ficha = await criarAdministrador(
@@ -233,11 +235,17 @@ export function NovoAdministrador() {
         { nome: String(f.get('nome') ?? ''), email: String(f.get('email') ?? ''), telefone: String(f.get('telefone') ?? ''), departamento: String(f.get('departamento') ?? ''), funcaoIds: f.getAll('funcoes').map(String) },
         String(f.get('motivo') ?? ''),
       );
+      if (ficha.senhaTemporaria) {
+        setSenhaTemporaria(ficha.senhaTemporaria);
+        mostrar({ tom: 'sucesso', mensagem: `${ficha.nome} foi criado. Informe a senha provisória abaixo.` });
+        return;
+      }
       mostrar({ tom: 'sucesso', mensagem: `Convite de ${ficha.nome} registrado. Na demonstração nenhum e-mail é enviado.` });
       navegar(`/master/administradores/${ficha.administrador.id}`);
     } catch (x) {
       setErros(errosDoCampo(x));
       setErroGeral(mensagemDeErro(x));
+    } finally {
       setEnviando(false);
     }
   };
@@ -245,7 +253,17 @@ export function NovoAdministrador() {
   if (!funcoes.dados) return <Carregando />;
   return (
     <>
-      <CabecalhoPagina variante="admin" titulo="Novo administrador" descricao="Cria um convite com as funções escolhidas. Na demonstração, a pessoa não recebe e-mail e não entra com senha." antes={<Voltar para="/master/administradores">Administradores</Voltar>} />
+      <CabecalhoPagina variante="admin" titulo="Novo administrador" descricao="Cria a conta com as funções escolhidas. Na demonstração, vira um convite sem e-mail e sem senha." antes={<Voltar para="/master/administradores">Administradores</Voltar>} />
+      {senhaTemporaria && (
+        <Alerta tom="sucesso" titulo="Conta criada" className="mb-6">
+          <p>Guarde esta senha provisória e informe-a à pessoa. Ela poderá trocá-la em Segurança e privacidade.</p>
+          <code className="mt-2 block break-all rounded-pequeno bg-fundo-secundario p-3 text-apoio">{senhaTemporaria}</code>
+          <div className="mt-3">
+            <BotaoLink to="/master/administradores" tamanho="admin" variante="secundario">Ver administradores</BotaoLink>
+          </div>
+        </Alerta>
+      )}
+      {!senhaTemporaria && (
       <form onSubmit={enviar} className="flex max-w-2xl flex-col gap-4" aria-label="Novo administrador" noValidate>
         <Campo tamanho="admin" rotulo="Nome completo" name="nome" erro={erros.nome} obrigatorio />
         <Campo tamanho="admin" rotulo="E-mail" name="email" type="email" erro={erros.email} obrigatorio />
@@ -266,6 +284,7 @@ export function NovoAdministrador() {
           </Botao>
         </div>
       </form>
+      )}
     </>
   );
 }

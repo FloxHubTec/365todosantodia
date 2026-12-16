@@ -35,16 +35,16 @@ const NOME_AMBIENTE: Record<AmbientePainel, string> = {
   master: 'ADM Master FloxHub',
 };
 
-/** Itens do menu: rotas do catálogo permitidas ao perfil, agrupadas. */
+/** Itens do menu: rotas do catálogo permitidas ao perfil, agrupadas.
+ *  Cada painel mostra só as suas rotas. A navegação entre painéis fica em "Outros painéis". */
 function montarMenu(ambienteSessao: AmbientePainel, autorizacao: ContextoAutorizacao | null) {
-  const ambientes: Array<EntradaCatalogo['ambiente']> = ambienteSessao === 'master' ? ['master', 'admin'] : ['admin'];
   const permitidas = CATALOGO_ROTAS.filter(
     (r) =>
-      ambientes.includes(r.ambiente) && r.menu !== false && !r.caminho.includes(':') && (r.situacao !== 'planejada' || ehDesenvolvimento) && (!r.modulo || pode(autorizacao, r.modulo, r.acao ?? 'visualizar')),
+      r.ambiente === ambienteSessao && r.menu !== false && !r.caminho.includes(':') && (r.situacao !== 'planejada' || ehDesenvolvimento) && (!r.modulo || pode(autorizacao, r.modulo, r.acao ?? 'visualizar')),
   );
   const grupos = new Map<string, EntradaCatalogo[]>();
   for (const r of permitidas) {
-    const nome = r.ambiente === 'admin' && ambienteSessao === 'master' ? `Administração 365 · ${r.grupo}` : (r.grupo ?? 'Geral');
+    const nome = r.grupo ?? 'Geral';
     grupos.set(nome, [...(grupos.get(nome) ?? []), r]);
   }
   return [...grupos.entries()];
@@ -110,7 +110,8 @@ function OutrosPaineis({ atual, aoNavegar }: { atual: AmbientePainel; aoNavegar?
   );
 }
 
-function ConteudoMenu({ ambiente, atual, aoNavegar }: { ambiente: AmbientePainel; atual: AmbientePainel; aoNavegar?: () => void }) {
+/** `ambiente`: rotas do painel aberto. `identidade`: quem está logado (o Master mantém o escudo e o nome FloxHub também dentro da Administração 365). */
+function ConteudoMenu({ ambiente, identidade, atual, aoNavegar }: { ambiente: AmbientePainel; identidade: AmbientePainel; atual: AmbientePainel; aoNavegar?: () => void }) {
   const { autorizacao } = useSessao();
   const grupos = montarMenu(ambiente, autorizacao);
   return (
@@ -118,10 +119,10 @@ function ConteudoMenu({ ambiente, atual, aoNavegar }: { ambiente: AmbientePainel
       <div className="flex items-center gap-3 px-2">
         <img src={logo} alt="" width={44} height={44} className="rounded-total" />
         <div className="flex flex-col">
-          <span className="text-admin-legenda sobretitulo text-menu-ativo">{ambiente === 'master' ? 'Controle integral' : 'Painel administrativo'}</span>
+          <span className="text-admin-legenda sobretitulo text-menu-ativo">{identidade === 'master' ? 'Controle integral' : 'Painel administrativo'}</span>
           <span className="flex items-center gap-1.5 text-admin-corpo font-semibold leading-tight">
-            {ambiente === 'master' && <ShieldCheck aria-hidden size={16} className="shrink-0 text-menu-ativo" />}
-            {NOME_AMBIENTE[ambiente]}
+            {identidade === 'master' && <ShieldCheck aria-hidden size={16} className="shrink-0 text-menu-ativo" />}
+            {NOME_AMBIENTE[identidade]}
           </span>
         </div>
       </div>
@@ -166,8 +167,9 @@ function ConteudoMenu({ ambiente, atual, aoNavegar }: { ambiente: AmbientePainel
 export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
   const { sessao, sair, suporte } = useSessao();
   // O ADM Master mantém sua identificação mesmo dentro dos módulos da Administração 365.
-  const visual: AmbientePainel = sessao?.perfil === 'master' ? 'master' : ambiente;
-  useAmbienteVisual(visual);
+  // O menu, porém, segue o painel aberto: em /admin mostra as rotas administrativas.
+  const identidade: AmbientePainel = sessao?.perfil === 'master' ? 'master' : ambiente;
+  useAmbienteVisual(identidade);
   const [menuAberto, setMenuAberto] = useState(false);
   const navegar = useNavigate();
   const aviso = useConsulta(() => obterAvisoEquipe(), []);
@@ -194,7 +196,7 @@ export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
       <PularParaConteudo />
       <aside className="hidden w-66 shrink-0 notebook:block print:hidden">
         <div className="sticky top-0 h-dvh">
-          <ConteudoMenu ambiente={visual} atual={ambiente} />
+          <ConteudoMenu ambiente={ambiente} identidade={identidade} atual={ambiente} />
         </div>
       </aside>
 
@@ -243,7 +245,7 @@ export function PainelLayout({ ambiente }: { ambiente: AmbientePainel }) {
 
       <Dialogo aberto={menuAberto} aoFechar={() => setMenuAberto(false)} titulo="Menu" variante="gaveta" lado="esquerda" tamanho="admin">
         <div className="-mx-5 -my-4 h-full">
-          <ConteudoMenu ambiente={visual} atual={ambiente} aoNavegar={() => setMenuAberto(false)} />
+          <ConteudoMenu ambiente={ambiente} identidade={identidade} atual={ambiente} aoNavegar={() => setMenuAberto(false)} />
         </div>
       </Dialogo>
     </div>

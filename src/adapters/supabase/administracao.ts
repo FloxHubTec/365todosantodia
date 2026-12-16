@@ -1,0 +1,731 @@
+/** Adaptadores administrativos reais. Dados de gestão ficam em `dados_administrativos`. */
+import type {
+  Acao,
+  Administrador,
+  Assinatura,
+  BaseAdministrativa,
+  Beneficiario,
+  Escopo,
+  ModuloChave,
+  PermissaoIndividual,
+  ConfiguracaoGateway,
+  EventoAssinatura,
+  Funcao,
+  HistoricoSplit,
+  OcorrenciaFinanceira,
+  Pagamento,
+  Plano,
+  RegistroExterno,
+  RegraSplit,
+  Saque,
+} from '@/types';
+import { ErroAcesso, type MotivoErroAcesso } from '@/types/erros';
+import type {
+  AcessosRepository,
+  AdministracaoRepository,
+  AssinantesRepository,
+  AssinaturasRepository,
+  CrmRepository,
+  FinanceiroRepository,
+  GovernancaRepository,
+  NotificacoesRepository,
+  PagamentosRepository,
+  PlanosRepository,
+  PrivacidadeRepository,
+  RelacionamentoRepository,
+  SplitRepository,
+  SuporteRepository,
+} from '../contratos';
+import { conferir, listarAdmin, obterAdmin, removerAdmin, salvarAdmin, uuid } from './auxiliares';
+import { clienteSupabase } from './cliente';
+import { chamarServidor } from './servidor';
+
+interface DadosDoServidor {
+  ocorrencias: OcorrenciaFinanceira[];
+  registrosExternos: RegistroExterno[];
+  ajustes: unknown[];
+  analises: unknown[];
+  cupons: unknown[];
+  historico: unknown[];
+  regras: RegraSplit[];
+  beneficiarios: Beneficiario[];
+  saques: Saque[];
+  gateway: Record<string, unknown> | null;
+  historicoSplit: HistoricoSplit[];
+}
+
+function dadosDoServidor(): Promise<DadosDoServidor> {
+  return chamarServidor<DadosDoServidor>(clienteSupabase, '/api/financeiro/dados');
+}
+
+/** Escrita privilegiada de conta, planos, assinaturas, pagamentos, avisos e fila. */
+async function escreverConta(operacao: string, dados: Record<string, unknown>): Promise<unknown> {
+  const resposta = await chamarServidor<{ ok: boolean; resultado: unknown }>(clienteSupabase, '/api/escrita/conta', { operacao, dados });
+  return resposta.resultado;
+}
+
+/** Auditoria é gravada pelo servidor: a SPA não escreve em dados administrativos. */
+async function registrarNoServidor(registro: Record<string, unknown>): Promise<void> {
+  const { data } = await clienteSupabase.auth.getSession();
+  // Entrada recusada não tem sessão: nada a enviar.
+  if (!data.session) return;
+  await chamarServidor(clienteSupabase, '/api/auditoria', registro);
+}
+
+function escreverNoServidor(recurso: string, dados: Record<string, unknown>): Promise<void> {
+  return chamarServidor(clienteSupabase, '/api/financeiro/escrita', { recurso, dados });
+}
+
+const falha = <T>(motivo: MotivoErroAcesso = 'desconhecido'): Promise<T> => Promise.reject(new ErroAcesso(motivo));
+const banco = () => clienteSupabase;
+
+function planoDe(r: Record<string, unknown>): Plano {
+  return {
+    id: r.id as string,
+    nome: r.nome as string,
+    descricao: (r.descricao as string | null) ?? '',
+    meses: Number(r.meses),
+    precoCentavos: Number(r.preco_centavos),
+    beneficios: (r.beneficios as string[] | null) ?? [],
+    ativo: Boolean(r.ativo),
+    ilustrativo: Boolean(r.ilustrativo),
+    versao: Number(r.versao ?? 1),
+    cobranca: ((r.cobranca as Plano['cobranca']) ?? 'recorrente') as Plano['cobranca'],
+    metodos: ((r.metodos as Plano['metodos']) ?? ['pix', 'cartao']) as Plano['metodos'],
+    parcelasMaximas: Number(r.parcelas_maximas ?? 1),
+    renovacao: (r.renovacao as string | null) ?? null,
+  } as unknown as Plano;
+}
+
+function assinaturaDe(r: Record<string, unknown>): Assinatura {
+  return {
+    id: r.id as string,
+    assinanteId: r.assinante_id as string,
+    planoId: r.plano_id as string,
+    situacao: r.situacao,
+    inicio: r.inicio,
+    vencimento: (r.vencimento as string | null) ?? null,
+    recorrente: Boolean(r.recorrente),
+    canceladaEm: (r.cancelada_em as string | null) ?? null,
+    reativadaEm: (r.reativada_em as string | null) ?? null,
+    condicoes: (r.condicoes as Assinatura['condicoes']) ?? {},
+    mudancaProgramada: (r.mudanca_programada as Assinatura['mudancaProgramada']) ?? undefined,
+  } as unknown as Assinatura;
+}
+
+function pagamentoDe(r: Record<string, unknown>): Pagamento {
+  return {
+    id: r.id as string,
+    codigo: r.codigo as string,
+    assinanteId: r.assinante_id as string,
+    operacao: r.operacao,
+    condicoes: (r.condicoes as Pagamento['condicoes']) ?? {},
+    metodo: r.metodo,
+    parcelas: Number(r.parcelas ?? 1),
+    valorCentavos: Number(r.valor_centavos),
+    situacao: r.situacao,
+    criadoEm: r.criado_em,
+    atualizadoEm: r.atualizado_em,
+    confirmadoEm: (r.confirmado_em as string | null) ?? null,
+    expiraEm: (r.expira_em as string | null) ?? null,
+    chaveIdempotencia: r.chave_idempotencia as string,
+    cartaoFinal: (r.cartao_final as string | null) ?? null,
+    motivoRecusa: (r.motivo_recusa as string | null) ?? null,
+    reembolso: (r.reembolso as Pagamento['reembolso']) ?? null,
+    idExterno: (r.id_externo as string | null) ?? null,
+  } as unknown as Pagamento;
+}
+
+function assinanteDe(r: Record<string, unknown>) {
+  return {
+    id: r.id as string,
+    usuarioId: r.usuario_id as string,
+    numeroPublico: r.numero_publico as `365-${string}`,
+    nome: r.nome as string,
+    fotoUrl: (r.foto_url as string | null) ?? null,
+    dataIngresso: r.data_ingresso as string,
+  };
+}
+
+
+async function linhas(tabela: string, coluna?: string, valor?: string): Promise<Array<Record<string, unknown>>> {
+  let consulta = banco().from(tabela).select('*');
+  if (coluna && valor !== undefined) consulta = consulta.eq(coluna, valor);
+  const { data, error } = await consulta;
+  conferir([{ error }]);
+  return (data ?? []) as unknown as Array<Record<string, unknown>>;
+}
+
+/** Funções reais com as permissões vinculadas, na forma do domínio. */
+async function carregarFuncoes(): Promise<Funcao[]> {
+  const [funcoes, vinculos, permissoes] = await Promise.all([
+    linhas('funcoes'), linhas('funcao_permissoes'), linhas('permissoes'),
+  ]);
+  const permissaoPorId = new Map(permissoes.map((p) => [p.id as string, p]));
+  return funcoes.map((f) => ({
+    id: f.id as string,
+    nome: f.nome as string,
+    descricao: (f.descricao as string | null) ?? '',
+    ativa: Boolean(f.ativa),
+    permissoes: vinculos
+      .filter((v) => v.funcao_id === f.id)
+      .flatMap((v) => {
+        const p = permissaoPorId.get(v.permissao_id as string);
+        return p ? [{ modulo: p.modulo, acao: p.acao, escopo: p.escopo }] : [];
+      }),
+  })) as unknown as Funcao[];
+}
+
+/** Grava a função e refaz os vínculos de permissão. Só o Master consegue pela RLS. */
+async function gravarFuncao(funcao: Funcao): Promise<void> {
+  const id = funcao.id;
+  const { error } = await banco().from('funcoes').upsert(
+    { id, nome: funcao.nome, descricao: funcao.descricao, ativa: funcao.ativa },
+    { onConflict: 'id' },
+  );
+  conferir([{ error }]);
+
+  await banco().from('funcao_permissoes').delete().eq('funcao_id', id);
+  for (const permissao of funcao.permissoes) {
+    const { data: existente } = await banco()
+      .from('permissoes')
+      .select('id')
+      .eq('modulo', permissao.modulo)
+      .eq('acao', permissao.acao)
+      .eq('escopo', permissao.escopo)
+      .maybeSingle();
+    let permissaoId = existente?.id as string | undefined;
+    if (!permissaoId) {
+      const { data: criada, error: erroCriacao } = await banco()
+        .from('permissoes')
+        .insert({ modulo: permissao.modulo, acao: permissao.acao, escopo: permissao.escopo })
+        .select('id')
+        .single();
+      conferir([{ error: erroCriacao }]);
+      permissaoId = criada?.id as string | undefined;
+    }
+    if (permissaoId) {
+      await banco().from('funcao_permissoes').upsert(
+        { funcao_id: id, permissao_id: permissaoId },
+        { onConflict: 'funcao_id,permissao_id', ignoreDuplicates: true },
+      );
+    }
+  }
+}
+
+export const assinantesSupabase: AssinantesRepository = {
+  async listar(filtro, { pagina, tamanho }) {
+    const [assinantes, usuarios, assinaturas, planos] = await Promise.all([
+      linhas('assinantes'), linhas('usuarios'), linhas('assinaturas'), linhas('planos'),
+    ]);
+    const usuarioPor = new Map(usuarios.map((u) => [u.usuario_id as string ?? u.id as string, u]));
+    const assinaturaPor = new Map(assinaturas.map((a) => [a.assinante_id as string, a]));
+    const planoPor = new Map(planos.map((p) => [p.id as string, p]));
+    const busca = (filtro.busca ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const itens = assinantes.flatMap((a) => {
+      const usuario = usuarioPor.get(a.usuario_id as string);
+      const linhaAssinatura = assinaturaPor.get(a.id as string);
+      const assinatura = linhaAssinatura ? assinaturaDe(linhaAssinatura) : null;
+      const planoLinha = assinatura ? planoPor.get(assinatura.planoId) : null;
+      const email = (usuario?.email as string | undefined) ?? '';
+      const telefone = (usuario?.telefone as string | undefined) ?? '';
+      const texto = `${a.nome} ${email} ${telefone} ${a.numero_publico}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (busca && !texto.includes(busca)) return [];
+      if (filtro.situacao && assinatura?.situacao !== filtro.situacao) return [];
+      if (filtro.planoId && assinatura?.planoId !== filtro.planoId) return [];
+      return [{ assinante: assinanteDe(a), email, telefone, assinatura, plano: planoLinha ? planoDe(planoLinha) : null }];
+    });
+    const inicio = (pagina - 1) * tamanho;
+    return { itens: itens.slice(inicio, inicio + tamanho), total: itens.length, pagina, tamanho };
+  },
+  async obter(id) {
+    const [assinante] = await linhas('assinantes', 'id', id);
+    if (!assinante) return null;
+    const [usuario] = await linhas('usuarios', 'id', assinante.usuario_id as string);
+    const [assinaturaLinha] = await linhas('assinaturas', 'assinante_id', id);
+    const assinatura = assinaturaLinha ? assinaturaDe(assinaturaLinha) : null;
+    const [planoLinha] = assinatura ? await linhas('planos', 'id', assinatura.planoId) : [];
+    return {
+      assinante: assinanteDe(assinante),
+      email: (usuario?.email as string | undefined) ?? '',
+      telefone: (usuario?.telefone as string | undefined) ?? '',
+      assinatura,
+      plano: planoLinha ? planoDe(planoLinha) : null,
+    };
+  },
+  async atualizarFoto(assinanteId, fotoUrl) {
+    await escreverConta('perfil_foto', { assinanteId, fotoUrl });
+  },
+  async atualizarDados(usuarioId, dados) {
+    await escreverConta('perfil_dados', { usuarioId, ...dados });
+  },
+};
+
+export const planosSupabase: PlanosRepository = {
+  async listar() {
+    return (await linhas('planos')).map(planoDe);
+  },
+  async listarCatalogo() {
+    return (await this.listar()).map((atual) => ({ atual, futura: null, versoes: [] }));
+  },
+  async obterCatalogo(id) {
+    const plano = (await this.listar()).find((p) => p.id === id);
+    return plano ? { atual: plano, futura: null, versoes: [] } : null;
+  },
+  async salvar(plano) {
+    await escreverConta('plano_salvar', { plano });
+    return { atual: plano, futura: null, versoes: [] };
+  },
+  async descartarVersaoFutura() {},
+  async listarItensVinculaveis() {
+    return [];
+  },
+  async definirPlanosDoItem(item, planoIds) {
+    await escreverConta('planos_item', { item, planoIds });
+  },
+};
+
+export const assinaturasSupabase: AssinaturasRepository = {
+  async obterAtual(assinanteId) {
+    const { data, error } = await banco().from('assinaturas').select('*').eq('assinante_id', assinanteId).order('criado_em', { ascending: false }).limit(1).maybeSingle();
+    conferir([{ error }]);
+    return data ? assinaturaDe(data as unknown as Record<string, unknown>) : null;
+  },
+  async listarEventos(assinanteId) {
+    return (await linhas('historico_assinaturas', 'assinante_id', assinanteId)).map((r) => ({
+      id: r.id as string,
+      assinanteId: r.assinante_id as string,
+      tipo: r.tipo as EventoAssinatura['tipo'],
+      em: r.em as string,
+      planoDe: (r.plano_de as string | null) ?? null,
+      planoPara: (r.plano_para as string | null) ?? null,
+      pagamentoId: (r.pagamento_id as string | null) ?? null,
+      motivo: (r.motivo as string | null) ?? null,
+    })) as unknown as EventoAssinatura[];
+  },
+  async cancelar(assinanteId, motivo) {
+    const atual = await this.obterAtual(assinanteId);
+    if (!atual) return falha('sem_permissao');
+    await escreverConta('assinatura_cancelar', { assinanteId, motivo });
+    return (await this.obterAtual(assinanteId)) ?? falha('sem_permissao');
+  },
+  async definirRenovacaoAutomatica(assinanteId, ligada) {
+    const atual = await this.obterAtual(assinanteId);
+    if (!atual) return falha('sem_permissao');
+    await escreverConta('assinatura_renovacao', { assinanteId, ligada });
+    return (await this.obterAtual(assinanteId)) ?? falha('sem_permissao');
+  },
+};
+
+export const pagamentosSupabase: PagamentosRepository = {
+  async listar(assinanteId) {
+    return (await linhas('pagamentos', 'assinante_id', assinanteId)).map(pagamentoDe);
+  },
+  async obter(assinanteId, id) {
+    const [linha] = await linhas('pagamentos', 'id', id);
+    return linha && linha.assinante_id === assinanteId ? pagamentoDe(linha) : null;
+  },
+  async iniciar(pedido) {
+    const { data, error } = await banco().from('pagamentos').upsert({
+      codigo: `PG-${uuid().slice(0, 8)}`,
+      assinante_id: pedido.assinanteId,
+      operacao: pedido.operacao,
+      condicoes: {},
+      metodo: pedido.metodo,
+      parcelas: pedido.parcelas,
+      valor_centavos: 0,
+      situacao: 'iniciado',
+      chave_idempotencia: pedido.chaveIdempotencia,
+    }, { onConflict: 'chave_idempotencia' }).select('*').single();
+    conferir([{ error }]);
+    return pagamentoDe(data as unknown as Record<string, unknown>);
+  },
+  async listarCartoesDemonstracao() {
+    return [];
+  },
+  async pagarComCartao() {
+    return falha('sem_permissao');
+  },
+  async simularRetornoPix() {
+    return falha('sem_permissao');
+  },
+  async solicitarReembolso(assinanteId, id, motivo) {
+    await escreverConta('pagamento_reembolso', { id, reembolso: { solicitadoEm: new Date().toISOString(), motivo, situacao: 'solicitado' } });
+    const [linha] = await linhas('pagamentos', 'id', id);
+    return linha && linha.assinante_id === assinanteId ? pagamentoDe(linha) : falha('sem_permissao');
+  },
+};
+
+export const privacidadeSupabase: PrivacidadeRepository = {
+  async obterSolicitacaoExclusao(usuarioId) {
+    const [linha] = await linhas('solicitacoes_exclusao', 'usuario_id', usuarioId);
+    return linha ? { solicitadaEm: linha.solicitada_em as string, situacao: 'registrada' as const } : null;
+  },
+  async solicitarExclusao(usuarioId) {
+    const { error } = await banco().from('solicitacoes_exclusao').upsert({ usuario_id: usuarioId }, { onConflict: 'usuario_id' });
+    conferir([{ error }]);
+    return { solicitadaEm: new Date().toISOString(), situacao: 'registrada' as const };
+  },
+  async desistirExclusao(usuarioId) {
+    const { error } = await banco().from('solicitacoes_exclusao').delete().eq('usuario_id', usuarioId);
+    conferir([{ error }]);
+  },
+  async listarSolicitacoesExclusao() {
+    return (await linhas('solicitacoes_exclusao')).map((r) => ({
+      usuarioId: r.usuario_id as string,
+      solicitacao: { solicitadaEm: r.solicitada_em as string, situacao: 'registrada' as const },
+    }));
+  },
+};
+
+import { atualizarAdministradorNoServidor, listarAdministradoresNoServidor } from './governancaRemota';
+
+export const administracaoSupabase: AdministracaoRepository = {
+  async obterAdministrador(usuarioId) {
+    const [linha] = await linhas('administradores', 'usuario_id', usuarioId);
+    if (!linha) return null;
+    const [funcoes, individuais, permissoes] = await Promise.all([
+      linhas('administrador_funcoes', 'administrador_id', linha.id as string),
+      linhas('administrador_permissoes', 'administrador_id', linha.id as string),
+      linhas('permissoes'),
+    ]);
+    const permissaoPorId = new Map(permissoes.map((p) => [p.id as string, p]));
+    const permissoesIndividuais = individuais.flatMap((i): PermissaoIndividual[] => {
+      const p = permissaoPorId.get(i.permissao_id as string);
+      if (!p) return [];
+      return [{ modulo: p.modulo as ModuloChave, acao: p.acao as Acao, escopo: p.escopo as Escopo, tipo: i.tipo as 'concessao' | 'negacao', motivo: (i.motivo as string | null) ?? '' }];
+    });
+    return {
+      id: linha.id as string,
+      usuarioId,
+      situacao: linha.situacao === 'ativo' ? 'ativo' : 'suspenso',
+      funcaoIds: funcoes.map((f) => f.funcao_id as string),
+      permissoesIndividuais,
+    } satisfies Administrador;
+  },
+  async listarFuncoes() {
+    return carregarFuncoes();
+  },
+  async listarAdministradores() {
+    const fichas = await listarAdministradoresNoServidor();
+    return fichas.map((ficha) => ({
+      administrador: ficha.administrador,
+      usuario: {
+        id: ficha.administrador.usuarioId,
+        tipo: 'administrador' as const,
+        nome: ficha.nome,
+        email: ficha.email,
+        telefone: ficha.telefone,
+        situacao: ficha.administrador.situacao,
+        fotoUrl: ficha.fotoUrl,
+        criadoEm: ficha.criadoEm,
+      },
+    }));
+  },
+  async carregarBase(): Promise<BaseAdministrativa> {
+    const [assinantes, usuarios, assinaturas, planos, pagamentos, historico] = await Promise.all([
+      linhas('assinantes'), linhas('usuarios'), linhas('assinaturas'), linhas('planos'), linhas('pagamentos'), linhas('historico_assinaturas'),
+    ]);
+    const usuarioPor = new Map(usuarios.map((u) => [u.id as string, u]));
+    const assinaturaPor = new Map(assinaturas.map((a) => [a.assinante_id as string, a]));
+    const planoPor = new Map(planos.map((p) => [p.id as string, p]));
+    const registros = assinantes.flatMap((a) => {
+      const usuario = usuarioPor.get(a.usuario_id as string);
+      const linhaAssinatura = assinaturaPor.get(a.id as string);
+      const assinatura = linhaAssinatura ? assinaturaDe(linhaAssinatura) : null;
+      const planoLinha = assinatura ? planoPor.get(assinatura.planoId) : null;
+      return [{
+        assinante: assinanteDe(a),
+        email: (usuario?.email as string | undefined) ?? '',
+        telefone: (usuario?.telefone as string | undefined) ?? '',
+        cadastradoEm: (usuario?.criado_em as string | undefined) ?? '',
+        situacaoConta: (usuario?.situacao === 'ativo' ? 'ativo' : 'suspenso') as 'ativo' | 'suspenso',
+        assinatura,
+        plano: planoLinha ? planoDe(planoLinha) : null,
+        ultimoAcessoEm: null,
+        aceitaComunicacoes: false,
+      }];
+    });
+    return {
+      registros,
+      planos: planos.map(planoDe),
+      eventos: historico.map((r) => ({ ...r, assinanteId: r.assinante_id, planoDe: r.plano_de, planoPara: r.plano_para, pagamentoId: r.pagamento_id })) as unknown as EventoAssinatura[],
+      pagamentos: pagamentos.map(pagamentoDe),
+      chamados: await listarAdmin('suporte', 'chamados'),
+      etiquetas: await listarAdmin('crm', 'etiquetas'),
+      atribuicoes: await listarAdmin('crm', 'atribuicoes'),
+      segmentos: await listarAdmin('crm', 'segmentos'),
+      acoesAcesso: await listarAdmin('acessos', 'acoes'),
+    };
+  },
+  async registrarOperacao(registro) {
+    const r = registro as unknown as { modulo?: string; acao?: string; alvo?: unknown; detalhe?: string };
+    await registrarNoServidor({
+      categoria: 'operacao',
+      acao: r.acao ?? 'operacao',
+      modulo: r.modulo ?? 'governanca',
+      alvo: r.alvo ?? null,
+      detalhe: r.detalhe ?? null,
+    });
+  },
+  listarOperacoes: () => listarAdmin('governanca', 'operacoes'),
+  async registrarAcesso(usuarioId) {
+    await salvarAdmin('governanca', 'acessos', { id: usuarioId, usuarioId, em: new Date().toISOString() });
+  },
+};
+
+export const governancaSupabase: GovernancaRepository = {
+  listarFichas: () => listarAdministradoresNoServidor(),
+  salvarFicha: (ficha) => atualizarAdministradorNoServidor(ficha.administrador.id, {
+    nome: ficha.nome,
+    email: ficha.email,
+    telefone: ficha.telefone,
+    departamento: ficha.departamento,
+    situacao: ficha.arquivado ? 'arquivado' : ficha.administrador.situacao,
+    funcaoIds: ficha.administrador.funcaoIds,
+  }).then(() => undefined),
+  listarFuncoes: carregarFuncoes,
+  salvarFuncao: gravarFuncao,
+  listarHistorico: () => listarAdmin('governanca', 'historico'),
+  async registrarHistorico(registro) {
+    const item = { ...registro, id: uuid() };
+    await salvarAdmin('governanca', 'historico', item);
+    return item as never;
+  },
+  listarEventos: () => listarAdmin('auditoria', 'eventos'),
+  async registrarEvento(registro) {
+    await registrarNoServidor({
+      categoria: registro.categoria,
+      acao: registro.acao,
+      modulo: registro.modulo ?? null,
+      alvo: registro.recurso ?? null,
+      detalhe: registro.detalhe ?? null,
+    });
+    return { ...registro, id: uuid(), em: new Date().toISOString() } as never;
+  },
+  listarSessoesSuporte: () => listarAdmin('suporte', 'sessoes'),
+  salvarSessaoSuporte: (sessao) => salvarAdmin('suporte', 'sessoes', sessao),
+  async listarUltimosAcessos() {
+    const linhas = await listarAdmin<{ usuarioId: string; em: string }>('governanca', 'acessos');
+    return Object.fromEntries(linhas.map((l) => [l.usuarioId, l.em]));
+  },
+  async obterConfiguracao() {
+    return (await obterAdmin('governanca', 'configuracao', 'principal')) ?? {
+      periodoPadraoLogsDias: 30, avisoEquipe: '', atualizadoEm: new Date().toISOString(), atualizadoPor: 'sistema',
+    };
+  },
+  salvarConfiguracao: (configuracao) => salvarAdmin('governanca', 'configuracao', { ...configuracao, id: 'principal' }),
+};
+
+export const crmSupabase: CrmRepository = {
+  salvarEtiqueta: (etiqueta) => salvarAdmin('crm', 'etiquetas', etiqueta),
+  async atribuirEtiqueta(assinanteId, etiquetaId) {
+    await salvarAdmin('crm', 'atribuicoes', { id: `${assinanteId}:${etiquetaId}`, assinanteId, etiquetaId });
+  },
+  async removerEtiqueta(assinanteId, etiquetaId) {
+    await removerAdmin('crm', 'atribuicoes', `${assinanteId}:${etiquetaId}`);
+  },
+  salvarSegmento: (segmento) => salvarAdmin('crm', 'segmentos', segmento),
+  excluirSegmento: (id) => removerAdmin('crm', 'segmentos', id),
+  async listarObservacoes(assinanteId) {
+    return (await listarAdmin<{ assinanteId: string }>('crm', 'observacoes')).filter((o) => o.assinanteId === assinanteId) as never;
+  },
+  async salvarObservacao(observacao) {
+    const item = { ...observacao, id: observacao.id ?? uuid() };
+    await salvarAdmin('crm', 'observacoes', item);
+    return item as never;
+  },
+};
+
+export const suporteSupabase: SuporteRepository = {
+  listar: () => listarAdmin('suporte', 'chamados'),
+  obter: (id) => obterAdmin('suporte', 'chamados', id),
+  async abrir(dados) {
+    const chamado = { ...dados, id: uuid(), criadoEm: new Date().toISOString() };
+    await salvarAdmin('suporte', 'chamados', chamado);
+    return chamado as never;
+  },
+  async atualizar(id, mudanca) {
+    const chamado = await this.obter(id);
+    if (!chamado) return falha();
+    await salvarAdmin('suporte', 'interacoes', { ...mudanca, id: uuid(), chamadoId: id });
+    return chamado;
+  },
+};
+
+export const acessosSupabase: AcessosRepository = {
+  async listar(assinanteId) {
+    const acoes = await listarAdmin<{ assinanteId?: string }>('acessos', 'acoes');
+    return (assinanteId ? acoes.filter((a) => a.assinanteId === assinanteId) : acoes) as never;
+  },
+  async aplicar(pedido) {
+    const acao = { ...pedido, id: uuid(), tipo: pedido.tipo };
+    await salvarAdmin('acessos', 'acoes', acao);
+    return acao as never;
+  },
+};
+
+export const notificacoesSupabase: NotificacoesRepository = {
+  async listar(usuarioId) {
+    const { data, error } = await banco().from('notificacoes').select('*').eq('usuario_id', usuarioId).order('criada_em', { ascending: false });
+    conferir([{ error }]);
+    return (data ?? []).map((r) => ({
+      id: r.id as string,
+      usuarioId: r.usuario_id as string,
+      tipo: 'sistema' as const,
+      titulo: r.titulo as string,
+      corpo: r.texto as string,
+      destino: (r.destino as string | null) ?? null,
+      criadaEm: r.criada_em as string,
+      lidaEm: (r.lida_em as string | null) ?? null,
+    })) as never;
+  },
+  async marcarComoLida(id) {
+    const { error } = await banco().from('notificacoes').update({ lida_em: new Date().toISOString() }).eq('id', id);
+    conferir([{ error }]);
+  },
+  async marcarTodasComoLidas(usuarioId) {
+    const { error } = await banco().from('notificacoes').update({ lida_em: new Date().toISOString() }).eq('usuario_id', usuarioId).is('lida_em', null);
+    conferir([{ error }]);
+  },
+  async registrar(notificacao) {
+    await escreverConta('notificacao_registrar', { notificacao });
+  },
+};
+
+export const relacionamentoSupabase: RelacionamentoRepository = {
+  listarAutomacoes: () => listarAdmin('automacoes', 'automacoes'),
+  async salvarAutomacao(automacao) {
+    await salvarAdmin('automacoes', 'automacoes', automacao);
+    await salvarAdmin('automacoes', 'versoes_automacoes', { id: uuid(), automacaoId: automacao.id, versao: automacao.versao, dados: automacao, em: new Date().toISOString() });
+  },
+  async listarVersoesAutomacao(id) {
+    return (await listarAdmin<{ automacaoId: string }>('automacoes', 'versoes_automacoes')).filter((v) => v.automacaoId === id) as never;
+  },
+  listarModelos: () => listarAdmin('automacoes', 'modelos'),
+  async salvarModelo(modelo) {
+    await salvarAdmin('automacoes', 'modelos', modelo);
+    await salvarAdmin('automacoes', 'versoes_modelos', { id: uuid(), modeloId: modelo.id, versao: modelo.versao, dados: modelo, em: new Date().toISOString() });
+  },
+  async listarVersoesModelo(id) {
+    return (await listarAdmin<{ modeloId: string }>('automacoes', 'versoes_modelos')).filter((v) => v.modeloId === id) as never;
+  },
+  listarCanais: () => listarAdmin('automacoes', 'canais'),
+  salvarCanal: (canal) => salvarAdmin('automacoes', 'canais', canal),
+  async listarFila() {
+    const { data, error } = await banco().from('execucoes_automacao').select('*').order('programada_para');
+    conferir([{ error }]);
+    return (data ?? []) as never;
+  },
+  async salvarItensFila(itens) {
+    await escreverConta('fila_salvar', { itens });
+  },
+  listarConsentimentos: () => listarAdmin('automacoes', 'consentimentos'),
+  async registrarConsentimento(registro) {
+    await salvarAdmin('automacoes', 'consentimentos', registro);
+  },
+  async obterPreferencias(assinanteId) {
+    const [linha] = await linhas('perfis_preferencias', 'usuario_id', assinanteId);
+    return (linha?.consentimentos as never) ?? null;
+  },
+};
+
+export const financeiroSupabase: FinanceiroRepository = {
+  listarOcorrencias: async () => (await dadosDoServidor()).ocorrencias,
+  listarRegistrosExternos: async () => (await dadosDoServidor()).registrosExternos,
+  listarAjustes: () => listarAdmin('financeiro', 'ajustes'),
+  registrarAjuste: (ajuste) => salvarAdmin('financeiro', 'ajustes', ajuste),
+  listarAnalises: () => listarAdmin('financeiro', 'analises'),
+  salvarAnalise: (analise) => salvarAdmin('financeiro', 'analises', { ...analise, id: uuid() }),
+  listarCupons: () => listarAdmin('financeiro', 'cupons'),
+  salvarCupom: (cupom) => salvarAdmin('financeiro', 'cupons', cupom),
+  listarHistorico: () => listarAdmin('financeiro', 'historico'),
+  async registrarHistorico(registro) {
+    await salvarAdmin('financeiro', 'historico', { ...registro, id: uuid() });
+  },
+  async atualizarCobranca(pagamentoId, mudanca) {
+    await escreverConta('pagamento_atualizar', { id: pagamentoId, mudanca });
+    const [linha] = await linhas('pagamentos', 'id', pagamentoId);
+    if (!linha) throw new ErroAcesso('sem_permissao');
+    return pagamentoDe(linha);
+  },
+};
+
+export const splitSupabase: SplitRepository = {
+  async listarRegras() {
+    const dados = await dadosDoServidor();
+    return ((dados.regras as unknown[]) as Array<Record<string, unknown>>).map((r) => ({
+      versao: String(r.versao),
+      valorMesFloxhubCentavos: Number(r.valor_fixo_centavos),
+      vigenteDesde: r.vigente_desde,
+      vigenteAte: (r.vigente_ate as string | null) ?? null,
+      tarifas: {},
+      observacao: '',
+      criadaEm: r.criado_em as string,
+      criadaPor: 'sistema',
+    })) as unknown as RegraSplit[];
+  },
+  async salvarRegras(lista) {
+    for (const regra of lista) {
+      await escreverNoServidor('regra', {
+        versao: regra.versao,
+        valorFixoCentavos: regra.valorMesFloxhubCentavos,
+        responsavelTarifa: 'a_definir',
+        vigenteDesde: regra.vigenteDesde,
+        vigenteAte: regra.vigenteAte,
+      });
+    }
+  },
+  async listarBeneficiarios() {
+    const dados = await dadosDoServidor();
+    return ((dados.beneficiarios as unknown[]) as Array<Record<string, unknown>>).map((r) => ({
+      id: r.id as string,
+      razaoSocial: r.nome_fantasia as string,
+      nomeFantasia: r.nome_fantasia as string,
+      cnpj: '', responsavelLegal: '', contatoEmail: '', contatoTelefone: '',
+      contaGateway: null, carteiraId: r.id as string, statusCadastral: 'em_preparacao' as const,
+      contaDestino: { id: r.id as string, descricao: '', titular: '', validada: false },
+      chavePix: null, administradoresFinanceiros: [],
+    })) as unknown as Beneficiario[];
+  },
+  async salvarBeneficiario(beneficiario) {
+    await escreverNoServidor('beneficiario', {
+      id: beneficiario.id,
+      nomeFantasia: beneficiario.nomeFantasia,
+      walletId: beneficiario.id,
+    });
+  },
+  async listarSaques() {
+    const dados = await dadosDoServidor();
+    return ((dados.saques as unknown[]) as Array<Record<string, unknown>>).map((r) => ({
+      id: r.id as string,
+      codigo: r.id as string,
+      beneficiarioId: r.beneficiario_id as string,
+      valorCentavos: Number(r.valor_centavos),
+      contaDestinoId: '', contaDestinoDescricao: '',
+      situacao: r.situacao,
+      solicitadoEm: r.criado_em as string,
+      solicitadoPor: r.solicitado_por as string,
+      chaveIdempotencia: r.chave_idempotencia as string,
+      concluidoEm: null, historico: [],
+    })) as unknown as Saque[];
+  },
+  async registrarSaque(saque) {
+    await escreverNoServidor('saque', {
+      id: saque.id ?? uuid(),
+      beneficiarioId: saque.beneficiarioId,
+      valorCentavos: saque.valorCentavos,
+      situacao: saque.situacao,
+      chaveIdempotencia: saque.chaveIdempotencia,
+    });
+    return saque;
+  },
+  async obterGateway() {
+    return ((await dadosDoServidor()).gateway as ConfiguracaoGateway | null) ?? ({
+      provedorEmAvaliacao: 'asaas' as const, capacidades: {}, atualizadoEm: new Date().toISOString(), atualizadoPor: 'sistema',
+    } as unknown as ConfiguracaoGateway);
+  },
+  salvarGateway: (configuracao) => escreverNoServidor('gateway', { ...configuracao, id: 'principal' }),
+  listarHistorico: async () => (await dadosDoServidor()).historicoSplit,
+  registrarHistorico: (registro) => escreverNoServidor('historico_split', registro as unknown as Record<string, unknown>),
+};

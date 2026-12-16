@@ -10,6 +10,7 @@ import { useConexao } from '@/contexts/ConexaoContext';
 import { AvisoSemInternet } from '@/features/acesso/AvisoSemInternet';
 import { LinksApoio } from '@/features/acesso/LinksApoio';
 import { redefinirSenha } from '@/services/autenticacao';
+import { provedorDados } from '@/config/ambiente';
 import { ErroAcesso, mensagemDeErro } from '@/types/erros';
 import { SENHA_MINIMO, validarSenhaNova } from '@/utils/validacao';
 
@@ -21,7 +22,9 @@ export function RedefinirSenha() {
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState<string | undefined>();
   const [erroGeral, setErroGeral] = useState<string | null>(null);
-  const [linkInvalido, setLinkInvalido] = useState(!codigo);
+  // Na demonstração, sem código no endereço o link já é inválido. Com o Auth real,
+  // a sessão de recuperação é conferida ao salvar (a senha atual não é pedida).
+  const [linkInvalido, setLinkInvalido] = useState(provedorDados === 'mock' && !codigo);
   const [enviando, setEnviando] = useState(false);
   const [concluido, setConcluido] = useState(false);
 

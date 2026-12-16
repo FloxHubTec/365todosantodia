@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { IDS } from '@/mocks/dados';
 import type { DadosCadastro } from '@/types';
 import { ErroAcesso } from '@/types/erros';
-import { credenciaisLocais, SENHA_DEMONSTRACAO } from './baseLocal';
+import { contasLocais, credenciaisLocais, SENHA_DEMONSTRACAO } from './baseLocal';
 import { simularAssinatura } from './demonstracao';
 import { repositoriosMock } from './index';
 
@@ -87,6 +87,15 @@ describe('entrar e sessão demonstrativa', () => {
   it('dados errados e e-mail inexistente dão o mesmo erro', async () => {
     expect(await motivo(auth.entrar({ modalidade: 'email_senha', email: 'maria.aparecida.souza@exemplo.invalid', senha: 'errada123', manterConectado: false }))).toBe('credenciais');
     expect(await motivo(auth.entrar({ modalidade: 'email_senha', email: 'ninguem@exemplo.invalid', senha: 'errada123', manterConectado: false }))).toBe('credenciais');
+  });
+
+  it('conta suspensa não entra, como no adaptador real', async () => {
+    const d = dados();
+    const sessao = await auth.cadastrar(d);
+    const conta = await contasLocais.obter(sessao.usuario.id);
+    if (!conta) throw new Error('Conta local não encontrada.');
+    await contasLocais.salvar(sessao.usuario.id, { ...conta.dados, usuario: { ...conta.dados.usuario, situacao: 'suspenso' } });
+    expect(await motivo(auth.entrar({ modalidade: 'email_senha', email: d.email, senha: d.senha, manterConectado: false }))).toBe('sem_permissao');
   });
 
   it('manter conectado usa localStorage; sem marcar, só a aba atual', async () => {

@@ -2,6 +2,215 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 15/12/2026 · CRUD editorial e administrativo funcionando no modo real
+
+- Causa: o adaptador editorial real gravava em `dados_administrativos`, mas lia as tabelas do catálogo, então conteúdo novo não era encontrado e a edição não aparecia. Categorias e autores lidos de coleções diferentes das gravadas, e mídias sem arquivo.
+- Servidor: `POST /api/escrita` grava conteúdos, jornadas, mídias, categorias, autores, evangelhos, vitrine e as coleções editoriais, com a permissão conferida por `podeNoServidor` (mesma regra do menu) e registro na auditoria. `POST /api/escrita/conta` cobre conta, planos, assinaturas, pagamentos, avisos e fila. `POST /api/midias/upload` envia o binário ao bucket privado.
+- SPA: o adaptador editorial lê e grava nas mesmas tabelas, monta o histórico por item e a última alteração, e os identificadores novos são uuid, compatíveis com o banco.
+- Mídias: `guardarArquivo` devolve o caminho protegido e a ficha da mídia guarda esse endereço.
+- Testes: 4 novos do adaptador editorial real, 51 nas suítes afetadas, 37 do servidor, teste SQL de escrita do Master em transação revertida. Tipos e lint aprovados nos dois projetos.
+
+## 15/12/2026 · Menus alinhados entre demonstração e modo real
+
+- `PainelLayout`: o menu segue o painel aberto. O ADM Master em `/admin` volta a ver Conteúdos, Mídias e as demais rotas administrativas, mantendo o escudo e o nome FloxHub como identificação. Antes o menu era sempre o do Master.
+- `SessaoContext.recarregar()` relê as funções, então alterações de governança aparecem no menu sem recarregar a página.
+- Login mock recusa conta suspensa (`sem_permissao`), como o adaptador real; a senha `demonstracao365` só vale em desenvolvimento.
+- `obterAdministrador` no adaptador Supabase passa a devolver as permissões individuais do banco, e não um array vazio.
+- Seletor de perfil de desenvolvimento sem funções fixas no rótulo.
+- Banco: migração `20261215190000_funcoes_demonstracao.sql` cria a Coordenação 365 (35 permissões) e completa a Editorial (30). Coordenação 365 atribuída à conta de demonstração da Carla, que mantém Editorial.
+- `matrizPerfis.test.ts` reescrito com as contas reais da demonstração (Maria, Carla e Operação FloxHub): 10 testes aprovados. Tipos e lint aprovados.
+
+## 15/12/2026 · Atalhos administrativos de volta no Painel Master
+
+- O card "Navegação global" voltou a listar todos os atalhos, com a área administrativa renomeada para "Administração 365", separada das áreas exclusivas do Master. O pedido anterior de filtrar deixava conteúdos, mídias e outros módulos inacessíveis por esse índice.
+- Tipos e lint aprovados.
+
+## 15/12/2026 · Administrador lendo as próprias permissões
+
+- Causa: `funcoes`, `funcao_permissoes` e `permissoes` só eram legíveis por quem tinha o módulo de governança. A sessão de um administrador comum vinha vazia e nenhum módulo era liberado, nem os que a função dele concede.
+- Banco: funções `meu_administrador_id`, `minhas_funcoes` e `minhas_permissoes` (security definer) e políticas que permitem a cada administrador ler apenas os próprios vínculos, funções e permissões. Dados de outras pessoas continuam invisíveis.
+- Teste SQL aprovado em transação revertida com a conta Carla: lê o próprio vínculo, a função Editorial e a permissão de dashboard, sem ver a função de outra pessoa.
+
+## 15/12/2026 · Menus separados por painel
+
+- `PainelLayout`: cada painel mostra somente as próprias rotas. `/admin` exibe o menu de Administração 365 e `/master` exibe somente os módulos exclusivos do Master. Antes o Master via os dois conjuntos em `/master`, por isso os menus pareciam iguais. A navegação entre painéis continua em "Outros painéis" e nos atalhos do perfil (PERMISSOES seção 7).
+- Correção: `governancaRemota.ts` importava o cliente do Supabase no topo, o que quebrava telas em modo demonstração sem chaves. Agora o cliente é importado só na chamada.
+
+## 15/12/2026 · Funções no cadastro de administrador
+
+- Causa: a lista de funções do formulário lia a tabela genérica, mas as funções reais estão em `public.funcoes`. O campo aparecia vazio.
+- Unificada a leitura em `carregarFuncoes()` (funções com as permissões vinculadas) e a gravação em `gravarFuncao()`, usadas pela sessão e pela governança. Tipos e lint aprovados.
+- O campo "Departamento" é texto livre por desenho, não uma lista.
+
+## 15/12/2026 · Cadastro de administradores pelo Master
+
+- Causa: as tabelas de governança tinham só política de SELECT, então o Master listava mas não gravava. Além disso, o cadastro criava apenas um convite com `usuarioId` fictício, sem conta real.
+- Banco: políticas de escrita em `dados_administrativos` e nas tabelas de governança, restritas ao ADM Master (`eh_master()`). Nenhum administrador 365 pode alterar governança.
+- Servidor: `/api/governanca/administradores` (GET e POST) e `/api/governanca/administradores/[id]` (PATCH), com `service_role`, criação da conta no Supabase Auth e e-mail confirmado.
+- SPA: no modo real, o cadastro usa o servidor e a tela mostra a senha provisória uma única vez para o Master repassar. Na demonstração, o convite local continua igual.
+- Verificado ponta a ponta com a conta Master real: entrada 200, criação 201, listagem confirmou o administrador e a conta de teste foi removida. Tipos e lint aprovados; servidor com 37 testes e build aprovados.
+
+## 15/12/2026 · Painéis do Master e dados financeiros
+
+- Confirmado que os dois atalhos no `/app/perfil` para o Master são regra aprovada (PERMISSOES seção 7, item 5): a conta abre aplicativo, Administração 365 e ADM Master com a mesma sessão. Mantidos.
+- Confirmado que o menu parece o mesmo porque `PainelLayout` inclui os módulos `admin` também no `/master`, e `resolverPermissao` libera tudo para perfil master. A diferença são os módulos exclusivos do Master e o layout (verde no admin, grafite no master).
+- Tabelas financeiras protegidas passaram a ser lidas e gravadas pelo servidor Next com `service_role`, por `/api/financeiro/dados` e `/api/financeiro/escrita`. Os adaptadores `financeiroSupabase` e `splitSupabase` usam esses endpoints com o token da sessão, sem expor a chave de serviço ao navegador.
+- Criadas as funções administrativas de teste `Editorial` e `Relacionamento`, com permissões de visualizar e editar em módulos delegáveis. Não afetam o ADM Master, que já tem acesso integral.
+- Verificado: tipos, lint e build da SPA aprovados; servidor com 37 testes e build aprovados, 22 rotas; funções e permissões confirmadas no banco.
+
+## 15/12/2026 · Conta Master para teste real
+
+- Criada a conta ADM Master no Supabase Auth (`master@365todosantodia.com.br`) com senha provisória forte, e-mail confirmado e perfil `master` no banco, com vínculo ativo em `administradores`. A senha foi informada apenas na resposta ao responsável e não está em arquivo nem no repositório.
+- A conta Master não é contada como assinante, conforme RN-02.10, e tem acesso institucional ao aplicativo aos painéis de Administração 365 e ADM Master.
+
+## 14/12/2026 · Correção do QR code do segundo fator
+
+- O SDK do Supabase já devolve `totp.qr_code` como data URL (`data:image/svg+xml;utf-8,...`). O componente codificava esse valor outra vez, gerando uma imagem inválida. Agora a data URL é usada diretamente, e SVG puro continua sendo codificado.
+- Testes unitários cobrem os dois formatos. Tipos e lint aprovados.
+
+## 14/12/2026 · Correção do segundo fator
+
+- A inscrição TOTP recebia 422 porque uma tentativa anterior deixou um fator `unverified`; o Supabase não permite um segundo fator TOTP pendente. Agora `iniciarInscricao` remove fatores não verificados antes de criar o QR code.
+- Erro 422 do Auth passou a ser traduzido como `dados_invalidos`, com mensagem adequada.
+- O mapping `assinante -> usuario` passou a ser cacheado em memória, reduzindo consultas repetidas do lembrete a cada 30 segundos. O `ERR_CONNECTION_CLOSED` observado era transitório e já era tratado sem afetar o fluxo.
+- Verificado: tipos, lint e build aprovados. Configuração MFA do projeto confirmada como habilitada via Management API, sem alteração.
+
+## 14/12/2026 · Sincronização sem servidor
+
+- O envio automático da fila local ao Next.js passou a ser opt-in por `VITE_SINCRONIZACAO_AUTOMATICA`, desligado por padrão nos três ambientes. Sem servidor na porta 3000, o navegador não tenta mais o POST e não registra `ERR_CONNECTION_REFUSED`.
+- Para usar a sincronização real, suba o servidor e mude a variável para `true`. O aplicativo continua funcionando normalmente com ela desligada.
+- Verificado: tipos e lint aprovados.
+
+## 14/12/2026 · Correção da foto de perfil
+
+- A gravação da foto do assinante recebia 403 porque `assinantes` e `usuarios` só tinham política de leitura. Adicionadas políticas de UPDATE restritas ao próprio titular (`usuario_id = auth.uid()` e `id = auth.uid()`).
+- Trigger impede alterar o número público e o vínculo com o usuário, preservando RN-01.4. Teste SQL aprovado em transação revertida: a foto muda e o número não.
+- Nenhuma mudança no frontend: basta repetir a ação no navegador já aberto.
+
+## 14/12/2026 · Adaptadores reais para todas as rotas
+
+- Com `VITE_PROVEDOR_DADOS=supabase`, todos os 23 repositórios passam a ter adaptador de banco. Antes só autenticação, catálogo e sincronização eram reais.
+- Duas tabelas genéricas com RLS: `dados_pessoais` (uma linha por titular, coleção e registro) e `dados_administrativos` (por módulo e coleção). Dados privados só do titular; dados de gestão só com permissão efetiva do módulo. Os registros são gravados no formato do domínio, sem texto de diário em administração.
+- Adaptadores novos em `src/adapters/supabase/administracao.ts`, `pessoais.ts`, `editorial.ts` e `distribuicao.ts`. A distribuição reaproveita a regra pura existente, sem duplicá-la. A leitura de catálogo continua sob demanda.
+- Correção encontrada nos testes: os decoradores de prévia e suporte usavam spread sobre o repositório carregado sob demanda e perdiam métodos como `obterVitrine` e `listarTodas`. Agora usam um envelope que preserva todos os métodos, e o proxy sob demanda aceita propriedades aninhadas como `mfa` e `suporteServidor`.
+- `.env.test` fixa `VITE_PROVEDOR_DADOS=mock` para a suíte, preservando o modo real no desenvolvimento. Tipos Node passaram a ser aceitos no tsconfig para o teste de integração ler as chaves públicas do `.env` local.
+- Verificado: tipos, lint e build aprovados; teste de smoke com os 23 adaptadores no modo real aprovado; suíte de rotas e serviços voltou ao modo simulado, com 8 falhas intermitentes de espera em telas (PD-177).
+
+## 14/12/2026 · Separação dos ambientes
+
+- O `.env` da raiz agora contém só as quatro variáveis `VITE_`; todas as credenciais de servidor ficam apenas em `servidor/.env.local`. Antes os dois arquivos repetiam o mesmo conjunto de variáveis.
+- `SUPABASE_ACCESS_TOKEN`, token pessoal de gestão usado nas migrações, foi removido do ambiente local. Ele não é usado pela aplicação.
+- Novo script `npm run verificar:ambiente` e documentação em `SEGURANCA_E_PRIVACIDADE.md` seção 2.1. Verificado: 4 variáveis no navegador e 18 no servidor, nenhuma fora do escopo.
+
+## 14/12/2026 · Ambiente para teste real
+
+- `.env.example` da raiz e do servidor passam a declarar todas as variáveis usadas pelo código, incluindo `ASAAS_CLIENTE_TESTE`, `ASAAS_SPLIT_FIXO_CENTAVOS`, `ASAAS_WALLET_ID`, `ORIGEM_PERMITIDA`, as de Meta/WhatsApp e as de criptografia, estas últimas marcadas como reservadas e não implementadas.
+- `.env` local passou a `VITE_PROVEDOR_DADOS=supabase` para desativar os adaptadores simulados. O servidor recebeu `servidor/.env.local` com as variáveis de servidor, sem o token pessoal de gestão do Supabase.
+- Correção encontrada ao preparar o teste real: `repositorioSobDemanda` tratava `mfa` e `suporteServidor` como métodos, o que quebraria a tela de segundo fator e a sessão de suporte. Agora cada nível é um proxy e só a chamada final carrega o módulo.
+- Verificado: tipos e lint aprovados, 3 testes novos do proxy aprovados, arquivos de ambiente ignorados pelo git.
+
+## 14/12/2026 · Fase 2, Etapa 9
+
+- Cabeçalhos de segurança centralizados no `proxy.ts` do servidor: CSP sem fontes externas nem unsafe-eval, HSTS em produção, nosniff, DENY para quadros, Referrer-Policy e Permissions-Policy. O Next.js 16Deprecated `middleware`, então o arquivo foi migrado para `proxy` e o build ficou sem avisos.
+- Limites de taxa por conta e por webhook, com janela em memória e chave opaca: o token nunca é gravado. Em várias instâncias o limite precisa ser compartilhado (PD-181).
+- Auditoria de eventos de sistema com ator nulo: o id vazio antes recusava o insert na coluna UUID.
+- Verificado em execução real: `/api/saude` respondeu 200 com os seis cabeçalhos presentes; varredura em 578 arquivos versionados não encontrou segredos; `.env` e `.env.local` confirmados como ignorados. Servidor com 37 testes aprovados e build limpo.
+- Pendente de infraestrutura e decisões externas: backup e restauração (PD-041), domínio e HTTPS, LGPD e documentos legais (PD-042), celulares físicos (PD-172), cofre de segredos (PD-181) e homologação final.
+
+## 14/12/2026 · Fase 2, Etapa 8
+
+- Agendadores: rodada única em `GET /api/agendador/rodada`, executando webhooks, fila de automações e conciliação de forma independente, com registro na auditoria. `servidor/vercel.json` agenda a rodada às 03:00 UTC. A validação aceita `CRON_SECRET` da Vercel ou o token local.
+- E-mail: biblioteca de envio com Resend via API, sem biblioteca nova, com chave de idempotência, texto seguro e HTML escapado. Só envia com `RESEND_API_KEY` e `EMAIL_FROM`; permanece desligado até domínio autenticado e credenciais (PD-148). WhatsApp segue sem provedor (PD-070).
+- Correção encontrada em execução real: eventos de sistema passavam `id: ''` para uma coluna UUID na auditoria, fazendo a rodada falhar com 500. Agora o id vazio vira null; coberto por teste.
+- Verificado: 32 testes no servidor aprovados, tipos, lint e build aprovados, com 20 rotas. Em execução real a rodada respondeu 401 sem segredo e 200 com segredo, com as três etapas concluídas.
+- Pendente: push (PD-173), WhatsApp e domínio de e-mail (PD-148).
+
+## 14/12/2026 · Fase 2, Etapa 7
+
+- Split e saques no servidor: regra pura de valor fixo multiplicado pelos meses, com versão escolhida pela data da venda e conferência da versão gravada; simulação em `/api/financeiro/split/simular`, sem gravar. Cobranças já registradas não são recalculadas.
+- Tabelas `beneficiarios`, `saques` e `vendas_regra_split`, com acesso só ao servidor; `walletId` fica no servidor, nunca no navegador.
+- Saque em `/api/financeiro/saques`, exclusivo do ADM Master, com confirmação reforçada, limites por saque e diário, idempotência por chave e auditoria. Transferência usa `POST /v3/transfers` do Asaas com `externalReference`.
+- Webhook passa a tratar `TRANSFER_PENDING`, `TRANSFER_DONE`, `TRANSFER_FAILED` e `TRANSFER_CANCELLED`, atualizando a situação do saque.
+- Documentação oficial consultada: split em parcelamentos (`fixedValue` por parcela) e transferência para conta Asaas. Confirmado o requisito de mecanismo de segurança ativo na conta para contas criadas a partir de 07/12/2026 (PD-163).
+- Testes: 8 novos no servidor (split e saques), 28 no total; tipos, lint e build aprovados, com 19 rotas. Migração aplicada. Saques reais e relatórios dependem de contas e valores aprovados.
+
+## 14/12/2026 · Fase 2, Etapa 6
+
+- Asaas no servidor: biblioteca de cobrança PIX e assinatura recorrente com split por valor fixo (`fixedValue`) aplicado como template, conforme a documentação oficial. Valores internos em centavos; conversão para reais só na chamada à API.
+- Webhook `POST /api/webhooks/asaas`: valida o header `asaas-access-token`, persiste pelo `id` com chave única e responde 200 antes de processar. Processamento em segundo plano por `/api/webhooks/asaas/processar`, com reivindicação atômica (`FOR UPDATE SKIP LOCKED`) e efeito gravado junto da marcação DONE.
+- Tabelas `asaas_eventos`, `pagamentos_gateway`, `conciliacao_registros` e `regras_split_versoes`, com acesso só ao servidor. Conciliação por parcela em `/api/financeiro/conciliacao`, sem recalcular histórico.
+- Documentação oficial consultada: split em assinaturas, idempotência e recebimento de webhooks. Confirmados `PAYMENT_SPLIT_DONE`, bloqueio por divergência de split e a regra de responder 200 somente após persistir.
+- Testes: SQL de idempotência e reivindicação aprovado em transação revertida; 4 testes novos no servidor (conversão de valores, validação e tradução do webhook), 20 no total; tipos, lint e build aprovados, com 17 rotas. Webhook recusou 401 sem token e com token errado em execução real.
+- Pendente: chamadas reais ao Sandbox (faltam chave de API e conta de teste), rota da assinatura recorrente e configuração do webhook no painel do Asaas (PD-158, PD-164).
+
+## 14/12/2026 · Fase 2, Etapa 5
+
+- Storage protegido: bucket `midias` privado, sem leitura direta por anon ou authenticated, com tipos e limite de 50 MB. Upload e assinatura só pelo servidor (DT-121).
+- `POST /api/midias/url-assinada`: confere conta ativa, publicação, disponibilidade, validade, acesso institucional ou plano vigente e emite URL de 5 minutos. Acesso e recusa ficam na auditoria, sem dados íntimos.
+- Validação de arquivos enviados por tipo permitido, tamanho e assinatura real do conteúdo (`lib/arquivos.ts`). A varredura antivírus continua pendente (PD-178).
+- Vitest também no servidor, com testes de validação de arquivo e de nível do token (aal1/aal2), 9 verificações aprovadas (DT-122).
+- Verificado: tipos, lint, testes e build do servidor aprovados, com 8 rotas.
+- Fila de sincronização: tabela `sincronizacao_operacoes` com leitura só do titular e escrita só pelo servidor; `POST /api/sincronizacao` recebe lotes de até 100 operações com idempotência por (usuário, operação), detecta versão mais antiga como conflito preservando as duas versões e registra o lote na auditoria. A SPA envia a fila automaticamente com sessão e conexão, sem mexer em dados de suporte.
+- Teste SQL da fila aprovado em transação revertida: isolamento entre titulares, duplicata recusada e nenhuma leitura por anônimo. Tipos e lint da SPA aprovados; servidor com tipos, lint, testes e build aprovados, com 9 rotas.
+- Distribuição e automações no servidor: tabelas `distribuicoes_conteudo`, `execucoes_distribuicao`, `notificacoes`, `execucoes_automacao` e `registros_consentimento`, com RLS de leitura só do titular e escrita só pelo servidor. Rotas `/api/distribuicao/registrar`, `/api/distribuicao/historico`, `/api/automacoes/enfileirar` e `/api/automacoes/processar`, protegidas por token do agendador.
+- A decisão do áudio do dia permanece nas regras puras da SPA (fonte única); o servidor valida, persiste com chave única, mantém o histórico e audita. A fila de automações grava aviso no aplicativo só com consentimento (PD-180).
+- Testes: 16 verificações no servidor aprovadas, incluindo 7 novas de validação de distribuição e fila; tipos, lint e build aprovados, com 13 rotas.
+- Pendente: validade dos downloads (PD-179) e extração do cálculo da distribuição para pacote compartilhado (PD-180).
+
+## 14/12/2026 · Fase 2, Etapa 4
+
+- Catálogo real no Supabase: `ConteudosRepository` e `CategoriasRepository` em `src/adapters/supabase/catalogo.ts`, carregados sob demanda só com `VITE_PROVEDOR_DADOS=supabase`. Telas e contratos não mudaram.
+- Regra de publicação aplicada no adaptador além da RLS, porque a equipe vê rascunhos no banco; a busca reutiliza a função pura `buscarNoAcervo`, sem dados fictícios.
+- Migrações novas: `jornada_materiais` e `mensagens_acolhimento` (contratos existentes) e correção de leitura do catálogo pelo anônimo nas tabelas de vínculo, encontrada pelo teste de integração.
+- Semente fictícia aplicada ao projeto Supabase de teste, com área do Explorar, vitrine, mensagem e mídia de exemplo.
+- Testes: contrato com 22 verificações, 11 no simulado e 11 no Supabase real com a chave pública, todas aprovadas; tipos, lint e build da SPA aprovados; servidor com tipos, lint e build aprovados; varredura do pacote confirma a chave pública presente e a chave de serviço e o token de acesso ausentes.
+
+## 14/12/2026 · Fase 2, Etapa 3 (interface)
+
+- Segundo fator na entrada: depois da senha, quando a conta tem fator verificado, a tela pede o código de 6 dígitos do aplicativo autenticador. Sessão restaurada sem o segundo fator é encerrada.
+- Ativação em Segurança e privacidade: QR code, código em texto para quem usa leitor de tela, confirmação do código e desativação com confirmação. A seção só existe no adaptador real.
+- Fluxo de suporte da SPA ligado ao servidor real quando disponível: alvos, lista de sessões, início, quadro somente leitura e encerramento por `/api/suporte/*`, com CORS por origem configurada (`ORIGEM_PERMITIDA`). A demonstração continua no caminho local.
+- Contrato com capacidades opcionais (`mfa` e `suporteServidor`), sem quebrar o adaptador simulado. Novas funções de serviço para MFA e para recarregar o quadro.
+- Verificado: tipos e lint da SPA aprovados; 88 testes das telas e serviços afetados aprovados; servidor com tipos, lint e build aprovados.
+- Pendente: teste ponta a ponta com conta Master real e deploy.
+
+## 14/12/2026 · Fase 2, Etapa 3 (complemento de segurança)
+
+- Banco: `sessoes_suporte` (responsável, alvo, motivo, escopo, prazo máximo de 4 horas, encerramento) e `eventos_auditoria` (categoria, ação, ator, alvo, sessão, resultado, detalhe e dados). RLS: leitura só do ADM Master; escrita só pelo servidor. Gatilho recusa alteração e exclusão da auditoria.
+- Teste SQL aprovado em transação revertida: administrador não lê auditoria nem sessões, Master lê, auditoria recusa alteração e exclusão, prazo acima de 4 horas é recusado.
+- Servidor: `lib/conta.ts` (conta pelo token e exigência de segundo fator aal2 quando há fator verificado), `lib/auditoria.ts` (registro que falha fechado), `lib/suporte.ts` (criar, abrir quadro e encerrar, com auditoria) e `lib/requisicao.ts` (validação do corpo).
+- Rotas novas: `POST /api/suporte/sessoes`, `POST /api/suporte/sessoes/[id]/encerrar` e `POST /api/suporte/quadro`, todas exclusivas do ADM Master e com o token conferido.
+- Verificado: tipos, lint e build do servidor aprovados; `/api/saude` em 200 e `/api/sessao`, `/api/suporte/sessoes` e `/api/suporte/quadro` em 401 sem token.
+- Continua pendente: telas de MFA no aplicativo (PD-175) e SPA usando o servidor no fluxo de suporte (PD-176).
+
+## 14/12/2026 · Fase 2, Etapa 3
+
+- Autenticação real com Supabase Auth no mesmo contrato `AutenticacaoAdapter`, usando `@supabase/supabase-js` 2.x só com a chave pública (DT-119). Seleção por `VITE_PROVEDOR_DADOS=supabase`; sem a variável, a demonstração continua no mock.
+- Entrar, cadastrar, recuperar senha, redefinir, restaurar sessão, sair e alterar senha (conferindo a senha atual). "Manter conectado" escolhe `localStorage` ou `sessionStorage`.
+- `Sessao.demonstrativa` passou de literal para boolean. Nova mensagem para confirmação de e-mail. As telas de recuperação e de nova senha tratam o envio real sem perder o modo demonstrativo.
+- Gatilho de conta nova no banco: cria o assinante, o número público e os aceites a partir dos metadados do Auth.
+- Servidor: `lib/sessao.ts` confere o token Bearer com `auth.getUser`, e `GET /api/sessao` responde 401 sem token e com o usuário autenticado quando houver.
+- Testes novos: 10 no Vitest (montagem de sessão, motivo de falha, armazenamento da sessão), teste SQL de conta nova em transação revertida e rota de saúde e de sessão no build de produção.
+- Suíte completa: 925 testes executados, com falhas intermitentes de tempo sob carga, variáveis a cada execução e todas em telas que passam isoladas (PD-152, PD-177). A espera assíncrona padrão dos testes foi para 5 s.
+- Pendente da etapa: segundo fator do ADM Master (PD-175) e sessão de suporte real (PD-176).
+
+## 14/12/2026 · Fase 2, Etapa 1
+
+- Fase 2 autorizada por Douglas Cuimar em 14/12/2026. Decisões: Next.js somente como servidor, Supabase para banco Postgres, autenticação e armazenamento, Asaas como gateway, prioridade P1 e catálogo como primeiro módulo migrado (DT-117). Plano em [TASK.md](../TASK.md).
+- Servidor Next.js 16.5.1 em `servidor/`, só API com App Router, TypeScript estrito e ESLint próprio. A SPA em Vite não foi alterada.
+- Rota de saúde `/api/saude` sem dados pessoais, leitura de ambiente com falha clara (`lib/ambiente.ts`), erro padronizado (`lib/erros.ts`) e log técnico sem conteúdo íntimo (`lib/log.ts`).
+- `.env` local e `.env.example` com os nomes das variáveis, sem valores. `servidor/.env.example` para as variáveis do servidor. Nenhum segredo no repositório.
+- ESLint da raiz passa a ignorar `servidor/`, que tem configuração própria.
+- Testes: tipos, lint e build do servidor aprovados; rota de saúde respondendo HTTP 200 no build de produção; lint da raiz aprovado. Deploy na Vercel pendente da conta do projeto.
+
+## 14/12/2026 · Fase 2, Etapa 2
+
+- Banco da Fase 2 no projeto Supabase de teste: 34 tabelas e 39 políticas de RLS, nenhuma tabela sem RLS. Migrações versionadas em `supabase/migrations` (fundação, identidade, assinatura e planos, catálogo, RLS), semente só de teste em `supabase/seed.sql` e tipos gerados em `supabase/tipos-banco.ts`.
+- Identidade espelhando `auth.users` por gatilho, número público do assinante aleatório e único, funções `eh_master`, `eh_administrador` e `tem_permissao` no banco com a mesma regra da Fase 1: negação individual vence a função.
+- Privilégio mínimo: leitura pública só do catálogo publicado, dados de conta só do titular, governança só com permissão. Escrita privilegiada fica no servidor com `service_role`.
+- Aplicação pela API de gerenciamento do Supabase, porque a máquina não tem Docker nem senha do banco. O SQL foi antes executado inteiro numa transação com rollback. Histórico de migrações do CLI pendente de baselining, instruções em `supabase/README.md`.
+- Testes: ensaio completo das 5 migrações em transação revertida; aplicação real; conferência de 34 tabelas com RLS em todas e 39 políticas; teste de RLS aprovado cobrindo anônimo, titular, administrador sem permissão, administrador autorizado e negação individual, tudo revertido ao final. `supabase db reset` não executado por falta de Docker.
+
 ## 08/12/2026 · PROMPT 16 e autorização complementar
 
 - Auditoria integral da Fase 1: matriz dos 157 requisitos com evidência ([HOMOLOGACAO_FASE_1.md](HOMOLOGACAO_FASE_1.md)), inventário das 220 rotas do catálogo com cobertura de testes ([INVENTARIO_TELAS_FASE_1.md](INVENTARIO_TELAS_FASE_1.md)), roteiro de homologação humana e roteiro com pessoas idosas (não realizado), backlog técnico da Fase 2 em INTEGRACOES_FUTURAS.

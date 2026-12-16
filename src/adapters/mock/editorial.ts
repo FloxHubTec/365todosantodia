@@ -163,6 +163,8 @@ export const editorialMock: EditorialRepository = {
 
   async guardarArquivo(midiaId, versao, arquivo) {
     await arquivos.salvar(`${midiaId}:${versao}`, arquivo);
+    // A demonstração resolve o endereço local ao ler a base.
+    return null;
   },
 
   listarVersoes: async (tipo, id) =>

@@ -18,7 +18,7 @@ const link = 'font-semibold text-link underline underline-offset-4 foco-visivel 
 
 /** Seção 4: áreas do ADM Master, cada uma levando ao módulo que já existe. */
 const AREAS: Array<{ titulo: string; itens: Array<[string, string]> }> = [
-  { titulo: 'Operação 365', itens: [['Assinantes', '/admin/assinantes'], ['Administração 365', '/admin'], ['Conteúdos', '/admin/conteudos'], ['Distribuição', '/admin/editorial/central'], ['Automações', '/admin/automacoes']] },
+  { titulo: 'Administração 365', itens: [['Assinantes', '/admin/assinantes'], ['Administração 365', '/admin'], ['Conteúdos', '/admin/conteudos'], ['Distribuição', '/admin/editorial/central'], ['Automações', '/admin/automacoes']] },
   { titulo: 'Financeiro', itens: [['Financeiro consolidado', '/master/financeiro'], ['Beneficiários', '/master/financeiro/beneficiarios'], ['Regras de split', '/master/financeiro/regras'], ['Todos os saques', '/master/financeiro/saques']] },
   { titulo: 'Governança', itens: [['Administradores', '/master/administradores'], ['Funções e permissões', '/master/funcoes'], ['Simulador de permissões', '/master/permissoes/simulador'], ['Usuários', '/master/usuarios']] },
   { titulo: 'Suporte e monitoramento', itens: [['Central de suporte técnico', '/master/suporte'], ['Monitoramento', '/master/infraestrutura'], ['Logs e auditoria', '/master/auditoria']] },
@@ -65,7 +65,7 @@ export function PainelMaster() {
         <section aria-labelledby="sec-pm-nav" className="flex flex-col gap-3">
           <CabecalhoSecao variante="admin" id="sec-pm-nav" titulo="Navegação global" descricao="Os módulos da Administração 365 e as áreas exclusivas do ADM Master." />
           <div className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-3">
-            {AREAS.map((a) => (
+            {AREAS.filter((a) => a.itens.length > 0).map((a) => (
               <nav key={a.titulo} aria-label={a.titulo} className="flex flex-col gap-2 rounded-grande border border-borda bg-superficie p-4">
                 <p className="flex items-center gap-2 text-admin-corpo font-semibold">
                   {a.titulo === 'Governança' && <ShieldCheck aria-hidden size={18} className="shrink-0 text-primaria" />}

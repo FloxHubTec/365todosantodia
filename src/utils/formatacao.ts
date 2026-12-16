@@ -24,9 +24,23 @@ export function formatarMoeda(centavos: Centavos): string {
 
 export const formatarNumero = (valor: number) => numero.format(valor);
 export const formatarPercentual = (fracao: number) => normalizarEspacos(percentual.format(fracao));
-export const formatarData = (iso: DataISO | Date) => data.format(new Date(iso));
-export const formatarHora = (iso: DataISO | Date) => hora.format(new Date(iso));
-export const formatarDataHora = (iso: DataISO | Date) => `${formatarData(iso)} ${formatarHora(iso)}`;
+/** Data válida ou null. Uma data ausente ou corrompida não deve derrubar a tela. */
+const comoData = (iso: DataISO | Date): Date | null => {
+  const valor = new Date(iso);
+  return Number.isNaN(valor.getTime()) ? null : valor;
+};
+export const formatarData = (iso: DataISO | Date) => {
+  const valor = comoData(iso);
+  return valor ? data.format(valor) : '';
+};
+export const formatarHora = (iso: DataISO | Date) => {
+  const valor = comoData(iso);
+  return valor ? hora.format(valor) : '';
+};
+export const formatarDataHora = (iso: DataISO | Date) => {
+  const valor = comoData(iso);
+  return valor ? `${data.format(valor)} ${hora.format(valor)}` : '';
+};
 
 /** Data civil AAAA-MM-DD em Recife. O "dia" do assinante segue este fuso (RN-04). */
 export const dataCivil = (agora: Date = new Date()): DataCivil => civil.format(agora);

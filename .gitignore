@@ -7,6 +7,9 @@ dist/
 .env
 .env.*
 !.env.example
+!.env.test
+# Configuração local da ferramenta, com credencial de MCP.
+opencode.json
 *.log
 node_modules/
 playwright-report/

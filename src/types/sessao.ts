@@ -1,8 +1,8 @@
 import type { Administrador, Assinante, TipoUsuario, Usuario } from './identidade';
 
 /**
- * Sessão demonstrativa da Fase 1. Não é autenticação: não há senha nem token.
- * A Fase 2 substitui o adaptador por Supabase Auth mantendo este contrato.
+ * Sessão da conta. Na Fase 1 era demonstrativa, sem senha nem token. Na Fase 2
+ * o Supabase Auth preenche a mesma estrutura, e `demonstrativa` fica falsa.
  */
 export interface Sessao {
   usuario: Usuario;
@@ -10,5 +10,5 @@ export interface Sessao {
   assinante: Assinante | null;
   administrador: Administrador | null;
   iniciadaEm: string;
-  demonstrativa: true;
+  demonstrativa: boolean;
 }

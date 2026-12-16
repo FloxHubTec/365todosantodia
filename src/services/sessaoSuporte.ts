@@ -20,6 +20,9 @@ function exigirMaster(op: Operador | null): asserts op is Operador {
 
 export const sessaoVigente = (s: SessaoSuporte, agora: Date = new Date()) => s.encerradaEm === null && agora.getTime() - new Date(s.iniciadaEm).getTime() < DURACAO_MAXIMA_HORAS * 3_600_000;
 
+/** Suporte apoiado no servidor real, quando o adaptador oferece. */
+const suporteNoServidor = () => repositorios.autenticacao.suporteServidor;
+
 export interface PedidoSessaoSuporte {
   tipo: 'assinante' | 'administrador';
   /** Assinante: id do assinante. Administrador: id da ficha administrativa. */
@@ -30,6 +33,8 @@ export interface PedidoSessaoSuporte {
 
 /** Candidatos: assinantes da base e administradores 365 ativos ou suspensos (nunca o ADM Master). */
 export async function listarAlvos(op: Operador | null) {
+  const servidor = suporteNoServidor();
+  if (servidor) return servidor.listarAlvos();
   exigirMaster(op);
   const [base, fichas, usuarios] = await Promise.all([repositorios.administracao.carregarBase(), repositorios.governanca.listarFichas(), repositorios.administracao.listarAdministradores()]);
   const masters = new Set(usuarios.filter((u) => u.usuario.tipo === 'master').map((u) => u.usuario.id));
@@ -40,6 +45,8 @@ export async function listarAlvos(op: Operador | null) {
 }
 
 export async function iniciarSessaoSuporte(op: Operador | null, p: PedidoSessaoSuporte, agora: Date = new Date()): Promise<SessaoSuporte> {
+  const servidor = suporteNoServidor();
+  if (servidor) return servidor.iniciar(p);
   exigirMaster(op);
   const faltas: Array<{ campo: string; texto: string }> = [];
   if (p.motivo.trim().length < 10) faltas.push({ campo: 'motivo', texto: 'Explique o motivo da sessão em pelo menos 10 caracteres.' });
@@ -82,17 +89,26 @@ export async function iniciarSessaoSuporte(op: Operador | null, p: PedidoSessaoS
 }
 
 export async function obterSessaoSuporte(op: Operador | null, id: Id, agora: Date = new Date()): Promise<(SessaoSuporte & { vigente: boolean }) | null> {
+  const servidor = suporteNoServidor();
+  if (servidor) {
+    const s = (await servidor.listarSessoes()).find((x) => x.id === id);
+    return s ? { ...s, vigente: sessaoVigente(s, agora) } : null;
+  }
   exigirMaster(op);
   const s = (await repositorios.governanca.listarSessoesSuporte()).find((x) => x.id === id);
   return s ? { ...s, vigente: sessaoVigente(s, agora) } : null;
 }
 
 export async function listarSessoesSuporte(op: Operador | null, agora: Date = new Date()) {
+  const servidor = suporteNoServidor();
+  if (servidor) return (await servidor.listarSessoes()).map((s) => ({ ...s, vigente: sessaoVigente(s, agora) }));
   exigirMaster(op);
   return (await repositorios.governanca.listarSessoesSuporte()).map((s) => ({ ...s, vigente: sessaoVigente(s, agora) }));
 }
 
 export async function encerrarSessaoSuporte(op: Operador | null, id: Id, agora: Date = new Date()): Promise<SessaoSuporte | null> {
+  const servidor = suporteNoServidor();
+  if (servidor) return servidor.encerrar(id);
   exigirMaster(op);
   const s = (await repositorios.governanca.listarSessoesSuporte()).find((x) => x.id === id);
   if (!s || s.encerradaEm) return s ?? null;
@@ -132,6 +148,8 @@ export { confirmarSuporte, pedidoDeSuporte, sessaoDeSuporteAtiva, suporteAtivo }
  * vigente. Devolve a identidade de leitura da conta atendida, sem senha e sem guardar nada.
  */
 export async function prepararSessaoDoQuadro(id: Id, real: Sessao | null, agora: Date = new Date()): Promise<{ registro: SessaoSuporte; identidade: Sessao } | null> {
+  const servidor = suporteNoServidor();
+  if (servidor) return servidor.prepararQuadro(id);
   if (!real || real.perfil !== 'master') return null;
   const registro = (await repositorios.governanca.listarSessoesSuporte()).find((x) => x.id === id);
   if (!registro || !sessaoVigente(registro, agora) || registro.responsavel.id !== real.usuario.id) return null;

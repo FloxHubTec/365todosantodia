@@ -1,8 +1,13 @@
 import '@testing-library/jest-dom/vitest';
 import 'fake-indexeddb/auto';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import { audioSimulado, instalarAudioSimulado } from './audio';
+
+// Espera padrão de 1 s do Testing Library é curta nesta máquina: telas inteiras
+// no jsdom passam disso sob carga e falhavam sem erro real (PD-152). Continua
+// falhando de verdade se a tela não resolver em 5 s.
+configure({ asyncUtilTimeout: 5000 });
 
 // jsdom não implementa <dialog> modal nem matchMedia.
 if (!HTMLDialogElement.prototype.showModal) {

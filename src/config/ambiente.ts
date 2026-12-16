@@ -5,8 +5,15 @@ export const ehTeste = import.meta.env.MODE === 'test';
 /** Latência simulada dos adaptadores mock, para exercitar estados de carregamento. */
 export const latenciaSimuladaMs = ehTeste ? 0 : ehDesenvolvimento ? 250 : 0;
 
-/** Fase 1 usa apenas adaptadores simulados (DT-004). */
-export const provedorDados = 'mock' as const;
+/** Fase 2 usa o adaptador escolhido no ambiente; sem valor, a demonstração (DT-004). */
+export type ProvedorDados = 'mock' | 'supabase';
+export const provedorDados: ProvedorDados = import.meta.env.VITE_PROVEDOR_DADOS === 'supabase' ? 'supabase' : 'mock';
+
+/**
+ * Envio da fila local ao servidor Next.js. Desligado por padrão: o aplicativo
+ * funciona sem o servidor e não deve gerar erro de conexão no console.
+ */
+export const sincronizacaoAutomatica = import.meta.env.VITE_SINCRONIZACAO_AUTOMATICA === 'true';
 
 export const LOCALIDADE = 'pt-BR';
 export const FUSO_HORARIO = 'America/Recife';

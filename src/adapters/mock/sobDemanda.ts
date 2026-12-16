@@ -1,21 +1,37 @@
 /**
- * Repositório carregado sob demanda (otimização da Fase 1, RELATORIO_OTIMIZACAO_FASE_1). O
- * adaptador e as sementes só usados pela administração saem do pacote principal: o módulo é
- * importado na primeira chamada e reaproveitado depois. Serve só para contratos cujos membros
- * são todos métodos assíncronos (o resultado já é uma promessa para quem chama).
+ * Repositório carregado sob demanda (otimização da Fase 1, RELATORIO_OTIMIZACAO_FASE_1).
+ * O adaptador é importado na primeira chamada e reaproveitado depois.
+ *
+ * O proxy também suporta propriedades que são objetos, como `mfa` e
+ * `suporteServidor` do autenticador real: cada nível devolve outro proxy, e
+ * só a chamada final resolve o módulo.
  */
 export function repositorioSobDemanda<T extends object>(carregar: () => Promise<T>): T {
   let modulo: Promise<T> | null = null;
   const obter = () => (modulo ??= carregar());
-  return new Proxy({} as T, {
-    get(_, nome) {
-      if (nome === 'then') return undefined; // não é uma promessa
-      return (...argumentos: unknown[]) =>
-        obter().then((r) => {
-          const membro = (r as Record<PropertyKey, unknown>)[nome];
-          if (typeof membro !== 'function') throw new TypeError(`Repositório sob demanda sem o método ${String(nome)}.`);
-          return (membro as (...a: unknown[]) => unknown).apply(r, argumentos);
-        });
-    },
-  });
+
+  function caminho(partes: string[]): unknown {
+    const funcao = (...argumentos: unknown[]) =>
+      obter().then((moduloCarregado) => {
+        let alvo: unknown = moduloCarregado;
+        for (const parte of partes) {
+          if (alvo === null || typeof alvo !== 'object') {
+            throw new TypeError(`Repositório sob demanda sem o membro ${partes.join('.')}.`);
+          }
+          alvo = (alvo as Record<string, unknown>)[parte];
+        }
+        if (typeof alvo !== 'function') {
+          throw new TypeError(`Repositório sob demanda sem o método ${partes.join('.')}.`);
+        }
+        return (alvo as (...args: unknown[]) => unknown).apply(alvo, argumentos);
+      });
+    return new Proxy(funcao, {
+      get(_, nome) {
+        if (nome === 'then' || typeof nome === 'symbol') return undefined;
+        return caminho([...partes, nome]);
+      },
+    });
+  }
+
+  return caminho([]) as T;
 }
