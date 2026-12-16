@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 15/12/2026 · Guia de deploy na Vercel
+
+- `vercel.json` na raiz com rewrite para `index.html`, para links diretos e recarregamento da SPA não darem 404 na Vercel (o `_redirects` da Netlify é ignorado lá).
+- `docs/DEPLOY_VERCEL.md` com os dois projetos (frontend na raiz, servidor em `servidor`), tabela de variáveis por projeto, ordem de deploy, configuração do Supabase Auth, verificação e problemas comuns.
+
 ## 15/12/2026 · CRUD editorial e administrativo funcionando no modo real
 
 - Causa: o adaptador editorial real gravava em `dados_administrativos`, mas lia as tabelas do catálogo, então conteúdo novo não era encontrado e a edição não aparecia. Categorias e autores lidos de coleções diferentes das gravadas, e mídias sem arquivo.

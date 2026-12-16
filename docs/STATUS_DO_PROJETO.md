@@ -26,6 +26,7 @@
 | Integrações | Supabase conectado em modo real para os 23 repositórios. Dados financeiros protegidos passam pelo servidor Next com `service_role`. Asaas, Resend e WhatsApp seguem parciais ou pendentes de credenciais |
 | Repositório git | github.com/FloxHubTec/365todosantodia, branch `main`. Sincronizado com o GitHub até o PROMPT 16 (08/12/2026; ver CHANGELOG) |
 | Servidor local | `npm run dev`, http://127.0.0.1:5173 |
+| Deploy | Guia em [DEPLOY_VERCEL.md](DEPLOY_VERCEL.md): dois projetos na Vercel, frontend na raiz e servidor em `servidor/`. Publicação ainda não executada |
 
 Endereços locais do PROMPT 15: `/instalar`, `/app/sem-internet`, `/app/perfil/downloads`. O service worker só existe no build de produção: `npm run build` e `npx vite preview --port 4173`, abrir http://127.0.0.1:4173, entrar, esperar alguns segundos e então testar sem internet (modo offline do navegador). Teste automático: `npx playwright test -c playwright.pwa.config.ts`.
 
