@@ -19,14 +19,23 @@ import { SeloStatus } from '@/components/ui/SeloStatus';
 import { DialogoConfirmacao } from '@/components/ui/Sobreposicao';
 import { Tabela } from '@/components/ui/Tabela';
 import {
+  AJUDA_CATEGORIA_META,
   GATILHO,
   GATILHOS,
+  IDIOMAS_META,
+  LIMITES_META,
   ROTULO_CANAL,
+  ROTULO_CATEGORIA_META,
+  ROTULO_FORMATO_PARAMETROS,
   ROTULO_FREQUENCIA,
   ROTULO_GRUPO,
   ROTULO_NATUREZA,
+  ROTULO_QUALIDADE_META,
+  ROTULO_SITUACAO_META,
   ROTULO_STATUS_AUTOMACAO,
   ROTULO_STATUS_MODELO,
+  ROTULO_TIPO_BOTAO_META,
+  TOM_SITUACAO_META,
   TOM_STATUS_AUTOMACAO,
   TOM_STATUS_MODELO,
   VARIAVEIS,
@@ -56,10 +65,10 @@ import {
   type AcaoModelo,
   type ResumoFila,
 } from '@/services/relacionamento';
-import type { Automacao, CanalComunicacao, GrupoGatilho, ModeloMensagem, StatusExecucao } from '@/types';
+import type { Automacao, CanalComunicacao, CategoriaModeloMeta, FormatoParametrosMeta, GrupoGatilho, ModeloMensagem, ModeloWhatsAppMeta, QualidadeModeloMeta, SituacaoModeloMeta, StatusExecucao, TipoBotaoMeta } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
 import { formatarDataHora, formatarNumero } from '@/utils/formatacao';
-import { EXEMPLO_VARIAVEIS, LIMITES_MODELO, renderizar, ROTULO_STATUS_EXECUCAO, TOM_STATUS_EXECUCAO, validarModelo } from '@/utils/relacionamento';
+import { botaoMetaEmBranco, EXEMPLO_VARIAVEIS, LIMITES_MODELO, metaDoModelo, renderizar, ROTULO_STATUS_EXECUCAO, TOM_STATUS_EXECUCAO, validarModelo, validarModeloMeta } from '@/utils/relacionamento';
 
 type Faltas = Array<{ campo: string; texto: string }>;
 const faltasDe = (e: unknown): Faltas => (e && typeof e === 'object' && 'faltas' in e ? (e as { faltas: Faltas }).faltas : []);
@@ -359,14 +368,27 @@ function FormularioAutomacao({ inicial, novo, opcoes, versoes, aoMudar }: { inic
   );
 }
 
-function PreviaModelo({ modelo }: { modelo: Pick<ModeloMensagem, 'canal' | 'titulo' | 'texto'> }) {
+function PreviaModelo({ modelo }: { modelo: Pick<ModeloMensagem, 'canal' | 'titulo' | 'texto' | 'meta'> }) {
   const titulo = renderizar(modelo.titulo, EXEMPLO_VARIAVEIS).texto;
   const texto = renderizar(modelo.texto, EXEMPLO_VARIAVEIS).texto;
+  const meta = metaDoModelo(modelo);
   return (
     <figure className="flex flex-col gap-2 rounded-grande border border-borda bg-card p-4">
       <figcaption className="text-admin-legenda text-texto-secundario">Prévia com dados de exemplo, {ROTULO_CANAL[modelo.canal].toLowerCase()}</figcaption>
       {modelo.canal !== 'whatsapp' && <p className="break-words text-admin-corpo font-semibold">{modelo.canal === 'email' ? `Assunto: ${titulo}` : titulo}</p>}
+      {modelo.canal === 'whatsapp' && meta.cabecalho.trim() && <p className="break-words text-admin-corpo font-semibold">{renderizar(meta.cabecalho, EXEMPLO_VARIAVEIS).texto}</p>}
       <p className="whitespace-pre-line break-words text-admin-corpo">{texto}</p>
+      {modelo.canal === 'whatsapp' && meta.rodape.trim() && <p className="break-words text-admin-legenda text-texto-secundario">{renderizar(meta.rodape, EXEMPLO_VARIAVEIS).texto}</p>}
+      {modelo.canal === 'whatsapp' && meta.botoes.length > 0 && (
+        <ul className="flex flex-col gap-1 border-t border-borda pt-2">
+          {meta.botoes.map((b, i) => (
+            <li key={i} className="text-admin-corpo font-semibold text-link">
+              {b.texto || ROTULO_TIPO_BOTAO_META[b.tipo]}
+              {b.tipo !== 'resposta_rapida' && b.valor ? ` · ${b.valor}` : ''}
+            </li>
+          ))}
+        </ul>
+      )}
     </figure>
   );
 }
@@ -528,6 +550,20 @@ export function ModelosMensagem() {
             { chave: 'canal', titulo: 'Canal', render: (l) => ROTULO_CANAL[l.modelo.canal] },
             { chave: 'categoria', titulo: 'Grupo', render: (l) => ROTULO_GRUPO[l.modelo.categoria] },
             { chave: 'status', titulo: 'Situação', render: (l) => <SeloStatus tom={TOM_STATUS_MODELO[l.modelo.status]} tamanho="admin">{ROTULO_STATUS_MODELO[l.modelo.status]}</SeloStatus> },
+            {
+              chave: 'meta',
+              titulo: 'Meta',
+              render: (l) => {
+                if (l.modelo.canal !== 'whatsapp') return 'Não se aplica';
+                const meta = metaDoModelo(l.modelo);
+                return (
+                  <span className="flex flex-wrap items-center gap-2">
+                    <SeloStatus tom={TOM_SITUACAO_META[meta.situacao]} tamanho="admin">{ROTULO_SITUACAO_META[meta.situacao]}</SeloStatus>
+                    <span className="text-admin-legenda text-texto-secundario">Qualidade: {ROTULO_QUALIDADE_META[meta.qualidade].toLowerCase()}</span>
+                  </span>
+                );
+              },
+            },
             { chave: 'uso', titulo: 'Usado por', render: (l) => (l.usadoPor.length ? l.usadoPor.map((u) => u.nome).join(', ') : 'Nenhuma automação') },
             { chave: 'versao', titulo: 'Versão', alinhamento: 'direita', render: (l) => l.modelo.versao },
           ]}
@@ -561,7 +597,9 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const mudar = (p: Partial<ModeloMensagem>) => setM((x) => ({ ...x, ...p }));
-  const problemas = validarModelo(m);
+  const meta = metaDoModelo(m);
+  const mudarMeta = (p: Partial<ModeloWhatsAppMeta>) => setM((x) => ({ ...x, meta: { ...metaDoModelo(x), ...p } }));
+  const problemas = [...validarModelo(m), ...(m.canal === 'whatsapp' ? validarModeloMeta(m) : [])];
   const [tentou, setTentou] = useState(false);
   const erroDe = (campo: string) => (tentou ? problemas.filter((p) => p.campo === campo).map((p) => p.texto).join(' ') || undefined : undefined);
   const podeEditar = inicial.status !== 'arquivado' && (novo ? permitido('automacoes', 'criar') : permitido('automacoes', 'editar'));
@@ -624,6 +662,119 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
                 ))}
               </ul>
             </div>
+            {m.canal === 'whatsapp' && (
+              <section aria-labelledby="modelo-meta" className="flex flex-col gap-4 border-t border-borda pt-4">
+                <CabecalhoSecao id="modelo-meta" titulo="Modelo no WhatsApp (Meta)" descricao="O texto acima é o corpo. Estes campos completam o modelo como ele existe no WhatsApp da Meta, com os limites da documentação oficial." />
+                <Campo
+                  tamanho="admin"
+                  rotulo="Nome na Meta"
+                  value={meta.nome}
+                  maxLength={LIMITES_META.nome}
+                  onChange={(e) => mudarMeta({ nome: e.target.value.toLowerCase() })}
+                  erro={erroDe('meta_nome')}
+                  ajuda="Só minúsculas, números e sublinhado. É único por idioma dentro da conta."
+                  obrigatorio
+                />
+                <Seletor tamanho="admin" rotulo="Idioma" value={meta.idioma} onChange={(e) => mudarMeta({ idioma: e.target.value })} erro={erroDe('meta_idioma')} opcoes={IDIOMAS_META.map((i) => ({ valor: i.codigo, texto: i.nome }))} obrigatorio />
+                <Seletor
+                  tamanho="admin"
+                  rotulo="Categoria"
+                  value={meta.categoria}
+                  onChange={(e) => mudarMeta({ categoria: e.target.value as CategoriaModeloMeta })}
+                  opcoes={(Object.keys(ROTULO_CATEGORIA_META) as CategoriaModeloMeta[]).map((c) => ({ valor: c, texto: ROTULO_CATEGORIA_META[c] }))}
+                  ajuda={AJUDA_CATEGORIA_META[meta.categoria]}
+                  obrigatorio
+                />
+                <Seletor
+                  tamanho="admin"
+                  rotulo="Formato dos parâmetros"
+                  value={meta.formatoParametros}
+                  onChange={(e) => mudarMeta({ formatoParametros: e.target.value as FormatoParametrosMeta })}
+                  opcoes={(Object.keys(ROTULO_FORMATO_PARAMETROS) as FormatoParametrosMeta[]).map((f) => ({ valor: f, texto: ROTULO_FORMATO_PARAMETROS[f] }))}
+                  ajuda="Precisa ser o mesmo formato escolhido ao criar o modelo no WhatsApp Manager."
+                />
+                <Campo
+                  tamanho="admin"
+                  rotulo="Cabeçalho (opcional)"
+                  value={meta.cabecalho}
+                  onChange={(e) => mudarMeta({ cabecalho: e.target.value })}
+                  erro={erroDe('meta_cabecalho')}
+                  ajuda={`${meta.cabecalho.length} de ${LIMITES_META.cabecalho} caracteres.`}
+                />
+                <Campo
+                  tamanho="admin"
+                  rotulo="Rodapé (opcional)"
+                  value={meta.rodape}
+                  onChange={(e) => mudarMeta({ rodape: e.target.value })}
+                  erro={erroDe('meta_rodape')}
+                  ajuda={`${meta.rodape.length} de ${LIMITES_META.rodape} caracteres.`}
+                />
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-admin-rotulo font-semibold">Botões (opcional)</p>
+                    <Botao type="button" tamanho="adminPequeno" variante="secundario" icone={Plus} onClick={() => mudarMeta({ botoes: [...meta.botoes, botaoMetaEmBranco()] })}>
+                      Adicionar botão
+                    </Botao>
+                  </div>
+                  {meta.botoes.length === 0 ? (
+                    <p className="text-admin-corpo text-texto-secundario">Nenhum botão.</p>
+                  ) : (
+                    <ul className="flex flex-col gap-3">
+                      {meta.botoes.map((b, i) => (
+                        <li key={i} className="grid gap-3 rounded-medio border border-borda p-3 notebook:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] notebook:items-end">
+                          <Seletor
+                            tamanho="admin"
+                            rotulo={`Tipo do botão ${i + 1}`}
+                            value={b.tipo}
+                            onChange={(e) => mudarMeta({ botoes: meta.botoes.map((x, j) => (j === i ? { ...x, tipo: e.target.value as TipoBotaoMeta } : x)) })}
+                            opcoes={(Object.keys(ROTULO_TIPO_BOTAO_META) as TipoBotaoMeta[]).map((t) => ({ valor: t, texto: ROTULO_TIPO_BOTAO_META[t] }))}
+                          />
+                          <Campo
+                            tamanho="admin"
+                            rotulo={`Texto do botão ${i + 1}`}
+                            value={b.texto}
+                            maxLength={LIMITES_META.botao}
+                            onChange={(e) => mudarMeta({ botoes: meta.botoes.map((x, j) => (j === i ? { ...x, texto: e.target.value } : x)) })}
+                            ajuda={`${b.texto.length} de ${LIMITES_META.botao} caracteres.`}
+                          />
+                          {b.tipo !== 'resposta_rapida' && (
+                            <Campo
+                              tamanho="admin"
+                              rotulo={b.tipo === 'url' ? 'Endereço' : 'Telefone com DDI'}
+                              value={b.valor}
+                              onChange={(e) => mudarMeta({ botoes: meta.botoes.map((x, j) => (j === i ? { ...x, valor: e.target.value } : x)) })}
+                            />
+                          )}
+                          <Botao type="button" tamanho="adminPequeno" variante="terciario" onClick={() => mudarMeta({ botoes: meta.botoes.filter((_, j) => j !== i) })}>
+                            Remover
+                          </Botao>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {erroDe('meta_botoes') && <p className="text-erro text-admin-legenda font-semibold">{erroDe('meta_botoes')}</p>}
+                </div>
+                <Seletor
+                  tamanho="admin"
+                  rotulo="Situação na Meta"
+                  value={meta.situacao}
+                  onChange={(e) => mudarMeta({ situacao: e.target.value as SituacaoModeloMeta })}
+                  opcoes={(Object.keys(ROTULO_SITUACAO_META) as SituacaoModeloMeta[]).map((s) => ({ valor: s, texto: ROTULO_SITUACAO_META[s] }))}
+                  ajuda="Em produção, o webhook da Meta atualiza esta situação. Enquanto isso, registre o que o WhatsApp Manager mostra."
+                />
+                {meta.situacao === 'recusado' && (
+                  <AreaTexto tamanho="admin" rotulo="Motivo da recusa" value={meta.motivoRecusa ?? ''} onChange={(e) => mudarMeta({ motivoRecusa: e.target.value || null })} rows={3} ajuda="Copie o motivo informado pela Meta, sem dados pessoais." />
+                )}
+                <Seletor
+                  tamanho="admin"
+                  rotulo="Qualidade"
+                  value={meta.qualidade}
+                  onChange={(e) => mudarMeta({ qualidade: e.target.value as QualidadeModeloMeta })}
+                  opcoes={(Object.keys(ROTULO_QUALIDADE_META) as QualidadeModeloMeta[]).map((q) => ({ valor: q, texto: ROTULO_QUALIDADE_META[q] }))}
+                  ajuda="A Meta avalia a qualidade dos modelos aprovados."
+                />
+              </section>
+            )}
           </fieldset>
           {erro && (
             <Alerta tom="erro" titulo="Não foi possível concluir" urgente>

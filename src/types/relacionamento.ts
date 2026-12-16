@@ -79,6 +79,47 @@ export interface Automacao {
 
 export type StatusModelo = 'rascunho' | 'ativo' | 'inativo' | 'arquivado';
 
+/* Modelo no WhatsApp (Meta). Só vale para o canal whatsapp. */
+
+export type CategoriaModeloMeta = 'marketing' | 'utilidade' | 'autenticacao';
+
+/** Situação do modelo na Meta. O webhook da Meta é a fonte em produção. */
+export type SituacaoModeloMeta = 'nao_enviado' | 'em_analise' | 'aprovado' | 'recusado' | 'pausado' | 'desativado';
+
+export type QualidadeModeloMeta = 'pendente' | 'alta' | 'media' | 'baixa';
+
+export type TipoBotaoMeta = 'resposta_rapida' | 'url' | 'telefone';
+
+/** Formato dos parâmetros aceito pelo modelo criado no WhatsApp Manager. */
+export type FormatoParametrosMeta = 'posicional' | 'nomeado';
+
+export interface BotaoModeloMeta {
+  tipo: TipoBotaoMeta;
+  texto: string;
+  /** URL ou telefone, quando o tipo exige. */
+  valor: string;
+}
+
+/**
+ * O modelo como ele existe no WhatsApp da Meta: nome, idioma, categoria, componentes e
+ * situação de aprovação. O texto do corpo continua em `ModeloMensagem.texto`.
+ */
+export interface ModeloWhatsAppMeta {
+  /** Nome na Meta: só minúsculas, números e sublinhado, único por idioma. */
+  nome: string;
+  idioma: string;
+  categoria: CategoriaModeloMeta;
+  formatoParametros: FormatoParametrosMeta;
+  cabecalho: string;
+  rodape: string;
+  botoes: BotaoModeloMeta[];
+  situacao: SituacaoModeloMeta;
+  qualidade: QualidadeModeloMeta;
+  motivoRecusa: string | null;
+  idMeta: string | null;
+  atualizadoEm: DataISO | null;
+}
+
 /** Mensagem reutilizável com variáveis autorizadas entre chaves duplas, por exemplo {{primeiro_nome}}. */
 export interface ModeloMensagem {
   id: Id;
@@ -92,6 +133,8 @@ export interface ModeloMensagem {
   versao: number;
   atualizadoEm: DataISO;
   atualizadoPor: string;
+  /** Só no canal whatsapp: o modelo correspondente na Meta. */
+  meta?: ModeloWhatsAppMeta;
 }
 
 export interface VersaoRelacionamento<T> {
@@ -120,7 +163,7 @@ export interface ConfiguracaoCanal {
   atualizadoPor: string;
 }
 
-export type StatusExecucao = 'programado' | 'pendente' | 'em_processamento' | 'executado_simulacao' | 'falhou' | 'cancelado' | 'ignorado' | 'duplicidade_impedida';
+export type StatusExecucao = 'programado' | 'pendente' | 'em_processamento' | 'executado_simulacao' | 'executado' | 'falhou' | 'cancelado' | 'ignorado' | 'duplicidade_impedida';
 
 /** O que disparou a automação. Só referências: nenhum dado íntimo. */
 export interface EventoAutomacao {
@@ -132,6 +175,13 @@ export interface EventoAutomacao {
   pagamentoId?: Id | null;
   /** Vencimento que valia quando o aviso foi programado: se mudar, a assinatura foi renovada. */
   vencimento?: DataISO | null;
+  /** Envio pelo WhatsApp: modelo aprovado na Meta e valor de cada variável. */
+  whatsapp?: {
+    modelo: string;
+    idioma: string;
+    formato: FormatoParametrosMeta;
+    parametros: Array<{ nome: string; texto: string }>;
+  };
 }
 
 /** Item da fila (seção 20). Guarda o modelo e a versão, nunca o texto montado. */

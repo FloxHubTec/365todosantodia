@@ -20,6 +20,7 @@ import { SeloStatus } from '@/components/ui/SeloStatus';
 import { DialogoConfirmacao } from '@/components/ui/Sobreposicao';
 import { Tabela } from '@/components/ui/Tabela';
 import { useOperador } from '@/features/administracao/comum';
+import { provedorDados } from '@/config/ambiente';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
 import { carregarCatalogoAdmin, descartarVersaoFutura, mudarSituacaoPlano, salvarPlano, vincularItem, type MudancaSituacaoPlano, type ResumoCatalogo } from '@/services/gestaoPlanos';
@@ -61,7 +62,9 @@ export function PlanosAdmin() {
         }
       />
       <Alerta tom="informacao" titulo="Preços ilustrativos" className="mb-4">
-        Os valores seguem em demonstração até a aprovação comercial. Nenhuma cobrança é feita.
+        {provedorDados === 'mock'
+          ? 'Os valores seguem em demonstração até a aprovação comercial. Nenhuma cobrança é feita.'
+          : 'Os valores cadastrados são ilustrativos até a aprovação comercial (PD-135). Esta tela não cobra nada.'}
       </Alerta>
       {dados && dados.alertas.length > 0 && (
         <Alerta tom="atencao" titulo="Pontos de atenção no catálogo" className="mb-4">

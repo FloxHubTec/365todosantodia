@@ -46,17 +46,3 @@ export function ambienteSupabase(): AmbienteSupabase {
   };
 }
 
-export interface AmbienteAsaas {
-  baseUrl: string;
-  chave: string;
-  tokenWebhook: string;
-}
-
-/** Só no servidor. O navegador nunca fala com o Asaas. */
-export function ambienteAsaas(): AmbienteAsaas {
-  return {
-    baseUrl: variavelOpcional('ASAAS_BASE_URL', 'https://api-sandbox.asaas.com/v3') ?? 'https://api-sandbox.asaas.com/v3',
-    chave: exigirVariavel('ASAAS_API_KEY'),
-    tokenWebhook: exigirVariavel('ASAAS_WEBHOOK_TOKEN'),
-  };
-}

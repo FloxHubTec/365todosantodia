@@ -400,7 +400,7 @@ export function TarifasAdmin() {
 
   return (
     <>
-      <CabecalhoPagina variante="admin" titulo="Tarifas" descricao="Estrutura de tarifas e comparação entre o estimado e o que o provedor simulado registrou." antes={<VoltarCentral />} />
+      <CabecalhoPagina variante="admin" titulo="Tarifas" descricao="Estrutura de tarifas e comparação entre o estimado e o que o provedor de pagamento registrou." antes={<VoltarCentral />} />
       <NavegacaoFinanceira />
       <Alerta tom="atencao" titulo="Valores demonstrativos" className="mb-5">
         As tarifas abaixo são exemplos redondos, não são de nenhum provedor e não valem como proposta. Quem arca com cada tarifa (FloxHub, 365 ou divisão) ainda depende de decisão.

@@ -3,10 +3,11 @@
  * planejam a fila com idempotência e decidem cada item: preferências, canal, horário, limite
  * diário, variáveis e tentativas. Nada aqui envia mensagem: a Fase 1 só simula.
  */
-import { DOMINIO_LINKS, GATILHO, NOME_INSTITUCIONAL, VARIAVEIS } from '@/config/gatilhos';
+import { DOMINIO_LINKS, GATILHO, IDIOMAS_META, LIMITES_META, NOME_INSTITUCIONAL, VARIAVEIS } from '@/config/gatilhos';
 import type {
   Automacao,
   BaseAdministrativa,
+  BotaoModeloMeta,
   CanalComunicacao,
   ConfiguracaoCanal,
   Conteudo,
@@ -16,6 +17,7 @@ import type {
   Id,
   Jornada,
   ModeloMensagem,
+  ModeloWhatsAppMeta,
   NaturezaComunicacao,
   RegistroCRM,
   StatusExecucao,
@@ -35,7 +37,7 @@ const AUTORIZADAS = new Set(VARIAVEIS.map((v) => v.chave));
 
 export const variaveisDoTexto = (texto: string) => [...new Set([...texto.matchAll(VARIAVEL)].map((m) => m[1] as string))];
 
-export const LIMITES_MODELO = { tituloApp: 60, textoApp: 240, assunto: 90, textoWhatsapp: 1000, textoEmail: 4000 } as const;
+export const LIMITES_MODELO = { tituloApp: 60, textoApp: 240, assunto: 90, textoWhatsapp: LIMITES_META.corpo, textoEmail: 4000 } as const;
 
 export interface ProblemaModelo {
   campo: 'nome' | 'titulo' | 'texto';
@@ -62,6 +64,88 @@ export function validarModelo(m: Pick<ModeloMensagem, 'nome' | 'canal' | 'titulo
     if ((valor.match(/\{\{/g) ?? []).length !== (valor.match(/\}\}/g) ?? []).length) p.push({ campo, texto: 'Feche as chaves da variável, como em {{primeiro_nome}}.' });
   }
   return p;
+}
+
+/* Modelo no WhatsApp (Meta) */
+
+/** Nome sugerido para a Meta a partir do nome do modelo: minúsculas, números e sublinhado. */
+export function nomeMetaSugerido(nome: string): string {
+  const limpo = nome
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, LIMITES_META.nome);
+  return limpo || 'modelo_whatsapp';
+}
+
+/** Modelo da Meta com padrões seguros quando o registro é antigo ou recém-criado. */
+export function metaDoModelo(m: Pick<ModeloMensagem, 'meta'> & { nome?: string }): ModeloWhatsAppMeta {
+  return {
+    nome: m.meta?.nome || nomeMetaSugerido(m.nome ?? ''),
+    idioma: m.meta?.idioma || IDIOMAS_META[0]?.codigo || 'pt_BR',
+    categoria: m.meta?.categoria ?? 'utilidade',
+    formatoParametros: m.meta?.formatoParametros ?? 'nomeado',
+    cabecalho: m.meta?.cabecalho ?? '',
+    rodape: m.meta?.rodape ?? '',
+    botoes: m.meta?.botoes ?? [],
+    situacao: m.meta?.situacao ?? 'nao_enviado',
+    qualidade: m.meta?.qualidade ?? 'pendente',
+    motivoRecusa: m.meta?.motivoRecusa ?? null,
+    idMeta: m.meta?.idMeta ?? null,
+    atualizadoEm: m.meta?.atualizadoEm ?? null,
+  };
+}
+
+export interface ProblemaMeta {
+  campo: string;
+  texto: string;
+}
+
+const textoComProblemas = (campo: string, valor: string, limite: number, p: ProblemaMeta[]) => {
+  if (valor.length > limite) p.push({ campo, texto: `Use no máximo ${limite} caracteres.` });
+  if (/[—–]/.test(valor)) p.push({ campo, texto: 'Troque o travessão por vírgula, ponto ou dois-pontos.' });
+  const desconhecidas = variaveisDoTexto(valor).filter((v) => !AUTORIZADAS.has(v));
+  if (desconhecidas.length) p.push({ campo, texto: `Variável não autorizada: ${desconhecidas.map((v) => `{{${v}}}`).join(', ')}.` });
+};
+
+/**
+ * Regras da Meta conferidas na documentação oficial: nome, limites de cada componente e
+ * quantidade de botões. Regras adicionais de conteúdo ainda não confirmadas não são inventadas.
+ */
+export function validarModeloMeta(m: Pick<ModeloMensagem, 'nome' | 'texto' | 'meta'>): ProblemaMeta[] {
+  const meta = metaDoModelo(m);
+  const p: ProblemaMeta[] = [];
+  if (!meta.nome.trim()) p.push({ campo: 'meta_nome', texto: 'Dê um nome ao modelo na Meta.' });
+  else if (!/^[a-z0-9_]+$/.test(meta.nome)) p.push({ campo: 'meta_nome', texto: 'Use só minúsculas, números e sublinhado no nome da Meta.' });
+  if (meta.nome.length > LIMITES_META.nome) p.push({ campo: 'meta_nome', texto: `O nome na Meta tem no máximo ${LIMITES_META.nome} caracteres.` });
+  if (!meta.idioma.trim()) p.push({ campo: 'meta_idioma', texto: 'Escolha o idioma do modelo.' });
+  textoComProblemas('meta_cabecalho', meta.cabecalho, LIMITES_META.cabecalho, p);
+  textoComProblemas('meta_rodape', meta.rodape, LIMITES_META.rodape, p);
+
+  const rapidas = meta.botoes.filter((b) => b.tipo === 'resposta_rapida').length;
+  const acoes = meta.botoes.filter((b) => b.tipo !== 'resposta_rapida').length;
+  if (rapidas > LIMITES_META.botoesRespostaRapida) p.push({ campo: 'meta_botoes', texto: `No máximo ${LIMITES_META.botoesRespostaRapida} respostas rápidas.` });
+  if (acoes > LIMITES_META.botoesAcao) p.push({ campo: 'meta_botoes', texto: `No máximo ${LIMITES_META.botoesAcao} botões de ação.` });
+  meta.botoes.forEach((b, i) => {
+    if (!b.texto.trim()) p.push({ campo: 'meta_botoes', texto: `O texto do botão ${i + 1} está vazio.` });
+    if (b.texto.length > LIMITES_META.botao) p.push({ campo: 'meta_botoes', texto: `O texto do botão ${i + 1} tem no máximo ${LIMITES_META.botao} caracteres.` });
+    if (/[—–]/.test(b.texto)) p.push({ campo: 'meta_botoes', texto: `Troque o travessão do botão ${i + 1}.` });
+    if (b.tipo === 'url' && !/^https:\/\//.test(b.valor.trim())) p.push({ campo: 'meta_botoes', texto: `O botão ${i + 1} precisa de um endereço começando por https://.` });
+    if (b.tipo === 'telefone' && !/^\+?\d{10,15}$/.test(b.valor.replace(/\D/g, ''))) p.push({ campo: 'meta_botoes', texto: `O botão ${i + 1} precisa de um telefone com DDD e país.` });
+  });
+  return p;
+}
+
+/** Botão vazio da Meta, para o editor. */
+export const botaoMetaEmBranco = (): BotaoModeloMeta => ({ tipo: 'resposta_rapida', texto: '', valor: '' });
+
+/** Parâmetros na ordem em que as variáveis aparecem no texto, com o valor de cada uma. */
+export function parametrosMeta(texto: string, valores: Partial<Record<string, string | null>>): Array<{ nome: string; texto: string }> {
+  return [...new Set([...texto.matchAll(VARIAVEL)].map((m) => m[1] as string))]
+    .map((nome) => ({ nome, texto: valores[nome] ?? '' }))
+    .filter((p) => p.texto !== '');
 }
 
 export type ValoresVariaveis = Partial<Record<string, string | null>>;
@@ -452,7 +536,18 @@ export function processarItem(item: ExecucaoAutomacao, ctx: ContextoRelacionamen
     const proxima = new Date(agora.getTime() + canal.intervaloMinutos * 60_000);
     return fim('pendente', `Falha temporária simulada; nova tentativa às ${formatarHora(proxima)}.`, null, { tentativas, proximaTentativa: proxima.toISOString() });
   }
-  const resultado = { app: 'Aviso colocado na central de avisos da pessoa (simulação).', email: 'Simulado. Nenhum e-mail foi enviado.', whatsapp: 'Simulado. Nenhuma mensagem foi enviada pelo WhatsApp.' }[item.canal];
+  if (item.canal === 'whatsapp') {
+    const meta = metaDoModelo(modelo);
+    if (meta.situacao !== 'aprovado') return fim('falhou', null, 'O modelo do WhatsApp ainda não foi aprovado pela Meta.');
+    const parametros = parametrosMeta(modelo.texto, valores);
+    // O envio é do servidor: aqui só se prepara o modelo aprovado e os valores das variáveis.
+    return fim('pendente', 'Aguardando envio pelo servidor.', null, {
+      tentativas,
+      proximaTentativa: null,
+      evento: { ...item.evento, whatsapp: { modelo: meta.nome, idioma: meta.idioma, formato: meta.formatoParametros, parametros } },
+    });
+  }
+  const resultado = { app: 'Aviso colocado na central de avisos da pessoa (simulação).', email: 'Simulado. Nenhum e-mail foi enviado.' }[item.canal];
   const decisao = fim('executado_simulacao', resultado, null, { tentativas, proximaTentativa: null });
   if (item.canal === 'app') decisao.aviso = { usuarioId: r.assinante.usuarioId, titulo: titulo.texto.trim(), corpo: corpo.texto.trim(), destino: destinoDa(a, item.evento) };
   return decisao;
@@ -471,6 +566,7 @@ export const ROTULO_STATUS_EXECUCAO: Record<StatusExecucao, string> = {
   pendente: 'Pendente',
   em_processamento: 'Em processamento',
   executado_simulacao: 'Executado em simulação',
+  executado: 'Executado',
   falhou: 'Falhou',
   cancelado: 'Cancelado',
   ignorado: 'Ignorado',
@@ -482,6 +578,7 @@ export const TOM_STATUS_EXECUCAO: Record<StatusExecucao, 'sucesso' | 'atencao' |
   pendente: 'atencao',
   em_processamento: 'informacao',
   executado_simulacao: 'sucesso',
+  executado: 'sucesso',
   falhou: 'erro',
   cancelado: 'neutro',
   ignorado: 'neutro',

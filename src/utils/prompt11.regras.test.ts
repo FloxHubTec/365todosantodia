@@ -7,7 +7,7 @@ import { conteudo } from '@/mocks/fabrica';
 import type { Conteudo, Distribuicao } from '@/types';
 import { avaliarConteudos, decidirComExplicacao, decidirDistribuicao, reservaInedita, situacaoDaDistribuicao, type EntradaMotor } from './distribuicao';
 import { recomendarConteudos } from './recomendacoes';
-import { permitidoPelaPessoa, proximaJanela, renderizar, validarModelo } from './relacionamento';
+import { metaDoModelo, nomeMetaSugerido, parametrosMeta, permitidoPelaPessoa, proximaJanela, renderizar, validarModelo, validarModeloMeta } from './relacionamento';
 
 const base: Conteudo = conteudo({ id: 'x', titulo: 'x', autorId: 'a', descricao: '', categoriaId: 'c', midia: 'midia-noite', duracaoSegundos: 60, dataProducao: '2025-01-01', dataPublicacao: '2025-01-01', espacos: ['audio_do_dia'] });
 const c = (id: string, extra: Partial<Conteudo> = {}): Conteudo => ({ ...base, id, titulo: id, ...extra });
@@ -126,6 +126,31 @@ describe('modelos de mensagem (seção 18)', () => {
 
   it('mostra o que falta ao montar', () => {
     expect(renderizar('Oi, {{primeiro_nome}}. Vence em {{vencimento}}.', { primeiro_nome: 'Ana', vencimento: null })).toEqual({ texto: 'Oi, Ana. Vence em .', faltando: ['vencimento'] });
+  });
+
+  it('aplica as regras da Meta ao modelo do WhatsApp', () => {
+    const base = { nome: 'Aviso de vencimento', texto: 'Oi, {{primeiro_nome}}.', meta: metaDoModelo({ nome: 'Aviso de vencimento' }) };
+    expect(validarModeloMeta(base)).toEqual([]);
+    expect(nomeMetaSugerido('Aviso de vencimento')).toBe('aviso_de_vencimento');
+
+    const nomeInvalido = validarModeloMeta({ ...base, meta: { ...base.meta, nome: 'Aviso Vencimento' } }).map((p) => p.campo);
+    expect(nomeInvalido).toContain('meta_nome');
+
+    const cabecalhoLongo = validarModeloMeta({ ...base, meta: { ...base.meta, cabecalho: 'x'.repeat(61) } }).map((p) => p.campo);
+    expect(cabecalhoLongo).toContain('meta_cabecalho');
+
+    const muitosBotoes = validarModeloMeta({ ...base, meta: { ...base.meta, botoes: Array.from({ length: 11 }, () => ({ tipo: 'resposta_rapida' as const, texto: 'Ok', valor: '' })) } }).map((p) => p.texto);
+    expect(muitosBotoes.join(' ')).toMatch(/respostas rápidas/);
+
+    const urlSemEndereco = validarModeloMeta({ ...base, meta: { ...base.meta, botoes: [{ tipo: 'url', texto: 'Abrir', valor: 'www.exemplo.com' }] } }).map((p) => p.texto);
+    expect(urlSemEndereco.join(' ')).toMatch(/https:\/\//);
+  });
+
+  it('monta os parâmetros na ordem das variáveis do texto', () => {
+    expect(parametrosMeta('Oi, {{primeiro_nome}}. Seu plano {{plano}} vence em {{vencimento}}.', { primeiro_nome: 'Ana', plano: 'Anual', vencimento: null })).toEqual([
+      { nome: 'primeiro_nome', texto: 'Ana' },
+      { nome: 'plano', texto: 'Anual' },
+    ]);
   });
 });
 

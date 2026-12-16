@@ -4,6 +4,7 @@
  * tela altera a mesma base que o aplicativo lê.
  */
 import { useMemo, useState } from 'react';
+import { provedorDados } from '@/config/ambiente';
 import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useAvisos } from '@/components/feedback/Avisos';
@@ -237,7 +238,7 @@ export function AudiosDiarios() {
 
 /* ---------- Evangelho do dia ---------- */
 
-const evangelhoVazio = (data: string): EvangelhoDoDia => ({ data, tempoLiturgico: null, referencia: null, texto: null, fonte: null, traducao: null, reflexao: null, audioConteudoId: null, demonstrativo: true });
+const evangelhoVazio = (data: string): EvangelhoDoDia => ({ data, tempoLiturgico: null, referencia: null, texto: null, fonte: null, traducao: null, reflexao: null, audioConteudoId: null, demonstrativo: provedorDados === 'mock' });
 
 export function Evangelhos() {
   const consulta = useBaseEditorial();

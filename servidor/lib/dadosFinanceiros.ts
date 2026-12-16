@@ -7,6 +7,11 @@ import { ErroApi } from './erros';
 
 const banco = () => clienteServidor();
 
+const texto = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
+const lista = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0) : []);
+const objetos = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x)) : []);
+const registro = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
 function conferir(error: unknown): void {
   if (error) throw new ErroApi('INTERNO', 'Não foi possível consultar os dados financeiros.', { causa: error });
 }
@@ -55,21 +60,38 @@ export async function escreverDadosFinanceiros(escrita: EscritaFinanceira): Prom
   const d = escrita.dados;
   switch (escrita.recurso) {
     case 'regra': {
+      const tarifas = registro(d.tarifas);
       const { error } = await banco().from('regras_split_versoes').upsert({
         versao: Number(d.versao),
         valor_fixo_centavos: Number(d.valorFixoCentavos),
         responsavel_tarifa: String(d.responsavelTarifa ?? 'a_definir'),
         vigente_desde: String(d.vigenteDesde),
         vigente_ate: (d.vigenteAte as string | null) ?? null,
+        observacao: texto(d.observacao) ?? '',
+        tarifas: Object.keys(tarifas).length ? tarifas : null,
+        criada_por: texto(d.criadaPor),
       }, { onConflict: 'versao' });
       conferir(error);
       break;
     }
     case 'beneficiario': {
+      const contaDestino = registro(d.contaDestino);
       const { error } = await banco().from('beneficiarios').upsert({
         id: String(d.id),
-        nome_fantasia: String(d.nomeFantasia),
+        nome_fantasia: texto(d.nomeFantasia) ?? '',
         wallet_id: String(d.walletId ?? d.id),
+        razao_social: texto(d.razaoSocial),
+        cnpj: texto(d.cnpj),
+        responsavel_legal: texto(d.responsavelLegal),
+        contato_email: texto(d.contatoEmail),
+        contato_telefone: texto(d.contatoTelefone),
+        conta_gateway: texto(d.contaGateway),
+        status_cadastral: texto(d.statusCadastral) ?? 'em_preparacao',
+        conta_destino: Object.keys(contaDestino).length ? contaDestino : null,
+        chave_pix: texto(d.chavePix),
+        administradores_financeiros: lista(d.administradoresFinanceiros),
+        estruturas: objetos(d.estruturas),
+        atualizado_por: texto(d.atualizadoPor),
       }, { onConflict: 'id' });
       conferir(error);
       break;
@@ -81,6 +103,13 @@ export async function escreverDadosFinanceiros(escrita: EscritaFinanceira): Prom
         valor_centavos: Number(d.valorCentavos),
         situacao: String(d.situacao ?? 'solicitado'),
         chave_idempotencia: String(d.chaveIdempotencia),
+        solicitado_por: texto(d.solicitadoPor) ?? 'sistema',
+        confirmado_por: texto(d.confirmadoPor) ?? texto(d.solicitadoPor) ?? 'sistema',
+        codigo: texto(d.codigo),
+        conta_destino_id: texto(d.contaDestinoId),
+        conta_destino_descricao: texto(d.contaDestinoDescricao),
+        concluido_em: texto(d.concluidoEm),
+        historico: objetos(d.historico),
       }, { onConflict: 'chave_idempotencia' });
       conferir(error);
       break;

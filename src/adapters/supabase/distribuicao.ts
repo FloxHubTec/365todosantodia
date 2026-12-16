@@ -45,12 +45,26 @@ async function entrada(
   };
 }
 
+/** Configuração vigente. Função própria porque o repositório é chamado por um proxy sem `this`. */
+async function configuracaoAtual(): Promise<ConfiguracaoDistribuicao> {
+  return (await obterAdmin<ConfiguracaoDistribuicao>('config_distribuicao', 'configuracao', 'principal')) ?? {
+    versao: 1,
+    modo: 'hibrido',
+    ordem: 'mais_antigo',
+    alertaDias: 14,
+    horizonteDias: 30,
+    alteradaEm: new Date().toISOString(),
+    alteradaPor: 'sistema',
+    motivo: null,
+  };
+}
+
 export const distribuicaoSupabase: DistribuicaoRepository = {
   async obterAudioDoDia(assinanteId, data, opcoes = {}) {
     const existente = await obterPessoal<Distribuicao>('distribuicoes', assinanteId, chaveDistribuicao(assinanteId, data, 'audio_do_dia'));
     if (existente && !opcoes.simular) return existente;
     const decisao = decidirDistribuicao(await entrada(assinanteId, data, opcoes));
-    const config = await this.obterConfiguracao();
+    const config = await configuracaoAtual();
     return {
       assinanteId,
       data,
@@ -68,7 +82,7 @@ export const distribuicaoSupabase: DistribuicaoRepository = {
     const existente = await obterPessoal<Distribuicao>('distribuicoes', assinanteId, chave);
     if (existente) return { distribuicao: existente, criada: false };
     const decisao = decidirDistribuicao(await entrada(assinanteId, data, {}));
-    const config = await this.obterConfiguracao();
+    const config = await configuracaoAtual();
     const distribuicao: Distribuicao = {
       assinanteId,
       data,
@@ -107,7 +121,7 @@ export const distribuicaoSupabase: DistribuicaoRepository = {
     };
   },
   async listarConfiguracoes() {
-    const atual = await this.obterConfiguracao();
+    const atual = await configuracaoAtual();
     const anteriores = await listarAdmin<ConfiguracaoDistribuicao>('config_distribuicao', 'versoes');
     return [atual, ...anteriores].sort((a, b) => b.versao - a.versao);
   },

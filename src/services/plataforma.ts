@@ -5,6 +5,7 @@
  * desempenho ou segurança é inventada.
  */
 import { repositorios } from '@/adapters';
+import { provedorDados } from '@/config/ambiente';
 import { contarPendentes } from '@/storage/filaSincronizacao';
 import type { ConfiguracaoOperacional, TipoOcorrenciaTecnica } from '@/types';
 import { ErroEditorial } from '@/types/erros';
@@ -84,15 +85,25 @@ export async function obterMonitoramento(op: Operador | null, agora: Date = new 
     obterConciliacaoSplit(op, 'divergencia', agora),
   ]);
   const porTipo = (Object.keys(NOME_OCORRENCIA) as TipoOcorrenciaTecnica[]).map((t) => ({ tipo: t, nome: NOME_OCORRENCIA[t], quantidade: ocorrencias.filter((o) => o.tipo === t).length }));
+  // O rótulo acompanha o modo real: não anuncia IndexedDB nem "simulado" quando os dados vêm do Supabase.
+  const real = provedorDados === 'supabase';
   return {
     versao: __VERSAO_APLICACAO__,
-    servicos: [
-      { nome: 'Autenticação', situacao: 'Simulada neste aparelho' },
-      { nome: 'Dados', situacao: 'Base local do navegador (IndexedDB)' },
-      { nome: 'Pagamentos', situacao: 'Provedor simulado, sem cobrança real' },
-      { nome: 'Mensagens', situacao: 'Envio simulado, nada sai do aplicativo' },
-      { nome: 'Arquivos', situacao: 'Amostras empacotadas com o aplicativo' },
-    ],
+    servicos: real
+      ? [
+          { nome: 'Autenticação', situacao: 'Supabase Auth, com sessão conferida no servidor' },
+          { nome: 'Dados', situacao: 'Supabase Postgres, com RLS por permissão' },
+          { nome: 'Pagamentos', situacao: 'Gateway em avaliação (Asaas em Sandbox até a homologação)' },
+          { nome: 'Mensagens', situacao: 'Fila de automações; envio real só com credenciais, modelo aprovado e consentimento' },
+          { nome: 'Arquivos', situacao: 'Bucket privado no Supabase Storage' },
+        ]
+      : [
+          { nome: 'Autenticação', situacao: 'Simulada neste aparelho' },
+          { nome: 'Dados', situacao: 'Base local do navegador (IndexedDB)' },
+          { nome: 'Pagamentos', situacao: 'Provedor simulado, sem cobrança real' },
+          { nome: 'Mensagens', situacao: 'Envio simulado, nada sai do aplicativo' },
+          { nome: 'Arquivos', situacao: 'Amostras empacotadas com o aplicativo' },
+        ],
     ocorrencias: porTipo,
     totalOcorrencias: ocorrencias.length,
     sincronizacaoPendente: pendentes,

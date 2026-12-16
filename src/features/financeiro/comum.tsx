@@ -10,6 +10,7 @@ import { Botao, BotaoLink, classesBotao } from '@/components/ui/Botao';
 import { AreaTexto } from '@/components/ui/Campo';
 import { SeloStatus, type TomStatus } from '@/components/ui/SeloStatus';
 import { Dialogo } from '@/components/ui/Sobreposicao';
+import { provedorDados } from '@/config/ambiente';
 import { PARAMETROS_DEMONSTRATIVOS, ROTULO_ESTADO_FINANCEIRO, TOM_ESTADO_FINANCEIRO } from '@/config/financeiro';
 import { usePermissao } from '@/hooks/usePermissao';
 import type { EstadoFinanceiro, MetodoPagamento, ModuloChave } from '@/types';
@@ -81,9 +82,18 @@ export function Selo({ tom, children }: { tom: TomStatus; children: string }) {
 export const textoMetodo = (m: MetodoPagamento, parcelas = 1) => (m === 'pix' ? 'PIX' : parcelas > 1 ? `Cartão em ${parcelas}x` : 'Cartão à vista');
 
 export function AvisoDemonstracao({ children }: { children?: ReactNode }) {
+  const demonstracao = provedorDados === 'mock';
+  // Com dados reais, só o que for instrução de verdade continua aparecendo.
+  if (!demonstracao && !children) return null;
   return (
-    <Alerta tom="informacao" titulo="Ambiente de demonstração" className="mb-5">
-      Valores fictícios, sem pagamento real, sem provedor conectado e sem dado de cartão. Tarifas e prazos seguem os parâmetros demonstrativos {PARAMETROS_DEMONSTRATIVOS.versao}, que não correspondem a nenhum provedor. {children}
+    <Alerta tom="informacao" titulo={demonstracao ? 'Ambiente de demonstração' : 'Sobre estes valores'} className="mb-5">
+      {demonstracao ? (
+        <>
+          Valores fictícios, sem pagamento real, sem provedor conectado e sem dado de cartão. Tarifas e prazos seguem os parâmetros demonstrativos {PARAMETROS_DEMONSTRATIVOS.versao}, que não correspondem a nenhum provedor. {children}
+        </>
+      ) : (
+        children
+      )}
     </Alerta>
   );
 }

@@ -26,6 +26,7 @@ const base: Repositorios =
         privacidade: repositorioSobDemanda(() => import('./supabase/administracao').then((m) => m.privacidadeSupabase)),
         administracao: repositorioSobDemanda(() => import('./supabase/administracao').then((m) => m.administracaoSupabase)),
         governanca: repositorioSobDemanda(() => import('./supabase/administracao').then((m) => m.governancaSupabase)),
+        integracoes: repositorioSobDemanda(() => import('./supabase/integracoes').then((m) => m.integracoesSupabase)),
         crm: repositorioSobDemanda(() => import('./supabase/administracao').then((m) => m.crmSupabase)),
         suporte: repositorioSobDemanda(() => import('./supabase/administracao').then((m) => m.suporteSupabase)),
         acessos: repositorioSobDemanda(() => import('./supabase/administracao').then((m) => m.acessosSupabase)),

@@ -5,6 +5,7 @@
  * Elegibilidade comercial (planos) fica na matriz de Planos: uma só fonte (PROMPT 09).
  */
 import { repositorios } from '@/adapters';
+import { provedorDados } from '@/config/ambiente';
 import type {
   Acao,
   AlteracaoEditorial,
@@ -76,6 +77,9 @@ import { dataCivil, formatarDataHora } from '@/utils/formatacao';
 import { formatarDataCivil } from '@/utils/periodos';
 import { exigir, registrarOperacao, type Operador } from './gestao';
 import { pode } from './permissoes';
+
+/** No modo simulado o acervo inteiro é de demonstração; com dados reais, um item novo é material de trabalho. */
+const DEMONSTRATIVO = provedorDados === 'mock';
 
 /** Módulos de leitura da central: basta um deles para abrir a base editorial. */
 const MODULOS_EDITORIAIS: ModuloChave[] = ['editorial', 'conteudos', 'jornadas', 'midias', 'categorias', 'autores', 'audios_diarios', 'perguntas_diario', 'modelos_planner', 'areas_app', 'institucional'];
@@ -195,7 +199,7 @@ export function conteudoEmBranco(tipoMidia: Conteudo['tipoMidia'], extras: Parti
     permiteDownload: false,
     validadeAte: null,
     indisponivel: false,
-    demonstrativo: true,
+    demonstrativo: DEMONSTRATIVO,
     ...extras,
   };
 }
@@ -345,7 +349,7 @@ export function jornadaEmBranco(tipo: Jornada['tipo'], modulo: Jornada['modulo']
     statusEditorial: 'rascunho',
     publicarEm: null,
     ordem: 999,
-    demonstrativo: true,
+    demonstrativo: DEMONSTRATIVO,
   };
 }
 
@@ -613,7 +617,7 @@ export async function programarAudioDoDia(op: Operador | null, data: DataCivil, 
 /* ---------- Diário e Planner ---------- */
 
 export function perguntaEmBranco(): PerguntaDiario {
-  return { id: novoId(), titulo: null, texto: '', descricao: null, categoriaId: '', modo: 'atemporal', dataReferencia: null, janela: null, jornadaId: null, autorId: null, statusEditorial: 'rascunho', publicarEm: null, planosAutorizados: [], materiais: [], demonstrativo: true };
+  return { id: novoId(), titulo: null, texto: '', descricao: null, categoriaId: '', modo: 'atemporal', dataReferencia: null, janela: null, jornadaId: null, autorId: null, statusEditorial: 'rascunho', publicarEm: null, planosAutorizados: [], materiais: [], demonstrativo: DEMONSTRATIVO };
 }
 
 /**
@@ -666,7 +670,7 @@ export async function salvarCategoriaPergunta(op: Operador | null, entrada: Cate
 }
 
 export function modeloEmBranco(tipo: ModeloPlanner['tipo']): ModeloPlanner {
-  return { id: novoId(), tipo, titulo: '', descricao: '', itens: [], categoriaMeta: null, statusEditorial: 'rascunho', publicarEm: null, versao: 1, demonstrativo: true };
+  return { id: novoId(), tipo, titulo: '', descricao: '', itens: [], categoriaMeta: null, statusEditorial: 'rascunho', publicarEm: null, versao: 1, demonstrativo: DEMONSTRATIVO };
 }
 
 /** Mudar itens ou título cria nova versão do modelo. Cópias pessoais já feitas não mudam. */

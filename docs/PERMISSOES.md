@@ -97,6 +97,7 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 - Saque exige `saques:criar` e só sai da carteira própria; pedido para a outra empresa é recusado como falta de permissão, mesmo para o ADM Master.
 - Exportar extrato exige `carteira:exportar` e fica registrado. Indicadores de carteira só aparecem a quem abre a carteira.
 - Regras de split (C16, C17), beneficiários (C14, C15) e todos os saques (C20) exigem o módulo `split`, não delegável. A configuração do provedor (C12) exige `integracoes` e não tem campo de credencial.
+- Integrações (C11) exigem o módulo `integracoes`, não delegável: só o ADM Master lê (`visualizar`) e altera ou testa credenciais (`gerenciar`). O valor do segredo é só de escrita e nunca volta à interface.
 - O painel da FloxHub (C18) exige `split:visualizar`; o do 365 (B40), `distribuicao_financeira:visualizar`.
 
 
@@ -171,7 +172,7 @@ A FloxHub, como ADM Master e responsável pelo suporte tecnológico, tem visão 
 6. **Correções** só pelas funcionalidades administrativas autorizadas (por exemplo, Gestão de acessos), nunca editando dados pela visualização.
 7. Fase 1: simulado com dados fictícios (PROMPT 14). Fase 2: autorização efetiva no servidor, diagnóstico real e auditoria imutável.
 
-Delegação de partes da Central de suporte a administradores 365 depende de decisão (PD-090).
+A delegação de partes da Central de suporte a administradores 365 foi decidida em 16/12/2026 (PD-090): vale a matriz da seção 5 (visualizar, criar, editar, encaminhar), e a análise técnica, as ocorrências técnicas e o contexto técnico completo continuam exclusivos do ADM Master. A escrita dos chamados passa pelo servidor (`/api/suporte/escrita`), que confere o perfil e grava com `service_role`; o assinante só lê e atende os próprios pedidos.
 
 ## 7. Acesso unificado e navegação entre ambientes (diretriz de 07/12/2026)
 

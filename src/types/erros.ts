@@ -1,9 +1,10 @@
 /** Motivos de falha no acesso, traduzidos em mensagens simples para a pessoa. */
-export type MotivoErroAcesso = 'credenciais' | 'conexao' | 'email_em_uso' | 'confirmar_email' | 'segundo_fator' | 'link_invalido' | 'dados_invalidos' | 'armazenamento' | 'sem_permissao' | 'somente_leitura' | 'desconhecido';
+export type MotivoErroAcesso = 'credenciais' | 'conexao' | 'servidor' | 'email_em_uso' | 'confirmar_email' | 'segundo_fator' | 'link_invalido' | 'dados_invalidos' | 'armazenamento' | 'sem_permissao' | 'somente_leitura' | 'desconhecido';
 
 export const MENSAGENS_ERRO_ACESSO: Record<MotivoErroAcesso, string> = {
   credenciais: 'Não conseguimos entrar na sua conta. Confira seus dados e tente novamente.',
   conexao: 'Você está sem internet. Conecte-se e tente de novo.',
+  servidor: 'O servidor do aplicativo não está configurado ou não respondeu. Tente de novo em instantes.',
   email_em_uso: 'Já existe uma conta com este e-mail. Entre na sua conta ou recupere sua senha.',
   confirmar_email: 'Conta criada. Abra o link que enviamos para o seu e-mail para entrar pela primeira vez.',
   segundo_fator: 'Confirme o código do seu aplicativo autenticador para entrar.',

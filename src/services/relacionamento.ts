@@ -11,7 +11,7 @@ import { filtrarRegistros } from '@/utils/crm';
 import { dataCivil } from '@/utils/formatacao';
 import { normalizar } from '@/utils/texto';
 import { CANAIS, CATEGORIAS_NOTIFICACAO, normalizarNotificacoes, type PreferenciasNotificacao } from '@/utils/preferenciasNotificacao';
-import { motivoDeCancelamento, naturezaDa, permitidoPelaPessoa, planejarFila, processarItem, prontoParaSair, ROTULO_STATUS_EXECUCAO, validarModelo, type ContextoRelacionamento } from '@/utils/relacionamento';
+import { metaDoModelo, motivoDeCancelamento, naturezaDa, permitidoPelaPessoa, planejarFila, processarItem, prontoParaSair, ROTULO_STATUS_EXECUCAO, validarModelo, validarModeloMeta, type ContextoRelacionamento } from '@/utils/relacionamento';
 import { carregarBaseAdministrativa, exigir, registrarOperacao, type Operador } from './gestao';
 import { pode } from './permissoes';
 
@@ -309,9 +309,15 @@ export async function salvarModelo(op: Operador | null, entrada: ModeloMensagem,
   // Texto em uso por automação ativa só muda com gerenciar: a mensagem que sai é aprovada.
   if (existente && automacoes.some((a) => a.modeloId === existente.id && a.status === 'ativa')) exigir(op, 'automacoes', 'gerenciar');
   if (existente?.status === 'arquivado') throw new ErroEditorial('Modelo arquivado não é editado.');
-  const limpo: ModeloMensagem = { ...entrada, nome: entrada.nome.trim(), titulo: entrada.canal === 'whatsapp' ? '' : entrada.titulo.trim(), texto: entrada.texto.trim() };
+  const limpo: ModeloMensagem = {
+    ...entrada,
+    nome: entrada.nome.trim(),
+    titulo: entrada.canal === 'whatsapp' ? '' : entrada.titulo.trim(),
+    texto: entrada.texto.trim(),
+    meta: entrada.canal === 'whatsapp' ? metaDoModelo(entrada) : undefined,
+  };
   if (existente && existente.canal !== limpo.canal && automacoes.some((a) => a.modeloId === existente.id && a.status !== 'arquivada')) throw new ErroEditorial('O modelo está em uso: o canal não pode mudar.');
-  const problemas = validarModelo(limpo);
+  const problemas = [...validarModelo(limpo), ...(limpo.canal === 'whatsapp' ? validarModeloMeta(limpo) : [])];
   if (problemas.length) throw new ErroEditorial('Revise o modelo antes de salvar.', problemas);
   const salvo: ModeloMensagem = { ...limpo, status: existente?.status ?? 'rascunho', versao: (existente?.versao ?? 0) + 1, atualizadoEm: agora.toISOString(), atualizadoPor: op.autor.nome };
   await repo().salvarModelo(salvo, op.autor.nome);

@@ -93,10 +93,14 @@ describe('permissões nas telas (seção 24)', () => {
     expect(await screen.findByRole('link', { name: 'Solicitar saque' }, { timeout: 5000 })).toBeInTheDocument();
   });
 
-  it('a configuração do provedor não pede credencial', async () => {
+  it('a configuração do provedor gerencia credenciais no cofre e mostra o webhook', async () => {
     renderizarApp('/master/integracoes/pagamentos', 'master');
     await titulo('Pagamentos');
-    expect(screen.queryByLabelText(/chave|token|senha|segredo/i)).not.toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Asaas' }, { timeout: 5000 })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByLabelText('Chave de API')).toBeInTheDocument();
+    expect(screen.getByText('Webhook do gateway')).toBeInTheDocument();
+    expect(screen.getByText('PAYMENT_RECEIVED')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Salvar alterações' })).toHaveLength(1);
   });
 });
 

@@ -45,7 +45,7 @@ Autorizado na Fase 2: backend real, banco Supabase, gateway em Sandbox, envio de
 - Não remover funcionalidades. Não trocar módulos por soluções genéricas.
 - Não criar botão sem comportamento. Não criar indicador desconectado dos dados.
 - Não executar comandos destrutivos, não sobrescrever arquivos sem análise, não fazer git push sem autorização explícita da responsável.
-- Nenhum segredo no repositório. Chaves e tokens ficam só em `.env` (raiz) e `servidor/.env.local`, ambos ignorados pelo Git, ou em variáveis da infraestrutura. Os arquivos versionados são apenas os modelos `.env.example`.
+- Nenhum segredo no repositório. Chaves e tokens ficam só em `.env` (raiz) e `servidor/.env.local`, ambos ignorados pelo Git, em variáveis da infraestrutura ou cifrados no cofre do banco (gerenciado em `/master/integracoes`, com a chave mestra apenas em variável de ambiente do servidor). Os arquivos versionados são apenas os modelos `.env.example`.
 - Não expor textos técnicos ao assinante.
 - Ocultar na interface não é segurança. A autorização é revalidada no serviço, no servidor e no banco (RLS), não só no menu.
 - Conteúdo do diário e registros emocionais nunca aparecem em administração, relatórios, marketing ou logs.

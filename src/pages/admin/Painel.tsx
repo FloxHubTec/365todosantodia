@@ -55,9 +55,11 @@ export function Painel() {
   return (
     <>
       <CabecalhoPagina variante="admin" titulo="Dashboard" descricao={`Olá, ${primeiroNome(sessao?.usuario.nome ?? '')}. Este é o acompanhamento da operação.`} />
-      <Alerta tom="informacao" titulo="Ambiente de demonstração" className="mb-6">
-        Os números usam dados fictícios e são calculados a partir dos mesmos registros das listas.
-      </Alerta>
+      {sessao?.demonstrativa && (
+        <Alerta tom="informacao" titulo="Ambiente de demonstração" className="mb-6">
+          Os números usam dados fictícios e são calculados a partir dos mesmos registros das listas.
+        </Alerta>
+      )}
       <FiltrosPainel planos={dados?.planos} segmentos={dados?.segmentos} />
 
       {consulta.situacao === 'erro' ? (

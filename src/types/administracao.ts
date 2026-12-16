@@ -114,6 +114,17 @@ export interface Chamado {
   contextoTecnico: ContextoTecnico | null;
 }
 
+/** Uma mudança no chamado. Cada uma vira uma linha do histórico, que nunca é apagado. */
+export type MudancaChamado = { autor: InteracaoChamado['autor'] } & (
+  | { tipo: 'mensagem'; texto: string }
+  | { tipo: 'nota_interna'; texto: string }
+  | { tipo: 'status'; para: StatusChamado; texto?: string }
+  | { tipo: 'atribuicao'; responsavel: AutorAdministrativo | null }
+  | { tipo: 'encaminhamento'; texto: string }
+  | { tipo: 'prioridade'; prioridade: PrioridadeChamado }
+  | { tipo: 'registro_tecnico'; categoria: CategoriaRegistroTecnico; texto: string }
+);
+
 /* CRM: etiquetas, segmentos e observações (seções 16 e 17) */
 
 /**

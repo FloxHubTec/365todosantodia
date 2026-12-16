@@ -16,7 +16,7 @@ import { listarAtividades, resumirEngajamento, ATIVIDADES, type TipoAtividade } 
 import { calcularIndicadores, contarMotivos, listarCancelamentos, resumirRenovacoes, serieSituacoes, type FiltroPainel } from './indicadores';
 import { descreverPeriodo, resolverPeriodo, ultimosMeses } from './periodos';
 import { alertasDoCatalogo, aplicarVersaoFutura, camposComerciaisAlterados, duplicarPlano, permissaoNecessaria, validarPlano } from './planos';
-import { calcularMetricasSuporte, filtrarChamados, formatarDuracaoHoras, transicaoPermitida } from './suporte';
+import { aplicarMudancaChamado, calcularMetricasSuporte, filtrarChamados, formatarDuracaoHoras, TRANSICOES, transicaoPermitida } from './suporte';
 
 const AGORA = new Date('2026-12-07T12:00:00-03:00');
 const filtro = (extra: Partial<FiltroPainel> = {}): FiltroPainel => ({ periodo: resolverPeriodo('ano', AGORA), ...extra });
@@ -165,6 +165,25 @@ describe('suporte (seções 28 a 30)', () => {
     expect(calcularMetricasSuporte([], periodo).tempoMedioResolucaoHoras).toBeNull();
     expect(formatarDuracaoHoras(28)).toBe('1 dia e 4 horas');
     expect(formatarDuracaoHoras(0.3)).toBe('menos de 1 hora');
+  });
+
+  it('a mudança vale no próprio chamado e o histórico só cresce', () => {
+    const chamado = chamadosSemente[0];
+    if (!chamado) throw new Error('Semente de chamados vazia');
+    const situacaoOriginal = chamado.status;
+    const para = TRANSICOES[situacaoOriginal].find((s) => transicaoPermitida(situacaoOriginal, s, true));
+    if (!para) throw new Error('Nenhuma transição válida na semente');
+    const autor = { papel: 'floxhub' as const, id: IDS.usuarioAdminDemo, nome: 'Carla Mendes' };
+    const em = '2026-12-07T15:00:00.000Z';
+    const novo = aplicarMudancaChamado(chamado, { tipo: 'status', para, autor }, em);
+    expect(novo.status).toBe(para);
+    expect(novo.id).toBe(chamado.id);
+    expect(novo.historico).toHaveLength(chamado.historico.length + 1);
+    expect(novo.historico.at(-1)).toMatchObject({ tipo: 'status', statusDe: situacaoOriginal, statusPara: para, em, autor });
+    // O chamado recebido não é alterado no lugar.
+    expect(chamado.status).toBe(situacaoOriginal);
+    // Nada volta a "aberto", como na tela.
+    expect(() => aplicarMudancaChamado(chamado, { tipo: 'status', para: 'aberto', autor }, em)).toThrow();
   });
 
   it('filtra por grupo de situação, responsável e período de resolução', () => {

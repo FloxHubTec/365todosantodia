@@ -6,7 +6,7 @@ export function OPTIONS(): Response {
   return respostaPreflight();
 }
 
-/** Processa o canal do aplicativo. E-mail e WhatsApp seguem sem provedor. */
+/** Processa os canais do aplicativo e do WhatsApp. E-mail segue sem processamento. */
 export async function POST(requisicao: Request): Promise<Response> {
   try {
     const segredo = process.env.SERVICO_AGENDADOR_TOKEN;

@@ -111,7 +111,7 @@ export type CapacidadeGateway =
   | 'antecipacao'
   | 'conciliacao';
 
-/** Seção 23. Sem campo de credencial e sem conexão na Fase 1. */
+/** Seção 23. A credencial do provedor vive no cofre de integrações, fora deste registro. */
 export interface ConfiguracaoGateway {
   provedorEmAvaliacao: 'asaas' | 'mercado_pago' | 'nao_definido';
   capacidades: Record<CapacidadeGateway, { situacao: SituacaoVerificacao; observacao: string }>;

@@ -159,8 +159,8 @@ function FichaMidia({ base, midia, aoMudar }: { base: BaseEditorial; midia: Arqu
     ['Duração', midia.duracaoSegundos ? formatarDuracaoCurta(midia.duracaoSegundos) : midia.paginas ? `${midia.paginas} páginas` : 'Não se aplica'],
     ['Versão', String(midia.versao)],
     ['Situação', SITUACAO[midia.status].texto],
-    ['Cadastro', midia.cadastradoEm ? formatarDataHora(midia.cadastradoEm) : 'Acervo de demonstração'],
-    ['Onde está o arquivo', midia.local ? 'Neste aparelho (demonstração)' : 'Pasta de demonstração do aplicativo'],
+    ['Cadastro', midia.cadastradoEm ? formatarDataHora(midia.cadastradoEm) : 'Sem data registrada'],
+    ['Onde está o arquivo', midia.url ? 'No armazenamento do aplicativo' : 'Arquivo ainda não enviado'],
   ];
 
   return (

@@ -2,6 +2,90 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 16/12/2026 · Tabela de planos de exemplo na produção (PD-135 parcial)
+
+- Os três planos de exemplo do modo simulado (Mensal R$ 120, Trimestral R$ 300 e Anual R$ 1.440) foram cadastrados na produção, ativos, com benefícios, formas de pagamento, parcelas e textos de renovação iguais aos da demonstração.
+- Os planos continuam marcados como ilustrativos: o projeto proíbe declarar preço oficial sem aprovação comercial explícita. A aprovação final remove o marcador e fecha o PD-135.
+
+## 16/12/2026 · Versões e arquivamento de planos no banco (PD-187)
+
+- Nova migração `20261216170000_planos_versoes.sql`: `planos` ganhou `arquivado_em` e `vigente_desde`, e a tabela `planos_versoes` guarda cada versão comercial (dados completos, vigência, situação, autora). Leitura para contas autenticadas; escrita só do servidor.
+- O servidor agora grava a versão encerrada, cria a nova, programa versão futura, aplica as vencidas e persiste o arquivamento. A versão comercial é sempre decidida no servidor.
+- O adaptador Supabase lê o histórico, a versão programada e o estado de arquivamento; a tela voltou a oferecer programação por data e Arquivar/Restaurar no modo real.
+- A migração foi ensaiada em transação com rollback e aplicada à produção (27ª versão); `supabase/tipos-banco.ts` regenerado.
+
+## 16/12/2026 · Planos funcionando no modo Supabase
+
+- Corrigido o carregamento de `/admin/planos` no modo Supabase: os adaptadores de planos, assinaturas e distribuição chamavam métodos com `this`, que não existe quando o repositório é acessado pelo proxy de carregamento sob demanda. Agora usam funções próprias.
+- A aba "Conteúdos por plano" deixou de vir vazia: lista conteúdos e jornadas reais com os planos que os liberam.
+- O servidor passou a exigir, ao salvar plano, as mesmas permissões do serviço: criar para plano novo, aprovar para preço e condições ou situação de venda, e gerenciar para benefícios. A versão comercial é calculada no servidor.
+- Arquivos alterados: `src/adapters/supabase/administracao.ts`, `src/adapters/supabase/distribuicao.ts`, `src/adapters/supabase/modoReal.test.ts`, `src/pages/admin/Planos.tsx`, `servidor/lib/escritaConta.ts`, `servidor/app/api/escrita/conta/route.ts`.
+
+## 16/12/2026 · Base de produção limpa e fim dos rótulos de demonstração
+
+- A semente de teste de `supabase/seed.sql` e as contas `@exemplo.test` e `@exemplo.invalid` foram removidas da produção, com backup em arquivo fora do repositório. Ficaram as contas reais (Douglas Cuimar, Operação FloxHub, ADM Master e Pe. Alex). No Auth, as contas de teste foram banidas e os perfis suspensos, porque o histórico de auditoria é imutável e referencia os usuários.
+- Os avisos de demonstração agora aparecem só no modo simulado: painel, central financeira e split. Textos como "como na demonstração", "acervo de demonstração" e "provedor simulado" foram corrigidos.
+- Conteúdos, jornadas, perguntas do diário, modelos do planner e evangelhos novos deixam de nascer marcados como demonstrativos no modo Supabase.
+- Tabelas que recebiam texto simples no estado vazio passam a mostrar o estado vazio do sistema de design.
+
+## 16/12/2026 · Suporte delegado, escrita no servidor e histórico de migrações
+
+- PD-090 decidida: a Central de suporte pode ser delegada a administradores 365 conforme a matriz (`suporte`: visualizar, criar, editar, encaminhar). Análise técnica, ocorrências técnicas e contexto técnico completo continuam exclusivos do ADM Master.
+- PD-186 resolvida: nova rota `/api/suporte/escrita` confere a conta e a permissão no servidor e grava chamados com `service_role`; o assinante só abre, responde e reabre os próprios pedidos. A política `dados_administrativos_suporte_do_proprio` permite a leitura dos próprios chamados, e nada mais de `dados_administrativos` é exposto.
+- O adaptador Supabase do suporte passou a usar o servidor para abrir e atualizar chamados.
+- Criado `supabase_migrations.schema_migrations` com as 26 versões de `migrations/` e regenerado `supabase/tipos-banco.ts` pela API do Supabase.
+
+## 16/12/2026 · Migrações aplicadas ao banco de produção
+
+- Aplicadas ao projeto Supabase de produção (`qkumwtjuwtacgqtvadgh`) pela API de gerenciamento, cada uma antes executada inteira numa transação com rollback: `whatsapp_eventos`, `split_campos_completos` e `beneficiarios_chave_dominio`.
+- `beneficiarios.id` e `saques.beneficiario_id` passaram de UUID para as chaves da interface (`floxhub`, `casa365`), com a chave estrangeira refeita. As tabelas estavam vazias, então nada foi convertido nem perdido (PD-184 resolvida).
+- Estado real conferido: 9 usuários, 7 administradores, 3 funções, 60 permissões, 7 assinantes e a configuração do gateway. Split, saques, suporte, automações e modelos seguem sem registros (PD-185 parcial).
+- `whatsapp_eventos` criada com RLS ligada e sem política, acessível só ao `service_role`.
+
+## 16/12/2026 · Correções nos fluxos reais do ADM Master
+
+- Suporte: a mudança passa a valer no próprio chamado (situação, responsável, prioridade, histórico), e não numa cópia à parte; a abertura no adaptador Supabase cria o chamado completo. A regra ficou compartilhada em `src/utils/suporte.ts` (`aplicarMudancaChamado`), usada pelo simulado e pelo real.
+- Split: os campos do MODELO_DE_DADOS que faltavam nas tabelas reais foram criados (migração `20261216140000_split_campos_completos.sql`) e o adaptador mapeia beneficiárias, regras e saques com esses dados; a tela do beneficiário aceita o id da linha do banco.
+- Monitoramento (`/master/infraestrutura`) descreve os serviços conforme o modo real (Supabase), em vez dos rótulos fixos da demonstração.
+- Mensagem própria quando `VITE_SERVIDOR_URL` não está configurada, em vez de dizer que falta internet.
+- Pendências registradas em PENDENCIAS: PD-184 (chave canônica das beneficiárias), PD-185 (dados iniciais da produção) e PD-186 (escrita de suporte fora do ADM Master).
+
+## 16/12/2026 · Canais de comunicação funcionais e modelos do WhatsApp pela Meta
+
+- `/master/integracoes/comunicacao` (C13) passou a reunir as credenciais de WhatsApp e e-mail no cofre, com teste de conexão, o endereço do webhook da Meta e o painel dos modelos do WhatsApp com situação e qualidade.
+- O modelo de mensagem ganhou os campos da Meta (nome, idioma, categoria, cabeçalho, rodapé, botões, formato dos parâmetros, situação, qualidade e motivo de recusa), editados no editor existente com prévia e validação dos limites oficiais: corpo 1024, cabeçalho e rodapé 60, botão 20; até 10 respostas rápidas e 2 botões de ação.
+- Servidor: rota `/api/webhooks/whatsapp` com verificação por token e assinatura `X-Hub-Signature-256`, guardando só metadados operacionais; envio de modelos aprovados pela Cloud API quando houver credenciais no cofre, com a fila de automações atendendo o canal WhatsApp.
+- Migração `20261216130000_whatsapp_eventos.sql`. Nada é enviado sem credencial, modelo aprovado e consentimento.
+- Testes novos em `src/utils/prompt11.regras.test.ts`, `src/routes/prompt11.telas.test.tsx`, `src/routes/prompt14.telas.test.tsx`, `servidor/lib/whatsappWebhooks.test.ts` e `servidor/lib/automacoes.test.ts`.
+
+## 16/12/2026 · Capacidades do provedor conferidas na documentação
+
+- As 11 capacidades do gateway em `/master/integracoes/pagamentos` foram revisadas com a documentação oficial do Asaas (via Context7): 8 confirmadas (split fixo, recorrência, parcelamento, subcontas, responsabilidade pelas tarifas, webhooks, transferências e antecipação) e 3 mantidas "a verificar" com a pendência escrita (prazos de liquidação, reembolsos/estornos e conciliação por beneficiária).
+- Nenhum item de configuração foi marcado como pronto: provedor, conta, tarifas e demais ajustes continuam dependendo de contrato e conta reais.
+
+## 16/12/2026 · Pagamentos do gateway funcional
+
+- `/master/integracoes/pagamentos` (C12) deixou de ser só informativa: reúne as credenciais do Asaas e do Mercado Pago no cofre, com teste de conexão, endereço de webhook e eventos recomendados, além das capacidades a confirmar e do histórico.
+- O editor de credenciais e a seção de webhook viraram um componente compartilhado (`src/features/integracoes/Credenciais.tsx`), usado por C11 e C12.
+- O registro do gateway continua sem campos de credencial: os segredos vivem no cofre e o histórico guarda apenas a verificação registrada.
+- Corrigida a leitura no modo Supabase: sem configuração salva, as capacidades começam "a verificar" em vez de quebrar a tela, e o histórico passa a gravar data e identificador.
+
+## 16/12/2026 · Integrações em abas, com webhook e eventos recomendados
+
+- `/master/integracoes` reorganizada em abas horizontais acessíveis (setas, Home e End), um serviço por aba, em vez de cartões empilhados.
+- CRUD em lote: um único motivo por aba e um único botão "Salvar alterações", que grava os campos preenchidos e remove os marcados com "Remover ao salvar".
+- As abas Asaas e Mercado Pago mostram o endereço do webhook montado a partir de `VITE_SERVIDOR_URL`, com botão de copiar, e os eventos recomendados agrupados, exatamente os que o servidor aceita hoje no Asaas. A rota do Mercado Pago aparece como prevista e não publicada, porque o provedor segue em avaliação.
+- Teste novo da tela em `src/routes/prompt14.telas.test.tsx`.
+
+## 16/12/2026 · Cofre de credenciais das integrações
+
+- `/master/integracoes` deixou de ser só informativa: o ADM Master cadastra, remove e testa credenciais por serviço, com motivo obrigatório e auditoria sem o valor.
+- Banco: migração `20261216120000_integracoes_credenciais.sql`, tabela `integracoes_credenciais` com valores cifrados, RLS sem policy e acesso só de `service_role`. Teste SQL em transação revertida.
+- Servidor: `lib/cofre.ts` cifra com AES-256-GCM usando a chave mestra de `CRIPTO_CHAVE_ATIVA`/`CRIPTO_CHAVE_ID`; catálogo de campos em `lib/catalogoIntegracoes.ts`; rotas `GET/POST /api/integracoes` e `POST /api/integracoes/testar`, com `exigirMaster` e permissão `integracoes`.
+- Asaas, webhook do Asaas, cobranças PIX e envio de e-mail passam a ler a credencial do cofre primeiro e da variável de ambiente depois.
+- Nenhum valor de segredo volta ao navegador: a tela mostra origem, dica dos últimos 4 caracteres, data e responsável. O Supabase continua só em variável de ambiente, porque é a chave que dá acesso ao próprio cofre.
+- Testes novos do cofre no servidor e do serviço no frontend. Tipos e lint aprovados nos dois projetos.
+
 ## 16/12/2026 · CLAUDE.md alinhado à Fase 2
 
 - Fase atual atualizada para a Fase 2 em andamento, com as duas aplicações (SPA na raiz e servidor Next em `servidor/`), o modo de dados por `VITE_PROVEDOR_DADOS` e o que segue autorizado ou proibido.

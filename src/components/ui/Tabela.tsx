@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type { Ordenacao } from '@/types';
 import { cx } from '@/utils/classes';
 import { EsqueletoLista } from './Carregando';
+import { EstadoVazio } from './Estados';
 
 export interface ColunaTabela<T, C extends string = string> {
   chave: C;
@@ -31,7 +32,16 @@ const alinhar = { esquerda: 'text-left', direita: 'text-right', centro: 'text-ce
 /** Tabela de dados administrativa: cabeçalho fixo, ordenação com aria-sort e rolagem interna. */
 export function Tabela<T, C extends string>({ legenda, colunas, itens, chaveItem, ordenacao, aoOrdenar, carregando, vazio }: Props<T, C>) {
   if (carregando && itens.length === 0) return <EsqueletoLista linhas={5} rotulo={`Carregando ${legenda.toLowerCase()}`} />;
-  if (itens.length === 0) return <>{vazio}</>;
+  if (itens.length === 0) {
+    // Texto simples vira um estado vazio de verdade; telas que já montam o seu continuam mandando o nó.
+    return typeof vazio === 'string' ? (
+      <div className="rounded-grande border border-borda bg-superficie">
+        <EstadoVazio titulo={vazio} />
+      </div>
+    ) : (
+      <>{vazio}</>
+    );
+  }
 
   return (
     // Região rolável precisa de foco para ser rolada pelo teclado (WCAG 2.1.1).

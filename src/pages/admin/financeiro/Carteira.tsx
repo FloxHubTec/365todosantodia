@@ -299,7 +299,7 @@ export function RecebimentosFuturosAdmin() {
             <CabecalhoSecao variante="admin" id="sec-antecipacao" titulo="Antecipação (visão demonstrativa)" descricao="Só cálculo. Não existe pedido de antecipação nesta fase, a disponibilidade no provedor não foi confirmada e o custo não é atribuído a nenhuma empresa sem aprovação." />
             <div className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-4">
               <CartaoMetrica titulo="Valores elegíveis" valor={d.antecipacao.elegivelCentavos} formatar={formatarMoeda} periodo={`${formatarNumero(d.antecipacao.quantidade)} parcelas de cartão a liquidar`} />
-              <CartaoMetrica titulo="Tarifa estimada" valor={d.antecipacao.tarifaEstimadaCentavos} formatar={formatarMoeda} periodo={d.antecipacao.tarifaDefinida ? 'Parâmetro de demonstração' : 'Sem tarifa definida (PD-165)'} />
+              <CartaoMetrica titulo="Tarifa estimada" valor={d.antecipacao.tarifaEstimadaCentavos} formatar={formatarMoeda} periodo={d.antecipacao.tarifaDefinida ? 'Parâmetro informado' : 'Estimativa com parâmetro provisório (PD-165)'} />
               <CartaoMetrica titulo="Líquido estimado" valor={d.antecipacao.liquidoEstimadoCentavos} formatar={formatarMoeda} periodo="Elegível menos a tarifa estimada" />
             </div>
             <p className="text-admin-corpo">

@@ -194,7 +194,7 @@ export function ListaConteudos() {
               { chave: 'categoria', titulo: 'Categoria', render: (c) => { const k = categorias.get(c.categoriaId); return k ? `${NOME_MODULO[k.modulo]} · ${k.nome}` : 'Sem categoria'; } },
               { chave: 'autor', titulo: 'Autor', render: (c) => autores.get(c.autorId) ?? 'Sem autor' },
               { chave: 'situacao', titulo: 'Situação', render: (c) => <SeloEditorial item={c} /> },
-              { chave: 'atualizado', titulo: 'Última alteração', render: (c) => { const a = base.atualizacoes[`conteudo:${c.id}`]; return a ? `${formatarDataHora(a.em)}, ${a.por}` : 'Como na demonstração'; } },
+              { chave: 'atualizado', titulo: 'Última alteração', render: (c) => { const a = base.atualizacoes[`conteudo:${c.id}`]; return a ? `${formatarDataHora(a.em)}, ${a.por}` : 'Sem alteração registrada'; } },
             ]}
           />
           <Paginacao pagina={paginaAtual} tamanho={POR_PAGINA} total={lista.length} aoMudar={setPagina} />

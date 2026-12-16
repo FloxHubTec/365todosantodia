@@ -3,7 +3,6 @@
  * dígitos inválidos, domínio `.invalid` e conta de demonstração. Nada aqui é dado real.
  */
 import type { Beneficiario, ConfiguracaoGateway, Saque } from '@/types';
-import { CAPACIDADES_GATEWAY } from '@/config/split';
 
 const estruturas = (carteira: string): Beneficiario['estruturas'] => [
   { tipo: 'conta_principal', identificador: null, situacao: 'A empresa emissora das cobranças será definida depois da validação contratual e técnica.' },
@@ -76,9 +75,59 @@ export const saquesSemente: Saque[] = [
   saque('saque-demo-3', 'SQ-0003', 'casa365', 15000, '2026-12-01T14:00:00.000Z', 'recusado', 'Recusado na simulação: a conta de destino estava em revisão. O valor voltou para o saldo.'),
 ];
 
+/**
+ * Capacidades conferidas na documentação oficial do Asaas (docs.asaas.com) em 16/12/2026.
+ * "verificado" = a documentação confirma o recurso; o que ainda falta conferir fica em
+ * "a_verificar" com a pendência escrita, em vez de ser dado como certo.
+ */
 export const gatewaySemente: ConfiguracaoGateway = {
   provedorEmAvaliacao: 'nao_definido',
-  capacidades: Object.fromEntries(CAPACIDADES_GATEWAY.map((c) => [c.chave, { situacao: 'a_verificar', observacao: '' }])) as ConfiguracaoGateway['capacidades'],
-  atualizadoEm: '2026-11-01T12:00:00.000Z',
-  atualizadoPor: 'Operação FloxHub',
+  capacidades: {
+    split_valor_fixo: {
+      situacao: 'verificado',
+      observacao: 'Asaas: aceita fixedValue por cobrança e por parcela, além de totalFixedValue para o parcelamento inteiro (split em cobranças avulsas e em parcelamentos).',
+    },
+    recorrencia: {
+      situacao: 'verificado',
+      observacao: 'Asaas: o split da assinatura funciona como modelo e é aplicado a cada cobrança gerada pela recorrência; alterações valem só para as próximas.',
+    },
+    parcelamento: {
+      situacao: 'verificado',
+      observacao: 'Asaas: fixedValue ou percentualValue por parcela; o percentual incide sobre o netValue de cada parcela, não sobre o valor bruto.',
+    },
+    subcontas: {
+      situacao: 'verificado',
+      observacao: 'Asaas: permite subcontas, inclusive com Conta Escrow configurável por subconta (POST /v3/accounts/{id}/escrow).',
+    },
+    liquidacao: {
+      situacao: 'a_verificar',
+      observacao: 'Asaas: PAYMENT_RECEIVED indica valor disponível e PAYMENT_SPLIT_DONE confirma a liquidação do split. Prazos por forma de pagamento e parcela ainda precisam ser conferidos na conta.',
+    },
+    reembolsos: {
+      situacao: 'a_verificar',
+      observacao: 'Não confirmado nesta rodada: falta a regra de desconto de reembolso e estorno por beneficiária.',
+    },
+    responsabilidade_tarifas: {
+      situacao: 'verificado',
+      observacao: 'Asaas: o split percentual é calculado sobre o netValue, depois das tarifas; a subconta pode ser responsável pelas taxas na configuração da Conta Escrow (isFeePayer).',
+    },
+    webhooks: {
+      situacao: 'verificado',
+      observacao: 'Asaas: notifica, entre outros, PAYMENT_RECEIVED, PAYMENT_SPLIT_DONE, TRANSFER_* e eventos de antecipação. A lista está na seção do webhook desta tela.',
+    },
+    transferencias: {
+      situacao: 'verificado',
+      observacao: 'Asaas: eventos TRANSFER_CREATED, PENDING, DONE, FAILED e CANCELLED acompanham a transferência; transactionReceiptUrl traz o comprovante. Limites por conta ainda não confirmados.',
+    },
+    antecipacao: {
+      situacao: 'verificado',
+      observacao: 'Asaas: oferece antecipação de recebíveis, com tarifa informada na operação e eventos próprios para acompanhar o crédito.',
+    },
+    conciliacao: {
+      situacao: 'a_verificar',
+      observacao: 'Não confirmado nesta rodada: falta confirmar o extrato por beneficiária para conciliar o que foi distribuído.',
+    },
+  },
+  atualizadoEm: '2026-12-16T12:00:00.000Z',
+  atualizadoPor: 'Verificação na documentação do Asaas',
 };

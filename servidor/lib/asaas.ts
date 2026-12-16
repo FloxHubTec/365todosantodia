@@ -1,10 +1,12 @@
 /**
  * Cliente do Asaas no servidor.
  *
- * A URL e a chave vêm só de variáveis de ambiente. Sandbox por padrão.
+ * A URL e a chave vêm do cofre de credenciais do servidor ou da variável de
+ * ambiente equivalente. Sandbox por padrão.
  * Todo valor interno é centavos; a conversão para reais acontece aqui, uma vez.
  */
-import { ambienteAsaas } from './ambiente';
+import { exigirVariavel, variavelOpcional } from './ambiente';
+import { valoresEfetivos } from './cofre';
 import { ErroApi } from './erros';
 
 export interface CobrancaCriada {
@@ -21,8 +23,16 @@ export function reais(centavos: number): number {
   return Math.round(centavos) / 100;
 }
 
+/** Credencial em vigor: cofre do administrador primeiro, ambiente depois. */
+async function credenciais(): Promise<{ baseUrl: string; chave: string }> {
+  const valores = await valoresEfetivos('asaas', ['base_url', 'api_key']);
+  const baseUrl = (valores.base_url ?? variavelOpcional('ASAAS_BASE_URL', 'https://api-sandbox.asaas.com/v3') ?? 'https://api-sandbox.asaas.com/v3').replace(/\/+$/, '');
+  const chave = valores.api_key ?? exigirVariavel('ASAAS_API_KEY');
+  return { baseUrl, chave };
+}
+
 export async function chamar<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
-  const { baseUrl, chave } = ambienteAsaas();
+  const { baseUrl, chave } = await credenciais();
   let resposta: Response;
   try {
     resposta = await fetch(`${baseUrl}${caminho}`, {

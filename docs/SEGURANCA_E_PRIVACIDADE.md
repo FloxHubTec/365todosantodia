@@ -73,6 +73,16 @@ A URL do projeto aparece nos dois, como `VITE_SUPABASE_URL` e `SUPABASE_URL`, po
 
 `npm run verificar:ambiente` falha se aparecer uma variável `VITE_` no servidor ou uma variável privada no `.env` da raiz. Os dois arquivos são ignorados pelo git; os modelos são `.env.example` e `servidor/.env.example`.
 
+## 2.2 Cofre de credenciais das integrações (16/12/2026)
+
+- As credenciais das integrações ficam em `integracoes_credenciais`, cifradas com AES-256-GCM pelo servidor Next antes de gravar. O banco nunca recebe texto puro.
+- A chave mestra fica só em `CRIPTO_CHAVE_ATIVA` (com `CRIPTO_CHAVE_ID` identificando a versão), fora do banco e do repositório. Um dump do banco, sozinho, não revela os segredos. A chave precisa de cópia de segurança separada: sem ela, os valores são irrecuperáveis.
+- A tabela tem RLS sem policy: nenhum acesso de `anon` ou `authenticated`, só do `service_role` no servidor.
+- A interface é só de escrita. Depois de salvo, o valor nunca volta: a tela mostra origem, dica dos últimos 4 caracteres (só em segredo longo), data e responsável.
+- Só o ADM Master, com segundo fator quando ativo, altera ou testa. Cada operação fica na auditoria com serviço, campo, motivo e resultado, nunca o valor.
+- O teste de conexão consulta apenas um endereço de leitura do provedor e descarta o corpo da resposta.
+- Pendências: rotação de chave com recifragem, cofre externo dedicado e auditoria de acesso ao segredo (PD-181).
+
 ## 3. LGPD
 
 | Tema | Diretriz |

@@ -6,6 +6,7 @@ import { NavLink, useSearchParams } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
 import { classesBotao } from '@/components/ui/Botao';
 import { CartaoMetrica } from '@/components/ui/CartaoMetrica';
+import { provedorDados } from '@/config/ambiente';
 import { NOME_BENEFICIARIO } from '@/config/split';
 import { useOperador } from '@/features/administracao/comum';
 import { usePermissao } from '@/hooks/usePermissao';
@@ -114,9 +115,16 @@ export function SeloLancamento({ status }: { status: StatusLancamento }) {
 }
 
 export function AvisoSplit() {
+  const demonstracao = provedorDados === 'mock';
   return (
-    <Alerta tom="informacao" titulo="Demonstração: nenhum valor é dividido, liquidado ou transferido" className="mb-6 print:hidden">
-      Valores calculados com dados fictícios pela regra guardada em cada venda. Na segunda fase, a divisão e os saldos vêm do provedor de pagamento escolhido e são conferidos com ele.
+    <Alerta
+      tom="informacao"
+      titulo={demonstracao ? 'Demonstração: nenhum valor é dividido, liquidado ou transferido' : 'Como os valores do split são calculados'}
+      className="mb-6 print:hidden"
+    >
+      {demonstracao
+        ? 'Valores calculados com dados fictícios pela regra guardada em cada venda. Na segunda fase, a divisão e os saldos vêm do provedor de pagamento escolhido e são conferidos com ele.'
+        : 'A divisão usa a regra guardada em cada venda. Saldos e liquidações são conferidos com o provedor de pagamento; esta tela não transfere valores.'}
     </Alerta>
   );
 }

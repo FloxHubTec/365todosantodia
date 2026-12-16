@@ -24,7 +24,7 @@ Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integ
 
 | Entidade | Campos principais | Observações |
 |---|---|---|
-| `planos` | id, nome, descricao, meses, preco_centavos, beneficios, ativo (status comercial), ilustrativo, versao, cobranca (`recorrente` ou `unica`), metodos, parcelas_maximas, renovacao (texto) | Configurável (RN-02.1). Conteúdos incluídos vêm de `planos_autorizados` do acervo, não do plano |
+| `planos` | id, nome, descricao, meses, preco_centavos, beneficios, ativo (status comercial), ilustrativo, versao, cobranca (`recorrente` ou `unica`), metodos, parcelas_maximas, renovacao (texto), arquivado_em, vigente_desde | Configurável (RN-02.1). Conteúdos incluídos vêm de `planos_autorizados` do acervo, não do plano |
 | `assinaturas` | id, assinante_id, plano_id, situação, inicio, vencimento, recorrente (renovação automática), cancelada_em, reativada_em, condicoes (JSON congelado), mudanca_programada (plano, a_partir_de, pagamento, condições) | Estados em RN-02.2; condições em RN-02.11 |
 | `historico_assinaturas` | id, assinante_id, tipo (contratação, renovação, troca programada, troca aplicada, reativação, cancelamento, renovação automática ligada ou desligada), em, plano_de, plano_para, pagamento_id, motivo (opcional, só no cancelamento) | Fase 1: `demo_eventos_assinatura` |
 | `pagamentos` | id, codigo (exibido), assinante_id, operacao, condicoes (JSON congelado), metodo, parcelas, valor_centavos, situação (iniciado, aguardando, processando, confirmado, recusado, expirado, cancelado, estornado, reembolsado, contestação), criado_em, atualizado_em, confirmado_em, expira_em, chave_idempotencia (única), cartao_final (só demonstração), motivo_recusa, reembolso (solicitado_em, motivo, situação), id_externo | Visão do assinante; na Fase 2 corresponde a `transacoes` (Financeiro), sem expor split, tarifas ou repasses. Fase 1: `demo_pagamentos` |
@@ -114,7 +114,7 @@ Proposta [P] para a Fase 2: avaliar criptografia do texto do diário (PD-062).
 | `observacoes_administrativas` | id, assinante_id, texto, categoria, visibilidade (equipe, floxhub), autor, criada_em, alterada_em, versoes (texto, data, autor). Sem dado íntimo |
 | `acoes_acesso` | id, assinante_id, tipo (liberação excepcional, suspensão, restabelecimento, ajuste de vigência, correção de situação), justificativa, autor, em, antes, depois. Não cria pagamento (RN-14.6) |
 | `registros_administrativos` | id, em, autor (com perfil), modulo, acao, alvo (tipo, id, rótulo), detalhe. Sem conteúdo pessoal; base da auditoria do PROMPT 14 |
-| `planos_versoes` | plano_id, versao, condições do plano, vigente_desde, vigente_ate, alterada_por; versão futura com a_partir_de. Assinatura guarda a versão contratada (RN-14.4) |
+| `planos_versoes` | id, plano_id, versao, dados (plano completo aprovado), vigente_desde, vigente_ate, situacao (vigente, encerrada ou futura), alterada_por, criada_em. Assinatura guarda a versão contratada (RN-14.4) | Leitura para autenticados; escrita só do servidor |
 | `ocorrencias_tecnicas` | tipo, assinante_id, plano_id, conteudo_id, jornada_id, codigo curto, online, ocorrida_em. Sem texto livre; visíveis só ao ADM Master |
 | `crm_registros` | substituído por `observacoes_administrativas` e pela linha do tempo calculada da ficha (PROMPT 09) |
 
@@ -158,3 +158,11 @@ Contrato do split: `SplitRepository` em `adapters/contratos.ts` (regras, benefic
 | `chamados.historico` (PROMPT 14) | + tipo `registro_tecnico` (classificação, análise, evento, correção), sempre não público | RN-19.16 |
 
 Contrato da governança: `GovernancaRepository` em `adapters/contratos.ts`. Tipos em `types/governanca.ts`; resolução de permissões em `utils/permissoes.ts`; classificação e filtros de auditoria em `utils/auditoria.ts`.
+
+## Integrações
+
+| Entidade | Campos principais | Observações |
+|---|---|---|
+| `integracoes_credenciais` (16/12/2026) | servico, campo, valor_cifrado, iv, tag, chave_id, dica, atualizado_em, atualizado_por | Chave primária composta por serviço e campo. Guarda só o valor cifrado com AES-256-GCM; a dica tem os últimos 4 caracteres e existe só para segredo longo. RLS sem policy: nenhum acesso de `anon` ou `authenticated`, só `service_role`. Nenhum segredo em texto puro |
+
+Contrato: `IntegracoesRepository` em `adapters/contratos.ts`. Tipos em `types/integracoes.ts`; catálogo e cofre no servidor em `servidor/lib/catalogoIntegracoes.ts` e `servidor/lib/cofre.ts`.

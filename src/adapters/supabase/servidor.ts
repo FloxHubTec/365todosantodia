@@ -8,7 +8,8 @@ import { ErroAcesso, ErroEditorial } from '@/types/erros';
 
 export async function chamarServidor<T>(cliente: SupabaseClient, caminho: string, corpo?: unknown): Promise<T> {
   const base = (import.meta.env.VITE_SERVIDOR_URL ?? '').trim().replace(/\/$/, '');
-  if (!base) throw new ErroAcesso('conexao');
+  // Sem endereço não é falta de internet: é configuração ausente (VITE_SERVIDOR_URL).
+  if (!base) throw new ErroAcesso('servidor');
   const { data } = await cliente.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new ErroAcesso('sem_permissao');
@@ -48,7 +49,7 @@ export async function enviarArquivo(
   campos: Record<string, string>,
 ): Promise<{ caminho: string }> {
   const base = (import.meta.env.VITE_SERVIDOR_URL ?? '').trim().replace(/\/$/, '');
-  if (!base) throw new ErroAcesso('conexao');
+  if (!base) throw new ErroAcesso('servidor');
   const { data } = await cliente.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new ErroAcesso('sem_permissao');

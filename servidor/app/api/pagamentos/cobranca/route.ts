@@ -1,6 +1,7 @@
 import { registrarEvento } from '@/lib/auditoria';
 import { criarCobrancaPix } from '@/lib/asaas';
 import { clienteServidor } from '@/lib/clienteServidor';
+import { valoresEfetivos } from '@/lib/cofre';
 import { ErroApi, respostaDeErro } from '@/lib/erros';
 import { lerCorpo, textoObrigatorio } from '@/lib/requisicao';
 
@@ -27,10 +28,11 @@ export async function POST(requisicao: Request): Promise<Response> {
     if (existente) return Response.json({ idExterno: existente.id_externo, situacao: existente.situacao });
 
     // CPF/CNPJ, wallet e regra de split vêm do servidor, nunca do navegador.
-    const cpfCnpj = process.env.ASAAS_CLIENTE_TESTE ?? '';
+    const valores = await valoresEfetivos('asaas', ['cliente_teste', 'split_fixo_centavos', 'wallet_id']);
+    const cpfCnpj = valores.cliente_teste ?? '';
     if (!cpfCnpj) throw new ErroApi('INTERNO', 'O provedor ainda não está configurado para cobranças.');
-    const splitCentavos = Number(process.env.ASAAS_SPLIT_FIXO_CENTAVOS ?? 0);
-    const walletId = process.env.ASAAS_WALLET_ID ?? null;
+    const splitCentavos = Number(valores.split_fixo_centavos ?? 0);
+    const walletId = valores.wallet_id ?? null;
 
     const cobranca = await criarCobrancaPix({
       chaveIdempotencia: chave,

@@ -18,6 +18,7 @@ import { planosMock } from './catalogo';
 import { acessosMock, administracaoMock, crmMock, suporteMock } from './administracao';
 import { conteudosMock, diagnosticoMock, distribuicaoMock, downloadsMock, usoMock } from './conteudos';
 import { baseEditorial, editorialMock } from './editorial';
+import { integracoesMock } from './integracoes';
 import { diarioMock, plannerMock } from './pessoal';
 import { fichasAtuais, governancaMock } from './governanca';
 import { repositorioSobDemanda } from './sobDemanda';
@@ -295,6 +296,7 @@ export const repositoriosMock: Repositorios = {
   financeiro: repositorioSobDemanda(() => import('./financeiro').then((m) => m.financeiroMock)),
   split: repositorioSobDemanda(() => import('./split').then((m) => m.splitMock)),
   governanca: governancaMock,
+  integracoes: integracoesMock,
   categorias: { listar: async (modulo) => esperar((await baseEditorial()).categorias.filter((c) => c.ativa && (!modulo || c.modulo === modulo)).sort((a, b) => a.ordem - b.ordem)) },
   conteudos: conteudosMock,
   editorial: editorialMock,

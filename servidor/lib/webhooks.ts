@@ -7,6 +7,7 @@
  */
 import { registrarEvento } from './auditoria';
 import { clienteServidor } from './clienteServidor';
+import { obterSegredo } from './cofre';
 import { ErroApi } from './erros';
 import { verificarLimite } from './limitacao';
 
@@ -53,8 +54,8 @@ export function validarPayload(dados: unknown): PayloadWebhook {
   return p as unknown as PayloadWebhook;
 }
 
-export function validarToken(cabecalho: string | null): void {
-  const esperado = process.env.ASAAS_WEBHOOK_TOKEN;
+export async function validarToken(cabecalho: string | null): Promise<void> {
+  const esperado = await obterSegredo('asaas', 'webhook_token');
   if (!esperado || cabecalho !== esperado) {
     throw new ErroApi('NAO_AUTENTICADO', 'Aviso não autorizado.');
   }

@@ -4,7 +4,21 @@
  * que a pessoa controla em Preferências de notificações e de onde vem o evento na demonstração.
  * Prazos de renovação não ficam aqui: são dados de cada automação, editáveis pela equipe.
  */
-import type { CanalComunicacao, ConfiguracaoCanal, FrequenciaAutomacao, GatilhoAutomacao, GrupoGatilho, NaturezaComunicacao, StatusAutomacao, StatusModelo } from '@/types';
+import type {
+  CanalComunicacao,
+  CategoriaModeloMeta,
+  ConfiguracaoCanal,
+  FormatoParametrosMeta,
+  FrequenciaAutomacao,
+  GatilhoAutomacao,
+  GrupoGatilho,
+  NaturezaComunicacao,
+  QualidadeModeloMeta,
+  SituacaoModeloMeta,
+  StatusAutomacao,
+  StatusModelo,
+  TipoBotaoMeta,
+} from '@/types';
 
 export interface DefinicaoGatilho {
   id: GatilhoAutomacao;
@@ -98,6 +112,71 @@ export const ROTULO_STATUS_AUTOMACAO: Record<StatusAutomacao, string> = { rascun
 export const TOM_STATUS_AUTOMACAO: Record<StatusAutomacao, 'sucesso' | 'atencao' | 'erro' | 'informacao' | 'neutro'> = { rascunho: 'informacao', ativa: 'sucesso', pausada: 'atencao', desativada: 'neutro', arquivada: 'neutro' };
 export const ROTULO_STATUS_MODELO: Record<StatusModelo, string> = { rascunho: 'Rascunho', ativo: 'Ativo', inativo: 'Inativo', arquivado: 'Arquivado' };
 export const TOM_STATUS_MODELO: Record<StatusModelo, 'sucesso' | 'atencao' | 'erro' | 'informacao' | 'neutro'> = { rascunho: 'informacao', ativo: 'sucesso', inativo: 'neutro', arquivado: 'neutro' };
+
+/* Modelos no WhatsApp (Meta). Limites conferidos na documentação oficial em 16/12/2026. */
+
+export const LIMITES_META = {
+  nome: 512,
+  corpo: 1024,
+  cabecalho: 60,
+  rodape: 60,
+  botao: 20,
+  botoesRespostaRapida: 10,
+  botoesAcao: 2,
+} as const;
+
+export const ROTULO_CATEGORIA_META: Record<CategoriaModeloMeta, string> = {
+  marketing: 'Marketing',
+  utilidade: 'Utilidade',
+  autenticacao: 'Autenticação',
+};
+
+export const AJUDA_CATEGORIA_META: Record<CategoriaModeloMeta, string> = {
+  marketing: 'Ofertas, novidades e relacionamento. Exige consentimento da pessoa.',
+  utilidade: 'Avisos ligados a uma ação da pessoa: confirmação, vencimento, recibo.',
+  autenticacao: 'Códigos de verificação. Tem estrutura própria e não é usada nas mensagens de relacionamento.',
+};
+
+export const ROTULO_SITUACAO_META: Record<SituacaoModeloMeta, string> = {
+  nao_enviado: 'Não enviado à Meta',
+  em_analise: 'Em análise',
+  aprovado: 'Aprovado',
+  recusado: 'Recusado',
+  pausado: 'Pausado',
+  desativado: 'Desativado',
+};
+
+export const TOM_SITUACAO_META: Record<SituacaoModeloMeta, 'sucesso' | 'atencao' | 'erro' | 'informacao' | 'neutro'> = {
+  nao_enviado: 'neutro',
+  em_analise: 'informacao',
+  aprovado: 'sucesso',
+  recusado: 'erro',
+  pausado: 'atencao',
+  desativado: 'neutro',
+};
+
+export const ROTULO_QUALIDADE_META: Record<QualidadeModeloMeta, string> = {
+  pendente: 'Sem avaliação',
+  alta: 'Alta',
+  media: 'Média',
+  baixa: 'Baixa',
+};
+
+export const ROTULO_TIPO_BOTAO_META: Record<TipoBotaoMeta, string> = {
+  resposta_rapida: 'Resposta rápida',
+  url: 'Abrir endereço',
+  telefone: 'Ligar',
+};
+
+export const ROTULO_FORMATO_PARAMETROS: Record<FormatoParametrosMeta, string> = {
+  posicional: 'Posicional ({{1}}, {{2}})',
+  nomeado: 'Nomeado ({{primeiro_nome}})',
+};
+
+/** Idiomas atendidos hoje. O código segue o padrão da Meta. */
+export const IDIOMAS_META: Array<{ codigo: string; nome: string }> = [
+  { codigo: 'pt_BR', nome: 'Português (Brasil)' },
+];
 /** Uma vez por evento é o padrão. Repetição só para lembretes que a própria pessoa criou (Fase 2). */
 export const ROTULO_FREQUENCIA: Record<FrequenciaAutomacao, string> = { uma_vez: 'Uma vez por evento', diaria: 'Todo dia, enquanto o lembrete existir', semanal: 'Toda semana, enquanto o lembrete existir' };
 export const ROTULO_STATUS_CANAL: Record<ConfiguracaoCanal['status'], string> = { ativo: 'Ativo', simulacao: 'Em simulação', inativo: 'Desativado' };

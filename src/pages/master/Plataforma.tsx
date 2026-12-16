@@ -14,16 +14,25 @@ import { AreaTexto, Campo } from '@/components/ui/Campo';
 import { Carregando } from '@/components/ui/Carregando';
 import { CartaoMetrica } from '@/components/ui/CartaoMetrica';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
+import { SeloStatus } from '@/components/ui/SeloStatus';
+
 import { Tabela } from '@/components/ui/Tabela';
 import { useAvisos } from '@/components/feedback/Avisos';
-import { CANAIS_PREVISTOS, INTEGRACOES } from '@/config/integracoes';
+import { ROTULO_GRUPO, ROTULO_QUALIDADE_META, ROTULO_SITUACAO_META, TOM_SITUACAO_META } from '@/config/gatilhos';
+import { CANAIS_PREVISTOS, INTEGRACOES, WEBHOOKS_COMUNICACAO } from '@/config/integracoes';
 import { useSessao } from '@/contexts/SessaoContext';
 import { useOperador } from '@/features/administracao/comum';
+import { EditorCredenciais, SecaoWebhook } from '@/features/integracoes/Credenciais';
 import { useConsulta } from '@/hooks/useConsulta';
+import { usePermissao } from '@/hooks/usePermissao';
+import { obterIntegracoes } from '@/services/integracoes';
+import { listarModelos } from '@/services/relacionamento';
 import { estadoAplicacaoInstalavel } from '@/pwa/registrar';
 import { obterConfiguracoes, obterMonitoramento, obterPrivacidade, PARAMETROS_PLATAFORMA, salvarConfiguracoes } from '@/services/plataforma';
+
 import { ErroEditorial, mensagemDeErro } from '@/types/erros';
 import { formatarDataHora, formatarNumero } from '@/utils/formatacao';
+import { metaDoModelo } from '@/utils/relacionamento';
 
 const link = 'font-semibold text-link underline underline-offset-4 foco-visivel rounded-pequeno';
 const errosDoCampo = (e: unknown): Record<string, string> => (e instanceof ErroEditorial ? Object.fromEntries(e.faltas.map((f) => [f.campo, f.texto])) : {});
@@ -176,22 +185,42 @@ export function SegurancaMaster() {
 /* ---------- C11 · Integrações ---------- */
 
 export function IntegracoesMaster() {
+  const operador = useOperador();
+  const consulta = useConsulta(() => obterIntegracoes(operador), [operador]);
+
+  if (consulta.situacao === 'erro') {
+    return <EstadoErro tamanho="admin" titulo="Não foi possível carregar as integrações" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />;
+  }
+  const lista = consulta.dados;
+
   return (
     <>
-      <CabecalhoPagina variante="admin" titulo="Integrações" descricao="Situação de cada serviço externo previsto. Nenhum está conectado e nenhuma credencial é pedida ou guardada." />
-      <Tabela
-        legenda="Integrações previstas"
-        colunas={[
-          { chave: 'n', titulo: 'Serviço', cabecalhoLinha: true, render: (i) => (i.para ? <Link to={i.para} className={link}>{i.nome}</Link> : i.nome) },
-          { chave: 's', titulo: 'Situação', render: () => 'Não conectada' },
-          { chave: 'f', titulo: 'Para que serve', render: (i) => i.finalidade },
-          { chave: 'h', titulo: 'Hoje', render: (i) => i.hoje },
-          { chave: 'r', titulo: 'Antes de conectar', render: (i) => i.requisitos },
-        ]}
-        itens={INTEGRACOES}
-        chaveItem={(i) => i.chave}
-        vazio={null}
-      />
+      <CabecalhoPagina variante="admin" titulo="Integrações" descricao="Credenciais dos serviços externos, guardadas cifradas no banco. A chave de criptografia fica só no servidor e o valor nunca volta para esta tela." />
+      <Alerta tom="informacao" titulo="Sem redeploy para trocar uma credencial" className="mb-6">
+        Ao salvar aqui, o servidor passa a usar o novo valor na próxima chamada. Os campos são de escrita apenas: depois de guardados, mostram só a dica dos últimos caracteres e o histórico. O Supabase continua configurado por variável de ambiente do servidor.
+      </Alerta>
+      {!lista ? (
+        <Carregando />
+      ) : (
+        <div className="flex flex-col gap-8">
+          <EditorCredenciais servicos={lista} operador={operador} aoAlterar={consulta.recarregar} />
+          <section aria-labelledby="int-previstas" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="int-previstas" titulo="Integrações previstas" descricao="Finalidade de cada serviço externo. A configuração de credencial acontece nas abas acima." />
+            <Tabela
+              legenda="Integrações previstas"
+              colunas={[
+                { chave: 'n', titulo: 'Serviço', cabecalhoLinha: true, render: (i) => (i.para ? <Link to={i.para} className={link}>{i.nome}</Link> : i.nome) },
+                { chave: 'f', titulo: 'Para que serve', render: (i) => i.finalidade },
+                { chave: 'h', titulo: 'Hoje', render: (i) => i.hoje },
+                { chave: 'r', titulo: 'Antes de conectar', render: (i) => i.requisitos },
+              ]}
+              itens={INTEGRACOES}
+              chaveItem={(i) => i.chave}
+              vazio={null}
+            />
+          </section>
+        </div>
+      )}
     </>
   );
 }
@@ -199,33 +228,82 @@ export function IntegracoesMaster() {
 /* ---------- C13 · Canais de comunicação ---------- */
 
 export function CanaisComunicacao() {
+  const operador = useOperador();
+  const permitido = usePermissao();
+  const consulta = useConsulta(() => obterIntegracoes(operador), [operador]);
+  // WhatsApp primeiro: é o canal com modelo da Meta e webhook próprio.
+  const servicos = ['whatsapp', 'email']
+    .map((chave) => (consulta.dados ?? []).find((i) => i.chave === chave))
+    .filter((i): i is NonNullable<typeof i> => Boolean(i));
+  const webhook = WEBHOOKS_COMUNICACAO[0];
+  const podeVerModelos = permitido('automacoes', 'visualizar');
+
   return (
     <>
-      <CabecalhoPagina variante="admin" titulo="Canais de comunicação" descricao="WhatsApp e e-mail: situação e configuração prevista. Modelos e automações continuam na Administração 365, só em simulação." />
-      <div className="flex flex-col gap-8">
-        {CANAIS_PREVISTOS.map((c) => (
-          <section key={c.chave} aria-labelledby={`canal-${c.chave}`} className="flex flex-col gap-3 rounded-grande border border-borda bg-superficie p-5">
-            <CabecalhoSecao variante="admin" id={`canal-${c.chave}`} titulo={c.nome} descricao={c.situacao} />
-            <ul className="flex list-disc flex-col gap-1 pl-5 text-admin-corpo">
-              {c.previsto.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
+      <CabecalhoPagina variante="admin" titulo="Canais de comunicação" descricao="WhatsApp e e-mail: credenciais guardadas no cofre, endereço do webhook e modelos do WhatsApp segundo as regras da Meta." />
+      {consulta.situacao === 'erro' ? (
+        <EstadoErro tamanho="admin" titulo="Não foi possível carregar os canais" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
+      ) : (
+        <div className="flex flex-col gap-10">
+          {!consulta.dados ? (
+            <Carregando />
+          ) : (
+            <EditorCredenciais servicos={servicos} operador={operador} aoAlterar={consulta.recarregar} mostrarWebhook={false} />
+          )}
+          {webhook && <SecaoWebhook webhook={webhook} />}
+          {podeVerModelos && <ModelosWhatsApp operador={operador} />}
+          <section aria-labelledby="canal-requisitos" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="canal-requisitos" titulo="Antes de conectar" descricao="Requisitos de cada canal, além das credenciais." />
+            {CANAIS_PREVISTOS.map((c) => (
+              <div key={c.chave} className="flex flex-col gap-2 rounded-grande border border-borda bg-superficie p-5">
+                <p className="text-admin-rotulo font-semibold">{c.nome}</p>
+                <ul className="flex list-disc flex-col gap-1 pl-5 text-admin-corpo">
+                  {c.previsto.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p className="text-admin-corpo">
+              A janela de atendimento de 24 horas permite responder livremente a quem escreveu. Fora dela, só modelo aprovado e com consentimento. Decisões pendentes em PD-070 e PD-148.
+            </p>
           </section>
-        ))}
-        <p className="text-admin-corpo">
-          Modelos de mensagem em{' '}
-          <Link to="/admin/automacoes/modelos" className={link}>
-            Modelos de mensagem
-          </Link>
-          ; envios simulados em{' '}
-          <Link to="/admin/relacionamento" className={link}>
-            Comunicações
-          </Link>
-          . Decisões pendentes em PD-148.
-        </p>
-      </div>
+        </div>
+      )}
     </>
+  );
+}
+
+/** Modelos do WhatsApp com a situação na Meta. O envio real exige modelo aprovado. */
+function ModelosWhatsApp({ operador }: { operador: ReturnType<typeof useOperador> }) {
+  const consulta = useConsulta(() => listarModelos(operador), [operador]);
+  const modelos = (consulta.dados ?? []).filter((l) => l.modelo.canal === 'whatsapp' && l.modelo.categoria !== 'avulso');
+
+  return (
+    <section aria-labelledby="c13-modelos" className="flex flex-col gap-3">
+      <CabecalhoSecao variante="admin" id="c13-modelos" titulo="Modelos do WhatsApp" descricao="Cada modelo precisa ser aprovado pela Meta antes de sair. A situação abaixo é a registrada no modelo." />
+      <Alerta tom="informacao" titulo="Aprovação e qualidade são da Meta">
+        Criar e acompanhar o modelo no WhatsApp Manager. O envio também exige consentimento da pessoa e, fora da janela de 24 horas, um modelo aprovado.
+      </Alerta>
+      {consulta.situacao === 'erro' ? (
+        <EstadoErro tamanho="admin" titulo="Não foi possível carregar os modelos" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
+      ) : (
+        <Tabela
+          legenda="Modelos do WhatsApp"
+          carregando={consulta.situacao === 'carregando'}
+          colunas={[
+            { chave: 'nome', titulo: 'Modelo', cabecalhoLinha: true, render: (l) => <Link className={link} to={`/admin/automacoes/modelos/${l.modelo.id}`}>{l.modelo.nome}</Link> },
+            { chave: 'grupo', titulo: 'Grupo', render: (l) => ROTULO_GRUPO[l.modelo.categoria] },
+            { chave: 'meta', titulo: 'Nome na Meta', render: (l) => <code className="rounded-pequeno bg-fundo-secundario px-2 py-0.5 text-admin-legenda">{metaDoModelo(l.modelo).nome}</code> },
+            { chave: 'situacao', titulo: 'Situação na Meta', render: (l) => { const m = metaDoModelo(l.modelo); return <SeloStatus tom={TOM_SITUACAO_META[m.situacao]} tamanho="admin">{ROTULO_SITUACAO_META[m.situacao]}</SeloStatus>; } },
+            { chave: 'qualidade', titulo: 'Qualidade', render: (l) => ROTULO_QUALIDADE_META[metaDoModelo(l.modelo).qualidade] },
+          ]}
+          itens={modelos}
+          chaveItem={(l) => l.modelo.id}
+          vazio={<EstadoVazio titulo="Nenhum modelo do WhatsApp" descricao="Crie um modelo no canal WhatsApp em Modelos de mensagem." acao={<Link to="/admin/automacoes/modelos/novo" className={link}>Novo modelo</Link>} />}
+        />
+      )}
+    </section>
   );
 }
 

@@ -4,6 +4,8 @@
  * legítima passa pelo servidor, que confere a permissão e usa a chave de serviço.
  */
 import { clienteServidor } from './clienteServidor';
+import { exigirPermissaoNoServidor } from './autorizacaoAdministrativa';
+import type { ContaAutenticada } from './conta';
 import { ErroApi } from './erros';
 
 type Dados = Record<string, unknown>;
@@ -25,7 +27,9 @@ export interface OperacaoConta {
 export const OPERACOES_CONTA: Record<string, OperacaoConta> = {
   perfil_dados: { modulo: 'assinantes', acoes: ['editar'] },
   perfil_foto: { modulo: 'assinantes', acoes: ['editar'] },
-  plano_salvar: { modulo: 'planos', acoes: ['editar'] },
+  plano_salvar: { modulo: 'planos', acoes: ['visualizar'] },
+  plano_descartar_futura: { modulo: 'planos', acoes: ['aprovar'] },
+  planos_aplicar_futuras: { modulo: 'planos', acoes: ['visualizar'] },
   planos_item: { modulo: 'planos', acoes: ['gerenciar'] },
   assinatura_cancelar: { modulo: 'assinaturas', acoes: ['visualizar'] },
   assinatura_renovacao: { modulo: 'assinaturas', acoes: ['visualizar'] },
@@ -34,6 +38,101 @@ export const OPERACOES_CONTA: Record<string, OperacaoConta> = {
   notificacao_registrar: { modulo: 'notificacoes', acoes: ['criar'] },
   fila_salvar: { modulo: 'automacoes', acoes: ['gerenciar'] },
 };
+
+const ordenados = (v: unknown) => JSON.stringify([...(Array.isArray(v) ? (v as string[]) : [])].sort());
+const condicoesComerciaisMudaram = (antes: Dados, depois: Dados): boolean =>
+  num(antes.preco_centavos) !== num(depois.precoCentavos) ||
+  num(antes.meses) !== num(depois.meses) ||
+  txt(antes.cobranca) !== txt(depois.cobranca) ||
+  ordenados(antes.metodos) !== ordenados(depois.metodos) ||
+  num(antes.parcelas_maximas) !== num(depois.parcelasMaximas);
+const beneficiosMudaram = (antes: Dados, depois: Dados): boolean =>
+  JSON.stringify(antes.beneficios ?? []) !== JSON.stringify(depois.beneficios ?? []);
+
+/** Colunas de `planos` a partir do plano no formato da interface. */
+const colunasDoPlano = (p: Dados) => ({
+  nome: txt(p.nome),
+  descricao: txt(p.descricao),
+  meses: num(p.meses) ?? 1,
+  preco_centavos: num(p.precoCentavos) ?? 0,
+  beneficios: p.beneficios ?? [],
+  ativo: p.ativo !== false,
+  ilustrativo: p.ilustrativo === true,
+  cobranca: txt(p.cobranca) || 'recorrente',
+  metodos: Array.isArray(p.metodos) ? p.metodos.filter((m): m is string => typeof m === 'string') : [],
+  parcelas_maximas: num(p.parcelasMaximas) ?? 1,
+  renovacao: txt(p.renovacao) || null,
+  arquivado_em: txt(p.arquivadoEm) || null,
+});
+
+/**
+ * Aplica as versões futuras cuja data chegou: a versão em vigor é encerrada, a linha de
+ * `planos` recebe as condições novas e a versão futura passa a vigente. Idempotente.
+ */
+async function aplicarPlanosVencidos(): Promise<number> {
+  const cliente = clienteServidor();
+  const agora = new Date().toISOString();
+  const { data: futuras, error } = await cliente
+    .from('planos_versoes')
+    .select('*')
+    .eq('situacao', 'futura')
+    .lte('vigente_desde', agora)
+    .order('vigente_desde');
+  conferir(error);
+  let aplicadas = 0;
+  for (const v of futuras ?? []) {
+    const dados = (v.dados ?? {}) as Dados;
+    // Reivindica a linha antes de mexer no plano: duas cargas ao mesmo tempo não aplicam duas vezes.
+    const { data: reivindicada, error: erroReivindicar } = await cliente
+      .from('planos_versoes')
+      .update({ situacao: 'vigente' })
+      .eq('id', v.id as string)
+      .eq('situacao', 'futura')
+      .select('id')
+      .maybeSingle();
+    conferir(erroReivindicar);
+    if (!reivindicada) continue;
+    const { error: erroAnterior } = await cliente
+      .from('planos_versoes')
+      .update({ situacao: 'encerrada', vigente_ate: v.vigente_desde })
+      .eq('plano_id', v.plano_id as string)
+      .eq('situacao', 'vigente')
+      .neq('id', v.id as string);
+    conferir(erroAnterior);
+    const { error: erroPlano } = await cliente
+      .from('planos')
+      .update({ ...colunasDoPlano(dados), versao: v.versao, vigente_desde: v.vigente_desde })
+      .eq('id', v.plano_id as string);
+    conferir(erroPlano);
+    aplicadas += 1;
+  }
+  return aplicadas;
+}
+
+/**
+ * Permissão da operação. A regra básica vem de OPERACOES_CONTA; salvar plano ainda
+ * distingue criar, mudar condições comerciais, benefícios e situação de venda, como
+ * o serviço da SPA faz.
+ */
+export async function exigirPermissaoDaOperacaoConta(conta: ContaAutenticada, operacao: string, dados: Dados): Promise<void> {
+  const regra = OPERACOES_CONTA[operacao];
+  if (!regra) throw new ErroApi('DADOS_INVALIDOS', 'Operação desconhecida.');
+  await exigirPermissaoNoServidor(conta, regra.modulo, regra.acoes);
+  if (operacao !== 'plano_salvar') return;
+
+  const plano = (dados.plano ?? {}) as Dados;
+  const { data, error } = await clienteServidor().from('planos').select('*').eq('id', txt(plano.id)).maybeSingle();
+  conferir(error);
+  if (!data) {
+    await exigirPermissaoNoServidor(conta, 'planos', 'criar');
+    return;
+  }
+  const antes = data as Dados;
+  await exigirPermissaoNoServidor(conta, 'planos', 'editar');
+  if (condicoesComerciaisMudaram(antes, plano)) await exigirPermissaoNoServidor(conta, 'planos', 'aprovar');
+  if (beneficiosMudaram(antes, plano)) await exigirPermissaoNoServidor(conta, 'planos', 'gerenciar');
+  if (Boolean(antes.ativo) !== (plano.ativo !== false)) await exigirPermissaoNoServidor(conta, 'planos', 'aprovar');
+}
 
 async function assinaturaAtual(assinanteId: string): Promise<Dados | null> {
   const { data, error } = await clienteServidor().from('assinaturas').select('*').eq('assinante_id', assinanteId).order('criado_em', { ascending: false }).limit(1).maybeSingle();
@@ -60,23 +159,66 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
     }
     case 'plano_salvar': {
       const p = (dados.plano ?? {}) as Dados;
-      const { error } = await cliente.from('planos').upsert({
-        id: txt(p.id),
-        nome: txt(p.nome),
-        descricao: txt(p.descricao),
-        meses: num(p.meses) ?? 1,
-        preco_centavos: num(p.precoCentavos) ?? 0,
-        beneficios: p.beneficios ?? [],
-        ativo: p.ativo !== false,
-        versao: num(p.versao) ?? 1,
-        cobranca: txt(p.cobranca),
-        metodos: p.metodos ?? [],
-        parcelas_maximas: num(p.parcelasMaximas),
-        renovacao: p.renovacao ?? null,
-      });
+      const id = txt(p.id);
+      const agora = new Date().toISOString();
+      const alteradaPor = txt(dados.alteradaPor) || 'equipe';
+      const aPartirDe = txt(dados.aPartirDe);
+      const { data: existente, error: erroLeitura } = await cliente.from('planos').select('*').eq('id', id).maybeSingle();
+      conferir(erroLeitura);
+      const antes = (existente ?? null) as Dados | null;
+
+      if (!antes) {
+        const plano = { ...p, versao: 1, vigenteDesde: agora };
+        const { error } = await cliente.from('planos').upsert({ id, ...colunasDoPlano(plano), versao: 1, vigente_desde: agora });
+        conferir(error);
+        const { error: erroVersao } = await cliente.from('planos_versoes').insert({
+          plano_id: id, versao: 1, dados: plano, vigente_desde: agora, situacao: 'vigente', alterada_por: alteradaPor,
+        });
+        conferir(erroVersao);
+        return null;
+      }
+
+      const comercial = condicoesComerciaisMudaram(antes, p);
+
+      // Data futura: guarda a versão programada e mantém a atual em vigor até lá.
+      if (comercial && aPartirDe && Date.parse(aPartirDe) > Date.now()) {
+        const versao = Number(antes.versao ?? 1) + 1;
+        const { error: erroLimpeza } = await cliente.from('planos_versoes').delete().eq('plano_id', id).eq('situacao', 'futura');
+        conferir(erroLimpeza);
+        const { error } = await cliente.from('planos_versoes').insert({
+          plano_id: id, versao, dados: { ...p, versao, vigenteDesde: aPartirDe, arquivadoEm: null }, vigente_desde: aPartirDe, situacao: 'futura', alterada_por: alteradaPor,
+        });
+        conferir(error);
+        return null;
+      }
+
+      // Mudança de condição comercial vira nova versão (RN-02.11); o número é do servidor.
+      const versao = comercial ? Number(antes.versao ?? 1) + 1 : Number(antes.versao ?? 1);
+      const vigenteDesde = comercial ? agora : ((antes.vigente_desde as string | undefined) ?? agora);
+      const plano = { ...p, versao, vigenteDesde };
+      const { error } = await cliente.from('planos').upsert({ id, ...colunasDoPlano(plano), versao, vigente_desde: vigenteDesde });
+      conferir(error);
+      if (comercial) {
+        const { error: erroAnterior } = await cliente.from('planos_versoes').update({ situacao: 'encerrada', vigente_ate: agora }).eq('plano_id', id).eq('situacao', 'vigente');
+        conferir(erroAnterior);
+        const { error: erroVersao } = await cliente.from('planos_versoes').insert({
+          plano_id: id, versao, dados: plano, vigente_desde: agora, situacao: 'vigente', alterada_por: alteradaPor,
+        });
+        conferir(erroVersao);
+      } else {
+        // Texto ou situação comercial mudou sem nova versão: a versão em vigor acompanha.
+        const { error: erroAtual } = await cliente.from('planos_versoes').update({ dados: plano }).eq('plano_id', id).eq('situacao', 'vigente');
+        conferir(erroAtual);
+      }
+      return null;
+    }
+    case 'plano_descartar_futura': {
+      const { error } = await cliente.from('planos_versoes').delete().eq('plano_id', txt(dados.id)).eq('situacao', 'futura');
       conferir(error);
       return null;
     }
+    case 'planos_aplicar_futuras':
+      return { aplicadas: await aplicarPlanosVencidos() };
     case 'planos_item': {
       const item = (dados.item ?? {}) as Dados;
       const tipo = txt(item.tipo);

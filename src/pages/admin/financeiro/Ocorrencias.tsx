@@ -235,7 +235,7 @@ export function ConciliacaoAdmin({ base = '/admin/financeiro/conciliacao' }: { b
     <>
       <CabecalhoPagina variante="admin" titulo="Conciliação" descricao="Compara o registro interno de cada venda com o que o provedor simulado informou. Diferenças ficam visíveis com o motivo; nada é corrigido sozinho." antes={<VoltarCentral />} />
       <NavegacaoFinanceira />
-      <AvisoDemonstracao>O provedor é simulado: três diferenças foram incluídas de propósito para demonstrar a conferência.</AvisoDemonstracao>
+      <AvisoDemonstracao>A comparação usa o registro interno de cada venda e o que o provedor informou. Diferenças aparecem com o motivo e nada é corrigido sozinho.</AvisoDemonstracao>
       {consulta.situacao === 'erro' ? (
         <EstadoErro tamanho="admin" titulo="Não foi possível carregar a conciliação" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
       ) : !d ? (

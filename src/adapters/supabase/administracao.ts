@@ -5,6 +5,7 @@ import type {
   Assinatura,
   BaseAdministrativa,
   Beneficiario,
+  Chamado,
   Escopo,
   ModuloChave,
   PermissaoIndividual,
@@ -12,9 +13,11 @@ import type {
   EventoAssinatura,
   Funcao,
   HistoricoSplit,
+  ItemVinculavel,
   OcorrenciaFinanceira,
   Pagamento,
   Plano,
+  PlanoCatalogo,
   RegistroExterno,
   RegraSplit,
   Saque,
@@ -36,7 +39,9 @@ import type {
   SplitRepository,
   SuporteRepository,
 } from '../contratos';
+import { CAPACIDADES_GATEWAY } from '@/config/split';
 import { conferir, listarAdmin, obterAdmin, removerAdmin, salvarAdmin, uuid } from './auxiliares';
+import { conteudosSupabase } from './catalogo';
 import { clienteSupabase } from './cliente';
 import { chamarServidor } from './servidor';
 
@@ -94,6 +99,8 @@ function planoDe(r: Record<string, unknown>): Plano {
     metodos: ((r.metodos as Plano['metodos']) ?? ['pix', 'cartao']) as Plano['metodos'],
     parcelasMaximas: Number(r.parcelas_maximas ?? 1),
     renovacao: (r.renovacao as string | null) ?? null,
+    arquivadoEm: (r.arquivado_em as string | null) ?? null,
+    vigenteDesde: (r.vigente_desde as string | undefined) ?? undefined,
   } as unknown as Plano;
 }
 
@@ -261,36 +268,123 @@ export const assinantesSupabase: AssinantesRepository = {
   },
 };
 
+/** Formatos mostrados na matriz: os mesmos rótulos da administração. */
+const FORMATO_JORNADA: Record<string, string> = { serie: 'Série', curso: 'Curso', treinamento: 'Treinamento', travessia: 'Travessia', retiro: 'Retiro' };
+const FORMATO_CONTEUDO: Record<string, string> = { audio: 'Áudio', video: 'Vídeo', texto: 'Leitura', pdf: 'E-book', exercicio: 'Exercício' };
+
+/** Lista dos planos reais. Função própria porque o repositório é chamado por um proxy sem `this`. */
+async function listarPlanos(): Promise<Plano[]> {
+  return (await linhas('planos')).map(planoDe);
+}
+
+/** Linha de `planos_versoes`: condições congeladas de uma versão comercial. */
+interface VersaoBanco {
+  id: string;
+  plano_id: string;
+  versao: number;
+  dados: Plano;
+  vigente_desde: string;
+  vigente_ate: string | null;
+  situacao: 'vigente' | 'encerrada' | 'futura';
+  alterada_por: string | null;
+}
+
+async function listarVersoes(): Promise<VersaoBanco[]> {
+  const { data, error } = await banco().from('planos_versoes').select('*').order('vigente_desde', { ascending: false });
+  conferir([{ error }]);
+  return (data ?? []) as unknown as VersaoBanco[];
+}
+
+/**
+ * Catálogo com a versão em vigor, a programada e as encerradas. Se uma versão
+ * programada já venceu, o servidor a aplica antes da leitura.
+ */
+async function carregarCatalogo(): Promise<PlanoCatalogo[]> {
+  let [planosAtuais, versoes] = await Promise.all([listarPlanos(), listarVersoes()]);
+  const vencida = versoes.some((v) => v.situacao === 'futura' && Date.parse(v.vigente_desde) <= Date.now());
+  if (vencida) {
+    await escreverConta('planos_aplicar_futuras', {});
+    [planosAtuais, versoes] = await Promise.all([listarPlanos(), listarVersoes()]);
+  }
+  return planosAtuais.map((atual) => {
+    const doPlano = versoes.filter((v) => v.plano_id === atual.id);
+    const futura = doPlano.find((v) => v.situacao === 'futura');
+    const encerradas = doPlano
+      .filter((v) => v.situacao === 'encerrada')
+      .sort((a, b) => b.versao - a.versao)
+      .map((v) => ({
+        versao: v.versao,
+        plano: v.dados,
+        vigenteDesde: v.vigente_desde,
+        vigenteAte: v.vigente_ate ?? v.vigente_desde,
+        alteradaPor: v.alterada_por ?? 'equipe',
+      }));
+    return {
+      atual,
+      futura: futura ? { plano: futura.dados, aPartirDe: futura.vigente_desde, alteradaPor: futura.alterada_por ?? 'equipe' } : null,
+      versoes: encerradas,
+    };
+  });
+}
+
 export const planosSupabase: PlanosRepository = {
-  async listar() {
-    return (await linhas('planos')).map(planoDe);
-  },
-  async listarCatalogo() {
-    return (await this.listar()).map((atual) => ({ atual, futura: null, versoes: [] }));
-  },
+  listar: listarPlanos,
+  listarCatalogo: carregarCatalogo,
   async obterCatalogo(id) {
-    const plano = (await this.listar()).find((p) => p.id === id);
-    return plano ? { atual: plano, futura: null, versoes: [] } : null;
+    return (await carregarCatalogo()).find((r) => r.atual.id === id) ?? null;
   },
-  async salvar(plano) {
-    await escreverConta('plano_salvar', { plano });
-    return { atual: plano, futura: null, versoes: [] };
+  async salvar(plano, opcoes) {
+    await escreverConta('plano_salvar', { plano, aPartirDe: opcoes.aPartirDe, alteradaPor: opcoes.alteradaPor });
+    // Relê para trazer a versão que o servidor decidiu.
+    return (await carregarCatalogo()).find((r) => r.atual.id === plano.id) ?? { atual: plano, futura: null, versoes: [] };
   },
-  async descartarVersaoFutura() {},
+  async descartarVersaoFutura(id) {
+    await escreverConta('plano_descartar_futura', { id });
+  },
   async listarItensVinculaveis() {
-    return [];
+    const [conteudos, jornadas] = await Promise.all([
+      conteudosSupabase.listar({ incluirNaoPublicados: true }),
+      conteudosSupabase.listarJornadas({ incluirNaoPublicados: true }),
+    ]);
+    const emColecao = new Set(jornadas.flatMap((j) => j.etapas.flatMap((e) => e.conteudoIds)));
+    const itens: ItemVinculavel[] = [
+      ...jornadas.map((j) => ({
+        id: j.id,
+        tipo: 'jornada' as const,
+        titulo: j.titulo,
+        formato: FORMATO_JORNADA[j.tipo] ?? 'Jornada',
+        planosAutorizados: j.planosAutorizados,
+        programado: j.liberacao.modo !== 'imediata',
+        bloqueado: false,
+      })),
+      ...conteudos
+        .filter((c) => !emColecao.has(c.id) || c.planosAutorizados.length > 0 || c.tipoMidia === 'pdf')
+        .map((c) => ({
+          id: c.id,
+          tipo: 'conteudo' as const,
+          titulo: c.titulo,
+          formato: FORMATO_CONTEUDO[c.tipoMidia] ?? 'Conteúdo',
+          planosAutorizados: c.planosAutorizados,
+          programado: c.classificacaoTemporal === 'sazonal',
+          bloqueado: false,
+        })),
+    ];
+    return itens.sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'));
   },
   async definirPlanosDoItem(item, planoIds) {
     await escreverConta('planos_item', { item, planoIds });
   },
 };
 
+/** Assinatura mais recente da pessoa. Função própria pelo mesmo motivo de `listarPlanos`. */
+async function assinaturaAtualDe(assinanteId: string): Promise<Assinatura | null> {
+  const { data, error } = await banco().from('assinaturas').select('*').eq('assinante_id', assinanteId).order('criado_em', { ascending: false }).limit(1).maybeSingle();
+  conferir([{ error }]);
+  return data ? assinaturaDe(data as unknown as Record<string, unknown>) : null;
+}
+
 export const assinaturasSupabase: AssinaturasRepository = {
-  async obterAtual(assinanteId) {
-    const { data, error } = await banco().from('assinaturas').select('*').eq('assinante_id', assinanteId).order('criado_em', { ascending: false }).limit(1).maybeSingle();
-    conferir([{ error }]);
-    return data ? assinaturaDe(data as unknown as Record<string, unknown>) : null;
-  },
+  obterAtual: assinaturaAtualDe,
   async listarEventos(assinanteId) {
     return (await linhas('historico_assinaturas', 'assinante_id', assinanteId)).map((r) => ({
       id: r.id as string,
@@ -304,16 +398,16 @@ export const assinaturasSupabase: AssinaturasRepository = {
     })) as unknown as EventoAssinatura[];
   },
   async cancelar(assinanteId, motivo) {
-    const atual = await this.obterAtual(assinanteId);
+    const atual = await assinaturaAtualDe(assinanteId);
     if (!atual) return falha('sem_permissao');
     await escreverConta('assinatura_cancelar', { assinanteId, motivo });
-    return (await this.obterAtual(assinanteId)) ?? falha('sem_permissao');
+    return (await assinaturaAtualDe(assinanteId)) ?? falha('sem_permissao');
   },
   async definirRenovacaoAutomatica(assinanteId, ligada) {
-    const atual = await this.obterAtual(assinanteId);
+    const atual = await assinaturaAtualDe(assinanteId);
     if (!atual) return falha('sem_permissao');
     await escreverConta('assinatura_renovacao', { assinanteId, ligada });
-    return (await this.obterAtual(assinanteId)) ?? falha('sem_permissao');
+    return (await assinaturaAtualDe(assinanteId)) ?? falha('sem_permissao');
   },
 };
 
@@ -540,15 +634,14 @@ export const crmSupabase: CrmRepository = {
 export const suporteSupabase: SuporteRepository = {
   listar: () => listarAdmin('suporte', 'chamados'),
   obter: (id) => obterAdmin('suporte', 'chamados', id),
+  // A escrita passa pelo servidor: ele confere a identidade, aplica o fluxo e grava
+  // com service_role. O assinante só atende o próprio pedido (PD-186).
   async abrir(dados) {
-    const chamado = { ...dados, id: uuid(), criadoEm: new Date().toISOString() };
-    await salvarAdmin('suporte', 'chamados', chamado);
-    return chamado as never;
+    const { chamado } = await chamarServidor<{ chamado: Chamado }>(clienteSupabase, '/api/suporte/escrita', { operacao: 'abrir', chamado: dados });
+    return chamado;
   },
   async atualizar(id, mudanca) {
-    const chamado = await this.obter(id);
-    if (!chamado) return falha();
-    await salvarAdmin('suporte', 'interacoes', { ...mudanca, id: uuid(), chamadoId: id });
+    const { chamado } = await chamarServidor<{ chamado: Chamado }>(clienteSupabase, '/api/suporte/escrita', { operacao: 'atualizar', id, mudanca });
     return chamado;
   },
 };
@@ -651,6 +744,9 @@ export const financeiroSupabase: FinanceiroRepository = {
   },
 };
 
+/** Sem tarifas registradas: ninguém é responsável até a decisão da responsável (PD-154). */
+const TARIFAS_PADRAO: RegraSplit['tarifas'] = { modalidade: 'a_definir', responsavel: 'floxhub', rateioFloxhubBp: 5000, porForma: { pix: 'a_definir', cartao: 'a_definir' }, porTipo: {} };
+
 export const splitSupabase: SplitRepository = {
   async listarRegras() {
     const dados = await dadosDoServidor();
@@ -659,10 +755,10 @@ export const splitSupabase: SplitRepository = {
       valorMesFloxhubCentavos: Number(r.valor_fixo_centavos),
       vigenteDesde: r.vigente_desde,
       vigenteAte: (r.vigente_ate as string | null) ?? null,
-      tarifas: {},
-      observacao: '',
+      tarifas: (r.tarifas as RegraSplit['tarifas'] | null) ?? TARIFAS_PADRAO,
+      observacao: (r.observacao as string | null) ?? '',
       criadaEm: r.criado_em as string,
-      criadaPor: 'sistema',
+      criadaPor: (r.criada_por as string | null) ?? 'sistema',
     })) as unknown as RegraSplit[];
   },
   async salvarRegras(lista) {
@@ -670,9 +766,12 @@ export const splitSupabase: SplitRepository = {
       await escreverNoServidor('regra', {
         versao: regra.versao,
         valorFixoCentavos: regra.valorMesFloxhubCentavos,
-        responsavelTarifa: 'a_definir',
+        responsavelTarifa: regra.tarifas?.responsavel ?? 'a_definir',
         vigenteDesde: regra.vigenteDesde,
         vigenteAte: regra.vigenteAte,
+        observacao: regra.observacao,
+        tarifas: regra.tarifas,
+        criadaPor: regra.criadaPor,
       });
     }
   },
@@ -680,34 +779,41 @@ export const splitSupabase: SplitRepository = {
     const dados = await dadosDoServidor();
     return ((dados.beneficiarios as unknown[]) as Array<Record<string, unknown>>).map((r) => ({
       id: r.id as string,
-      razaoSocial: r.nome_fantasia as string,
+      razaoSocial: (r.razao_social as string | null) ?? (r.nome_fantasia as string),
       nomeFantasia: r.nome_fantasia as string,
-      cnpj: '', responsavelLegal: '', contatoEmail: '', contatoTelefone: '',
-      contaGateway: null, carteiraId: r.id as string, statusCadastral: 'em_preparacao' as const,
-      contaDestino: { id: r.id as string, descricao: '', titular: '', validada: false },
-      chavePix: null, administradoresFinanceiros: [],
+      cnpj: (r.cnpj as string | null) ?? '',
+      responsavelLegal: (r.responsavel_legal as string | null) ?? '',
+      contatoEmail: (r.contato_email as string | null) ?? '',
+      contatoTelefone: (r.contato_telefone as string | null) ?? '',
+      contaGateway: (r.conta_gateway as string | null) ?? null,
+      carteiraId: (r.wallet_id as string | null) ?? (r.id as string),
+      statusCadastral: (r.status_cadastral as Beneficiario['statusCadastral'] | null) ?? 'em_preparacao',
+      contaDestino: (r.conta_destino as Beneficiario['contaDestino'] | null) ?? { id: r.id as string, descricao: '', titular: '', validada: false },
+      chavePix: (r.chave_pix as string | null) ?? null,
+      administradoresFinanceiros: (r.administradores_financeiros as string[] | null) ?? [],
+      estruturas: (r.estruturas as Beneficiario['estruturas'] | null) ?? [],
+      atualizadoEm: (r.atualizado_em as string | null) ?? '',
+      atualizadoPor: (r.atualizado_por as string | null) ?? 'sistema',
     })) as unknown as Beneficiario[];
   },
   async salvarBeneficiario(beneficiario) {
-    await escreverNoServidor('beneficiario', {
-      id: beneficiario.id,
-      nomeFantasia: beneficiario.nomeFantasia,
-      walletId: beneficiario.id,
-    });
+    await escreverNoServidor('beneficiario', { ...beneficiario, walletId: beneficiario.carteiraId });
   },
   async listarSaques() {
     const dados = await dadosDoServidor();
     return ((dados.saques as unknown[]) as Array<Record<string, unknown>>).map((r) => ({
       id: r.id as string,
-      codigo: r.id as string,
+      codigo: (r.codigo as string | null) ?? (r.id as string),
       beneficiarioId: r.beneficiario_id as string,
       valorCentavos: Number(r.valor_centavos),
-      contaDestinoId: '', contaDestinoDescricao: '',
-      situacao: r.situacao,
+      contaDestinoId: (r.conta_destino_id as string | null) ?? '',
+      contaDestinoDescricao: (r.conta_destino_descricao as string | null) ?? '',
+      situacao: r.situacao as Saque['situacao'],
       solicitadoEm: r.criado_em as string,
       solicitadoPor: r.solicitado_por as string,
       chaveIdempotencia: r.chave_idempotencia as string,
-      concluidoEm: null, historico: [],
+      concluidoEm: (r.concluido_em as string | null) ?? null,
+      historico: (r.historico as Saque['historico'] | null) ?? [],
     })) as unknown as Saque[];
   },
   async registrarSaque(saque) {
@@ -717,15 +823,30 @@ export const splitSupabase: SplitRepository = {
       valorCentavos: saque.valorCentavos,
       situacao: saque.situacao,
       chaveIdempotencia: saque.chaveIdempotencia,
+      solicitadoPor: saque.solicitadoPor,
+      codigo: saque.codigo,
+      contaDestinoId: saque.contaDestinoId,
+      contaDestinoDescricao: saque.contaDestinoDescricao,
+      concluidoEm: saque.concluidoEm,
+      historico: saque.historico,
     });
     return saque;
   },
   async obterGateway() {
-    return ((await dadosDoServidor()).gateway as ConfiguracaoGateway | null) ?? ({
-      provedorEmAvaliacao: 'asaas' as const, capacidades: {}, atualizadoEm: new Date().toISOString(), atualizadoPor: 'sistema',
-    } as unknown as ConfiguracaoGateway);
+    const salvo = (await dadosDoServidor()).gateway as ConfiguracaoGateway | null;
+    // Sem configuração salva, todas as capacidades começam "a verificar" em vez de vazio.
+    const capacidades = Object.fromEntries(
+      CAPACIDADES_GATEWAY.map((c) => [c.chave, salvo?.capacidades?.[c.chave] ?? { situacao: 'a_verificar' as const, observacao: '' }]),
+    ) as ConfiguracaoGateway['capacidades'];
+    return {
+      provedorEmAvaliacao: salvo?.provedorEmAvaliacao ?? 'nao_definido',
+      capacidades,
+      atualizadoEm: salvo?.atualizadoEm ?? '',
+      atualizadoPor: salvo?.atualizadoPor ?? '',
+    };
   },
   salvarGateway: (configuracao) => escreverNoServidor('gateway', { ...configuracao, id: 'principal' }),
   listarHistorico: async () => (await dadosDoServidor()).historicoSplit,
-  registrarHistorico: (registro) => escreverNoServidor('historico_split', registro as unknown as Record<string, unknown>),
+  registrarHistorico: (registro) =>
+    escreverNoServidor('historico_split', { ...registro, id: uuid(), em: new Date().toISOString() } as unknown as Record<string, unknown>),
 };

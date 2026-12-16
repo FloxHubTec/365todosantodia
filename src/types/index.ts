@@ -18,3 +18,4 @@ export type * from './financeiro';
 export type * from './split';
 export type * from './governanca';
 export type * from './seguranca';
+export type * from './integracoes';

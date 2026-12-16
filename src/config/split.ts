@@ -103,7 +103,7 @@ export const CAPACIDADES_GATEWAY: Array<{ chave: CapacidadeGateway; nome: string
   { chave: 'conciliacao', nome: 'Conciliação', pergunta: 'Oferece extrato por beneficiária para conferir o que foi distribuído?' },
 ];
 
-/** Itens que a configuração futura terá (seção 23). Nenhum é preenchido na Fase 1. */
+/** Itens da configuração do gateway (seção 23). A tela indica quais já têm valor. */
 export const ITENS_CONFIGURACAO_GATEWAY = [
   'Provedor',
   'Ambiente (testes ou produção)',

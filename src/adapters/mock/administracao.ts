@@ -7,10 +7,10 @@
 import * as semente from '@/mocks/administracao';
 import * as dados from '@/mocks/dados';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
-import type { AcaoAcesso, AtribuicaoEtiqueta, BaseAdministrativa, Chamado, Etiqueta, InteracaoChamado, ObservacaoAdministrativa, RegistroAdministrativo, RegistroCRM, Segmento, Usuario } from '@/types';
+import type { AcaoAcesso, AtribuicaoEtiqueta, BaseAdministrativa, Chamado, Etiqueta, ObservacaoAdministrativa, RegistroAdministrativo, RegistroCRM, Segmento, Usuario } from '@/types';
 import { ErroAcesso } from '@/types/erros';
-import { podeEncaminhar, transicaoPermitida } from '@/utils/suporte';
-import type { AcessosRepository, AdministracaoRepository, CrmRepository, MudancaChamado, SuporteRepository } from '../contratos';
+import { aplicarMudancaChamado } from '@/utils/suporte';
+import type { AcessosRepository, AdministracaoRepository, CrmRepository, SuporteRepository } from '../contratos';
 import { assinaturasSimuladas, carregarBase, contasLocais } from './baseLocal';
 import { todosOsEventos, todosOsPagamentos } from './comercial';
 import { fichasAtuais, funcoesAtuais } from './governanca';
@@ -182,66 +182,6 @@ export const crmMock: CrmRepository = {
 
 /* Suporte */
 
-function interacao(m: MudancaChamado, extra: Partial<InteracaoChamado>): InteracaoChamado {
-  return { id: crypto.randomUUID(), em: agoraIso(), tipo: 'mensagem', autor: m.autor, texto: null, publica: true, ...extra };
-}
-
-function aplicarMudanca(c: Chamado, m: MudancaChamado): Chamado {
-  const ehEquipe = m.autor.papel !== 'assinante';
-  const ehFloxhub = m.autor.papel === 'floxhub';
-  const mudarStatus = (para: Chamado['status'], texto: string | null, publica = true): Chamado => {
-    const agora = agoraIso();
-    return {
-      ...c,
-      status: para,
-      resolvidoEm: para === 'resolvido' ? agora : para === 'reaberto' ? null : c.resolvidoEm,
-      encerradoEm: para === 'encerrado' ? agora : para === 'reaberto' ? null : c.encerradoEm,
-      historico: [...c.historico, interacao(m, { tipo: 'status', statusDe: c.status, statusPara: para, texto, publica })],
-    };
-  };
-  switch (m.tipo) {
-    case 'mensagem': {
-      const texto = m.texto.trim();
-      if (!texto) throw new ErroAcesso('dados_invalidos');
-      const comMensagem = { ...c, historico: [...c.historico, interacao(m, { tipo: 'mensagem', texto })] };
-      // A resposta do assinante devolve o pedido para a fila de atendimento.
-      if (!ehEquipe && c.status === 'aguardando_informacoes') return { ...mudarStatus('em_atendimento', null), historico: [...comMensagem.historico, interacao(m, { tipo: 'status', statusDe: c.status, statusPara: 'em_atendimento' })] };
-      return comMensagem;
-    }
-    case 'registro_tecnico': {
-      // Só a FloxHub registra análise técnica; nunca aparece para a pessoa.
-      if (!ehFloxhub || m.texto.trim().length < 5) throw new ErroAcesso('dados_invalidos');
-      const nomes = { classificacao: 'Classificação', analise: 'Análise', evento: 'Evento técnico relacionado', correcao: 'Correção' } as const;
-      return { ...c, historico: [...c.historico, interacao(m, { tipo: 'registro_tecnico', texto: `${nomes[m.categoria]}: ${m.texto.trim()}`, publica: false })] };
-    }
-    case 'nota_interna':
-      if (!ehEquipe || !m.texto.trim()) throw new ErroAcesso('dados_invalidos');
-      return { ...c, historico: [...c.historico, interacao(m, { tipo: 'nota_interna', texto: m.texto.trim(), publica: false })] };
-    case 'status':
-      if (!ehEquipe) {
-        // O assinante só reabre o que foi resolvido ou encerrado.
-        if (m.para !== 'reaberto' || !['resolvido', 'encerrado'].includes(c.status)) throw new ErroAcesso('sem_permissao');
-        return mudarStatus('reaberto', m.texto?.trim() || null);
-      }
-      if (!transicaoPermitida(c.status, m.para, ehFloxhub)) throw new ErroAcesso('dados_invalidos');
-      return mudarStatus(m.para, m.texto?.trim() || null);
-    case 'atribuicao':
-      if (!ehEquipe) throw new ErroAcesso('sem_permissao');
-      return { ...c, responsavel: m.responsavel, historico: [...c.historico, interacao(m, { tipo: 'atribuicao', texto: m.responsavel ? `Responsável: ${m.responsavel.nome}` : 'Sem responsável', publica: false })] };
-    case 'encaminhamento':
-      if (!ehEquipe || !podeEncaminhar(c) || m.texto.trim().length < 10) throw new ErroAcesso('dados_invalidos');
-      return {
-        ...c,
-        status: 'encaminhado_floxhub',
-        nivel: 'floxhub',
-        historico: [...c.historico, interacao(m, { tipo: 'encaminhamento', texto: m.texto.trim(), statusDe: c.status, statusPara: 'encaminhado_floxhub', publica: false })],
-      };
-    case 'prioridade':
-      if (!ehEquipe) throw new ErroAcesso('sem_permissao');
-      return { ...c, prioridade: m.prioridade, historico: [...c.historico, interacao(m, { tipo: 'nota_interna', texto: `Prioridade alterada para ${m.prioridade}`, publica: false })] };
-  }
-}
-
 export const suporteMock: SuporteRepository = {
   listar: async () => esperar(await listarChamados()),
   obter: async (id) => esperar((await listarChamados()).find((c) => c.id === id) ?? null),
@@ -278,7 +218,7 @@ export const suporteMock: SuporteRepository = {
   async atualizar(id, mudanca) {
     const atual = (await listarChamados()).find((c) => c.id === id);
     if (!atual) throw new ErroAcesso('desconhecido');
-    const novo = { ...aplicarMudanca(atual, mudanca), atualizadoEm: agoraIso() };
+    const novo = { ...aplicarMudancaChamado(atual, mudanca), atualizadoEm: agoraIso() };
     await chamadosLocais.salvar(id, novo);
     return esperar(novo);
   },

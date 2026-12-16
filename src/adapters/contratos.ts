@@ -6,7 +6,6 @@
 import type { PreferenciasNotificacao } from '@/utils/preferenciasNotificacao';
 import type {
   AcaoAcesso,
-  CategoriaRegistroTecnico,
   ConfiguracaoOperacional,
   EventoAuditoria,
   FichaAdministrador,
@@ -34,6 +33,7 @@ import type {
   Etiqueta,
   FatorSegundoFator,
   InteracaoChamado,
+  MudancaChamado,
   InscricaoSegundoFator,
   ItemVinculavel,
   ObservacaoAdministrativa,
@@ -41,7 +41,6 @@ import type {
   PrioridadeChamado,
   RegistroAdministrativo,
   Segmento,
-  StatusChamado,
   TipoAcaoAcesso,
   Administrador,
   CredenciaisEntrada,
@@ -111,6 +110,10 @@ import type {
   Sessao,
   SituacaoAssinatura,
   Usuario,
+  EntradaCredencial,
+  EntradaSalvarCredencial,
+  IntegracaoCredenciais,
+  ResultadoTesteIntegracao,
 } from '@/types';
 
 /**
@@ -361,16 +364,9 @@ export interface NovoChamado {
   autor: InteracaoChamado['autor'];
 }
 
-/** Uma mudança no chamado. Cada uma vira uma linha do histórico, que nunca é apagado. */
-export type MudancaChamado = { autor: InteracaoChamado['autor'] } & (
-  | { tipo: 'mensagem'; texto: string }
-  | { tipo: 'nota_interna'; texto: string }
-  | { tipo: 'status'; para: StatusChamado; texto?: string }
-  | { tipo: 'atribuicao'; responsavel: AutorAdministrativo | null }
-  | { tipo: 'encaminhamento'; texto: string }
-  | { tipo: 'prioridade'; prioridade: PrioridadeChamado }
-  | { tipo: 'registro_tecnico'; categoria: CategoriaRegistroTecnico; texto: string }
-);
+// A mudança do chamado vive em types/administracao.ts para as regras puras usarem sem
+// depender da camada de adaptadores; o contrato a reexporta para quem já a importava daqui.
+export type { MudancaChamado };
 
 /** Pedidos de ajuda técnica (PROMPT 09, seções 27 a 31). Fase 2: servidor e central de atendimento. */
 export interface SuporteRepository {
@@ -635,8 +631,20 @@ export interface GovernancaRepository {
   salvarConfiguracao(c: ConfiguracaoOperacional): Promise<void>;
 }
 
+/**
+ * Credenciais das integrações (ADM Master). O valor só sobe, cifrado pelo
+ * servidor, e nunca desce: a listagem traz origem, dica e histórico.
+ */
+export interface IntegracoesRepository {
+  listar(): Promise<IntegracaoCredenciais[]>;
+  salvar(entrada: EntradaSalvarCredencial): Promise<void>;
+  remover(entrada: EntradaCredencial): Promise<void>;
+  testar(servico: string): Promise<ResultadoTesteIntegracao>;
+}
+
 export interface Repositorios {
   autenticacao: AutenticacaoAdapter;
+  integracoes: IntegracoesRepository;
   assinantes: AssinantesRepository;
   planos: PlanosRepository;
   assinaturas: AssinaturasRepository;

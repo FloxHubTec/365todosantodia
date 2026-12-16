@@ -92,6 +92,44 @@ describe('exclusividade do ADM Master (seção 8)', () => {
   });
 });
 
+describe('credenciais e webhooks das integrações (C11)', () => {
+  it('a aba do Asaas mostra os eventos recomendados e um único botão de salvar', async () => {
+    const usuario = userEvent.setup();
+    renderizarApp('/master/integracoes', 'master');
+    await titulo('Integrações');
+
+    const abaAsaas = await screen.findByRole('tab', { name: 'Asaas' }, { timeout: 5000 });
+    expect(abaAsaas).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByText('Webhook do gateway')).toBeInTheDocument();
+    expect(screen.getByText('PAYMENT_RECEIVED')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Salvar alterações' })).toHaveLength(1);
+
+    await usuario.click(screen.getByRole('tab', { name: 'Mercado Pago' }));
+    expect(await screen.findByText('Esta rota ainda não está publicada')).toBeInTheDocument();
+    expect(screen.getByText('payment')).toBeInTheDocument();
+  });
+});
+
+describe('canais de comunicação (C13)', () => {
+  it('reúne as credenciais, o webhook da Meta e os modelos do WhatsApp', async () => {
+    const usuario = userEvent.setup();
+    renderizarApp('/master/integracoes/comunicacao', 'master');
+    await titulo('Canais de comunicação');
+
+    const abaWhatsApp = await screen.findByRole('tab', { name: 'WhatsApp' }, { timeout: 5000 });
+    expect(abaWhatsApp).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'E-mail' })).toBeInTheDocument();
+
+    expect(await screen.findByRole('heading', { name: 'Webhook do WhatsApp' })).toBeInTheDocument();
+    expect(screen.getByText('message_template_status_update')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Modelos do WhatsApp' })).toBeInTheDocument();
+    expect(await screen.findByText('Vencimento pelo WhatsApp')).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('tab', { name: 'E-mail' }));
+    expect(await screen.findByLabelText(/Chave de API do Resend/)).toBeInTheDocument();
+  });
+});
+
 describe('fluxos de governança (seções 5, 6 e 25)', () => {
   it('suspender pede motivo na confirmação e fica no histórico', async () => {
     const usuario = userEvent.setup();

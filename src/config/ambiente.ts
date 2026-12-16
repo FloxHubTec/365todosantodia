@@ -15,6 +15,9 @@ export const provedorDados: ProvedorDados = import.meta.env.VITE_PROVEDOR_DADOS 
  */
 export const sincronizacaoAutomatica = import.meta.env.VITE_SINCRONIZACAO_AUTOMATICA === 'true';
 
+/** Endereço público da API do servidor Next.js, sem barra no fim. Vazio quando não há servidor configurado. */
+export const servidorUrl = (import.meta.env.VITE_SERVIDOR_URL ?? '').trim().replace(/\/$/, '');
+
 export const LOCALIDADE = 'pt-BR';
 export const FUSO_HORARIO = 'America/Recife';
 export const MOEDA = 'BRL';

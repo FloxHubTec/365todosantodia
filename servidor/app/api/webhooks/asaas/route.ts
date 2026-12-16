@@ -7,7 +7,7 @@ import { respostaDeErro } from '@/lib/erros';
  */
 export async function POST(requisicao: Request): Promise<Response> {
   try {
-    validarToken(requisicao.headers.get('asaas-access-token'));
+    await validarToken(requisicao.headers.get('asaas-access-token'));
     const dados = validarPayload(await requisicao.json());
     await persistirEvento(dados);
     return Response.json({ received: true });

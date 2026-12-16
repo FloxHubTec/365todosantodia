@@ -144,6 +144,22 @@ describe('modelos e automações (seções 12 e 18)', () => {
     expect(await screen.findByText(/Troque o travessão/)).toBeInTheDocument();
   });
 
+  it('o modelo do WhatsApp mostra os campos da Meta e recusa nome fora do padrão', async () => {
+    const usuario = userEvent.setup();
+    renderizarApp('/admin/automacoes/modelos/novo', 'master');
+    await titulo('Novo modelo de mensagem');
+    await usuario.type(screen.getByLabelText(/^Nome/), 'Aviso de vencimento');
+    await usuario.click(screen.getByRole('radio', { name: 'WhatsApp' }));
+    await usuario.type(screen.getByLabelText(/^Mensagem/), 'Oi, {{primeiro_nome}}.');
+
+    const nomeMeta = await screen.findByLabelText(/Nome na Meta/);
+    expect(nomeMeta).toHaveValue('aviso_de_vencimento');
+    await usuario.clear(nomeMeta);
+    await usuario.type(nomeMeta, 'aviso vencimento');
+    await usuario.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
+    expect(await screen.findByText(/Use só minúsculas, números e sublinhado/)).toBeInTheDocument();
+  });
+
   it('processar a fila mostra o resumo e o aviso chega à central do assinante', async () => {
     const usuario = userEvent.setup();
     renderizarApp('/admin/automacoes/fila', 'master');

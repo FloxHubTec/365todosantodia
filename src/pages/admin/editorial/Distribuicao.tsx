@@ -159,7 +159,7 @@ export function CentralDistribuicaoPagina() {
             <CabecalhoSecao id="titulo-processamento" titulo="Processamento do dia" descricao="Na Fase 2, o servidor faz isso todo dia de madrugada. Aqui, a equipe pode rodar o dia de hoje para ver o resultado. Rodar de novo não cria um segundo áudio para ninguém." />
             {permitido('distribuicao', 'gerenciar') ? (
               <Botao tamanho="admin" icone={Play} carregando={processando} textoCarregando="Processando" onClick={() => void processar()} className="self-start">
-                Processar o dia agora (demonstração)
+                Processar o dia agora
               </Botao>
             ) : (
               <p className="text-admin-corpo text-texto-secundario">Sua função acompanha a distribuição, sem processar o dia.</p>
@@ -200,7 +200,7 @@ export function CentralDistribuicaoPagina() {
             <div className="grid gap-4 notebook:grid-cols-2">
               <div className="rounded-grande border border-borda bg-card p-4">
                 <h3 className="text-admin-subtitulo font-semibold">Mesmo arquivo em mais de um conteúdo</h3>
-                <p className="text-admin-legenda text-texto-secundario">No acervo do áudio do dia. Na demonstração, vários áudios usam os mesmos arquivos de exemplo.</p>
+                <p className="text-admin-legenda text-texto-secundario">No acervo do áudio do dia. Um mesmo arquivo usado por vários conteúdos aparece aqui.</p>
                 {dados.duplicacoes.length === 0 ? (
                   <p className="mt-2 text-admin-corpo text-texto-secundario">Nenhum arquivo repetido.</p>
                 ) : (

@@ -192,6 +192,37 @@ export type Database = {
         }
         Relationships: []
       }
+      asaas_eventos: {
+        Row: {
+          asaas_event_id: string
+          evento: string
+          id: string
+          payload: NonNullable<Json>
+          processado_em: string | null
+          recebido_em: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          asaas_event_id: string
+          evento: string
+          id?: string
+          payload: NonNullable<Json>
+          processado_em?: string | null
+          recebido_em?: string
+          status?: string
+        }
+        Update: {
+          asaas_event_id?: string
+          evento?: string
+          id?: string
+          payload?: NonNullable<Json>
+          processado_em?: string | null
+          recebido_em?: string
+          status?: string
+        }
+        Relationships: []
+      }
       assinantes: {
         Row: {
           atualizado_em: string
@@ -332,6 +363,70 @@ export type Database = {
         }
         Relationships: []
       }
+      beneficiarios: {
+        Row: {
+          administradores_financeiros: NonNullable<Json>
+          atualizado_em: string
+          atualizado_por: string | null
+          chave_pix: string | null
+          cnpj: string | null
+          conta_destino: Json | null
+          conta_gateway: string | null
+          contato_email: string | null
+          contato_telefone: string | null
+          criado_em: string
+          estruturas: NonNullable<Json>
+          id: string
+          nome_fantasia: string
+          razao_social: string | null
+          responsavel_legal: string | null
+          situacao: string
+          status_cadastral: string
+          wallet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          administradores_financeiros?: NonNullable<Json>
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave_pix?: string | null
+          cnpj?: string | null
+          conta_destino?: Json | null
+          conta_gateway?: string | null
+          contato_email?: string | null
+          contato_telefone?: string | null
+          criado_em?: string
+          estruturas?: NonNullable<Json>
+          id: string
+          nome_fantasia: string
+          razao_social?: string | null
+          responsavel_legal?: string | null
+          situacao?: string
+          status_cadastral?: string
+          wallet_id: string
+        }
+        Update: {
+          administradores_financeiros?: NonNullable<Json>
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave_pix?: string | null
+          cnpj?: string | null
+          conta_destino?: Json | null
+          conta_gateway?: string | null
+          contato_email?: string | null
+          contato_telefone?: string | null
+          criado_em?: string
+          estruturas?: NonNullable<Json>
+          id?: string
+          nome_fantasia?: string
+          razao_social?: string | null
+          responsavel_legal?: string | null
+          situacao?: string
+          status_cadastral?: string
+          wallet_id?: string
+        }
+        Relationships: []
+      }
       categorias: {
         Row: {
           arquivada: boolean
@@ -388,6 +483,43 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      conciliacao_registros: {
+        Row: {
+          conciliado_em: string
+          divergencia: string | null
+          id: string
+          id_externo: string
+          liquidacao_centavos: number | null
+          parcela: number
+          situacao_externa: string
+          tarifa_centavos: number | null
+          valor_centavos: number
+        }
+        ComputedFields: never
+        Insert: {
+          conciliado_em?: string
+          divergencia?: string | null
+          id?: string
+          id_externo: string
+          liquidacao_centavos?: number | null
+          parcela?: number
+          situacao_externa: string
+          tarifa_centavos?: number | null
+          valor_centavos: number
+        }
+        Update: {
+          conciliado_em?: string
+          divergencia?: string | null
+          id?: string
+          id_externo?: string
+          liquidacao_centavos?: number | null
+          parcela?: number
+          situacao_externa?: string
+          tarifa_centavos?: number | null
+          valor_centavos?: number
+        }
+        Relationships: []
       }
       conteudo_categorias_secundarias: {
         Row: {
@@ -642,6 +774,79 @@ export type Database = {
           },
         ]
       }
+      dados_administrativos: {
+        Row: {
+          atualizado_em: string
+          colecao: string
+          criado_em: string
+          dados: NonNullable<Json>
+          id: string
+          modulo: string
+          registro_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          colecao: string
+          criado_em?: string
+          dados?: NonNullable<Json>
+          id?: string
+          modulo: string
+          registro_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          colecao?: string
+          criado_em?: string
+          dados?: NonNullable<Json>
+          id?: string
+          modulo?: string
+          registro_id?: string
+        }
+        Relationships: []
+      }
+      dados_pessoais: {
+        Row: {
+          atualizado_em: string
+          colecao: string
+          criado_em: string
+          dados: NonNullable<Json>
+          id: string
+          registro_id: string
+          titular_id: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          colecao: string
+          criado_em?: string
+          dados?: NonNullable<Json>
+          id?: string
+          registro_id: string
+          titular_id: string
+          versao?: number
+        }
+        Update: {
+          atualizado_em?: string
+          colecao?: string
+          criado_em?: string
+          dados?: NonNullable<Json>
+          id?: string
+          registro_id?: string
+          titular_id?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dados_pessoais_titular_id_fkey"
+            columns: ["titular_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dispositivos: {
         Row: {
           autorizado: boolean
@@ -674,6 +879,58 @@ export type Database = {
             columns: ["usuario_id"]
             isOneToOne: false
             referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      distribuicoes_conteudo: {
+        Row: {
+          assinante_id: string
+          configuracao_versao: number
+          conteudo_id: string | null
+          criada_em: string
+          data: string
+          espaco: string
+          id: string
+          origem: string
+          regra: string
+        }
+        ComputedFields: never
+        Insert: {
+          assinante_id: string
+          configuracao_versao?: number
+          conteudo_id?: string | null
+          criada_em?: string
+          data: string
+          espaco: string
+          id?: string
+          origem: string
+          regra: string
+        }
+        Update: {
+          assinante_id?: string
+          configuracao_versao?: number
+          conteudo_id?: string | null
+          criada_em?: string
+          data?: string
+          espaco?: string
+          id?: string
+          origem?: string
+          regra?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "distribuicoes_conteudo_assinante_id_fkey"
+            columns: ["assinante_id"]
+            isOneToOne: false
+            referencedRelation: "assinantes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "distribuicoes_conteudo_conteudo_id_fkey"
+            columns: ["conteudo_id"]
+            isOneToOne: false
+            referencedRelation: "conteudos"
             referencedColumns: ["id"]
           },
         ]
@@ -822,6 +1079,196 @@ export type Database = {
           },
         ]
       }
+      eventos_auditoria: {
+        Row: {
+          acao: string
+          alvo_usuario_id: string | null
+          ator_nome: string | null
+          ator_usuario_id: string | null
+          categoria: string
+          dados: NonNullable<Json>
+          detalhe: string | null
+          id: string
+          ocorrido_em: string
+          origem: string | null
+          perfil: string | null
+          resultado: string
+          sessao_suporte_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          alvo_usuario_id?: string | null
+          ator_nome?: string | null
+          ator_usuario_id?: string | null
+          categoria: string
+          dados?: NonNullable<Json>
+          detalhe?: string | null
+          id?: string
+          ocorrido_em?: string
+          origem?: string | null
+          perfil?: string | null
+          resultado?: string
+          sessao_suporte_id?: string | null
+        }
+        Update: {
+          acao?: string
+          alvo_usuario_id?: string | null
+          ator_nome?: string | null
+          ator_usuario_id?: string | null
+          categoria?: string
+          dados?: NonNullable<Json>
+          detalhe?: string | null
+          id?: string
+          ocorrido_em?: string
+          origem?: string | null
+          perfil?: string | null
+          resultado?: string
+          sessao_suporte_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eventos_auditoria_alvo_usuario_id_fkey"
+            columns: ["alvo_usuario_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eventos_auditoria_ator_usuario_id_fkey"
+            columns: ["ator_usuario_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eventos_auditoria_sessao_suporte_id_fkey"
+            columns: ["sessao_suporte_id"]
+            isOneToOne: false
+            referencedRelation: "sessoes_suporte"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      execucoes_automacao: {
+        Row: {
+          atualizada_em: string
+          automacao_id: string | null
+          automacao_nome: string
+          automacao_versao: number
+          canal: string
+          chave: string
+          criada_em: string
+          destinatario_id: string
+          evento: NonNullable<Json>
+          id: string
+          modelo_id: string | null
+          motivo: string | null
+          notificacao_id: string | null
+          programada_para: string
+          proxima_tentativa: string | null
+          resultado: string | null
+          status: string
+          tentativas: number
+        }
+        ComputedFields: never
+        Insert: {
+          atualizada_em?: string
+          automacao_id?: string | null
+          automacao_nome: string
+          automacao_versao?: number
+          canal: string
+          chave: string
+          criada_em?: string
+          destinatario_id: string
+          evento: NonNullable<Json>
+          id?: string
+          modelo_id?: string | null
+          motivo?: string | null
+          notificacao_id?: string | null
+          programada_para: string
+          proxima_tentativa?: string | null
+          resultado?: string | null
+          status?: string
+          tentativas?: number
+        }
+        Update: {
+          atualizada_em?: string
+          automacao_id?: string | null
+          automacao_nome?: string
+          automacao_versao?: number
+          canal?: string
+          chave?: string
+          criada_em?: string
+          destinatario_id?: string
+          evento?: NonNullable<Json>
+          id?: string
+          modelo_id?: string | null
+          motivo?: string | null
+          notificacao_id?: string | null
+          programada_para?: string
+          proxima_tentativa?: string | null
+          resultado?: string | null
+          status?: string
+          tentativas?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "execucoes_automacao_destinatario_id_fkey"
+            columns: ["destinatario_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "execucoes_automacao_notificacao_id_fkey"
+            columns: ["notificacao_id"]
+            isOneToOne: false
+            referencedRelation: "notificacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      execucoes_distribuicao: {
+        Row: {
+          configuracao_versao: number
+          criadas: number
+          data: string
+          duplicidades_impedidas: number
+          elegiveis: number
+          espaco: string
+          id: string
+          iniciada_em: string
+          por: string
+          sem_conteudo: number
+        }
+        ComputedFields: never
+        Insert: {
+          configuracao_versao: number
+          criadas?: number
+          data: string
+          duplicidades_impedidas?: number
+          elegiveis?: number
+          espaco: string
+          id: string
+          iniciada_em?: string
+          por: string
+          sem_conteudo?: number
+        }
+        Update: {
+          configuracao_versao?: number
+          criadas?: number
+          data?: string
+          duplicidades_impedidas?: number
+          elegiveis?: number
+          espaco?: string
+          id?: string
+          iniciada_em?: string
+          por?: string
+          sem_conteudo?: number
+        }
+        Relationships: []
+      }
       funcao_permissoes: {
         Row: {
           funcao_id: string
@@ -944,6 +1391,51 @@ export type Database = {
           },
         ]
       }
+      integracoes_credenciais: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          campo: string
+          chave_id: string
+          dica: string | null
+          iv: string
+          servico: string
+          tag: string
+          valor_cifrado: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          campo: string
+          chave_id?: string
+          dica?: string | null
+          iv: string
+          servico: string
+          tag: string
+          valor_cifrado: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          campo?: string
+          chave_id?: string
+          dica?: string | null
+          iv?: string
+          servico?: string
+          tag?: string
+          valor_cifrado?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integracoes_credenciais_atualizado_por_fkey"
+            columns: ["atualizado_por"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jornada_etapas: {
         Row: {
           descricao: string | null
@@ -995,6 +1487,37 @@ export type Database = {
             columns: ["modulo_id"]
             isOneToOne: false
             referencedRelation: "jornada_modulos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jornada_materiais: {
+        Row: {
+          jornada_id: string
+          material_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          jornada_id: string
+          material_id: string
+        }
+        Update: {
+          jornada_id?: string
+          material_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jornada_materiais_jornada_id_fkey"
+            columns: ["jornada_id"]
+            isOneToOne: false
+            referencedRelation: "jornadas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jornada_materiais_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "conteudos"
             referencedColumns: ["id"]
           },
         ]
@@ -1213,6 +1736,25 @@ export type Database = {
           },
         ]
       }
+      mensagens_acolhimento: {
+        Row: {
+          id: string
+          ordem: number
+          texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          ordem: number
+          texto: string
+        }
+        Update: {
+          id?: string
+          ordem?: number
+          texto?: string
+        }
+        Relationships: []
+      }
       midias: {
         Row: {
           atualizado_em: string
@@ -1270,6 +1812,45 @@ export type Database = {
           versao?: number
         }
         Relationships: []
+      }
+      notificacoes: {
+        Row: {
+          criada_em: string
+          destino: string | null
+          id: string
+          lida_em: string | null
+          texto: string
+          titulo: string
+          usuario_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criada_em?: string
+          destino?: string | null
+          id: string
+          lida_em?: string | null
+          texto: string
+          titulo: string
+          usuario_id: string
+        }
+        Update: {
+          criada_em?: string
+          destino?: string | null
+          id?: string
+          lida_em?: string | null
+          texto?: string
+          titulo?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificacoes_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pagamentos: {
         Row: {
@@ -1343,6 +1924,54 @@ export type Database = {
           },
         ]
       }
+      pagamentos_gateway: {
+        Row: {
+          assinatura_gateway_id: string | null
+          atualizado_em: string
+          chave_idempotencia: string
+          criado_em: string
+          id: string
+          id_externo: string
+          metodo: string
+          pagamento_id: string | null
+          situacao: string
+          valor_centavos: number
+        }
+        ComputedFields: never
+        Insert: {
+          assinatura_gateway_id?: string | null
+          atualizado_em?: string
+          chave_idempotencia: string
+          criado_em?: string
+          id?: string
+          id_externo: string
+          metodo: string
+          pagamento_id?: string | null
+          situacao: string
+          valor_centavos: number
+        }
+        Update: {
+          assinatura_gateway_id?: string | null
+          atualizado_em?: string
+          chave_idempotencia?: string
+          criado_em?: string
+          id?: string
+          id_externo?: string
+          metodo?: string
+          pagamento_id?: string | null
+          situacao?: string
+          valor_centavos?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagamentos_gateway_pagamento_id_fkey"
+            columns: ["pagamento_id"]
+            isOneToOne: false
+            referencedRelation: "pagamentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       perfis_preferencias: {
         Row: {
           atualizado_em: string
@@ -1406,6 +2035,7 @@ export type Database = {
       }
       planos: {
         Row: {
+          arquivado_em: string | null
           ativo: boolean
           atualizado_em: string
           beneficios: NonNullable<Json>
@@ -1421,9 +2051,11 @@ export type Database = {
           preco_centavos: number
           renovacao: string | null
           versao: number
+          vigente_desde: string
         }
         ComputedFields: never
         Insert: {
+          arquivado_em?: string | null
           ativo?: boolean
           atualizado_em?: string
           beneficios?: NonNullable<Json>
@@ -1439,8 +2071,10 @@ export type Database = {
           preco_centavos: number
           renovacao?: string | null
           versao?: number
+          vigente_desde?: string
         }
         Update: {
+          arquivado_em?: string | null
           ativo?: boolean
           atualizado_em?: string
           beneficios?: NonNullable<Json>
@@ -1456,8 +2090,308 @@ export type Database = {
           preco_centavos?: number
           renovacao?: string | null
           versao?: number
+          vigente_desde?: string
         }
         Relationships: []
+      }
+      planos_versoes: {
+        Row: {
+          alterada_por: string | null
+          criada_em: string
+          dados: NonNullable<Json>
+          id: string
+          plano_id: string
+          situacao: string
+          versao: number
+          vigente_ate: string | null
+          vigente_desde: string
+        }
+        ComputedFields: never
+        Insert: {
+          alterada_por?: string | null
+          criada_em?: string
+          dados: NonNullable<Json>
+          id?: string
+          plano_id: string
+          situacao?: string
+          versao: number
+          vigente_ate?: string | null
+          vigente_desde: string
+        }
+        Update: {
+          alterada_por?: string | null
+          criada_em?: string
+          dados?: NonNullable<Json>
+          id?: string
+          plano_id?: string
+          situacao?: string
+          versao?: number
+          vigente_ate?: string | null
+          vigente_desde?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planos_versoes_plano_id_fkey"
+            columns: ["plano_id"]
+            isOneToOne: false
+            referencedRelation: "planos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      registros_consentimento: {
+        Row: {
+          assinante_id: string
+          canal: string
+          categoria: string
+          em: string
+          id: string
+          ligado: boolean
+          origem: string
+          versao_texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          assinante_id: string
+          canal: string
+          categoria: string
+          em?: string
+          id?: string
+          ligado: boolean
+          origem: string
+          versao_texto: string
+        }
+        Update: {
+          assinante_id?: string
+          canal?: string
+          categoria?: string
+          em?: string
+          id?: string
+          ligado?: boolean
+          origem?: string
+          versao_texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registros_consentimento_assinante_id_fkey"
+            columns: ["assinante_id"]
+            isOneToOne: false
+            referencedRelation: "assinantes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      regras_split_versoes: {
+        Row: {
+          criada_em: string
+          criada_por: string | null
+          id: string
+          observacao: string
+          responsavel_tarifa: string
+          tarifas: Json | null
+          valor_fixo_centavos: number
+          versao: number
+          vigente_ate: string | null
+          vigente_desde: string
+        }
+        ComputedFields: never
+        Insert: {
+          criada_em?: string
+          criada_por?: string | null
+          id?: string
+          observacao?: string
+          responsavel_tarifa: string
+          tarifas?: Json | null
+          valor_fixo_centavos: number
+          versao: number
+          vigente_ate?: string | null
+          vigente_desde: string
+        }
+        Update: {
+          criada_em?: string
+          criada_por?: string | null
+          id?: string
+          observacao?: string
+          responsavel_tarifa?: string
+          tarifas?: Json | null
+          valor_fixo_centavos?: number
+          versao?: number
+          vigente_ate?: string | null
+          vigente_desde?: string
+        }
+        Relationships: []
+      }
+      saques: {
+        Row: {
+          atualizado_em: string
+          beneficiario_id: string
+          chave_idempotencia: string
+          codigo: string | null
+          concluido_em: string | null
+          confirmado_por: string
+          conta_destino_descricao: string | null
+          conta_destino_id: string | null
+          criado_em: string
+          historico: NonNullable<Json>
+          id: string
+          id_externo: string | null
+          situacao: string
+          solicitado_por: string
+          valor_centavos: number
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          beneficiario_id: string
+          chave_idempotencia: string
+          codigo?: string | null
+          concluido_em?: string | null
+          confirmado_por: string
+          conta_destino_descricao?: string | null
+          conta_destino_id?: string | null
+          criado_em?: string
+          historico?: NonNullable<Json>
+          id?: string
+          id_externo?: string | null
+          situacao?: string
+          solicitado_por: string
+          valor_centavos: number
+        }
+        Update: {
+          atualizado_em?: string
+          beneficiario_id?: string
+          chave_idempotencia?: string
+          codigo?: string | null
+          concluido_em?: string | null
+          confirmado_por?: string
+          conta_destino_descricao?: string | null
+          conta_destino_id?: string | null
+          criado_em?: string
+          historico?: NonNullable<Json>
+          id?: string
+          id_externo?: string | null
+          situacao?: string
+          solicitado_por?: string
+          valor_centavos?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saques_beneficiario_id_fkey"
+            columns: ["beneficiario_id"]
+            isOneToOne: false
+            referencedRelation: "beneficiarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sessoes_suporte: {
+        Row: {
+          aberta_por: string
+          alvo_tipo: string
+          alvo_usuario_id: string
+          chamado_id: string | null
+          encerrada_em: string | null
+          escopo: string[]
+          expira_em: string
+          id: string
+          iniciada_em: string
+          motivo: string
+        }
+        ComputedFields: never
+        Insert: {
+          aberta_por: string
+          alvo_tipo: string
+          alvo_usuario_id: string
+          chamado_id?: string | null
+          encerrada_em?: string | null
+          escopo?: string[]
+          expira_em: string
+          id?: string
+          iniciada_em?: string
+          motivo: string
+        }
+        Update: {
+          aberta_por?: string
+          alvo_tipo?: string
+          alvo_usuario_id?: string
+          chamado_id?: string | null
+          encerrada_em?: string | null
+          escopo?: string[]
+          expira_em?: string
+          id?: string
+          iniciada_em?: string
+          motivo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessoes_suporte_aberta_por_fkey"
+            columns: ["aberta_por"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sessoes_suporte_alvo_usuario_id_fkey"
+            columns: ["alvo_usuario_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sincronizacao_operacoes: {
+        Row: {
+          cliente_operacao_id: string
+          colecao: string
+          conflito: Json | null
+          criada_em: string
+          dados: Json | null
+          id: string
+          recebida_em: string
+          registro_id: string
+          situacao: string
+          tipo: string
+          usuario_id: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_operacao_id: string
+          colecao: string
+          conflito?: Json | null
+          criada_em: string
+          dados?: Json | null
+          id?: string
+          recebida_em?: string
+          registro_id: string
+          situacao?: string
+          tipo: string
+          usuario_id: string
+          versao: number
+        }
+        Update: {
+          cliente_operacao_id?: string
+          colecao?: string
+          conflito?: Json | null
+          criada_em?: string
+          dados?: Json | null
+          id?: string
+          recebida_em?: string
+          registro_id?: string
+          situacao?: string
+          tipo?: string
+          usuario_id?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sincronizacao_operacoes_usuario_id_fkey"
+            columns: ["usuario_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       solicitacoes_exclusao: {
         Row: {
@@ -1517,6 +2451,51 @@ export type Database = {
         }
         Relationships: []
       }
+      vendas_regra_split: {
+        Row: {
+          centavos_365: number
+          id: string
+          meses: number
+          pagamento_id: string | null
+          registrada_em: string
+          regra_versao: number
+          remuneracao_centavos: number
+          valor_fixo_centavos: number
+          valor_liquido_centavos: number
+        }
+        ComputedFields: never
+        Insert: {
+          centavos_365: number
+          id?: string
+          meses: number
+          pagamento_id?: string | null
+          registrada_em?: string
+          regra_versao: number
+          remuneracao_centavos: number
+          valor_fixo_centavos: number
+          valor_liquido_centavos: number
+        }
+        Update: {
+          centavos_365?: number
+          id?: string
+          meses?: number
+          pagamento_id?: string | null
+          registrada_em?: string
+          regra_versao?: number
+          remuneracao_centavos?: number
+          valor_fixo_centavos?: number
+          valor_liquido_centavos?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendas_regra_split_pagamento_id_fkey"
+            columns: ["pagamento_id"]
+            isOneToOne: false
+            referencedRelation: "pagamentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vitrine_itens: {
         Row: {
           id: string
@@ -1542,6 +2521,40 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_eventos: {
+        Row: {
+          campo: string
+          evento_id: string
+          id: string
+          modelo: string | null
+          motivo: string | null
+          recebido_em: string
+          status: string | null
+          tipo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          campo: string
+          evento_id: string
+          id?: string
+          modelo?: string | null
+          motivo?: string | null
+          recebido_em?: string
+          status?: string | null
+          tipo?: string | null
+        }
+        Update: {
+          campo?: string
+          evento_id?: string
+          id?: string
+          modelo?: string | null
+          motivo?: string | null
+          recebido_em?: string
+          status?: string | null
+          tipo?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1552,6 +2565,30 @@ export type Database = {
       gerar_numero_publico: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      meu_administrador_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      minhas_funcoes: { Args: Record<PropertyKey, never>; Returns: string[] }
+      minhas_permissoes: { Args: Record<PropertyKey, never>; Returns: string[] }
+      reivindicar_evento_asaas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          asaas_event_id: string
+          evento: string
+          id: string
+          payload: NonNullable<Json>
+          processado_em: string | null
+          recebido_em: string
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "asaas_eventos"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       tem_permissao: {
         Args: { p_acao: string; p_escopo?: string; p_modulo: string }

@@ -4,7 +4,8 @@
  * Sem prazo contratual (SLA): os prazos ficam para configuração futura (PD-134).
  */
 import type { TomStatus } from '@/components/ui/SeloStatus';
-import type { CategoriaChamado, Chamado, NivelSuporte, PrioridadeChamado, StatusChamado, TipoOcorrenciaTecnica } from '@/types';
+import type { CategoriaChamado, Chamado, InteracaoChamado, MudancaChamado, NivelSuporte, PrioridadeChamado, StatusChamado, TipoOcorrenciaTecnica } from '@/types';
+import { ErroAcesso } from '@/types/erros';
 import { chamadoEmAndamento } from './crm';
 import { noPeriodo, periodoDaBusca, type PeriodoCivil } from './periodos';
 
@@ -88,6 +89,69 @@ export const podeEncaminhar = (c: Chamado) => c.nivel === 'primeiro_nivel' && ch
 export function transicaoPermitida(de: StatusChamado, para: StatusChamado, ehFloxhub: boolean): boolean {
   if (!TRANSICOES[de].includes(para)) return false;
   return ehFloxhub || !SO_FLOXHUB.includes(para);
+}
+
+function interacaoDaMudanca(m: MudancaChamado, em: string, extra: Partial<InteracaoChamado>): InteracaoChamado {
+  return { id: crypto.randomUUID(), em, tipo: 'mensagem', autor: m.autor, texto: null, publica: true, ...extra };
+}
+
+/**
+ * Aplica uma mudança ao chamado e devolve a nova versão, com a linha no histórico.
+ * Pura: a mesma regra vale no adaptador simulado e no real, e o chamado nunca é editado no lugar.
+ */
+export function aplicarMudancaChamado(c: Chamado, m: MudancaChamado, em: string = new Date().toISOString()): Chamado {
+  const ehEquipe = m.autor.papel !== 'assinante';
+  const ehFloxhub = m.autor.papel === 'floxhub';
+  const mudarStatus = (para: Chamado['status'], texto: string | null, publica = true): Chamado => ({
+    ...c,
+    status: para,
+    resolvidoEm: para === 'resolvido' ? em : para === 'reaberto' ? null : c.resolvidoEm,
+    encerradoEm: para === 'encerrado' ? em : para === 'reaberto' ? null : c.encerradoEm,
+    historico: [...c.historico, interacaoDaMudanca(m, em, { tipo: 'status', statusDe: c.status, statusPara: para, texto, publica })],
+  });
+  switch (m.tipo) {
+    case 'mensagem': {
+      const texto = m.texto.trim();
+      if (!texto) throw new ErroAcesso('dados_invalidos');
+      const comMensagem = { ...c, historico: [...c.historico, interacaoDaMudanca(m, em, { tipo: 'mensagem', texto })] };
+      // A resposta do assinante devolve o pedido para a fila de atendimento.
+      if (!ehEquipe && c.status === 'aguardando_informacoes') {
+        return { ...mudarStatus('em_atendimento', null), historico: [...comMensagem.historico, interacaoDaMudanca(m, em, { tipo: 'status', statusDe: c.status, statusPara: 'em_atendimento' })] };
+      }
+      return comMensagem;
+    }
+    case 'registro_tecnico': {
+      // Só a FloxHub registra análise técnica; nunca aparece para a pessoa.
+      if (!ehFloxhub || m.texto.trim().length < 5) throw new ErroAcesso('dados_invalidos');
+      const nomes = { classificacao: 'Classificação', analise: 'Análise', evento: 'Evento técnico relacionado', correcao: 'Correção' } as const;
+      return { ...c, historico: [...c.historico, interacaoDaMudanca(m, em, { tipo: 'registro_tecnico', texto: `${nomes[m.categoria]}: ${m.texto.trim()}`, publica: false })] };
+    }
+    case 'nota_interna':
+      if (!ehEquipe || !m.texto.trim()) throw new ErroAcesso('dados_invalidos');
+      return { ...c, historico: [...c.historico, interacaoDaMudanca(m, em, { tipo: 'nota_interna', texto: m.texto.trim(), publica: false })] };
+    case 'status':
+      if (!ehEquipe) {
+        // O assinante só reabre o que foi resolvido ou encerrado.
+        if (m.para !== 'reaberto' || !['resolvido', 'encerrado'].includes(c.status)) throw new ErroAcesso('sem_permissao');
+        return mudarStatus('reaberto', m.texto?.trim() || null);
+      }
+      if (!transicaoPermitida(c.status, m.para, ehFloxhub)) throw new ErroAcesso('dados_invalidos');
+      return mudarStatus(m.para, m.texto?.trim() || null);
+    case 'atribuicao':
+      if (!ehEquipe) throw new ErroAcesso('sem_permissao');
+      return { ...c, responsavel: m.responsavel, historico: [...c.historico, interacaoDaMudanca(m, em, { tipo: 'atribuicao', texto: m.responsavel ? `Responsável: ${m.responsavel.nome}` : 'Sem responsável', publica: false })] };
+    case 'encaminhamento':
+      if (!ehEquipe || !podeEncaminhar(c) || m.texto.trim().length < 10) throw new ErroAcesso('dados_invalidos');
+      return {
+        ...c,
+        status: 'encaminhado_floxhub',
+        nivel: 'floxhub',
+        historico: [...c.historico, interacaoDaMudanca(m, em, { tipo: 'encaminhamento', texto: m.texto.trim(), statusDe: c.status, statusPara: 'encaminhado_floxhub', publica: false })],
+      };
+    case 'prioridade':
+      if (!ehEquipe) throw new ErroAcesso('sem_permissao');
+      return { ...c, prioridade: m.prioridade, historico: [...c.historico, interacaoDaMudanca(m, em, { tipo: 'nota_interna', texto: `Prioridade alterada para ${m.prioridade}`, publica: false })] };
+  }
 }
 
 /* Métricas do painel de atendimento (seção 30) */

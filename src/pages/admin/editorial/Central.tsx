@@ -105,7 +105,7 @@ export function CentralEditorial() {
           itens={recentes.dados ?? []}
           carregando={!recentes.dados}
           chaveItem={(a) => a.id}
-          vazio="Nenhuma alteração da equipe ainda. O acervo está como na demonstração."
+          vazio="Nenhuma alteração da equipe registrada ainda."
           colunas={[
             { chave: 'em', titulo: 'Quando', render: (a) => formatarDataHora(a.em) },
             { chave: 'quem', titulo: 'Quem', render: (a) => a.autor.nome },
@@ -140,7 +140,7 @@ export function AlimentacaoApp() {
             { chave: 'publicados', titulo: 'Publicados', render: (a) => a.publicados, alinhamento: 'direita' },
             { chave: 'programados', titulo: 'Programados', render: (a) => a.programados, alinhamento: 'direita' },
             { chave: 'incompletos', titulo: 'Incompletos', render: (a) => a.incompletos, alinhamento: 'direita' },
-            { chave: 'ultima', titulo: 'Última atualização', render: (a) => (a.ultimaAtualizacao ? `${formatarDataHora(a.ultimaAtualizacao.em)} por ${a.ultimaAtualizacao.por}` : 'Como na demonstração') },
+            { chave: 'ultima', titulo: 'Última atualização', render: (a) => (a.ultimaAtualizacao ? `${formatarDataHora(a.ultimaAtualizacao.em)} por ${a.ultimaAtualizacao.por}` : 'Sem alteração registrada') },
             {
               chave: 'necessidades',
               titulo: 'Necessidades',
