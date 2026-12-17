@@ -62,7 +62,7 @@ export function ReembolsosAdmin() {
         }
       />
       <NavegacaoFinanceira />
-      <AvisoDemonstracao>Nenhuma devolução real acontece. Quem arca com o valor e o efeito no acesso dependem de regra ainda não aprovada.</AvisoDemonstracao>
+      <p className="mb-4 text-apoio text-texto-secundario">A aprovação executa o estorno no provedor de pagamento. Falhas do provedor aparecem no próprio pedido.</p>
       <div className="mb-4 max-w-sm">
         <Seletor tamanho="admin" rotulo="Situação do pedido" opcoes={[...SITUACOES_REEMBOLSO]} opcaoVazia="Todas" value={situacao ?? ''} onChange={(e) => setParametros(e.target.value ? { situacao: e.target.value } : {}, { replace: true })} />
       </div>

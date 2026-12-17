@@ -232,11 +232,17 @@ export function ComprovantePagamento() {
  * equipe não aparece aqui; a pessoa vê a decisão, a data e o valor aprovado.
  */
 function textoReembolso(r: NonNullable<Pagamento['reembolso']>): { tom: 'informacao' | 'sucesso' | 'atencao'; selo: string; titulo: string; texto: string } {
-  if (r.situacao === 'aprovado')
-    return { tom: 'sucesso', selo: 'Reembolso aprovado', titulo: 'Reembolso aprovado', texto: `Aprovado em ${formatarData(r.decididoEm ?? r.solicitadaEm)}${r.valorAprovadoCentavos ? `, no valor de ${formatarMoeda(r.valorAprovadoCentavos)}` : ''}. Nesta versão de demonstração, nenhum valor é devolvido de verdade.` };
+  if (r.situacao === 'aprovado') {
+    const valor = r.valorAprovadoCentavos ? `, no valor de ${formatarMoeda(r.valorAprovadoCentavos)}` : '';
+    if (r.estorno?.situacao === 'falhou')
+      return { tom: 'atencao', selo: 'Estorno não concluído', titulo: 'Reembolso aprovado, estorno não concluído', texto: `Aprovado em ${formatarData(r.decididoEm ?? r.solicitadaEm)}${valor}. O provedor de pagamento não concluiu o estorno; a equipe vai revisar o caso.` };
+    if (r.estorno?.situacao === 'concluido')
+      return { tom: 'sucesso', selo: 'Reembolso concluído', titulo: 'Reembolso concluído', texto: `Aprovado em ${formatarData(r.decididoEm ?? r.solicitadaEm)}${valor}. O valor foi devolvido pelo provedor de pagamento; pode levar alguns dias para aparecer na fatura ou no extrato.` };
+    return { tom: 'informacao', selo: 'Estorno em andamento', titulo: 'Reembolso aprovado', texto: `Aprovado em ${formatarData(r.decididoEm ?? r.solicitadaEm)}${valor}. O estorno foi enviado ao provedor de pagamento e está em processamento.` };
+  }
   if (r.situacao === 'recusado')
     return { tom: 'atencao', selo: 'Pedido não aprovado', titulo: 'Pedido de reembolso não aprovado', texto: `Analisado em ${formatarData(r.decididoEm ?? r.solicitadaEm)}. Sua assinatura continua como estava. Se quiser conversar sobre a decisão, abra um pedido em Ajuda com o aplicativo.` };
-  return { tom: 'informacao', selo: 'Pedido em análise', titulo: 'Pedido de reembolso em análise', texto: `Registrado em ${formatarData(r.solicitadaEm)}. A aprovação não é automática: a equipe analisa cada pedido e sua assinatura continua como está até a resposta. Nesta versão de demonstração, nenhum valor é devolvido de verdade.` };
+  return { tom: 'informacao', selo: 'Pedido em análise', titulo: 'Pedido de reembolso em análise', texto: `Registrado em ${formatarData(r.solicitadaEm)}. A aprovação não é automática: a equipe analisa cada pedido e sua assinatura continua como está até a resposta.` };
 }
 
 function AvisoReembolso({ reembolso }: { reembolso: NonNullable<Pagamento['reembolso']> }) {
@@ -326,7 +332,7 @@ export function PedirReembolso() {
         <Botao icone={Undo2} larguraTotal onClick={() => void enviar()} carregando={enviando} textoCarregando="Registrando..." disabled={offline}>
           Registrar pedido de reembolso
         </Botao>
-        <AvisoDemonstracao>Nesta versão de demonstração, nenhum valor é devolvido de verdade. As regras finais de reembolso ainda serão validadas.</AvisoDemonstracao>
+        <p className="text-apoio text-texto-secundario">Se o pedido for aprovado, o estorno é feito pelo provedor de pagamento. O prazo de retorno depende da operadora do cartão ou do banco.</p>
       </div>
     </>
   );

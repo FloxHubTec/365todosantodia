@@ -91,8 +91,18 @@ export type OperacaoAssinatura = 'contratacao' | 'renovacao' | 'alteracao' | 're
  */
 export type SituacaoPagamento = 'iniciado' | 'aguardando' | 'processando' | 'confirmado' | 'recusado' | 'expirado' | 'cancelado' | 'estornado' | 'reembolsado' | 'contestacao';
 
-/** Em análise até a equipe decidir (PROMPT 12, seção 14). Fase 1: nenhuma devolução real. */
+/** Em análise até a equipe decidir (PROMPT 12, seção 14). */
 export type SituacaoReembolso = 'em_analise' | 'aprovado' | 'recusado';
+
+/** Execução do estorno no provedor de pagamento, depois da aprovação. */
+export interface ExecucaoEstorno {
+  situacao: 'processando' | 'concluido' | 'falhou';
+  idExterno?: string | null;
+  solicitadoEm?: DataISO | null;
+  concluidoEm?: DataISO | null;
+  /** Motivo curto da falha, sem dados do provedor. */
+  mensagem?: string | null;
+}
 
 export interface SolicitacaoReembolso {
   solicitadaEm: DataISO;
@@ -108,6 +118,8 @@ export interface SolicitacaoReembolso {
   decididoPor?: string | null;
   /** Justificativa da decisão, obrigatória. */
   justificativa?: string | null;
+  /** Andamento do estorno no provedor. */
+  estorno?: ExecucaoEstorno | null;
 }
 
 /**

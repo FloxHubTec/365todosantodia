@@ -2,6 +2,16 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 17/12/2026 · Reembolso automático: estorno no provedor e retorno no app
+
+- A aprovação da equipe na tela de reembolsos agora executa o estorno no Asaas (`POST /payments/{id}/refund`), com valor parcial quando for o caso. No Sandbox, a confirmação simulada (`/sandbox/payment/{id}/refund/confirm`) é feita em seguida, sem passar pelo painel do Asaas.
+- O webhook é processado logo após a resposta 200 (`after()` do Next), sem esperar o cron diário. O cron continua como rede de segurança.
+- Ao receber `PAYMENT_REFUNDED`, o app marca o pagamento e o gateway como reembolsados e atualiza o pedido de reembolso para aprovado com o estorno concluído. O valor estornado vem de `refundedValue` ou da soma de `payment.refunds`.
+- Se o pagamento estornado for o que sustenta a assinatura atual (último efeito aplicado no histórico), a assinatura é cancelada automaticamente com registro `cancelamento_por_estorno`. Pagamentos duplicados ou antigos não afetam a assinatura vigente.
+- A conferência sob demanda (`/api/pagamentos/verificar`) também reconhece estorno e contestação, cobrindo evento perdido.
+- Eventos presos em `PROCESSING` por mais de uma hora voltam para a fila.
+- Reconciliado o cartão já estornado no Sandbox: pagamento e reembolso marcados como concluídos, evento do webhook dado como processado e assinatura mantida (outro pagamento a sustenta).
+
 ## 17/12/2026 · Webhook do Asaas aceito e cobrança do cartão reconciliada
 
 - Diagnóstico: a fila do webhook no Asaas estava interrompida e `asaas_eventos` nunca recebeu um evento. A cobrança do cartão `pay_0_4ncfy50evr8kiu` (R$ 300) constava como RECEIVED no provedor, mas o app não a reconheceu.

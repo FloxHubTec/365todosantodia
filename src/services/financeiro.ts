@@ -591,7 +591,7 @@ export async function decidirReembolso(op: Operador | null, pagamentoId: Id, d: 
   const integral = valor !== null && valor >= p.valorCentavos;
   const reembolso = { ...p.reembolso, situacao: d.aprovar ? ('aprovado' as const) : ('recusado' as const), valorAprovadoCentavos: valor, decididoEm: agora.toISOString(), decididoPor: op.autor.nome, justificativa: d.justificativa.trim() };
   const salvo = await repositorios.financeiro.atualizarCobranca(pagamentoId, { reembolso, ...(integral ? { situacao: 'reembolsado' as const } : {}) });
-  const detalhe = d.aprovar ? `${integral ? 'Integral' : 'Parcial'}: ${formatarMoeda(valor ?? 0)} de ${formatarMoeda(p.valorCentavos)}. ${d.justificativa.trim()} Registrado em simulação; nenhuma devolução real.` : `Recusado. ${d.justificativa.trim()}`;
+  const detalhe = d.aprovar ? `${integral ? 'Integral' : 'Parcial'}: ${formatarMoeda(valor ?? 0)} de ${formatarMoeda(p.valorCentavos)}. ${d.justificativa.trim()} Estorno enviado ao provedor de pagamento.` : `Recusado. ${d.justificativa.trim()}`;
   await repositorios.financeiro.registrarHistorico({ por: op.autor.nome, acao: d.aprovar ? 'reembolso_aprovado' : 'reembolso_recusado', alvoId: pagamentoId, de: 'em_analise', para: d.aprovar ? 'aprovado' : 'recusado', detalhe });
   await registrarOperacao(op, 'reembolsos', 'aprovar', { tipo: 'reembolso', id: pagamentoId, rotulo: `Reembolso da cobrança ${p.codigo}` }, detalhe);
   return salvo;

@@ -50,6 +50,10 @@ export interface PayloadWebhook {
     checkoutSession?: string;
     /** Chave que enviamos na criação (PIX). */
     externalReference?: string;
+    /** Valor já estornado, em reais, quando o evento é de estorno. */
+    refundedValue?: number;
+    /** Estornos registrados na cobrança (cada um em reais). */
+    refunds?: Array<{ value?: number; status?: string }>;
   };
   subscription?: { id?: string; status?: string };
   checkout?: { id?: string; status?: string };
@@ -196,7 +200,18 @@ export async function aplicarEvento(evento: {
     }
     // Confirmação do pagamento chega aqui: ativa ou renova a assinatura uma única vez.
     if (pagamentoId && ['confirmado', 'expirado', 'cancelado', 'reembolsado', 'contestacao'].includes(situacao)) {
-      await aplicarSituacaoExterna(pagamentoId, situacao);
+      // O total pode vir pronto ou só na lista de estornos, nunca somar os dois.
+      const estornosListados = (pagamentoExterno?.refunds ?? []).map((r) => r.value).filter((v): v is number => typeof v === 'number');
+      const valorEstornado = typeof pagamentoExterno?.refundedValue === 'number'
+        ? Math.round(pagamentoExterno.refundedValue * 100)
+        : estornosListados.length
+          ? Math.round(estornosListados.reduce((soma, v) => soma + v, 0) * 100)
+          : null;
+      await aplicarSituacaoExterna(
+        pagamentoId,
+        situacao,
+        situacao === 'reembolsado' ? { valorCentavos: valorEstornado, idExterno: pagamentoExterno?.id ?? null } : undefined,
+      );
       tratado = true;
     }
   }
@@ -222,6 +237,14 @@ export async function aplicarEvento(evento: {
 /** Processa até um limite, reivindicando cada evento de forma atômica. */
 export async function processarEventos(limite = 20): Promise<{ processados: number; falhas: number }> {
   const cliente = clienteServidor();
+  // Evento reivindicado que morreu no meio (timeout da função) voltaria nunca:
+  // devolve à fila o que está preso há mais de uma hora. O limite é folgado para
+  // não reprocessar um evento que outra execução ainda está tratando.
+  await cliente
+    .from('asaas_eventos')
+    .update({ status: 'PENDING' })
+    .eq('status', 'PROCESSING')
+    .lt('recebido_em', new Date(Date.now() - 60 * 60_000).toISOString());
   let processados = 0;
   let falhas = 0;
   for (let i = 0; i < limite; i++) {

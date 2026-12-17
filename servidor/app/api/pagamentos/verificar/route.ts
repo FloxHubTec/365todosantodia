@@ -1,12 +1,19 @@
-import { consultarCobranca } from '@/lib/asaas';
+import { consultarCobranca, consultarEstornos } from '@/lib/asaas';
 import { clienteServidor } from '@/lib/clienteServidor';
 import { assinanteDaConta, exigirConta } from '@/lib/conta';
 import { comCors, respostaPreflight } from '@/lib/cors';
 import { ErroApi, respostaDeErro } from '@/lib/erros';
-import { aplicarPagamentoConfirmado } from '@/lib/pagamentoConfirmacao';
+import { aplicarPagamentoConfirmado, aplicarSituacaoExterna } from '@/lib/pagamentoConfirmacao';
 import { lerCorpo, textoObrigatorio } from '@/lib/requisicao';
 
 const CONFIRMADAS = ['CONFIRMED', 'RECEIVED'];
+
+/** Situações do provedor que encerram o pagamento de outra forma. */
+function situacaoInternaDoProvedor(situacao: string): string | null {
+  if (situacao === 'REFUNDED') return 'reembolsado';
+  if (situacao === 'CHARGEBACK_REQUESTED' || situacao === 'CHARGEBACK_DISPUTE') return 'contestacao';
+  return null;
+}
 
 /**
  * Conferência sob demanda: pergunta ao provedor a situação da cobrança e, se já
@@ -32,15 +39,23 @@ export async function POST(requisicao: Request): Promise<Response> {
     if (!idExterno) throw new ErroApi('NAO_ENCONTRADO', 'A cobrança ainda não foi gerada.');
 
     const externa = await consultarCobranca(idExterno);
+    const interna = situacaoInternaDoProvedor(externa.situacao);
     if (CONFIRMADAS.includes(externa.situacao)) {
       await aplicarPagamentoConfirmado(pagamentoId);
-    } else {
-      const { error: erroGateway } = await clienteServidor()
-        .from('pagamentos_gateway')
-        .update({ situacao: externa.situacao, atualizado_em: new Date().toISOString() })
-        .eq('id_externo', idExterno);
-      if (erroGateway) throw new ErroApi('INTERNO', 'Não foi possível atualizar a cobrança.', { causa: erroGateway });
+    } else if (interna) {
+      // Estorno/contestação feitos no provedor refletem no pedido mesmo que o
+      // webhook correspondente tenha sido perdido ou ainda esteja na fila.
+      const estornos = interna === 'reembolsado' ? await consultarEstornos(idExterno) : [];
+      const valorCentavos = estornos.reduce((soma, e) => soma + (e.valorCentavos ?? 0), 0) || null;
+      await aplicarSituacaoExterna(pagamentoId, interna, { idExterno, valorCentavos });
     }
+
+    const situacaoGateway = interna ?? externa.situacao;
+    const { error: erroGateway } = await clienteServidor()
+      .from('pagamentos_gateway')
+      .update({ situacao: situacaoGateway, atualizado_em: new Date().toISOString() })
+      .eq('pagamento_id', pagamentoId);
+    if (erroGateway) throw new ErroApi('INTERNO', 'Não foi possível atualizar a cobrança.', { causa: erroGateway });
 
     const { data: atualizado, error: erroAtualizado } = await clienteServidor().from('pagamentos').select('*').eq('id', pagamentoId).maybeSingle();
     if (erroAtualizado) throw new ErroApi('INTERNO', 'Não foi possível ler o pagamento.', { causa: erroAtualizado });

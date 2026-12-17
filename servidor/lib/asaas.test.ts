@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { converterReaisParaCentavos, corpoDoCheckout, ehSandbox, normalizarBase } from './asaas';
+import { reembolsoEstornado } from './pagamentoConfirmacao';
 import { situacaoDoEvento, validarPayload } from './webhooks';
 
 describe('conversão de valores', () => {
@@ -70,6 +71,26 @@ describe('validação do webhook', () => {
     expect(validarPayload({ id: 'evt_12345678', event: 'OUTRO_EVENTO' }).event).toBe('OUTRO_EVENTO');
     expect(() => validarPayload({ id: 'evt_12345678', event: '' })).toThrow(/tipo válido/);
     expect(() => validarPayload({ event: 'PAYMENT_RECEIVED' })).toThrow(/identificador/);
+  });
+});
+
+describe('estorno do reembolso', () => {
+  it('marca o pedido como aprovado e concluído sem perder o motivo da pessoa', () => {
+    const atual = { solicitadaEm: '2026-12-17T18:37:36.974Z', motivo: 'paguei duas vezes', situacao: 'em_analise', origem: 'assinante', valorSolicitadoCentavos: null };
+    const r = reembolsoEstornado(atual, 30000, '2026-12-17T18:45:00.000Z', 'pay_1');
+    expect(r).toMatchObject({
+      situacao: 'aprovado',
+      valorAprovadoCentavos: 30000,
+      motivo: 'paguei duas vezes',
+      origem: 'assinante',
+      decididoEm: '2026-12-17T18:45:00.000Z',
+      estorno: { situacao: 'concluido', idExterno: 'pay_1', concluidoEm: '2026-12-17T18:45:00.000Z' },
+    });
+  });
+
+  it('funciona mesmo sem pedido anterior registrado', () => {
+    const r = reembolsoEstornado(null, 12000, '2026-12-17T18:45:00.000Z', null);
+    expect(r).toMatchObject({ situacao: 'aprovado', solicitadaEm: '2026-12-17T18:45:00.000Z', valorAprovadoCentavos: 12000 });
   });
 });
 

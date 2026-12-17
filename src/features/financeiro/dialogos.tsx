@@ -1,6 +1,7 @@
 /**
- * Diálogos das ações financeiras (PROMPT 12, seções 13, 14 e 19). Toda ação pede justificativa,
- * mostra o efeito antes de confirmar e não devolve, cobra nem transfere nada de verdade.
+ * Diálogos das ações financeiras (PROMPT 12, seções 13, 14 e 19). Toda ação pede justificativa
+ * e mostra o efeito antes de confirmar. O reembolso aprovado é executado no provedor de
+ * pagamento; ajustes e pedidos registrados pela equipe continuam sem efeito imediato.
  */
 import { useState } from 'react';
 import { Alerta } from '@/components/ui/Alerta';
@@ -37,7 +38,7 @@ export function DialogoDecisaoReembolso({ pagamento, elegivelCentavos, aoFechar,
       }}
       aviso={
         <Alerta tom="atencao" titulo="Antes de confirmar">
-          {SEM_EFEITO_REAL} O efeito no acesso da pessoa e quem arca com o valor dependem de regra ainda não aprovada.
+          A aprovação executa o estorno no provedor de pagamento: o valor é devolvido de verdade. Se o pagamento estornado for o que sustenta a assinatura atual, ela é cancelada.
         </Alerta>
       }
     >

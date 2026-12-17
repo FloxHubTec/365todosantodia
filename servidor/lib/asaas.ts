@@ -71,7 +71,7 @@ export async function chamar<T>(metodo: string, caminho: string, corpo?: unknown
     // O detalhe fica só na causa (log do servidor). Nunca volta ao cliente.
     const detalhe = JSON.stringify(dados).slice(0, 800);
     return Promise.reject(
-      new ErroApi('FALHA_PROVEDOR', 'A cobrança não pôde ser criada.', { causa: new Error(`Asaas ${resposta.status}: ${detalhe}`) }),
+      new ErroApi('FALHA_PROVEDOR', 'O provedor de pagamento recusou a operação.', { causa: new Error(`Asaas ${resposta.status}: ${detalhe}`) }),
     );
   }
   return dados as T;
@@ -243,6 +243,64 @@ export async function obterQrCodePix(idExterno: string): Promise<QrCodePix> {
 export async function consultarCobranca(idExterno: string): Promise<{ idExterno: string; situacao: string }> {
   const dados = await chamar<{ id?: string; status?: string }>('GET', `/payments/${encodeURIComponent(idExterno)}`);
   return { idExterno: dados.id ?? idExterno, situacao: dados.status ?? 'UNKNOWN' };
+}
+
+/**
+ * Procura a cobrança do Asaas que nasceu de um Checkout.
+ *
+ * O pagamento do cartão chega ao webhook com o id do checkout, não com o id da
+ * cobrança. Para estornar precisamos do id da cobrança (`pay_...`).
+ */
+export async function localizarCobrancaPorCheckout(checkoutId: string): Promise<string | null> {
+  const dados = await chamar<{ data?: Array<{ id?: string; status?: string }> }>(
+    'GET',
+    `/payments?checkoutSession=${encodeURIComponent(checkoutId)}`,
+  );
+  const candidatas = (dados.data ?? []).filter((p): p is { id: string; status?: string } => typeof p.id === 'string');
+  // Prefere uma cobrança que já recebeu o dinheiro; a mais recente vence.
+  const recebida = candidatas.find((p) => ['CONFIRMED', 'RECEIVED'].includes(p.status ?? ''));
+  return (recebida ?? candidatas[0])?.id ?? null;
+}
+
+export interface EstornoProvedor {
+  idExterno: string;
+  situacao: string;
+  valorCentavos: number | null;
+}
+
+/**
+ * Estorna (total ou parcial) uma cobrança já recebida no cartão ou PIX.
+ * Sem valor, o estorno é integral.
+ */
+export async function estornarPagamento(idExterno: string, valorCentavos: number | null): Promise<EstornoProvedor> {
+  const dados = await chamar<{ id?: string; status?: string; refundedValue?: number; value?: number }>(
+    'POST',
+    `/payments/${encodeURIComponent(idExterno)}/refund`,
+    valorCentavos !== null ? { value: reais(valorCentavos) } : undefined,
+  );
+  return {
+    idExterno: dados.id ?? idExterno,
+    situacao: dados.status ?? 'REFUND_REQUESTED',
+    valorCentavos: converterReaisParaCentavos(dados.refundedValue ?? dados.value),
+  };
+}
+
+/** Ação exclusiva do Sandbox: aceita o estorno simulando a análise do adquirente. */
+export async function confirmarEstornoSandbox(idExterno: string): Promise<void> {
+  await chamar('POST', `/sandbox/payment/${encodeURIComponent(idExterno)}/refund/confirm`);
+}
+
+/** Estornos já registrados na cobrança, para saber quanto foi devolvido. */
+export async function consultarEstornos(idExterno: string): Promise<EstornoProvedor[]> {
+  const dados = await chamar<{ data?: Array<{ id?: string; status?: string; value?: number }> }>(
+    'GET',
+    `/payments/${encodeURIComponent(idExterno)}/refunds`,
+  );
+  return (dados.data ?? []).map((r) => ({
+    idExterno: r.id ?? idExterno,
+    situacao: r.status ?? 'UNKNOWN',
+    valorCentavos: converterReaisParaCentavos(r.value),
+  }));
 }
 
 export const converterReaisParaCentavos = (valor: unknown): number | null => {

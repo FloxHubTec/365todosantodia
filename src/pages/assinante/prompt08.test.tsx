@@ -291,16 +291,16 @@ describe('Pagamentos (A72), comprovante (A73) e reembolso', () => {
     expect(within(lista).getByText('Pagamento recusado')).toBeInTheDocument();
   });
 
-  it('pedido de reembolso fica em análise, sem aprovação automática nem envio simulado como real', async () => {
+  it('pedido de reembolso fica em análise, sem aprovação automática', async () => {
     const confirmado = (await repo.pagamentos.listar(MARIA)).find((p) => p.situacao === 'confirmado');
     renderizarApp(`/app/perfil/pagamentos/${confirmado?.id ?? ''}/reembolso`, 'assinante');
     await titulo('Pedir reembolso');
     expect(await screen.findByText('O pedido passa por análise. A aprovação não é automática.')).toBeInTheDocument();
     await userEvent.click(await botao('Registrar pedido de reembolso'));
     expect(await screen.findByText('Pedido em análise')).toBeInTheDocument();
-    // PROMPT 12: o pedido agora chega à equipe financeira; continua sem devolução real.
+    // PROMPT 12: o pedido chega à equipe financeira; a assinatura não muda até a resposta.
     expect(screen.getByText(/a equipe analisa cada pedido/)).toBeInTheDocument();
-    expect(screen.getByText(/nenhum valor é devolvido de verdade/)).toBeInTheDocument();
+    expect(screen.getByText(/sua assinatura continua como está/)).toBeInTheDocument();
   });
 });
 

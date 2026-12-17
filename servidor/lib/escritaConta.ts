@@ -3,12 +3,14 @@
  * notificações e fila. Hoje essas tabelas só dão leitura ao navegador: a operação
  * legítima passa pelo servidor, que confere a permissão e usa a chave de serviço.
  */
+import { ambienteAsaas, confirmarEstornoSandbox, consultarCobranca, estornarPagamento, localizarCobrancaPorCheckout } from './asaas';
 import { clienteServidor } from './clienteServidor';
 import { exigirPermissaoNoServidor, MODULOS_EXCLUSIVOS_DO_MASTER, MODULOS_SEMPRE_ATIVOS } from './autorizacaoAdministrativa';
 import { montarCondicoesDoCheckout, operacaoDoCheckout, type MetodoCheckout, type PlanoParaCheckout } from './checkout';
 import { assinanteDaConta, type ContaAutenticada } from './conta';
 import { somenteDigitos, validarCpfCnpj } from './documento';
 import { ErroApi } from './erros';
+import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
 import { regraVigente, type RegraSplit } from './split';
 
 type Dados = Record<string, unknown>;
@@ -38,6 +40,7 @@ export const OPERACOES_CONTA: Record<string, OperacaoConta> = {
   assinatura_renovacao: { modulo: 'assinaturas', acoes: ['visualizar'] },
   pagamento_atualizar: { modulo: 'transacoes', acoes: ['gerenciar'] },
   pagamento_reembolso: { modulo: 'reembolsos', acoes: ['criar'] },
+  pagamento_reembolso_decidir: { modulo: 'reembolsos', acoes: ['aprovar'] },
   notificacao_registrar: { modulo: 'notificacoes', acoes: ['criar'] },
   fila_salvar: { modulo: 'automacoes', acoes: ['gerenciar'] },
   modulos_desativados_salvar: { modulo: 'governanca', acoes: ['gerenciar'] },
@@ -414,6 +417,88 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
         .select('*')
         .single();
       conferir(erroPedido);
+      return atualizado;
+    }
+    case 'pagamento_reembolso_decidir': {
+      const id = txt(dados.id);
+      const aprovar = dados.aprovar === true;
+      const justificativa = txt(dados.justificativa).trim().slice(0, 500);
+      if (!justificativa) throw new ErroApi('DADOS_INVALIDOS', 'Informe a justificativa da decisão.');
+      const { data: pagamento, error } = await cliente.from('pagamentos').select('*').eq('id', id).maybeSingle();
+      conferir(error);
+      if (!pagamento) throw new ErroApi('NAO_ENCONTRADO', 'Pagamento não encontrado.');
+      const pedido = (pagamento.reembolso ?? null) as Dados | null;
+      if (!pedido || pedido.situacao !== 'em_analise') throw new ErroApi('DADOS_INVALIDOS', 'Este pedido já foi decidido ou não existe.');
+
+      const iso = new Date().toISOString();
+      const valorPago = num(pagamento.valor_centavos) ?? 0;
+      const decididoPor = txt(dados.decididoPor) || 'Equipe';
+
+      if (!aprovar) {
+        const reembolso = { ...pedido, situacao: 'recusado', valorAprovadoCentavos: null, decididoEm: iso, decididoPor, justificativa, estorno: null };
+        const { data: atualizado, error: erroRecusa } = await cliente.from('pagamentos').update({ reembolso }).eq('id', id).select('*').single();
+        conferir(erroRecusa);
+        return atualizado;
+      }
+
+      const valor = num(dados.valorCentavos) ?? num(pedido.valorSolicitadoCentavos) ?? valorPago;
+      if (!Number.isInteger(valor) || valor <= 0 || valor > valorPago) throw new ErroApi('DADOS_INVALIDOS', 'O valor do reembolso é inválido.');
+
+      // O estorno no provedor precisa do id da cobrança (`pay_...`). O pagamento do
+      // cartão pode ainda guardar o id do checkout que o originou.
+      let idExterno = txt(pagamento.id_externo);
+      if (!idExterno.startsWith('pay_')) {
+        const { data: gateway, error: erroGateway } = await cliente.from('pagamentos_gateway').select('id_externo').eq('pagamento_id', id).maybeSingle();
+        conferir(erroGateway);
+        const candidato = txt(gateway?.id_externo);
+        idExterno = candidato.startsWith('pay_') ? candidato : candidato ? ((await localizarCobrancaPorCheckout(candidato)) ?? '') : '';
+      }
+      if (!idExterno.startsWith('pay_')) throw new ErroApi('DADOS_INVALIDOS', 'A cobrança ainda não tem identificação do provedor para estorno.');
+
+      let concluido = false;
+      try {
+        const estorno = await estornarPagamento(idExterno, valor >= valorPago ? null : valor);
+        concluido = estorno.situacao === 'REFUNDED';
+      } catch (erroEstorno) {
+        // Nada mudou no provedor: o pedido continua em análise para nova tentativa.
+        const { error: erroFalha } = await cliente
+          .from('pagamentos')
+          .update({ reembolso: { ...pedido, estorno: { situacao: 'falhou', idExterno, solicitadoEm: iso, mensagem: 'O provedor recusou o estorno.' } } })
+          .eq('id', id);
+        conferir(erroFalha);
+        throw erroEstorno;
+      }
+
+      // No Sandbox o estorno só se completa com a confirmação simulada. Se ela
+      // falhar, o webhook do Asaas ainda pode concluir o estado.
+      if ((await ambienteAsaas()) === 'sandbox') {
+        try {
+          await confirmarEstornoSandbox(idExterno);
+          concluido = (await consultarCobranca(idExterno)).situacao === 'REFUNDED';
+        } catch {
+          // segue: o pagamento já foi estornado no provedor
+        }
+      }
+
+      if (concluido) {
+        // O provedor já confirmou: aplica o mesmo efeito do webhook (reembolso e,
+        // se for o pagamento vigente, cancelamento da assinatura).
+        await aplicarSituacaoExterna(id, 'reembolsado', { valorCentavos: valor, idExterno });
+      } else {
+        const reembolso = {
+          ...pedido,
+          situacao: 'aprovado',
+          valorAprovadoCentavos: valor,
+          decididoEm: iso,
+          decididoPor,
+          justificativa,
+          estorno: { situacao: 'processando', idExterno, solicitadoEm: iso },
+        };
+        const { error: erroAprovacao } = await cliente.from('pagamentos').update({ reembolso }).eq('id', id);
+        conferir(erroAprovacao);
+      }
+      const { data: atualizado, error: erroLeitura } = await cliente.from('pagamentos').select('*').eq('id', id).single();
+      conferir(erroLeitura);
       return atualizado;
     }
     case 'pagamento_reembolso': {

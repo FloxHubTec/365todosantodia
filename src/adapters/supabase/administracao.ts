@@ -760,6 +760,20 @@ export const financeiroSupabase: FinanceiroRepository = {
     await salvarAdmin('financeiro', 'historico', { ...registro, id: uuid() });
   },
   async atualizarCobranca(pagamentoId, mudanca) {
+    // Decisão de reembolso é executada pelo servidor no provedor de pagamento,
+    // que também controla o estado do estorno; o navegador não decide isso.
+    const reembolso = mudanca.reembolso;
+    if (reembolso && (reembolso.situacao === 'aprovado' || reembolso.situacao === 'recusado')) {
+      const linha = await escreverConta('pagamento_reembolso_decidir', {
+        id: pagamentoId,
+        aprovar: reembolso.situacao === 'aprovado',
+        valorCentavos: reembolso.valorAprovadoCentavos ?? null,
+        justificativa: reembolso.justificativa ?? '',
+        decididoPor: reembolso.decididoPor ?? null,
+      });
+      if (!linha || typeof linha !== 'object') throw new ErroAcesso('desconhecido');
+      return pagamentoDe(linha as Record<string, unknown>);
+    }
     await escreverConta('pagamento_atualizar', { id: pagamentoId, mudanca });
     const [linha] = await linhas('pagamentos', 'id', pagamentoId);
     if (!linha) throw new ErroAcesso('sem_permissao');
