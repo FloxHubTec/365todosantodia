@@ -2223,6 +2223,7 @@ export type Database = {
       }
       saques: {
         Row: {
+          aprovado_por: string | null
           atualizado_em: string
           beneficiario_id: string
           chave_idempotencia: string
@@ -2241,6 +2242,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          aprovado_por?: string | null
           atualizado_em?: string
           beneficiario_id: string
           chave_idempotencia: string
@@ -2258,6 +2260,7 @@ export type Database = {
           valor_centavos: number
         }
         Update: {
+          aprovado_por?: string | null
           atualizado_em?: string
           beneficiario_id?: string
           chave_idempotencia?: string

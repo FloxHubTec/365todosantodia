@@ -35,6 +35,14 @@ describe('resolução determinística (seção 7)', () => {
     expect(resolverPermissao(ctx(), 'dashboard', 'excluir').motivo).toBe('acao_inexistente');
   });
 
+  it('módulo desativado pelo Master nega mesmo com concessão, e nunca afeta o Master', () => {
+    expect(resolverPermissao({ ...ctx(), modulosDesativados: ['assinantes'] }, 'assinantes').motivo).toBe('modulo_desativado');
+    const comConcessao = ctx({ permissoesIndividuais: [{ modulo: 'assinantes', acao: 'visualizar', escopo: 'todos', tipo: 'concessao', motivo: 'Teste' }] });
+    expect(resolverPermissao({ ...comConcessao, modulosDesativados: ['assinantes'] }, 'assinantes').permitida).toBe(false);
+    expect(resolverPermissao({ perfil: 'master', administrador: null, funcoes, modulosDesativados: ['assinantes'] }, 'assinantes').permitida).toBe(true);
+    expect(resolverPermissao({ ...ctx(), modulosDesativados: ['assinantes'] }, 'planos').permitida).toBe(true);
+  });
+
   it('função arquivada não concede nada', () => {
     const arquivadas = funcoes.map((f) => ({ ...f, ativa: false }));
     expect(resolverPermissao({ perfil: 'administrador', administrador: adm(), funcoes: arquivadas }, 'assinantes').permitida).toBe(false);

@@ -1,5 +1,6 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import { montarSessao, motivoDeFalha, type ConsultasSessao, type DadosDaSessao } from './autenticacao';
+import { criarAutenticacaoSupabase, montarSessao, motivoDeFalha, type ConsultasSessao, type DadosDaSessao } from './autenticacao';
 
 const usuarioBase: NonNullable<DadosDaSessao['usuario']> = {
   id: 'u1',
@@ -101,6 +102,31 @@ describe('montarSessao', () => {
       pessoa,
     );
     expect(sessao.administrador?.situacao).toBe('suspenso');
+  });
+
+  it('ao entrar, grava o último acesso na própria conta (PD-139)', async () => {
+    const gravado: Array<{ tabela: string; dados: unknown; id?: string }> = [];
+    const cliente = {
+      auth: {
+        signInWithPassword: async () => ({ data: { user: pessoa, session: {} }, error: null }),
+        mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: 'aal1', nextLevel: 'aal1' } }) },
+        signOut: async () => ({ error: null }),
+      },
+      from: (tabela: string) => ({
+        update: (dados: unknown) => ({
+          eq: async (_campo: string, id: string) => {
+            gravado.push({ tabela, dados, id });
+            return { error: null };
+          },
+        }),
+      }),
+    } as unknown as SupabaseClient;
+
+    const adaptador = criarAutenticacaoSupabase(cliente, consultas());
+    await adaptador.entrar({ modalidade: 'email_senha', email: 'pessoa@exemplo.test', senha: 'senha-valida', manterConectado: true });
+
+    expect(gravado).toHaveLength(1);
+    expect(gravado[0]).toMatchObject({ tabela: 'usuarios', id: 'u1', dados: { ultimo_acesso: expect.any(String) } });
   });
 
   it('recusa conta suspensa e conta inexistente', async () => {

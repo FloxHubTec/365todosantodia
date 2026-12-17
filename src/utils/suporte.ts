@@ -4,7 +4,8 @@
  * Sem prazo contratual (SLA): os prazos ficam para configuração futura (PD-134).
  */
 import type { TomStatus } from '@/components/ui/SeloStatus';
-import type { CategoriaChamado, Chamado, InteracaoChamado, MudancaChamado, NivelSuporte, PrioridadeChamado, StatusChamado, TipoOcorrenciaTecnica } from '@/types';
+import { MODULOS } from '@/config/modulos';
+import type { CategoriaChamado, Chamado, InteracaoChamado, ModuloChave, MudancaChamado, NivelSuporte, PrioridadeChamado, StatusChamado, TipoOcorrenciaTecnica } from '@/types';
 import { ErroAcesso } from '@/types/erros';
 import { chamadoEmAndamento } from './crm';
 import { noPeriodo, periodoDaBusca, type PeriodoCivil } from './periodos';
@@ -151,6 +152,13 @@ export function aplicarMudancaChamado(c: Chamado, m: MudancaChamado, em: string 
     case 'prioridade':
       if (!ehEquipe) throw new ErroAcesso('sem_permissao');
       return { ...c, prioridade: m.prioridade, historico: [...c.historico, interacaoDaMudanca(m, em, { tipo: 'nota_interna', texto: `Prioridade alterada para ${m.prioridade}`, publica: false })] };
+    case 'modulo':
+      if (!ehEquipe) throw new ErroAcesso('sem_permissao');
+      return {
+        ...c,
+        moduloAfetado: m.modulo,
+        historico: [...c.historico, interacaoDaMudanca(m, em, { tipo: 'nota_interna', texto: m.modulo ? `Módulo afetado: ${MODULOS[m.modulo].nome}` : 'Módulo afetado removido', publica: false })],
+      };
   }
 }
 
@@ -206,6 +214,10 @@ export interface FiltroChamados {
   prioridade?: PrioridadeChamado;
   responsavelId?: string;
   assinanteId?: string;
+  /** Módulo do painel classificado no atendimento (PD-170). */
+  moduloAfetado?: ModuloChave;
+  /** Administrador que registrou o pedido a pedido da pessoa (PD-170). */
+  abertoPorId?: string;
   /** Só os resolvidos dentro do período. */
   resolvidos?: boolean;
   /** Só os abertos dentro do período. */
@@ -230,6 +242,9 @@ export function filtroChamadosDaBusca(p: URLSearchParams, agora: Date = new Date
   if (grupo === 'em_andamento' || grupo === 'finalizados' || grupo === 'com_floxhub') f.grupoStatus = grupo;
   if (p.get('responsavelId')) f.responsavelId = p.get('responsavelId') ?? undefined;
   if (p.get('assinanteId')) f.assinanteId = p.get('assinanteId') ?? undefined;
+  const modulo = p.get('moduloAfetado');
+  if (modulo && modulo in MODULOS) f.moduloAfetado = modulo as ModuloChave;
+  if (p.get('abertoPorId')) f.abertoPorId = p.get('abertoPorId') ?? undefined;
   if (p.get('resolvidos') === 'sim') f.resolvidos = true;
   else if (p.get('abertos') === 'sim') f.abertos = true;
   if (f.resolvidos || f.abertos) f.periodo = periodoDaBusca(p, agora);
@@ -244,6 +259,8 @@ export function filtrarChamados(chamados: Chamado[], f: FiltroChamados): Chamado
     .filter((c) => !f.prioridade || c.prioridade === f.prioridade)
     .filter((c) => !f.responsavelId || (f.responsavelId === 'sem' ? c.responsavel === null : c.responsavel?.id === f.responsavelId))
     .filter((c) => !f.assinanteId || c.assinanteId === f.assinanteId)
+    .filter((c) => !f.moduloAfetado || c.moduloAfetado === f.moduloAfetado)
+    .filter((c) => !f.abertoPorId || (f.abertoPorId === 'sem' ? !c.abertoPor : c.abertoPor?.id === f.abertoPorId))
     .filter((c) => !f.periodo || (f.resolvidos ? noPeriodo(c.resolvidoEm, f.periodo) : f.abertos ? noPeriodo(c.abertoEm, f.periodo) : true))
     .sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm));
 }

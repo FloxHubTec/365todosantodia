@@ -120,6 +120,7 @@ const PedidoAjudaAdmin = sobDemanda(() => import('@/pages/admin/Suporte'), 'Pedi
 const Relatorios = sobDemanda(() => import('@/pages/admin/Relatorios'), 'Relatorios');
 const RelatorioDetalhe = sobDemanda(() => import('@/pages/admin/Relatorios'), 'RelatorioDetalhe');
 const BuscaPainel = sobDemanda(() => import('@/pages/admin/BuscaPainel'), 'BuscaPainel');
+const MinhaContaAdmin = sobDemanda(() => import('@/pages/admin/MinhaConta'), 'MinhaContaAdministrativa');
 // PROMPT 10 · gestão editorial
 const ed = {
   central: () => import('@/pages/admin/editorial/Central'),
@@ -479,6 +480,7 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'financeiro/saques/novo', element: <ExigirModulo modulo="saques" acao="criar"><NovoSaque /></ExigirModulo> },
           { path: 'financeiro/saques/:id', element: <ExigirModulo modulo="carteira"><SaqueDetalhe /></ExigirModulo> },
           { path: 'busca', element: <BuscaPainel /> },
+          { path: 'minha-conta', element: <MinhaContaAdmin /> },
           { path: '*', element: <NaoEncontrada variante="admin" /> },
         ],
       },

@@ -191,6 +191,22 @@ describe('suporte (seções 28 a 30)', () => {
     expect(emAndamento.every((c: Chamado) => !['resolvido', 'encerrado'].includes(c.status))).toBe(true);
     expect(filtrarChamados(chamadosSemente, { responsavelId: 'sem' }).every((c) => c.responsavel === null)).toBe(true);
   });
+
+  it('filtra por módulo afetado e por administrador que abriu, e classifica o módulo', () => {
+    const base = chamadosSemente.map((c, i) =>
+      i === 0 ? { ...c, moduloAfetado: 'planos' as const, abertoPor: { id: 'adm-1', nome: 'Carla' } } : i === 1 ? { ...c, moduloAfetado: 'financeiro' as const } : c,
+    );
+    expect(filtrarChamados(base, { moduloAfetado: 'planos' })).toHaveLength(1);
+    expect(filtrarChamados(base, { abertoPorId: 'adm-1' })).toHaveLength(1);
+    expect(filtrarChamados(base, { abertoPorId: 'sem' })).toHaveLength(base.filter((c) => !c.abertoPor).length);
+
+    const autor = { papel: 'equipe_365' as const, id: 'adm-1', nome: 'Carla' };
+    const primeiro = chamadosSemente[0] as Chamado;
+    const alterado = aplicarMudancaChamado(primeiro, { tipo: 'modulo', modulo: 'planos', autor }, '2026-12-07T15:00:00.000Z');
+    expect(alterado.moduloAfetado).toBe('planos');
+    expect(alterado.historico.at(-1)).toMatchObject({ tipo: 'nota_interna', publica: false });
+    expect(() => aplicarMudancaChamado(primeiro, { tipo: 'modulo', modulo: 'planos', autor: { ...autor, papel: 'assinante' } }, '2026-12-07T15:00:00.000Z')).toThrow();
+  });
 });
 
 describe('planos (seções 18 a 20)', () => {

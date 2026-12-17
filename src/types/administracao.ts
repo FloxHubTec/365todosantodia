@@ -112,6 +112,13 @@ export interface Chamado {
   /** Só cresce: nenhuma interação é apagada (seção 29). */
   historico: InteracaoChamado[];
   contextoTecnico: ContextoTecnico | null;
+  /**
+   * Módulo do painel ao qual o pedido se refere, classificado pela equipe no atendimento.
+   * Null em pedidos antigos ou ainda não classificados (PD-170).
+   */
+  moduloAfetado: ModuloChave | null;
+  /** Administrador que registrou o pedido a pedido da pessoa (canal `equipe`). Null no aplicativo. */
+  abertoPor: AutorAdministrativo | null;
 }
 
 /** Uma mudança no chamado. Cada uma vira uma linha do histórico, que nunca é apagado. */
@@ -123,6 +130,7 @@ export type MudancaChamado = { autor: InteracaoChamado['autor'] } & (
   | { tipo: 'encaminhamento'; texto: string }
   | { tipo: 'prioridade'; prioridade: PrioridadeChamado }
   | { tipo: 'registro_tecnico'; categoria: CategoriaRegistroTecnico; texto: string }
+  | { tipo: 'modulo'; modulo: ModuloChave | null }
 );
 
 /* CRM: etiquetas, segmentos e observações (seções 16 e 17) */

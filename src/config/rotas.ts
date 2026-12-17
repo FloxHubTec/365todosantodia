@@ -216,6 +216,7 @@ export const CATALOGO_ROTAS: EntradaCatalogo[] = [
   { id: 'B47H', titulo: 'Histórico de atendimentos', caminho: '/admin/suporte/historico', ambiente: 'admin', modulo: 'suporte', grupo: 'Atendimento', situacao: 'implementada', prompt: '09' },
   { id: 'B48', titulo: 'Pedido de ajuda', caminho: '/admin/suporte/:id', ambiente: 'admin', modulo: 'suporte', grupo: 'Atendimento', situacao: 'implementada', prompt: '09' },
   { id: 'B51', titulo: 'Busca no painel', caminho: '/admin/busca', ambiente: 'admin', grupo: 'Visão geral', situacao: 'implementada', prompt: '09', menu: false },
+  { id: 'B03', titulo: 'Minha conta administrativa', caminho: '/admin/minha-conta', ambiente: 'admin', grupo: 'Minha conta', situacao: 'implementada', prompt: '09' },
 
   // ADM Master: menu pelas áreas da seção 4 do PROMPT 14
   { id: 'C02', titulo: 'Painel Master', caminho: '/master', ambiente: 'master', grupo: 'Visão executiva', situacao: 'implementada', prompt: '14' },

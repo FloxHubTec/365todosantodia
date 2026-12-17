@@ -14,6 +14,8 @@ import { ErroApi } from './erros';
 
 export const LIMITE_SAQUE_CENTAVOS = 100_000;
 export const LIMITE_DIARIO_CENTAVOS = 1_000_000;
+/** Acima deste valor, o saque exige uma segunda aprovação (PD-163). */
+export const LIMITE_APROVACAO_CENTAVOS = 50_000;
 export const CONFIRMACAO_SAQUE = 'CONFIRMO';
 
 export interface PedidoSaque {
@@ -23,6 +25,8 @@ export interface PedidoSaque {
   solicitadoPor: string;
   confirmadoPor: string;
   confirmacao: string;
+  /** Segunda aprovação, obrigatória acima de LIMITE_APROVACAO_CENTAVOS. */
+  aprovadoPor?: string | null;
 }
 
 export function validarPedido(pedido: Partial<PedidoSaque>): string | null {
@@ -32,6 +36,11 @@ export function validarPedido(pedido: Partial<PedidoSaque>): string | null {
   if (pedido.valorCentavos > LIMITE_SAQUE_CENTAVOS) return 'limite';
   if (!pedido.solicitadoPor?.trim() || !pedido.confirmadoPor?.trim()) return 'responsavel';
   if (pedido.confirmacao !== CONFIRMACAO_SAQUE) return 'confirmacao';
+  // Acima de R$ 500,00, quem aprova não pode ser quem pediu nem quem confirmou.
+  if (pedido.valorCentavos > LIMITE_APROVACAO_CENTAVOS) {
+    const aprovador = pedido.aprovadoPor?.trim();
+    if (!aprovador || aprovador === pedido.solicitadoPor.trim() || aprovador === pedido.confirmadoPor.trim()) return 'aprovacao';
+  }
   return null;
 }
 
@@ -83,6 +92,7 @@ export async function solicitarSaque(pedido: PedidoSaque): Promise<{
       chave_idempotencia: pedido.chaveIdempotencia,
       solicitado_por: pedido.solicitadoPor,
       confirmado_por: pedido.confirmadoPor,
+      aprovado_por: pedido.aprovadoPor?.trim() || null,
       situacao: 'pendente',
     })
     .select('id')

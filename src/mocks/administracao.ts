@@ -176,6 +176,8 @@ function montarChamado(s: SementeChamado): Chamado {
     encerradoEm,
     historico,
     contextoTecnico: s.n % 3 === 0 ? null : { versaoAplicativo: '0.8.0', navegador: s.n % 2 ? 'Chrome 131' : 'Safari 18', dispositivo: s.n % 2 ? 'celular' : 'tablet', online: true, armazenamento: 'disponivel', reportadoEm: abertoEm },
+    moduloAfetado: null,
+    abertoPor: s.n % 3 === 0 ? { id: EQUIPE.id, nome: EQUIPE.nome } : null,
   };
 }
 

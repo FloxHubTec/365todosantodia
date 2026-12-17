@@ -250,7 +250,14 @@ export function criarAutenticacaoSupabase(
       if (error || !data.user) throw new ErroAcesso(motivoDeFalha(error));
       // A senha certa não basta quando a conta tem segundo fator.
       if (await segundoFatorPendente()) throw new ErroAcesso('segundo_fator');
-      return abrirSessao(data.user);
+      const sessao = await abrirSessao(data.user);
+      // Último acesso da própria conta (PD-139): a RLS permite só a própria linha.
+      // Se falhar, a entrada continua: é informação de apoio, não condição de acesso.
+      await cliente
+        .from('usuarios')
+        .update({ ultimo_acesso: new Date().toISOString() })
+        .eq('id', data.user.id);
+      return sessao;
     },
 
     async cadastrar(dados) {

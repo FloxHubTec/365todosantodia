@@ -107,6 +107,7 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 - Simulador de permissões e matriz só leem: nada muda nas permissões reais.
 - Sessão de suporte (seção 6) implementada: telas reais num quadro, identidade de leitura sem senha, gravação recusada na origem, dados íntimos vazios na origem, ações administrativas bloqueadas, início e fim na auditoria.
 - Configurações gerais, monitoramento e privacidade exigem `infraestrutura`; integrações e canais, `integracoes`; Central de Logs, `auditoria`. Todos não delegáveis.
+- Interruptor de módulos (C08, PD-168): só o ADM Master (`governanca:gerenciar`) desativa um módulo inteiro, com motivo. O módulo desativado é negado a administradores mesmo com função ou concessão, em menu, rota, serviço e servidor; o ADM Master nunca é afetado. Dashboard, Suporte e os módulos exclusivos do Master não podem ser desligados. As permissões continuam guardadas e voltam a valer ao ativar.
 ### Regras do PROMPT 09 (gestão de assinantes) [C]
 
 - Cada ação é verificada no serviço, não só escondida na tela (`exigir` em `services/gestao.ts`, `gestaoPlanos.ts`, `suporte.ts` e `relatorios.ts`). Sem a permissão, o serviço recusa com a mensagem de acesso negado.

@@ -61,11 +61,13 @@ export function PlanosAdmin() {
           ) : undefined
         }
       />
-      <Alerta tom="informacao" titulo="Preços ilustrativos" className="mb-4">
-        {provedorDados === 'mock'
-          ? 'Os valores seguem em demonstração até a aprovação comercial. Nenhuma cobrança é feita.'
-          : 'Os valores cadastrados são ilustrativos até a aprovação comercial (PD-135). Esta tela não cobra nada.'}
-      </Alerta>
+      {(provedorDados === 'mock' || (dados?.catalogo.some((r) => r.atual.ilustrativo) ?? false)) && (
+        <Alerta tom="informacao" titulo="Preços ilustrativos" className="mb-4">
+          {provedorDados === 'mock'
+            ? 'Os valores seguem em demonstração. Nenhuma cobrança é feita.'
+            : 'Há planos com valores ainda não aprovados comercialmente. Esta tela não cobra nada.'}
+        </Alerta>
+      )}
       {dados && dados.alertas.length > 0 && (
         <Alerta tom="atencao" titulo="Pontos de atenção no catálogo" className="mb-4">
           <ul className="list-disc pl-5">
@@ -242,7 +244,7 @@ const doFormulario = (f: Formulario): Plano => {
   return { ...resto, precoCentavos: centavosDoTexto(preco) ?? 0, beneficios: beneficiosTexto.split('\n').map((b) => b.trim()).filter(Boolean) };
 };
 
-const PLANO_VAZIO = (id: string): Plano => ({ id, nome: '', descricao: '', meses: 1, precoCentavos: 0, beneficios: [], ativo: false, ilustrativo: true, versao: 1, cobranca: 'unica', metodos: ['pix', 'cartao'], parcelasMaximas: 1, renovacao: TEXTO_RENOVACAO_PADRAO.unica, arquivadoEm: null });
+const PLANO_VAZIO = (id: string): Plano => ({ id, nome: '', descricao: '', meses: 1, precoCentavos: 0, beneficios: [], ativo: false, ilustrativo: false, versao: 1, cobranca: 'unica', metodos: ['pix', 'cartao'], parcelasMaximas: 1, renovacao: TEXTO_RENOVACAO_PADRAO.unica, arquivadoEm: null });
 
 export function EditorPlano() {
   const { id } = useParams();

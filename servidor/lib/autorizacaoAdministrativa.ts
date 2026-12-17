@@ -20,6 +20,23 @@ export const MODULOS_EXCLUSIVOS_DO_MASTER = new Set([
   'infraestrutura',
 ]);
 
+/** Nunca desligados pelo interruptor de módulos: porta de entrada e atendimento (PD-168). */
+export const MODULOS_SEMPRE_ATIVOS = new Set(['dashboard', 'suporte']);
+
+/** Módulos inteiros desligados pelo ADM Master. Lista vazia quando nada foi desligado. */
+export async function modulosDesativadosNoServidor(): Promise<string[]> {
+  const { data, error } = await clienteServidor()
+    .from('dados_administrativos')
+    .select('dados')
+    .eq('modulo', 'governanca')
+    .eq('colecao', 'modulos_desativados')
+    .eq('registro_id', 'principal')
+    .maybeSingle();
+  if (error) throw new ErroApi('INTERNO', 'Não foi possível conferir os módulos agora.', { causa: error });
+  const dados = (data?.dados ?? {}) as { desativados?: unknown };
+  return Array.isArray(dados.desativados) ? dados.desativados.filter((m): m is string => typeof m === 'string') : [];
+}
+
 interface PermissaoBanco {
   id: string;
   modulo: string;
@@ -39,6 +56,8 @@ export async function podeNoServidor(conta: ContaAutenticada, modulo: string, ac
     .maybeSingle();
   if (error) throw new ErroApi('INTERNO', 'Não foi possível conferir sua permissão agora.', { causa: error });
   if (!administrador || administrador.situacao !== 'ativo') return false;
+  // Interruptor do módulo: vence funções e concessões, mas não o ADM Master (PD-168).
+  if ((await modulosDesativadosNoServidor()).includes(modulo)) return false;
 
   const [{ data: individuais }, { data: funcoes }, { data: permissoes }] = await Promise.all([
     cliente.from('administrador_permissoes').select('permissao_id, tipo').eq('administrador_id', administrador.id),

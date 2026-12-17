@@ -12,7 +12,7 @@ import { listarAdministradores } from './governanca';
 import { listarAutomacoes } from './relacionamento';
 import { obterPainelSplit } from './split';
 import { listarChamadosAdmin } from './suporte';
-import { ErroAcesso } from '@/types/erros';
+import { ErroAcesso, mensagemDeErro } from '@/types/erros';
 import { dataCivil } from '@/utils/formatacao';
 import { filtrarEventos } from '@/utils/auditoria';
 import { resolverPeriodo } from '@/utils/periodos';
@@ -29,15 +29,26 @@ export interface IndicadorExecutivo {
 export async function obterPainelExecutivo(op: Operador | null, agora: Date = new Date()) {
   if (!op || op.perfil !== 'master') throw new ErroAcesso('sem_permissao');
   const ano = { de: `${dataCivil(agora).slice(0, 4)}-01-01`, ate: `${dataCivil(agora).slice(0, 4)}-12-31` };
+  // Uma área com falha não apaga as demais: cada fonte tem seu próprio tratamento e a
+  // tela mostra o que não carregou. O erro nunca é escondido.
+  const falhas: string[] = [];
+  const comFalha = async <T>(area: string, fonte: () => Promise<T>, padrao: T): Promise<T> => {
+    try {
+      return await fonte();
+    } catch (erro) {
+      falhas.push(`${area}: ${mensagemDeErro(erro)}`);
+      return padrao;
+    }
+  };
   const [painel, split, editorial, automacoes, administradores, chamados, ocorrencias, eventos] = await Promise.all([
-    obterPainel({ periodo: resolverPeriodo('30d', agora) }, agora),
-    obterPainelSplit(op, 'floxhub', ano, agora),
-    obterPainelEditorial(op, agora),
-    listarAutomacoes(op),
-    listarAdministradores(op, {}),
-    listarChamadosAdmin(op, { grupoStatus: 'com_floxhub' }),
-    repositorios.diagnostico.listarTodas(),
-    listarEventos(op, {}),
+    comFalha('Assinantes', () => obterPainel({ periodo: resolverPeriodo('30d', agora) }, agora), { indicadores: [] } as unknown as Awaited<ReturnType<typeof obterPainel>>),
+    comFalha('Financeiro do split', () => obterPainelSplit(op, 'floxhub', ano, agora), { indicadores: [], regraVigente: null, alertas: [] } as unknown as Awaited<ReturnType<typeof obterPainelSplit>>),
+    comFalha('Editorial', () => obterPainelEditorial(op, agora), { indicadores: { porStatus: { publicado: 0 } } } as unknown as Awaited<ReturnType<typeof obterPainelEditorial>>),
+    comFalha('Automações', () => listarAutomacoes(op), [] as Awaited<ReturnType<typeof listarAutomacoes>>),
+    comFalha('Governança', () => listarAdministradores(op, {}), [] as Awaited<ReturnType<typeof listarAdministradores>>),
+    comFalha('Suporte', () => listarChamadosAdmin(op, { grupoStatus: 'com_floxhub' }), { linhas: [], todos: [], responsaveis: [] } as Awaited<ReturnType<typeof listarChamadosAdmin>>),
+    comFalha('Diagnóstico', () => repositorios.diagnostico.listarTodas(), [] as Awaited<ReturnType<typeof repositorios.diagnostico.listarTodas>>),
+    comFalha('Logs', () => listarEventos(op, {}), [] as Awaited<ReturnType<typeof listarEventos>>),
   ]);
   const doPainel = (id: string) => painel.indicadores.find((i) => i.id === id);
   const doSplit = (chave: string) => split.indicadores.find((i) => i.chave === chave);
@@ -58,5 +69,5 @@ export async function obterPainelExecutivo(op: Operador | null, agora: Date = ne
     ...ind('falhas', 'Falhas registradas', filtrarEventos(eventos, { resultado: 'falha' }).length, 'Central de Logs', '/master/auditoria?resultado=falha'),
     ...ind('integracoes', 'Integrações conectadas', 0, `De ${INTEGRACOES.length} previstas`, '/master/integracoes'),
   ];
-  return { indicadores, regraVigente: split.regraVigente, alertas: split.alertas };
+  return { indicadores, regraVigente: split.regraVigente, alertas: split.alertas ?? [], falhas };
 }

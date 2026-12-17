@@ -43,6 +43,14 @@ describe('escrita de chamados no servidor', () => {
     expect(depois.historico).toHaveLength(2);
   });
 
+  it('a equipe classifica o módulo afetado; o assinante não', () => {
+    const depois = aplicarMudancaChamado(chamado(), { tipo: 'modulo', modulo: 'planos' }, equipe, em);
+    expect(depois.moduloAfetado).toBe('planos');
+    expect((depois.historico as Array<Record<string, unknown>>)[0]).toMatchObject({ tipo: 'nota_interna', publica: false });
+    expect(() => aplicarMudancaChamado(chamado(), { tipo: 'modulo', modulo: 'planos' }, assinante, em)).toThrow();
+    expect(() => aplicarMudancaChamado(chamado(), { tipo: 'modulo', modulo: 'fora do catalogo!' }, equipe, em)).toThrow();
+  });
+
   it('transição inválida e análise técnica fora da FloxHub são recusadas', () => {
     expect(() => aplicarMudancaChamado(chamado(), { tipo: 'status', para: 'aberto' }, equipe, em)).toThrow();
     expect(() => aplicarMudancaChamado(chamado(), { tipo: 'registro_tecnico', categoria: 'analise', texto: 'Detalhe técnico' }, equipe, em)).toThrow();

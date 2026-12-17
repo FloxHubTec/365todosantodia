@@ -5,9 +5,11 @@
 import { ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
+import { Botao } from '@/components/ui/Botao';
 import { CabecalhoPagina, CabecalhoSecao } from '@/components/ui/Cabecalhos';
 import { CartaoMetrica } from '@/components/ui/CartaoMetrica';
 import { EstadoErro } from '@/components/ui/Estados';
+import { provedorDados } from '@/config/ambiente';
 import { useOperador } from '@/features/administracao/comum';
 import { useConsulta } from '@/hooks/useConsulta';
 import { obterPainelExecutivo } from '@/services/painelMaster';
@@ -34,26 +36,46 @@ export function PainelMaster() {
       <CabecalhoPagina variante="admin" sobretitulo="ADM Master FloxHub" titulo="Painel Master" descricao="Visão executiva, governança, suporte e auditoria da plataforma." />
       <div className="flex flex-col gap-10">
         <section aria-labelledby="sec-pm-exec" className="flex flex-col gap-3">
-          <CabecalhoSecao variante="admin" id="sec-pm-exec" titulo="Visão executiva" descricao="Cada número abre a lista que o compõe. Disponibilidade e desempenho só serão medidos no servidor da segunda fase." />
+          <CabecalhoSecao variante="admin" id="sec-pm-exec" titulo="Visão executiva" descricao="Cada número abre a lista que o compõe. Disponibilidade e desempenho ainda não são medidos." />
           {consulta.situacao === 'erro' ? (
             <EstadoErro tamanho="admin" titulo="Não foi possível carregar os indicadores" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
           ) : (
-            <div className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-3 desktop:grid-cols-4">
-              {(d?.indicadores ?? Array.from({ length: 8 }, () => null)).map((i, n) =>
-                i ? (
-                  <CartaoMetrica key={i.chave} titulo={i.titulo} valor={i.valor} formatar={i.formato === 'moeda' ? formatarMoeda : formatarNumero} periodo={i.periodo} para={i.para} />
-                ) : (
-                  <CartaoMetrica key={n} titulo="Carregando" valor={null} periodo="" carregando />
-                ),
+            <>
+              {d && d.falhas.length > 0 && (
+                <Alerta tom="atencao" titulo="Alguns indicadores não carregaram">
+                  <ul className="list-disc pl-5">
+                    {d.falhas.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
+                  <Botao tamanho="adminPequeno" variante="secundario" className="mt-3" onClick={consulta.recarregar}>
+                    Tentar de novo
+                  </Botao>
+                </Alerta>
               )}
-            </div>
+              <div className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-3 desktop:grid-cols-4">
+                {(d?.indicadores ?? Array.from({ length: 8 }, () => null)).map((i, n) =>
+                  i ? (
+                    <CartaoMetrica key={i.chave} titulo={i.titulo} valor={i.valor} formatar={i.formato === 'moeda' ? formatarMoeda : formatarNumero} periodo={i.periodo} para={i.para} />
+                  ) : (
+                    <CartaoMetrica key={n} titulo="Carregando" valor={null} periodo="" carregando />
+                  ),
+                )}
+              </div>
+            </>
           )}
         </section>
         <section aria-labelledby="sec-pm-sit" className="flex flex-col gap-3">
           <CabecalhoSecao variante="admin" id="sec-pm-sit" titulo="Situação operacional" />
-          <Alerta tom="informacao" titulo="Demonstração local">
-            Sem servidor, sem cobrança real e sem envio de mensagens. Os dados são fictícios e ficam neste aparelho.{d ? ` Regra de split vigente: ${d.regraVigente.versao}.` : ''}
-          </Alerta>
+          {provedorDados === 'mock' ? (
+            <Alerta tom="informacao" titulo="Demonstração local">
+              Sem servidor, sem cobrança real e sem envio de mensagens. Os dados são fictícios e ficam neste aparelho.{d?.regraVigente ? ` Regra de split vigente: ${d.regraVigente.versao}.` : ''}
+            </Alerta>
+          ) : (
+            <Alerta tom="informacao" titulo="Operação conectada">
+              Os indicadores vêm da base de produção no Supabase e do servidor da aplicação. Nenhum dado fictício é exibido.
+            </Alerta>
+          )}
           {d?.alertas.map((a) => (
             <Alerta key={a.texto} tom="atencao" titulo={a.texto}>
               <Link to={a.para} className={link}>

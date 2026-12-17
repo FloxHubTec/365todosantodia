@@ -1,7 +1,8 @@
 /**
  * Gestão de planos e benefícios (PROMPT 09, seções 18 a 20). Usa o mesmo catálogo do
  * aplicativo: o que muda aqui aparece em "Planos" e na liberação dos conteúdos.
- * Preços seguem ilustrativos até a aprovação comercial (RN-02.1, PD-135).
+ * Preços aprovados pela responsável em 17/12/2026 (PD-135); o marcador ilustrativo continua
+ * ligado só no modo simulado, onde os valores são de demonstração.
  */
 import { repositorios } from '@/adapters';
 import type { Id, ItemVinculavel, Plano, PlanoCatalogo } from '@/types';

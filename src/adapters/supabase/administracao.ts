@@ -536,7 +536,8 @@ export const administracaoSupabase: AdministracaoRepository = {
         situacaoConta: (usuario?.situacao === 'ativo' ? 'ativo' : 'suspenso') as 'ativo' | 'suspenso',
         assinatura,
         plano: planoLinha ? planoDe(planoLinha) : null,
-        ultimoAcessoEm: null,
+        // Último acesso gravado na própria conta no momento da entrada (PD-139).
+        ultimoAcessoEm: (usuario?.ultimo_acesso as string | undefined) ?? null,
         aceitaComunicacoes: false,
       }];
     });
@@ -600,8 +601,14 @@ export const governancaSupabase: GovernancaRepository = {
   listarSessoesSuporte: () => listarAdmin('suporte', 'sessoes'),
   salvarSessaoSuporte: (sessao) => salvarAdmin('suporte', 'sessoes', sessao),
   async listarUltimosAcessos() {
-    const linhas = await listarAdmin<{ usuarioId: string; em: string }>('governanca', 'acessos');
-    return Object.fromEntries(linhas.map((l) => [l.usuarioId, l.em]));
+    // Fonte única: a coluna da própria conta, gravada na entrada (PD-139).
+    const { data, error } = await clienteSupabase.from('usuarios').select('id, ultimo_acesso');
+    if (error) throw new ErroAcesso('conexao', { cause: error });
+    const acessos: Record<string, string> = {};
+    for (const linha of data ?? []) {
+      if (linha.ultimo_acesso) acessos[linha.id as string] = linha.ultimo_acesso as string;
+    }
+    return acessos;
   },
   async obterConfiguracao() {
     return (await obterAdmin('governanca', 'configuracao', 'principal')) ?? {
@@ -609,6 +616,14 @@ export const governancaSupabase: GovernancaRepository = {
     };
   },
   salvarConfiguracao: (configuracao) => salvarAdmin('governanca', 'configuracao', { ...configuracao, id: 'principal' }),
+  async obterModulosDesativados() {
+    const registro = await obterAdmin<{ desativados?: ModuloChave[] }>('governanca', 'modulos_desativados', 'principal');
+    return registro?.desativados ?? [];
+  },
+  async salvarModulosDesativados({ desativados, motivo, por }) {
+    // Escrita privilegiada: o servidor confere a permissão e registra o histórico.
+    await escreverConta('modulos_desativados_salvar', { desativados, motivo, por });
+  },
 };
 
 export const crmSupabase: CrmRepository = {

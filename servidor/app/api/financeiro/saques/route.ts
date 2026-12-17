@@ -1,5 +1,5 @@
 import { respostaDeErro } from '@/lib/erros';
-import { lerCorpo, textoObrigatorio } from '@/lib/requisicao';
+import { lerCorpo, textoObrigatorio, textoOpcional } from '@/lib/requisicao';
 import { exigirMaster } from '@/lib/conta';
 import { solicitarSaque } from '@/lib/saques';
 
@@ -16,6 +16,7 @@ export async function POST(requisicao: Request): Promise<Response> {
       solicitadoPor: conta.nome,
       confirmadoPor: textoObrigatorio(corpo, 'confirmadoPor', { minimo: 3, maximo: 120 }),
       confirmacao: textoObrigatorio(corpo, 'confirmacao', { minimo: 8, maximo: 8 }),
+      aprovadoPor: textoOpcional(corpo, 'aprovadoPor'),
     });
     return Response.json({ saque }, { status: 201 });
   } catch (erro) {

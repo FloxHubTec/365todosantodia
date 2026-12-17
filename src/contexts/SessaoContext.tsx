@@ -7,10 +7,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { confirmarPrevia, pedidoDePrevia } from '@/services/previa';
 import { confirmarSuporte, pedidoDeSuporte, prepararSessaoDoQuadro } from '@/services/sessaoSuporte';
 import { avaliarAcesso, obterAssinaturaAtual, type SituacaoAcesso } from '@/services/acessoAssinatura';
-import { listarFuncoes } from '@/services/administracao';
+import { listarFuncoes, modulosDesativadosDaSessao } from '@/services/administracao';
 import * as autenticacao from '@/services/autenticacao';
 import type { ContextoAutorizacao } from '@/services/permissoes';
-import type { Assinatura, CredenciaisEntrada, DadosCadastro, Funcao, Sessao, SessaoSuporte } from '@/types';
+import type { Assinatura, CredenciaisEntrada, DadosCadastro, Funcao, ModuloChave, Sessao, SessaoSuporte } from '@/types';
 import { SessaoSuporteRecusada } from '@/features/suporte/SessaoSuporteRecusada';
 import { ACESSO_INSTITUCIONAL, temAcessoInstitucional } from '@/utils/acessoInstitucional';
 
@@ -61,6 +61,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Sessao | null>(null);
   const [assinatura, setAssinatura] = useState<Assinatura | null>(null);
   const [funcoes, setFuncoes] = useState<Funcao[]>([]);
+  const [modulosDesativados, setModulosDesativados] = useState<ModuloChave[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [sessaoEncerrada, setSessaoEncerrada] = useState(false);
   const [suporte, setSuporte] = useState<SessaoSuporte | null>(null);
@@ -75,8 +76,9 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([autenticacao.restaurarSessao(), listarFuncoes()])
-      .then(async ([restauracao, lista]) => {
+    Promise.all([autenticacao.restaurarSessao(), listarFuncoes(), modulosDesativadosDaSessao()])
+      .then(async ([restauracao, lista, desativados]) => {
+        setModulosDesativados(desativados);
         const pedidoSuporte = pedidoDeSuporte();
         if (pedidoSuporte) {
           // Quadro da sessão de suporte: a identidade passa a ser a da conta atendida, só leitura.
@@ -155,8 +157,10 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   }, [suporte, sessao]);
 
   const recarregar = useCallback(async () => {
-    // Funções e permissões podem ter mudado na governança desde o login: relê junto.
-    setFuncoes(await listarFuncoes());
+    // Funções, módulos e permissões podem ter mudado na governança desde o login: relê junto.
+    const [funcoesAtuais, desativados] = await Promise.all([listarFuncoes(), modulosDesativadosDaSessao()]);
+    setFuncoes(funcoesAtuais);
+    setModulosDesativados(desativados);
     if (suporte) {
       const atual = await autenticacao.recarregarIdentidadeSuporte(suporte.id, suporte.alvo.usuarioId);
       setSessao(atual);
@@ -168,8 +172,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   }, [aplicar, suporte]);
 
   const autorizacao = useMemo<ContextoAutorizacao | null>(
-    () => (sessao ? { perfil: sessao.perfil, administrador: sessao.administrador, funcoes } : null),
-    [sessao, funcoes],
+    () => (sessao ? { perfil: sessao.perfil, administrador: sessao.administrador, funcoes, modulosDesativados } : null),
+    [sessao, funcoes, modulosDesativados],
   );
   const acessoInstitucional = sessao ? temAcessoInstitucional(sessao.perfil, sessao.administrador) : false;
   const titularId = sessao ? (sessao.assinante?.id ?? sessao.usuario.id) : null;

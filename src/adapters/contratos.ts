@@ -34,6 +34,7 @@ import type {
   FatorSegundoFator,
   InteracaoChamado,
   MudancaChamado,
+  ModuloChave,
   InscricaoSegundoFator,
   ItemVinculavel,
   ObservacaoAdministrativa,
@@ -362,6 +363,8 @@ export interface NovoChamado {
   prioridade: PrioridadeChamado;
   contextoTecnico: ContextoTecnico | null;
   autor: InteracaoChamado['autor'];
+  /** Classificação opcional do módulo afetado (PD-170), preenchida pela equipe. */
+  moduloAfetado?: ModuloChave | null;
 }
 
 // A mudança do chamado vive em types/administracao.ts para as regras puras usarem sem
@@ -629,6 +632,9 @@ export interface GovernancaRepository {
   listarUltimosAcessos(): Promise<Record<string, string>>;
   obterConfiguracao(): Promise<ConfiguracaoOperacional>;
   salvarConfiguracao(c: ConfiguracaoOperacional): Promise<void>;
+  /** Módulos inteiros desligados para a Administração 365 (PD-168). */
+  obterModulosDesativados(): Promise<ModuloChave[]>;
+  salvarModulosDesativados(entrada: { desativados: ModuloChave[]; motivo: string; por: AutorAdministrativo }): Promise<void>;
 }
 
 /**

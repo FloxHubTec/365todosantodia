@@ -6,7 +6,7 @@
  */
 import { configuracaoSemente, eventosSemente, fichasSemente, funcoesSemente } from '@/mocks/governanca';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
-import type { ConfiguracaoOperacional, EventoAuditoria, FichaAdministrador, Funcao, HistoricoGovernanca, SessaoSuporte } from '@/types';
+import type { ConfiguracaoOperacional, EventoAuditoria, FichaAdministrador, Funcao, HistoricoGovernanca, ModuloChave, SessaoSuporte } from '@/types';
 import type { GovernancaRepository } from '../contratos';
 import { esperar } from './latencia';
 
@@ -16,6 +16,7 @@ const historico = criarRepositorioLocal<HistoricoGovernanca>('demo_historico_gov
 const eventos = criarRepositorioLocal<EventoAuditoria>('demo_eventos_auditoria', { sincronizar: false });
 const sessoes = criarRepositorioLocal<SessaoSuporte>('demo_sessoes_suporte', { sincronizar: false });
 const configuracao = criarRepositorioLocal<ConfiguracaoOperacional>('demo_configuracao_operacional', { sincronizar: false });
+const modulosDesativados = criarRepositorioLocal<{ desativados: ModuloChave[] }>('demo_modulos_desativados', { sincronizar: false });
 /** Mesma coleção que a administração grava ao entrar (último acesso conhecido); aqui só leitura. */
 const acessos = criarRepositorioLocal<{ em: string }>('demo_ultimo_acesso', { sincronizar: false });
 
@@ -63,6 +64,23 @@ export const governancaMock: GovernancaRepository = {
   obterConfiguracao: async () => esperar((await configuracao.obter('atual').catch(() => null))?.dados ?? configuracaoSemente),
   async salvarConfiguracao(c) {
     await configuracao.salvar('atual', c);
+    await esperar(undefined);
+  },
+  async obterModulosDesativados() {
+    return (await modulosDesativados.obter('principal').catch(() => null))?.dados.desativados ?? [];
+  },
+  async salvarModulosDesativados({ desativados, motivo, por }) {
+    await modulosDesativados.salvar('principal', { desativados });
+    const registro: HistoricoGovernanca = {
+      id: crypto.randomUUID(),
+      em: new Date().toISOString(),
+      por,
+      acao: 'configuracao_alterada',
+      alvo: { tipo: 'configuracao', id: 'modulos', rotulo: 'Módulos da plataforma' },
+      motivo,
+      detalhe: desativados.length ? `Desativados: ${desativados.join(', ')}` : 'Todos os módulos ativos',
+    };
+    await historico.salvar(registro.id, registro);
     await esperar(undefined);
   },
 };

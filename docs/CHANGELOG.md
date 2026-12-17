@@ -2,6 +2,22 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 17/12/2026 · Decisões aplicadas: preços, módulos, retenção e aprovação de saque
+
+- PD-135: preços confirmados pela responsável. O marcador ilustrativo saiu dos três planos e das versões vigentes na produção, sem mudar preços nem versões; os avisos só aparecem no modo simulado ou se um plano voltar a ser marcado.
+- PD-168: C08 ganhou interruptor por módulo, só para o ADM Master, com motivo, histórico e auditoria. O módulo desativado vence funções e concessões na sessão, no menu, nas rotas e no servidor; o Master nunca é afetado. Dashboard, Suporte e módulos exclusivos do Master não podem ser desligados. A lista é legível por qualquer conta autenticada (migração `modulos_desativados_leitura`), sem dado pessoal.
+- PD-167: política de retenção aprovada por categoria, em `src/config/retencao.ts` e exibida em C28. A eliminação automática dos vencidos fica para depois de um ensaio com relatório.
+- PD-163: acima de R$ 500,00, o saque real exige segunda aprovação diferente de quem solicitou e de quem confirmou. Migração `saque_aprovacao` aplicada (28ª versão).
+- PD-139: corrigida a ausência de `usuarios.ultimo_acesso` na produção, que fazia a consulta de Acesso recente falhar com 42703. Migração `usuario_ultimo_acesso` aplicada (30ª versão).
+- Painel Master: o aviso de demonstração só aparece no modo simulado; cada fonte de indicador falha isolada e a tela mostra a área e a mensagem; falha de rede na API distingue sem internet de servidor indisponível.
+
+## 17/12/2026 · Onda 1: minha conta administrativa, último acesso e filtros de suporte
+
+- B03 `/admin/minha-conta`: dados da conta, atalho para trocar a senha e permissões efetivas (com ajustes individuais) em modo somente leitura, usando o mesmo cálculo do menu e das rotas (PD-131).
+- Último acesso real: a entrada grava `usuarios.ultimo_acesso` na própria conta e a administração e a governança leem essa coluna, sem valor fixo em `null` (PD-139).
+- Chamados guardam `moduloAfetado` e `abertoPor`; a lista filtra pelos dois na URL e o atendimento classifica o módulo com registro interno no histórico (PD-170, parte de filtros; prazos seguem pendentes).
+- Revisão documental de PD-133, PD-142 e PD-143 à luz do modo Supabase.
+
 ## 16/12/2026 · Tabela de planos de exemplo na produção (PD-135 parcial)
 
 - Os três planos de exemplo do modo simulado (Mensal R$ 120, Trimestral R$ 300 e Anual R$ 1.440) foram cadastrados na produção, ativos, com benefícios, formas de pagamento, parcelas e textos de renovação iguais aos da demonstração.

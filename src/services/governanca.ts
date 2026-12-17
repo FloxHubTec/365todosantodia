@@ -25,6 +25,21 @@ async function registrar(op: Operador, acao: AcaoGovernanca, alvo: AlvoGovernanc
   await registrarOperacao(op, 'governanca', operacao.acao, { tipo: operacao.tipo, id: alvo.id, rotulo: alvo.rotulo }, detalhe);
 }
 
+/* ---------- Módulos da plataforma (C08) ---------- */
+
+/** Módulos inteiros desligados para a Administração 365. Só o ADM Master altera (PD-168). */
+export async function listarModulosDesativados(op: Operador | null): Promise<ModuloChave[]> {
+  exigir(op, 'governanca', 'visualizar');
+  return repositorios.governanca.obterModulosDesativados();
+}
+
+export async function salvarModulosDesativados(op: Operador | null, desativados: ModuloChave[], motivo: string): Promise<void> {
+  exigir(op, 'governanca', 'gerenciar');
+  exigirMotivo(motivo);
+  await repositorios.governanca.salvarModulosDesativados({ desativados, motivo: motivo.trim(), por: op.autor });
+  await registrarOperacao(op, 'governanca', 'modulos_alterados', { tipo: 'configuracao', id: 'modulos', rotulo: 'Módulos da plataforma' }, desativados.length ? `Desativados: ${desativados.join(', ')}` : 'Todos os módulos ativos');
+}
+
 /* ---------- Administradores (seção 5) ---------- */
 
 export type SituacaoFicha = 'ativo' | 'suspenso' | 'arquivado';

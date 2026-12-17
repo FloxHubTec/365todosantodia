@@ -33,7 +33,7 @@ Limitações da segurança simulada: tudo isso roda no navegador do ADM Master e
 
 - Administradores, funções e permissões individuais são editados só pelo ADM Master e valem na próxima leitura da sessão. A regra de resolução (RN-19.3) é a mesma no menu, nas rotas, nos botões, nos serviços e no simulador.
 - A Central de Logs junta eventos de entrada, saída, sessão, acesso negado, navegação nos painéis, sessão de suporte, erros e todas as operações administrativas. Entrada recusada não guarda o e-mail; erros guardam só o tipo; detalhes com cara de senha, token ou cartão são recusados antes de gravar.
-- Os registros ficam no IndexedDB deste aparelho, sem edição nem exclusão pela interface e sem exclusão automática, mas sem garantia de imutabilidade nem integridade criptográfica (PD-167).
+- Os registros ficam no IndexedDB deste aparelho, sem edição nem exclusão pela interface. A política de retenção foi aprovada em 17/12/2026, mas a exclusão automática dos vencidos ainda não roda (PD-167).
 - Configurações de segurança (C10S) descrevem o que é simulado hoje e o que a Fase 2 exige; nenhuma delas é declarada como segurança efetiva.
 
 ## 1.3 Aplicativo instalável e armazenamento local (PROMPT 15)
@@ -91,6 +91,6 @@ A URL do projeto aparece nos dois, como `VITE_SUPABASE_URL` e `SUPABASE_URL`, po
 | Minimização | Coletar apenas o necessário. Engajamento visível no CRM limitado a indicadores permitidos |
 | Direitos do titular | Acesso, correção, exportação e exclusão pelo app (A77) e gestão em C28 |
 | Consentimento | Por canal de comunicação, revogável |
-| Retenção | Política para logs, contas inativas e dados financeiros a definir (PD-040) |
+| Retenção | Política aprovada em 17/12/2026 por categoria (PD-167), exibida em C28 e em `src/config/retencao.ts`: conta, diário, pagamentos, suporte, auditoria, sessões, exportações e segredos. A eliminação automática e a política de backup seguem pendentes (PD-040, PD-041) |
 | Encarregado (DPO) | A definir (PD-043) |
 | Documentos | Termos de uso e política de privacidade versionados, aceite registrado |

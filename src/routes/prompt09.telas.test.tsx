@@ -81,6 +81,22 @@ describe('pedido de ajuda pelo aplicativo', () => {
   }, 20_000);
 });
 
+describe('minha conta administrativa', () => {
+  it('mostra os dados e as permissões em modo somente leitura', async () => {
+    renderizarApp('/admin/minha-conta', 'administrador');
+    await titulo('Minha conta administrativa');
+    expect(await screen.findByText('carla.mendes@exemplo.invalid')).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Permissões que você possui' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Trocar a senha em Minha conta' })).toHaveAttribute('href', '/app/perfil/seguranca');
+
+    cleanup();
+    renderizarApp('/admin/minha-conta', 'master');
+    await titulo('Minha conta administrativa');
+    expect(await screen.findByText('ADM Master: acesso integral')).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Permissões que você possui' })).not.toBeInTheDocument();
+  }, 20_000);
+});
+
 describe('permissões refletidas na tela', () => {
   it('Coordenação 365 não exporta nem abre relatórios; o Master exporta', async () => {
     renderizarApp('/admin/assinantes', 'administrador');

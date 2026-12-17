@@ -25,7 +25,8 @@ export async function chamarServidor<T>(cliente: SupabaseClient, caminho: string
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
     });
   } catch {
-    throw new ErroAcesso('conexao');
+    // Sem internet é diferente de servidor fora do ar ou endereço errado.
+    throw new ErroAcesso(navigator.onLine ? 'servidor' : 'conexao');
   }
 
   if (!resposta.ok) {
@@ -66,7 +67,7 @@ export async function enviarArquivo(
       body: formulario,
     });
   } catch {
-    throw new ErroAcesso('conexao');
+    throw new ErroAcesso(navigator.onLine ? 'servidor' : 'conexao');
   }
   if (!resposta.ok) {
     const corpo = (await resposta.json().catch(() => null)) as { erro?: { mensagem?: string } } | null;

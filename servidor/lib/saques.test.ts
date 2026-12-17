@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LIMITE_SAQUE_CENTAVOS, validarPedido } from './saques';
+import { LIMITE_APROVACAO_CENTAVOS, LIMITE_SAQUE_CENTAVOS, validarPedido } from './saques';
 
 const pedido = {
   chaveIdempotencia: 'saque:beneficiario:2026-12-14:001',
@@ -27,5 +27,14 @@ describe('validação de saque', () => {
   it('recusa responsável vazio e chave curta', () => {
     expect(validarPedido({ ...pedido, solicitadoPor: '' })).toBe('responsavel');
     expect(validarPedido({ ...pedido, chaveIdempotencia: 'curta' })).toBe('chave');
+  });
+
+  it('acima de R$ 500 exige segunda aprovação diferente de quem pediu e confirmou', () => {
+    const grande = { ...pedido, valorCentavos: LIMITE_APROVACAO_CENTAVOS + 1 };
+    expect(validarPedido(grande)).toBe('aprovacao');
+    expect(validarPedido({ ...grande, aprovadoPor: 'Master FloxHub' })).toBe('aprovacao');
+    expect(validarPedido({ ...grande, aprovadoPor: 'Operação FloxHub' })).toBe('aprovacao');
+    expect(validarPedido({ ...grande, aprovadoPor: 'Carla Mendes' })).toBeNull();
+    expect(validarPedido({ ...pedido, valorCentavos: LIMITE_APROVACAO_CENTAVOS })).toBeNull();
   });
 });

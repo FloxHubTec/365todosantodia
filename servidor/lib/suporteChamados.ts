@@ -128,6 +128,16 @@ export function aplicarMudancaChamado(chamado: Dados, mudanca: Dados, autor: Aut
       const nomes: Record<string, string> = { classificacao: 'Classificação', analise: 'Análise', evento: 'Evento técnico relacionado', correcao: 'Correção' };
       return { ...chamado, historico: [...historico, interacao(autor, em, { tipo: 'registro_tecnico', texto: `${nomes[categoria] ?? 'Análise'}: ${registro}`, publica: false })] };
     }
+    case 'modulo': {
+      if (!ehEquipe) throw new ErroApi('SEM_PERMISSAO', 'Esta ação não está liberada para o seu perfil.');
+      const modulo = texto(mudanca.modulo);
+      if (modulo && !/^[a-z_]{2,40}$/.test(modulo)) throw new ErroApi('DADOS_INVALIDOS', 'Módulo afetado inválido.');
+      return {
+        ...chamado,
+        moduloAfetado: modulo,
+        historico: [...historico, interacao(autor, em, { tipo: 'nota_interna', texto: modulo ? `Módulo afetado: ${modulo}` : 'Módulo afetado removido', publica: false })],
+      };
+    }
     default:
       throw new ErroApi('DADOS_INVALIDOS', 'Mudança desconhecida.');
   }
@@ -206,6 +216,8 @@ export async function abrirChamado(conta: ContaAutenticada, pedido: Dados): Prom
     encerradoEm: null,
     historico: [{ id: crypto.randomUUID(), em: agora, tipo: 'abertura', autor, texto: descricao, statusPara: 'aberto', publica: true }],
     contextoTecnico: pedido.contextoTecnico ?? null,
+    moduloAfetado: texto(pedido.moduloAfetado) ?? null,
+    abertoPor: ehAssinante ? null : { id: conta.usuario.id, nome: conta.nome },
   };
   await gravar(chamado);
   return chamado;

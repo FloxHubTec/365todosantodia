@@ -211,6 +211,8 @@ export const suporteMock: SuporteRepository = {
       encerradoEm: null,
       historico: [{ id: crypto.randomUUID(), em: agora, tipo: 'abertura', autor: d.autor, texto: descricao, statusPara: 'aberto', publica: true }],
       contextoTecnico: d.contextoTecnico,
+      moduloAfetado: d.moduloAfetado ?? null,
+      abertoPor: d.canal === 'equipe' ? { id: d.autor.id, nome: d.autor.nome } : null,
     };
     await chamadosLocais.salvar(id, novo);
     return esperar(novo);

@@ -23,6 +23,7 @@ import { useAvisos } from '@/components/feedback/Avisos';
 import { MODULOS, NOME_ACAO } from '@/config/modulos';
 import { useOperador } from '@/features/administracao/comum';
 import { useConsulta } from '@/hooks/useConsulta';
+import { usePermissao } from '@/hooks/usePermissao';
 import {
   atribuirFuncoes,
   criarAdministrador,
@@ -32,6 +33,7 @@ import {
   listarAdministradores,
   listarContas,
   listarFuncoes,
+  listarModulosDesativados,
   mudarSituacao,
   mudarSituacaoFuncao,
   obterAdministrador,
@@ -40,6 +42,7 @@ import {
   revogarPermissaoIndividual,
   ROTULO_SITUACAO_FICHA,
   salvarFuncao,
+  salvarModulosDesativados,
   simular,
   TOM_SITUACAO_FICHA,
   type ContaPlataforma,
@@ -1030,13 +1033,43 @@ function ResultadoSimulacao({ r }: { r: ResultadoSimulacaoPermissoes }) {
 
 /* ---------- C08 · Módulos da plataforma ---------- */
 
+/** Nunca desligados: porta de entrada e atendimento. Os exclusivos do Master também não. */
+const MODULOS_SEMPRE_ATIVOS: readonly ModuloChave[] = ['dashboard', 'suporte'];
+
 export function ModulosPlataforma() {
   const operador = useOperador();
+  const permitido = usePermissao();
+  const { mostrar } = useAvisos();
   const funcoes = useConsulta(() => listarFuncoes(operador), [operador]);
+  const desativadosConsulta = useConsulta(() => listarModulosDesativados(operador), [operador]);
+  const desativados = desativadosConsulta.dados ?? [];
+  const [mudanca, setMudanca] = useState<{ modulo: ModuloChave; desativar: boolean } | null>(null);
+  const [motivo, setMotivo] = useState('');
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
   const usadoPor = (m: ModuloChave) => (funcoes.dados ?? []).filter((l) => l.funcao.permissoes.some((p) => p.modulo === m)).map((l) => l.funcao.nome);
+
+  const salvar = async () => {
+    if (!mudanca) return;
+    setSalvando(true);
+    setErro(null);
+    try {
+      const proximos = mudanca.desativar ? [...new Set([...desativados, mudanca.modulo])] : desativados.filter((m) => m !== mudanca.modulo);
+      await salvarModulosDesativados(operador, proximos, motivo);
+      mostrar({ tom: 'sucesso', mensagem: mudanca.desativar ? 'Módulo desativado para a Administração 365.' : 'Módulo ativado.' });
+      setMudanca(null);
+      setMotivo('');
+      desativadosConsulta.recarregar();
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    } finally {
+      setSalvando(false);
+    }
+  };
+
   return (
     <>
-      <CabecalhoPagina variante="admin" titulo="Módulos da plataforma" descricao="Catálogo de módulos, ações e quem pode recebê-los. Ativar ou desativar módulos inteiros para a Administração 365 depende de decisão (PD-168)." antes={<Voltar para="/master/funcoes">Funções e permissões</Voltar>} />
+      <CabecalhoPagina variante="admin" titulo="Módulos da plataforma" descricao="Catálogo de módulos, ações e quem pode recebê-los. Um módulo desativado deixa de valer para a Administração 365 inteira, mesmo com função ou concessão; o ADM Master continua com acesso." antes={<Voltar para="/master/funcoes">Funções e permissões</Voltar>} />
       <div className="flex flex-col gap-8">
         {AREAS_MODULOS.map((a) => (
           <Tabela
@@ -1048,6 +1081,25 @@ export function ModulosPlataforma() {
               { chave: 'd', titulo: 'Pode ser concedido', render: (m) => (MODULOS[m].delegavel ? 'Sim' : 'Não, exclusivo do ADM Master') },
               { chave: 'e', titulo: 'Escopos', render: (m) => escoposDoModulo(m).map((e) => NOME_ESCOPO[e]).join(', ') },
               { chave: 'f', titulo: 'Funções que usam', render: (m) => usadoPor(m).join(', ') || 'Nenhuma' },
+              {
+                chave: 's',
+                titulo: 'Situação',
+                render: (m) => {
+                  if (!MODULOS[m].delegavel) return <SeloStatus tom="neutro" tamanho="admin">Exclusivo do Master</SeloStatus>;
+                  if (MODULOS_SEMPRE_ATIVOS.includes(m)) return <SeloStatus tom="sucesso" tamanho="admin">Sempre ativo</SeloStatus>;
+                  const desativado = desativados.includes(m);
+                  return (
+                    <span className="flex flex-wrap items-center gap-2">
+                      <SeloStatus tom={desativado ? 'atencao' : 'sucesso'} tamanho="admin">{desativado ? 'Desativado' : 'Ativo'}</SeloStatus>
+                      {permitido('governanca', 'gerenciar') && (
+                        <Botao tamanho="adminPequeno" variante="terciario" onClick={() => { setErro(null); setMotivo(''); setMudanca({ modulo: m, desativar: !desativado }); }}>
+                          {desativado ? 'Ativar' : 'Desativar'}
+                        </Botao>
+                      )}
+                    </span>
+                  );
+                },
+              },
             ]}
             itens={a.modulos}
             chaveItem={(m) => m}
@@ -1055,6 +1107,39 @@ export function ModulosPlataforma() {
           />
         ))}
       </div>
+      {mudanca && (
+        <Dialogo
+          aberto
+          aoFechar={() => { if (!salvando) setMudanca(null); }}
+          titulo={`${mudanca.desativar ? 'Desativar' : 'Ativar'} ${MODULOS[mudanca.modulo].nome}`}
+          descricao="Vale para a Administração 365 inteira. O ADM Master nunca é afetado."
+          tamanho="admin"
+          acoes={
+            <>
+              <Botao tamanho="admin" variante="secundario" onClick={() => setMudanca(null)} disabled={salvando}>
+                Cancelar
+              </Botao>
+              <Botao tamanho="admin" variante={mudanca.desativar ? 'critico' : 'primario'} onClick={() => void salvar()} disabled={motivo.trim().length < 10} carregando={salvando}>
+                {mudanca.desativar ? 'Desativar módulo' : 'Ativar módulo'}
+              </Botao>
+            </>
+          }
+        >
+          <div className="flex flex-col gap-4">
+            <p className="text-admin-corpo">
+              {mudanca.desativar
+                ? 'Enquanto estiver desativado, ninguém da Administração 365 usa este módulo, mesmo com função ou concessão individual. As permissões continuam guardadas e voltam a valer ao ativar.'
+                : 'O módulo volta a valer para quem tiver função ou concessão.'}
+            </p>
+            <AreaTexto tamanho="admin" rotulo="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} maxLength={500} obrigatorio ajuda="Ao menos 10 caracteres. Fica no histórico da governança e no registro de operações." />
+            {erro && (
+              <Alerta tom="erro" titulo="Não foi possível concluir" urgente>
+                {erro}
+              </Alerta>
+            )}
+          </div>
+        </Dialogo>
+      )}
     </>
   );
 }

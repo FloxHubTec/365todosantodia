@@ -4,7 +4,7 @@
  * legítima passa pelo servidor, que confere a permissão e usa a chave de serviço.
  */
 import { clienteServidor } from './clienteServidor';
-import { exigirPermissaoNoServidor } from './autorizacaoAdministrativa';
+import { exigirPermissaoNoServidor, MODULOS_EXCLUSIVOS_DO_MASTER, MODULOS_SEMPRE_ATIVOS } from './autorizacaoAdministrativa';
 import type { ContaAutenticada } from './conta';
 import { ErroApi } from './erros';
 
@@ -37,6 +37,7 @@ export const OPERACOES_CONTA: Record<string, OperacaoConta> = {
   pagamento_reembolso: { modulo: 'reembolsos', acoes: ['criar'] },
   notificacao_registrar: { modulo: 'notificacoes', acoes: ['criar'] },
   fila_salvar: { modulo: 'automacoes', acoes: ['gerenciar'] },
+  modulos_desativados_salvar: { modulo: 'governanca', acoes: ['gerenciar'] },
 };
 
 const ordenados = (v: unknown) => JSON.stringify([...(Array.isArray(v) ? (v as string[]) : [])].sort());
@@ -282,6 +283,37 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
         const { error } = await cliente.from('execucoes_automacao').upsert(itens, { onConflict: 'id' });
         conferir(error);
       }
+      return null;
+    }
+    case 'modulos_desativados_salvar': {
+      const desativados = Array.isArray(dados.desativados) ? dados.desativados.filter((m): m is string => typeof m === 'string') : [];
+      const invalidos = desativados.filter((m) => MODULOS_EXCLUSIVOS_DO_MASTER.has(m) || MODULOS_SEMPRE_ATIVOS.has(m) || !/^[a-z_]{2,40}$/.test(m));
+      if (invalidos.length) throw new ErroApi('DADOS_INVALIDOS', 'Um destes módulos não pode ser desativado.');
+      const motivo = txt(dados.motivo).trim();
+      if (motivo.length < 10) throw new ErroApi('DADOS_INVALIDOS', 'Explique o motivo em pelo menos 10 caracteres.');
+      const por = (dados.por ?? {}) as Dados;
+      const agora = new Date().toISOString();
+      const registro = { id: 'principal', desativados, motivo, atualizadoEm: agora, atualizadoPor: { id: txt(por.id), nome: txt(por.nome) } };
+      const { error } = await cliente.from('dados_administrativos').upsert(
+        { modulo: 'governanca', colecao: 'modulos_desativados', registro_id: 'principal', dados: registro },
+        { onConflict: 'modulo,colecao,registro_id' },
+      );
+      conferir(error);
+      const { error: erroHistorico } = await cliente.from('dados_administrativos').insert({
+        modulo: 'governanca',
+        colecao: 'historico',
+        registro_id: crypto.randomUUID(),
+        dados: {
+          id: crypto.randomUUID(),
+          em: agora,
+          por: registro.atualizadoPor,
+          acao: 'configuracao_alterada',
+          alvo: { tipo: 'configuracao', id: 'modulos', rotulo: 'Módulos da plataforma' },
+          motivo,
+          detalhe: desativados.length ? `Desativados: ${desativados.join(', ')}` : 'Todos os módulos ativos',
+        },
+      });
+      conferir(erroHistorico);
       return null;
     }
     default:

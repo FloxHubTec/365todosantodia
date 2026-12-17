@@ -22,6 +22,8 @@ export interface ContextoPermissao {
   perfil: TipoUsuario;
   administrador: Administrador | null;
   funcoes: Funcao[];
+  /** Módulos inteiros desligados pelo ADM Master (PD-168). Nunca valem para o Master. */
+  modulosDesativados?: ModuloChave[];
 }
 
 export type MotivoPermissao =
@@ -29,6 +31,7 @@ export type MotivoPermissao =
   | 'master'
   | 'sem_perfil_administrativo'
   | 'administrador_inativo'
+  | 'modulo_desativado'
   | 'nao_delegavel'
   | 'negacao_individual'
   | 'concessao_individual'
@@ -47,6 +50,7 @@ export const TEXTO_MOTIVO_PERMISSAO: Record<MotivoPermissao, string> = {
   master: 'ADM Master: acesso integral.',
   sem_perfil_administrativo: 'Conta sem perfil administrativo.',
   administrador_inativo: 'Administrador suspenso ou arquivado.',
+  modulo_desativado: 'Este módulo está desativado pelo ADM Master.',
   nao_delegavel: 'Exclusivo do ADM Master. Não pode ser concedido.',
   negacao_individual: 'Negada individualmente. A negação vence funções e concessões.',
   concessao_individual: 'Concedida individualmente.',
@@ -78,6 +82,8 @@ export function resolverPermissao(ctx: ContextoPermissao | null, modulo: ModuloC
   if (!definicao.acoes.includes(acao)) return r(false, 'acao_inexistente');
   if (!ctx) return r(false, 'sem_perfil_administrativo');
   if (ctx.perfil === 'master') return r(true, 'master');
+  // Interruptor operacional do módulo: vence funções e concessões, nunca o Master (PD-168).
+  if (ctx.modulosDesativados?.includes(modulo)) return r(false, 'modulo_desativado');
   if (ctx.perfil !== 'administrador' || !ctx.administrador) return r(false, 'sem_perfil_administrativo');
   if (ctx.administrador.situacao !== 'ativo') return r(false, 'administrador_inativo');
   if (!definicao.delegavel) return r(false, 'nao_delegavel');

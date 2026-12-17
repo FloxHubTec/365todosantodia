@@ -355,7 +355,7 @@ Layout `MasterLayout`, desktop-first. O ADM Master também acessa todas as telas
 | C06S | Simulador de permissões | `/master/permissoes/simulador` | Administrador ou combinação de funções: ações com motivo, menu, rotas, escopo financeiro, restrições e conflitos, sem gravar | Função, Permissão | 14 |
 | C07 | Editor de função | `/master/funcoes/:id` | Matriz módulo × ação × escopo só com módulos delegáveis, motivo, duplicar, arquivar e reativar, administradores vinculados, histórico | Função, Permissão | 14 |
 | C07N | Nova função | `/master/funcoes/nova` | Mesmo editor para criar | Função | 14 |
-| C08 | Módulos da plataforma | `/master/modulos` | Catálogo de módulos, ações, escopos, se pode ser concedido e funções que usam. Ativar e desativar módulos depende de decisão (PD-168) | Módulo | 14 |
+| C08 | Módulos da plataforma | `/master/modulos` | Catálogo de módulos, ações, escopos, se pode ser concedido e funções que usam. Ativar e desativar módulos inteiros para a Administração 365, com motivo, histórico e auditoria (PD-168) | Módulo | 14 |
 | C09 | Usuários | `/master/usuarios` | Contas de assinantes e da equipe com busca, tipo, situação, último acesso e visualizar como, sem dados íntimos | Usuário | 14 |
 | C10 | Configurações gerais | `/master/configuracoes` | Parâmetros da plataforma, preferências operacionais com efeito (período padrão dos logs, aviso para a equipe) com motivo e histórico, onde fica cada configuração | ConfiguracaoOperacional | 14 |
 | C10S | Segurança | `/master/configuracoes/seguranca` | O que é simulado hoje e o que a segunda fase exige, sem declarar segurança efetiva | | 14 |

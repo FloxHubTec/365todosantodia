@@ -20,7 +20,7 @@ tipos-banco.ts       tipos gerados do banco
 
 O projeto Supabase de teste recebeu as migrações em 14/12/2026 pela API de gerenciamento, porque esta máquina não tem Docker nem a senha do banco. O SQL foi antes executado inteiro numa transação com rollback, sem gravar nada.
 
-Em 16/12/2026 as migrações pendentes foram aplicadas à produção pela API de gerenciamento, cada uma antes executada inteira numa transação com rollback. No mesmo dia, o histórico `supabase_migrations.schema_migrations` foi criado com as 26 versões de `migrations/`, depois de conferir o esquema real, e `tipos-banco.ts` foi regenerado pela API do Supabase. A 27ª versão (`planos_versoes`, PD-187) foi ensaiada e aplicada do mesmo modo no mesmo dia.
+Em 16/12/2026 as migrações pendentes foram aplicadas à produção pela API de gerenciamento, cada uma antes executada inteira numa transação com rollback. No mesmo dia, o histórico `supabase_migrations.schema_migrations` foi criado com as 26 versões de `migrations/`, depois de conferir o esquema real, e `tipos-banco.ts` foi regenerado pela API do Supabase. A 27ª versão (`planos_versoes`, PD-187) foi ensaiada e aplicada do mesmo modo no mesmo dia. A 28ª (`saque_aprovacao`, PD-163) também foi ensaiada e aplicada em 17/12/2026: acrescenta `aprovado_por` em `saques`. A 29ª (`modulos_desativados_leitura`, PD-168) libera a leitura da lista de módulos desligados para contas autenticadas. A 30ª (`usuario_ultimo_acesso`, PD-139) criou a coluna `usuarios.ultimo_acesso`, prevista na migração de identidade mas ausente na produção.
 
 O CLI ainda precisa da senha do banco para operar (`migration list`, `db push`). Com ela:
 

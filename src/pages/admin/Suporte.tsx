@@ -18,12 +18,13 @@ import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { Paginacao } from '@/components/ui/Paginacao';
 import { SeloStatus } from '@/components/ui/SeloStatus';
 import { Tabela } from '@/components/ui/Tabela';
+import { MODULOS } from '@/config/modulos';
 import { FiltrosPainel, SeloSituacao, useFiltroPainel, useOperador } from '@/features/administracao/comum';
 import { GraficoBarras } from '@/features/administracao/GraficoBarras';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
 import { atualizarChamado, listarChamadosAdmin, obterChamadoAdmin, type AcaoChamado, type LinhaChamado } from '@/services/suporte';
-import type { CategoriaRegistroTecnico, Chamado, CriteriosCRM, InteracaoChamado, PrioridadeChamado, StatusChamado } from '@/types';
+import type { CategoriaRegistroTecnico, Chamado, CriteriosCRM, InteracaoChamado, ModuloChave, PrioridadeChamado, StatusChamado } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
 import { avaliarAcesso } from '@/utils/acesso';
 import { criteriosDaBusca } from '@/utils/crm';
@@ -126,6 +127,10 @@ function ListaChamados({ historico }: { historico?: boolean }) {
     setParametros(novos, { replace: true });
   };
   const periodoTexto = filtro.periodo ? `${filtro.resolvidos ? 'Resolvidos' : 'Abertos'}: ${descreverPeriodo(filtro.periodo)}` : null;
+  // Opções de filtro só com o que existe nos pedidos carregados, sem inventar módulos nem pessoas.
+  const todos = consulta.dados?.todos ?? [];
+  const modulosComPedido = [...new Set(todos.map((c) => c.moduloAfetado).filter((m): m is ModuloChave => !!m))];
+  const abertosPor = [...new Map(todos.flatMap((c) => (c.abertoPor ? [[c.abertoPor.id, c.abertoPor] as const] : []))).values()];
 
   return (
     <>
@@ -135,6 +140,8 @@ function ListaChamados({ historico }: { historico?: boolean }) {
         <Seletor tamanho="admin" rotulo="Categoria" opcoes={opcoes(CATEGORIA_CHAMADO)} opcaoVazia="Todas" value={filtro.categoria ?? ''} onChange={(e) => definir('categoria', e.target.value)} />
         <Seletor tamanho="admin" rotulo="Prioridade" opcoes={opcoes(PRIORIDADE_CHAMADO)} opcaoVazia="Todas" value={filtro.prioridade ?? ''} onChange={(e) => definir('prioridade', e.target.value)} />
         <Seletor tamanho="admin" rotulo="Responsável" opcoes={[{ valor: 'sem', texto: 'Sem responsável' }, ...(consulta.dados?.responsaveis ?? []).map((r) => ({ valor: r.id, texto: r.nome }))]} opcaoVazia="Todos" value={filtro.responsavelId ?? ''} onChange={(e) => definir('responsavelId', e.target.value)} />
+        <Seletor tamanho="admin" rotulo="Módulo afetado" opcoes={modulosComPedido.map((m) => ({ valor: m, texto: MODULOS[m].nome }))} opcaoVazia="Todos" value={filtro.moduloAfetado ?? ''} onChange={(e) => definir('moduloAfetado', e.target.value)} />
+        <Seletor tamanho="admin" rotulo="Aberto por" opcoes={[{ valor: 'sem', texto: 'Pelo aplicativo' }, ...abertosPor.map((a) => ({ valor: a.id, texto: a.nome }))]} opcaoVazia="Todos" value={filtro.abertoPorId ?? ''} onChange={(e) => definir('abertoPorId', e.target.value)} />
       </div>
       {(periodoTexto || filtro.assinanteId || Object.values(pessoas).some(Boolean)) && (
         <p className="mb-3 text-admin-corpo">
@@ -158,6 +165,7 @@ function ListaChamados({ historico }: { historico?: boolean }) {
               { chave: 'assunto', titulo: 'Assunto', render: (l) => l.chamado.assunto },
               { chave: 'pessoa', titulo: 'Pessoa', render: (l) => l.nome },
               { chave: 'categoria', titulo: 'Categoria', render: (l) => CATEGORIA_CHAMADO[l.chamado.categoria] },
+              { chave: 'modulo', titulo: 'Módulo afetado', render: (l) => (l.chamado.moduloAfetado ? MODULOS[l.chamado.moduloAfetado].nome : 'Não classificado') },
               { chave: 'prioridade', titulo: 'Prioridade', render: (l) => PRIORIDADE_CHAMADO[l.chamado.prioridade] },
               { chave: 'situacao', titulo: 'Situação', render: (l) => <SeloStatus tom={STATUS_CHAMADO[l.chamado.status].tom} tamanho="admin">{STATUS_CHAMADO[l.chamado.status].texto}</SeloStatus> },
               { chave: 'nivel', titulo: 'Com quem', render: (l) => NIVEL_SUPORTE[l.chamado.nivel] },
@@ -367,6 +375,15 @@ export function PedidoAjudaAdmin() {
               </h2>
               <p className="text-admin-corpo">Com: {NIVEL_SUPORTE[c.nivel]}</p>
               <p className="text-admin-corpo">Responsável: {c.responsavel?.nome ?? 'ninguém'}</p>
+              <p className="text-admin-corpo">Aberto por: {c.abertoPor?.nome ?? 'a própria pessoa, no aplicativo'}</p>
+              <Seletor
+                tamanho="admin"
+                rotulo="Módulo afetado"
+                opcoes={(Object.keys(MODULOS) as ModuloChave[]).map((m) => ({ valor: m, texto: MODULOS[m].nome }))}
+                opcaoVazia="Não classificado"
+                value={c.moduloAfetado ?? ''}
+                onChange={(e) => void executar({ tipo: 'modulo', modulo: (e.target.value || null) as ModuloChave | null }, 'Módulo afetado atualizado.')}
+              />
               {operador && c.responsavel?.id !== operador.autor.id ? (
                 <Botao tamanho="adminPequeno" variante="secundario" icone={UserCheck} onClick={() => void executar({ tipo: 'atribuicao', responsavel: operador.autor }, 'Pedido assumido.')}>
                   Assumir o pedido

@@ -17,7 +17,7 @@ export interface Plano {
   beneficios: string[];
   /** Status comercial: plano inativo não aparece para novas contratações. */
   ativo: boolean;
-  /** Fase 1: todos os preços são ilustrativos (RN-02.1). */
+  /** Preço ainda não aprovado comercialmente (RN-02.1). Ligado no modo simulado; desligado nos planos aprovados (PD-135). */
   ilustrativo: boolean;
   /** Versão das condições comerciais. Muda quando preço, benefícios ou condições mudam (RN-02.11). */
   versao: number;

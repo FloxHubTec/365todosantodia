@@ -20,6 +20,7 @@ import { Tabela } from '@/components/ui/Tabela';
 import { useAvisos } from '@/components/feedback/Avisos';
 import { ROTULO_GRUPO, ROTULO_QUALIDADE_META, ROTULO_SITUACAO_META, TOM_SITUACAO_META } from '@/config/gatilhos';
 import { CANAIS_PREVISTOS, INTEGRACOES, WEBHOOKS_COMUNICACAO } from '@/config/integracoes';
+import { POLITICA_RETENCAO } from '@/config/retencao';
 import { useSessao } from '@/contexts/SessaoContext';
 import { useOperador } from '@/features/administracao/comum';
 import { EditorCredenciais, SecaoWebhook } from '@/features/integracoes/Credenciais';
@@ -156,7 +157,7 @@ const SEGURANCA: Array<[string, string, string]> = [
   ['Alertas de segurança', 'Tentativas negadas e falhas aparecem na Central de Logs.', 'Alertas automáticos para a FloxHub em padrões suspeitos.'],
   ['Backup', 'Não há servidor; os dados de demonstração ficam neste aparelho.', 'Cópias periódicas do banco com teste de restauração.'],
   ['Recuperação', 'Recuperação de senha simulada, sem e-mail.', 'Recuperação por e-mail autenticado e procedimento de desastre.'],
-  ['Retenção', 'Nada é apagado automaticamente.', 'Política de retenção aprovada por categoria de dado (PD-167).'],
+  ['Retenção', 'Nada é apagado automaticamente ainda.', 'Política aprovada em 17/12/2026 por categoria de dado; a eliminação automática será ligada após ensaio com relatório.'],
   ['Proteção de dados', 'Diário e registros emocionais nunca saem do repositório da pessoa para a administração.', 'Criptografia em repouso, acesso mínimo e registro protegido contra alteração.'],
 ];
 
@@ -388,12 +389,8 @@ function EsteAparelho() {
 
 /* ---------- C28 · Privacidade e LGPD ---------- */
 
-const RETENCAO: Array<[string, string]> = [
-  ['Conta e cadastro', 'Enquanto a conta existir; depois da exclusão, conforme política a aprovar.'],
-  ['Diário, humor e planner', 'Só da pessoa. Nunca na administração; exclusão junto com a conta.'],
-  ['Pagamentos e notas', 'Prazo legal a confirmar com a contabilidade.'],
-  ['Logs e auditoria', 'Nada é apagado automaticamente. Prazo a aprovar.'],
-];
+/** Política aprovada: a fonte fica em src/config/retencao.ts. */
+const RETENCAO = POLITICA_RETENCAO;
 
 export function PrivacidadeMaster() {
   const operador = useOperador();
@@ -437,15 +434,16 @@ export function PrivacidadeMaster() {
           </ul>
         </section>
         <section aria-labelledby="sec-priv-ret" className="flex flex-col gap-3">
-          <CabecalhoSecao variante="admin" id="sec-priv-ret" titulo="Retenção de dados (preparação)" descricao="Política a aprovar pela responsável e pela assessoria jurídica (PD-167)." />
+          <CabecalhoSecao variante="admin" id="sec-priv-ret" titulo="Retenção de dados" descricao="Política aprovada pela responsável em 17/12/2026. Os prazos jurídicos ainda passam por assessoria. A eliminação automática só será ligada depois de um ensaio com relatório." />
           <Tabela
             legenda="Retenção de dados"
             colunas={[
-              { chave: 'c', titulo: 'Dados', cabecalhoLinha: true, render: (x) => x[0] },
-              { chave: 'r', titulo: 'Situação', render: (x) => x[1] },
+              { chave: 'c', titulo: 'Dados', cabecalhoLinha: true, render: (x) => x.nome },
+              { chave: 'r', titulo: 'Prazo', render: (x) => x.prazo },
+              { chave: 'o', titulo: 'Observação', render: (x) => x.observacao },
             ]}
             itens={RETENCAO}
-            chaveItem={(x) => x[0]}
+            chaveItem={(x) => x.chave}
             vazio={null}
           />
         </section>
