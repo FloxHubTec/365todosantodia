@@ -65,8 +65,10 @@ describe('validação do webhook', () => {
     expect(validarPayload(dados).event).toBe('PAYMENT_RECEIVED');
   });
 
-  it('recusa evento desconhecido e id ausente', () => {
-    expect(() => validarPayload({ id: 'evt_12345678', event: 'OUTRO' })).toThrow(/não é tratado/);
+  it('aceita evento não interpretado e recusa formato inválido ou id ausente', () => {
+    // Recusar um evento que não tratamos faria o Asaas interromper a fila.
+    expect(validarPayload({ id: 'evt_12345678', event: 'OUTRO_EVENTO' }).event).toBe('OUTRO_EVENTO');
+    expect(() => validarPayload({ id: 'evt_12345678', event: '' })).toThrow(/tipo válido/);
     expect(() => validarPayload({ event: 'PAYMENT_RECEIVED' })).toThrow(/identificador/);
   });
 });

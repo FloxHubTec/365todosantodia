@@ -451,9 +451,10 @@ export const pagamentosSupabase: PagamentosRepository = {
     return falha('sem_permissao');
   },
   async solicitarReembolso(assinanteId, id, motivo) {
-    await escreverConta('pagamento_reembolso', { id, reembolso: { solicitadoEm: new Date().toISOString(), motivo, situacao: 'solicitado' } });
-    const [linha] = await linhas('pagamentos', 'id', id);
-    return linha && linha.assinante_id === assinanteId ? pagamentoDe(linha) : falha('sem_permissao');
+    const linha = await escreverConta('pagamento_reembolso_solicitar', { id, motivo });
+    if (!linha || typeof linha !== 'object') return falha('desconhecido');
+    const p = pagamentoDe(linha as Record<string, unknown>);
+    return p.assinanteId === assinanteId ? p : falha('sem_permissao');
   },
 };
 

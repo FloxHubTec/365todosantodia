@@ -41,7 +41,16 @@ export interface PayloadWebhook {
   id: string;
   event: string;
   dateCreated?: string;
-  payment?: { id?: string; status?: string; value?: number; netValue?: number };
+  payment?: {
+    id?: string;
+    status?: string;
+    value?: number;
+    netValue?: number;
+    /** Checkout que originou o pagamento (cartão). */
+    checkoutSession?: string;
+    /** Chave que enviamos na criação (PIX). */
+    externalReference?: string;
+  };
   subscription?: { id?: string; status?: string };
   checkout?: { id?: string; status?: string };
 }
@@ -54,8 +63,11 @@ export function validarPayload(dados: unknown): PayloadWebhook {
   if (typeof p.id !== 'string' || !/^[\w&]{8,255}$/.test(p.id)) {
     throw new ErroApi('DADOS_INVALIDOS', 'O aviso recebido não tem identificador.');
   }
-  if (typeof p.event !== 'string' || !(EVENTOS_ACEITOS as readonly string[]).includes(p.event)) {
-    throw new ErroApi('DADOS_INVALIDOS', 'Este tipo de aviso não é tratado.');
+  // O Asaas assina dezenas de eventos. Recusar os não interpretados faria o
+  // provedor considerar a entrega falha e interromper a fila; aceitamos todos
+  // os eventos bem formados e marcamos os desconhecidos como ignorados.
+  if (typeof p.event !== 'string' || !/^[A-Z][A-Z0-9_]{2,80}$/.test(p.event)) {
+    throw new ErroApi('DADOS_INVALIDOS', 'O aviso recebido não tem um tipo válido.');
   }
   return p as unknown as PayloadWebhook;
 }
@@ -126,10 +138,11 @@ export async function aplicarEvento(evento: {
 }): Promise<void> {
   const cliente = clienteServidor();
   const transferencia = evento.payload as unknown as { transfer?: { id?: string } };
+  const pagamentoExterno = evento.payload.payment;
   // Evento de checkout se refere ao checkout, mesmo quando traz o pagamento junto.
   const idExterno = evento.evento.startsWith('CHECKOUT_')
     ? (evento.payload.checkout?.id ?? null)
-    : (evento.payload.payment?.id ?? evento.payload.subscription?.id ?? transferencia.transfer?.id ?? null);
+    : (pagamentoExterno?.id ?? evento.payload.subscription?.id ?? transferencia.transfer?.id ?? null);
   const situacao = situacaoDoEvento(evento.evento);
 
   const transferenciaSituacao: Record<string, string> = {
@@ -138,27 +151,57 @@ export async function aplicarEvento(evento: {
     TRANSFER_CANCELLED: 'cancelado',
     TRANSFER_PENDING: 'pendente',
   };
-  if (situacao && idExterno) {
+  if (transferenciaSituacao[evento.evento] && idExterno) {
+    await cliente
+      .from('saques')
+      .update({ situacao: transferenciaSituacao[evento.evento], atualizado_em: new Date().toISOString() })
+      .eq('id_externo', idExterno);
+  }
+
+  /**
+   * Vínculos possíveis entre o aviso e a nossa cobrança: id externo direto, o
+   * checkout que originou o pagamento do cartão ou a chave que enviamos no PIX.
+   */
+  async function acharCobranca(): Promise<{ id: string; id_externo: string; pagamento_id: string | null } | null> {
+    const tentativas: Array<[string, string]> = [];
+    const adicionar = (coluna: string, valor: string | null | undefined) => {
+      if (valor && !tentativas.some(([c, v]) => c === coluna && v === valor)) tentativas.push([coluna, valor]);
+    };
+    adicionar('id_externo', idExterno);
+    adicionar('id_externo', pagamentoExterno?.checkoutSession);
+    adicionar('id_externo', evento.payload.checkout?.id);
+    adicionar('chave_idempotencia', pagamentoExterno?.externalReference);
+    for (const [coluna, valor] of tentativas) {
+      const { data, error } = await cliente.from('pagamentos_gateway').select('id, id_externo, pagamento_id').eq(coluna, valor).maybeSingle();
+      if (error) throw new ErroApi('INTERNO', 'Não foi possível consultar a cobrança.', { causa: error });
+      if (data) return data as { id: string; id_externo: string; pagamento_id: string | null };
+    }
+    return null;
+  }
+
+  let tratado = false;
+  const cobranca = await acharCobranca();
+  if (situacao && cobranca) {
     const { error } = await cliente
       .from('pagamentos_gateway')
       .update({ situacao, atualizado_em: new Date().toISOString() })
-      .eq('id_externo', idExterno);
+      .eq('id', cobranca.id);
     if (error) throw new ErroApi('INTERNO', 'Não foi possível atualizar o pagamento.', { causa: error });
 
-    if (transferenciaSituacao[evento.evento]) {
-      await cliente
-        .from('saques')
-        .update({ situacao: transferenciaSituacao[evento.evento], atualizado_em: new Date().toISOString() })
-        .eq('id_externo', idExterno);
+    const pagamentoId = cobranca.pagamento_id ?? undefined;
+    // O pagamento do cartão nasce com o id do checkout: guarda o id real da cobrança
+    // (o mesmo que o Asaas usa em estornos) sem sobrescrever um id já correto.
+    if (pagamentoExterno?.id && pagamentoId) {
+      await cliente.from('pagamentos').update({ id_externo: pagamentoExterno.id }).eq('id', pagamentoId).eq('id_externo', cobranca.id_externo);
     }
-
     // Confirmação do pagamento chega aqui: ativa ou renova a assinatura uma única vez.
-    if (['confirmado', 'expirado', 'cancelado', 'reembolsado', 'contestacao'].includes(situacao)) {
-      const { data: gateway } = await cliente.from('pagamentos_gateway').select('pagamento_id').eq('id_externo', idExterno).maybeSingle();
-      const pagamentoId = gateway?.pagamento_id as string | undefined;
-      if (pagamentoId) await aplicarSituacaoExterna(pagamentoId, situacao);
+    if (pagamentoId && ['confirmado', 'expirado', 'cancelado', 'reembolsado', 'contestacao'].includes(situacao)) {
+      await aplicarSituacaoExterna(pagamentoId, situacao);
+      tratado = true;
     }
+  }
 
+  if (tratado) {
     await registrarEvento({
       categoria: 'pagamento',
       acao: 'situacao_por_webhook',
@@ -171,7 +214,7 @@ export async function aplicarEvento(evento: {
 
   const { error: erroStatus } = await cliente
     .from('asaas_eventos')
-    .update({ status: situacao || idExterno ? 'DONE' : 'IGNORED', processado_em: new Date().toISOString() })
+    .update({ status: tratado ? 'DONE' : 'IGNORED', processado_em: new Date().toISOString() })
     .eq('id', evento.id);
   if (erroStatus) throw new ErroApi('INTERNO', 'Não foi possível concluir o evento.', { causa: erroStatus });
 }

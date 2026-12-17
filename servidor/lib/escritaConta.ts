@@ -126,6 +126,21 @@ export async function exigirPermissaoDaOperacaoConta(conta: ContaAutenticada, op
     return;
   }
 
+  // Pedido de reembolso é do próprio pagamento, sem permissão administrativa.
+  if (operacao === 'pagamento_reembolso_solicitar') {
+    const assinante = await assinanteDaConta(conta);
+    if (!assinante) throw new ErroApi('SEM_PERMISSAO', 'Sua conta não tem permissão para esta ação.');
+    const { data, error } = await clienteServidor()
+      .from('pagamentos')
+      .select('id')
+      .eq('id', txt(dados.id))
+      .eq('assinante_id', assinante.id)
+      .maybeSingle();
+    conferir(error);
+    if (!data) throw new ErroApi('SEM_PERMISSAO', 'Sua conta não tem permissão para esta ação.');
+    return;
+  }
+
   // A própria pessoa edita os próprios dados, sem permissão administrativa.
   if (operacao === 'perfil_dados' && txt(dados.usuarioId) === conta.usuario.id) return;
   if (operacao === 'perfil_foto') {
@@ -383,6 +398,23 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
       const { error } = await cliente.from('pagamentos').update({ situacao: mudanca.situacao, reembolso: mudanca.reembolso }).eq('id', txt(dados.id));
       conferir(error);
       return null;
+    }
+    case 'pagamento_reembolso_solicitar': {
+      const id = txt(dados.id);
+      const { data: pagamento, error } = await cliente.from('pagamentos').select('*').eq('id', id).maybeSingle();
+      conferir(error);
+      if (!pagamento) throw new ErroApi('NAO_ENCONTRADO', 'Pagamento não encontrado.');
+      if (pagamento.situacao !== 'confirmado') throw new ErroApi('DADOS_INVALIDOS', 'Só é possível pedir reembolso de um pagamento confirmado.');
+      if (pagamento.reembolso) return pagamento;
+      const motivo = txt(dados.motivo).trim().slice(0, 500);
+      const { data: atualizado, error: erroPedido } = await cliente
+        .from('pagamentos')
+        .update({ reembolso: { solicitadaEm: new Date().toISOString(), motivo: motivo || null, situacao: 'em_analise', origem: 'assinante', valorSolicitadoCentavos: null } })
+        .eq('id', id)
+        .select('*')
+        .single();
+      conferir(erroPedido);
+      return atualizado;
     }
     case 'pagamento_reembolso': {
       const { error } = await cliente.from('pagamentos').update({ reembolso: dados.reembolso }).eq('id', txt(dados.id));

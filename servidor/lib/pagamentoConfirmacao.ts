@@ -44,6 +44,28 @@ export async function aplicarPagamentoConfirmado(pagamentoId: string, agora: Dat
   const meses = Number(condicoes.meses ?? 1);
   const operacao = txt(pagamento.operacao) as OperacaoCheckout;
 
+  // Cobrança antiga que só chegou agora: se outra mais nova já foi confirmada,
+  // registra a duplicidade e não mexe na assinatura vigente.
+  const { data: posterior, error: erroPosterior } = await cliente
+    .from('pagamentos')
+    .select('id')
+    .eq('assinante_id', assinanteId)
+    .neq('id', pagamentoId)
+    .eq('situacao', 'confirmado')
+    .gt('criado_em', txt(pagamento.criado_em))
+    .limit(1);
+  conferir(erroPosterior);
+  if (posterior && posterior.length > 0) {
+    const { error: erroDuplicado } = await cliente.from('historico_assinaturas').insert({
+      assinante_id: assinanteId,
+      tipo: 'pagamento_duplicado',
+      pagamento_id: pagamentoId,
+      motivo: 'Outro pagamento posterior já estava confirmado.',
+    });
+    conferir(erroDuplicado);
+    return true;
+  }
+
   const { data: atualLinha, error: erroAssinatura } = await cliente
     .from('assinaturas')
     .select('*')
@@ -121,10 +143,11 @@ export async function aplicarSituacaoExterna(pagamentoId: string, situacao: stri
     await aplicarPagamentoConfirmado(pagamentoId);
     return;
   }
-  const { error } = await clienteServidor()
-    .from('pagamentos')
-    .update({ situacao })
-    .eq('id', pagamentoId)
-    .neq('situacao', 'confirmado');
+  // Estorno e contestação podem acontecer depois da confirmação; expiração e
+  // cancelamento nunca desfazem um pagamento já confirmado.
+  const de = situacao === 'reembolsado' || situacao === 'contestacao'
+    ? ['iniciado', 'aguardando', 'processando', 'confirmado']
+    : ['iniciado', 'aguardando', 'processando'];
+  const { error } = await clienteServidor().from('pagamentos').update({ situacao }).eq('id', pagamentoId).in('situacao', de);
   conferir(error);
 }

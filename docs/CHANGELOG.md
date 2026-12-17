@@ -2,6 +2,16 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 17/12/2026 · Webhook do Asaas aceito e cobrança do cartão reconciliada
+
+- Diagnóstico: a fila do webhook no Asaas estava interrompida e `asaas_eventos` nunca recebeu um evento. A cobrança do cartão `pay_0_4ncfy50evr8kiu` (R$ 300) constava como RECEIVED no provedor, mas o app não a reconheceu.
+- O servidor passou a aceitar qualquer evento bem formado do Asaas e a marcar como ignorado o que ainda não interpreta. Recusar eventos desconhecidos contava como falha e interrompia a fila.
+- O vínculo do aviso com a cobrança agora tenta o id externo, o `checkoutSession` do pagamento do cartão e o `externalReference` do PIX. O id real da cobrança do Asaas também passa a ser guardado no pagamento, para estornos.
+- Pagamento duplicado: se outro pagamento mais novo já foi confirmado, o antigo é marcado como confirmado mas não altera a assinatura; a duplicidade fica registrada no histórico.
+- O assinante pode pedir reembolso do próprio pagamento confirmado pelo servidor (`pagamento_reembolso_solicitar`), sem permissão administrativa. O pedido entra em análise com situação controlada pelo servidor.
+- Reconciliado o pagamento de cartão do usuário de teste: confirmado no app, sem alterar a assinatura vigente do PIX, com registro de duplicidade. O estorno será pedido pelo próprio assinante na tela.
+- A fila do webhook precisa ser reativada no Asaas depois da publicação do servidor.
+
 ## 17/12/2026 · Checkout do cartão conferido contra o Sandbox real
 
 - O Checkout do cartão foi testado contra o Sandbox do Asaas com as credenciais do cofre. O contrato só aceita endereços de retorno públicos em HTTPS: `http://localhost:5173` é recusado. O servidor agora avisa que o endereço público não está configurado em vez de devolver erro genérico do provedor.
