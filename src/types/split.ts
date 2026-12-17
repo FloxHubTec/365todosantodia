@@ -32,6 +32,21 @@ export interface ResponsabilidadeTarifas {
 
 export type SituacaoRegraSplit = 'programada' | 'vigente' | 'encerrada';
 
+/**
+ * Parâmetros econômicos da versão da regra. Opcionais para não recalcular o passado:
+ * uma versão sem eles vale como imposto zero e sem reserva.
+ */
+export interface ParametrosRegraSplit {
+  /** Imposto da 365, em pontos-base, sobre o valor bruto da venda (600 = 6%). */
+  impostoPercentualBp: number;
+  /** Dias, a partir da compra, em que o repasse fica reservado para cobrir reembolso. */
+  reservaReembolsoDias: number;
+  /** Tabela de tarifas do provedor, sincronizada do Asaas (informativa no cálculo). */
+  tarifasAsaas?: Record<string, unknown> | null;
+  /** Emite nota fiscal automaticamente na confirmação; desligado, só a pedido. */
+  emitirNfAutomaticamente?: boolean;
+}
+
 /** Versão da regra financeira (seção 3). Cada contratação guarda a versão; nada é recalculado. */
 export interface RegraSplit {
   versao: string;
@@ -40,6 +55,7 @@ export interface RegraSplit {
   /** Último dia de vigência. Null enquanto não houver versão posterior. */
   vigenteAte: DataCivil | null;
   tarifas: ResponsabilidadeTarifas;
+  parametros?: ParametrosRegraSplit;
   observacao: string;
   criadaEm: DataISO;
   criadaPor: string;

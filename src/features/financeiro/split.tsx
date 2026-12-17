@@ -103,6 +103,7 @@ const TOM_LANCAMENTO: Record<StatusLancamento, 'sucesso' | 'atencao' | 'erro' | 
   pendente: 'neutro',
   previsto: 'informacao',
   disponivel: 'sucesso',
+  reservado: 'atencao',
   bloqueado: 'atencao',
   em_processamento: 'atencao',
   transferido: 'sucesso',

@@ -1,6 +1,7 @@
 import { registrarEvento } from '@/lib/auditoria';
 import { criarCheckout } from '@/lib/asaas';
 import { clienteServidor } from '@/lib/clienteServidor';
+import { valoresEfetivos } from '@/lib/cofre';
 import { assinanteDaConta, exigirConta } from '@/lib/conta';
 import { comCors, origemPermitida, respostaPreflight } from '@/lib/cors';
 import { ErroApi, respostaDeErro } from '@/lib/erros';
@@ -56,6 +57,10 @@ export async function POST(requisicao: Request): Promise<Response> {
       const { data: plano } = planoId
         ? await clienteServidor().from('planos').select('parcelas_maximas').eq('id', planoId).maybeSingle()
         : { data: null };
+      // Carteira e parte fixa vêm do servidor, nunca do navegador. A cobrança é
+      // criada pela conta do 365 e o split vai para a carteira da FloxHub.
+      const valores = await valoresEfetivos('asaas', ['split_fixo_centavos', 'wallet_id']);
+      const splitCentavos = Number(valores.split_fixo_centavos ?? 0);
       const criado = await criarCheckout({
         valorCentavos: Number(pagamento.valor_centavos),
         maxParcelas: Math.max(1, Number(plano?.parcelas_maximas ?? pagamento.parcelas ?? 1)),
@@ -64,6 +69,8 @@ export async function POST(requisicao: Request): Promise<Response> {
         sucessoUrl: `${app}/app/checkout/${pagamentoId}/resultado`,
         canceladoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
         expiradoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
+        splitValorFixoCentavos: splitCentavos > 0 ? splitCentavos : null,
+        walletId: valores.wallet_id ?? null,
       });
       url = criado.url;
 

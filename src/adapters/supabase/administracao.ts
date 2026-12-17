@@ -793,6 +793,7 @@ export const splitSupabase: SplitRepository = {
       vigenteDesde: r.vigente_desde,
       vigenteAte: (r.vigente_ate as string | null) ?? null,
       tarifas: (r.tarifas as RegraSplit['tarifas'] | null) ?? TARIFAS_PADRAO,
+      parametros: (r.parametros as RegraSplit['parametros'] | null) ?? undefined,
       observacao: (r.observacao as string | null) ?? '',
       criadaEm: r.criado_em as string,
       criadaPor: (r.criada_por as string | null) ?? 'sistema',
@@ -808,6 +809,7 @@ export const splitSupabase: SplitRepository = {
         vigenteAte: regra.vigenteAte,
         observacao: regra.observacao,
         tarifas: regra.tarifas,
+        parametros: regra.parametros ?? null,
         criadaPor: regra.criadaPor,
       });
     }

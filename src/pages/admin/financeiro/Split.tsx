@@ -196,6 +196,7 @@ export function DistribuicaoVenda() {
               ['Repasse bruto FloxHub', formatarMoeda(d.floxhubBrutoCentavos)],
               ['Repasse bruto 365', formatarMoeda(d.casa365BrutoCentavos)],
               ['Tarifas', `${formatarMoeda(d.tarifas.total)} (FloxHub ${formatarMoeda(d.tarifas.floxhub)}, 365 ${formatarMoeda(d.tarifas.casa365)}, sem responsável ${formatarMoeda(d.tarifas.semResponsavel)})`],
+              ['Imposto da 365', formatarMoeda(d.impostoCentavos)],
               ['Líquido FloxHub', formatarMoeda(d.liquidoFloxhubCentavos)],
               ['Líquido 365', formatarMoeda(d.liquido365Centavos)],
               ['Responsabilidade pelas tarifas', ROTULO_MODALIDADE[d.regra.tarifas.modalidade]],

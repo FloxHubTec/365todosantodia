@@ -2,6 +2,19 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 17/12/2026 · Split para a FloxHub no cartão, Wallet ID e parâmetros da regra
+
+- O Checkout hospedado do cartão agora envia `splits` com o Wallet ID e o valor fixo da FloxHub, lidos do servidor (cofre), como o PIX já fazia. O restante líquido fica na conta do 365, que cria a cobrança.
+- A ficha do beneficiário no ADM Master passou a editar razão social, CNPJ, Wallet ID, chave PIX, conta de destino, contato e situação, com motivo e histórico. O grupo "Beneficiários e Wallet ID" foi movido para o grupo Financeiro do menu Master.
+- A regra financeira ganhou parâmetros versionados (`parametros jsonb`, migração `20261217180000_regra_parametros.sql`): imposto da 365 em pontos-base, reserva de reembolso em dias, tabela de tarifas do Asaas e o interruptor de nota fiscal automática.
+- O imposto (6% por padrão na nova versão) é descontado só da parte do 365, no detalhe da venda, no simulador e nos lançamentos da carteira.
+- A reserva de 7 dias a partir da compra bloqueia o repasse para saque até a data de liberação; a carteira mostra "Reservado por prazo" e o extrato ganhou o status `reservado`.
+- Tarifas reais do Asaas registradas a partir do MCP (`/v3/myAccount/fees/`): PIX R$ 1,99, cartão R$ 0,49 + 2,99% à vista (faixas até 21x), nota fiscal R$ 0,49, transferência PIX R$ 2 e TED R$ 5. A tabela fica guardada na versão da regra; a emissão de nota fiscal ainda não é executada.
+- As faixas do cartão (2,99% à vista, 3,49% em 2 a 6x, 3,99% em 7 a 12x e 4,29% em 13 a 21x) passaram a valer no cálculo quando os parâmetros as trazem, em vez do percentual único somado ao adicional de parcelamento.
+- A migração `regra_parametros` foi aplicada ao banco do projeto, corrigindo o erro 500 ao salvar uma nova versão de regra.
+- A versão da regra passou a ser numérica na interface, alinhada à coluna inteira do banco; a comparação entre a versão guardada na venda e a regra aceita número ou texto. Antes, um nome como `demonstracao-2` virava `NaN` e derrubava a gravação com 500.
+- O banco do projeto estava sem os dados financeiros iniciais. Foram criadas as beneficiárias `floxhub` e `casa365` e a versão 1 da regra (R$ 45,00/mês, tarifas e imposto de 6% da 365, reserva de 7 dias). O Wallet ID da FloxHub ficou pendente para preenchimento na ficha.
+
 ## 17/12/2026 · Reembolso automático: estorno no provedor e retorno no app
 
 - A aprovação da equipe na tela de reembolsos agora executa o estorno no Asaas (`POST /payments/{id}/refund`), com valor parcial quando for o caso. No Sandbox, a confirmação simulada (`/sandbox/payment/{id}/refund/confirm`) é feita em seguida, sem passar pelo painel do Asaas.

@@ -87,7 +87,8 @@ async function carregar(agora: Date): Promise<ContextoSplit> {
   const [fin, regras, saquesBrutos] = await Promise.all([carregarContextoFinanceiro(agora), repositorios.split.listarRegras(), repositorios.split.listarSaques()]);
   const distribuicoes = fin.vendas.map((v) => distribuirVenda(v, regras)).filter((d): d is DistribuicaoSplit => d !== null);
   const saques = saquesBrutos.map((s) => situacaoSaqueEm(s, agora)).sort((a, b) => b.solicitadoEm.localeCompare(a.solicitadoEm));
-  const lancamentos = { floxhub: lancamentosDe('floxhub', distribuicoes, saques), casa365: lancamentosDe('casa365', distribuicoes, saques) };
+  const hoje = dataCivil(agora);
+  const lancamentos = { floxhub: lancamentosDe('floxhub', distribuicoes, saques, { hoje }), casa365: lancamentosDe('casa365', distribuicoes, saques, { hoje }) };
   return { fin, regras, distribuicoes, saques, lancamentos, hoje: dataCivil(agora) };
 }
 
@@ -536,9 +537,28 @@ export interface MudancaBeneficiario {
   contatoEmail: string;
   contatoTelefone: string;
   statusCadastral: StatusCadastral;
+  /** Dados cadastrais e do provedor, editáveis pelo ADM Master. */
+  razaoSocial?: string;
+  cnpj?: string;
+  /** Wallet ID da conta Asaas: destino do split e das transferências. */
+  carteiraId?: string;
+  chavePix?: string;
+  contaDestino?: Beneficiario['contaDestino'];
 }
 
-/** Só cadastro e contato. Dados bancários e do provedor não são editáveis na Fase 1. */
+const NOMES_CAMPO_BENEFICIARIO = {
+  nomeFantasia: 'nome fantasia',
+  contatoEmail: 'e-mail de contato',
+  contatoTelefone: 'telefone de contato',
+  statusCadastral: 'situação cadastral',
+  razaoSocial: 'razão social',
+  cnpj: 'CNPJ',
+  carteiraId: 'Wallet ID',
+  chavePix: 'chave PIX',
+  contaDestino: 'conta de destino',
+} as const;
+
+/** Cadastro, contato e dados do provedor. O Wallet ID é o identificador da carteira Asaas. */
 export async function alterarBeneficiario(op: Operador | null, id: BeneficiarioChave, m: MudancaBeneficiario, motivo: string, agora: Date = new Date()): Promise<Beneficiario> {
   exigir(op, 'split', 'editar');
   const atual = (await repositorios.split.listarBeneficiarios()).find((x) => x.id === id);
@@ -546,15 +566,33 @@ export async function alterarBeneficiario(op: Operador | null, id: BeneficiarioC
   const faltas: Array<{ campo: string; texto: string }> = [];
   if (m.nomeFantasia.trim().length < 2) faltas.push({ campo: 'nomeFantasia', texto: 'Informe o nome fantasia.' });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.contatoEmail.trim())) faltas.push({ campo: 'contatoEmail', texto: 'Informe um e-mail válido.' });
+  if (m.cnpj !== undefined && m.cnpj.trim() && m.cnpj.replace(/\D/g, '').length !== 14) faltas.push({ campo: 'cnpj', texto: 'O CNPJ precisa ter 14 números.' });
+  if (m.carteiraId !== undefined && m.carteiraId.trim().length < 8) faltas.push({ campo: 'carteiraId', texto: 'Informe o Wallet ID da conta Asaas (formato de identificador único).' });
+  if (m.contaDestino && (!m.contaDestino.descricao.trim() || !m.contaDestino.titular.trim())) faltas.push({ campo: 'contaDestino', texto: 'Informe a descrição e o titular da conta de destino.' });
   if (motivo.trim().length < 10) faltas.push({ campo: 'motivo', texto: 'Explique o motivo em pelo menos 10 caracteres.' });
   if (faltas.length) throw new ErroEditorial('Revise os campos indicados.', faltas);
-  const mudou = (['nomeFantasia', 'contatoEmail', 'contatoTelefone', 'statusCadastral'] as const).filter((k) => String(atual[k]) !== String(m[k]).trim());
+
+  const novo: Beneficiario = {
+    ...atual,
+    nomeFantasia: m.nomeFantasia.trim(),
+    contatoEmail: m.contatoEmail.trim(),
+    contatoTelefone: m.contatoTelefone.trim(),
+    statusCadastral: m.statusCadastral,
+    razaoSocial: m.razaoSocial?.trim() || atual.razaoSocial,
+    cnpj: m.cnpj?.trim() || atual.cnpj,
+    carteiraId: m.carteiraId?.trim() || atual.carteiraId,
+    chavePix: m.chavePix === undefined ? atual.chavePix : m.chavePix.trim() || null,
+    contaDestino: m.contaDestino ?? atual.contaDestino,
+    atualizadoEm: agora.toISOString(),
+    atualizadoPor: op.autor.nome,
+  };
+  const mudou = (Object.keys(NOMES_CAMPO_BENEFICIARIO) as Array<keyof typeof NOMES_CAMPO_BENEFICIARIO>).filter(
+    (k) => JSON.stringify(atual[k] ?? null) !== JSON.stringify(novo[k] ?? null),
+  );
   if (!mudou.length) throw new ErroEditorial('Nada foi alterado.', [{ campo: 'nomeFantasia', texto: 'Altere pelo menos um campo.' }]);
-  const novo: Beneficiario = { ...atual, nomeFantasia: m.nomeFantasia.trim(), contatoEmail: m.contatoEmail.trim(), contatoTelefone: m.contatoTelefone.trim(), statusCadastral: m.statusCadastral, atualizadoEm: agora.toISOString(), atualizadoPor: op.autor.nome };
   await repositorios.split.salvarBeneficiario(novo);
-  const NOMES = { nomeFantasia: 'nome fantasia', contatoEmail: 'e-mail de contato', contatoTelefone: 'telefone de contato', statusCadastral: 'situação cadastral' } as const;
-  await repositorios.split.registrarHistorico({ por: op.autor.nome, acao: 'beneficiario_alterado', alvoId: id, detalhe: `Alterado: ${mudou.map((k) => NOMES[k]).join(', ')}. Motivo: ${motivo.trim()}` });
-  await registrarOperacao(op, 'split', 'editar', { tipo: 'beneficiario', id, rotulo: novo.nomeFantasia }, `Alterado: ${mudou.map((k) => NOMES[k]).join(', ')}`);
+  await repositorios.split.registrarHistorico({ por: op.autor.nome, acao: 'beneficiario_alterado', alvoId: id, detalhe: `Alterado: ${mudou.map((k) => NOMES_CAMPO_BENEFICIARIO[k]).join(', ')}. Motivo: ${motivo.trim()}` });
+  await registrarOperacao(op, 'split', 'editar', { tipo: 'beneficiario', id, rotulo: novo.nomeFantasia }, `Alterado: ${mudou.map((k) => NOMES_CAMPO_BENEFICIARIO[k]).join(', ')}`);
   return novo;
 }
 

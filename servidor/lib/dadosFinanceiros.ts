@@ -61,14 +61,17 @@ export async function escreverDadosFinanceiros(escrita: EscritaFinanceira): Prom
   switch (escrita.recurso) {
     case 'regra': {
       const tarifas = registro(d.tarifas);
+      const versao = Number(d.versao);
+      if (!Number.isInteger(versao) || versao <= 0) throw new ErroApi('DADOS_INVALIDOS', 'O número da versão da regra é inválido.');
       const { error } = await banco().from('regras_split_versoes').upsert({
-        versao: Number(d.versao),
+        versao,
         valor_fixo_centavos: Number(d.valorFixoCentavos),
         responsavel_tarifa: String(d.responsavelTarifa ?? 'a_definir'),
         vigente_desde: String(d.vigenteDesde),
         vigente_ate: (d.vigenteAte as string | null) ?? null,
         observacao: texto(d.observacao) ?? '',
         tarifas: Object.keys(tarifas).length ? tarifas : null,
+        parametros: d.parametros && typeof d.parametros === 'object' ? d.parametros : null,
         criada_por: texto(d.criadaPor),
       }, { onConflict: 'versao' });
       conferir(error);

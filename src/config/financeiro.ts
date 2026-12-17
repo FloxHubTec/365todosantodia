@@ -21,8 +21,56 @@ export const PARAMETROS_DEMONSTRATIVOS: ParametrosFinanceiros = {
   vigenteDesde: '2026-01-01T03:00:00.000Z',
 };
 
+/**
+ * Tarifas reais da conta Asaas, consultadas pelo endpoint `/v3/myAccount/fees/` em 17/12/2026.
+ * Valores em reais para leitura; a tela do Master deve sincronizar de novo, porque as promoções
+ * vencem em 07/03/2027. O cálculo usa `PARAMETROS_ASAAS`; este registro guarda o que o modelo
+ * atual não expressa (nota fiscal, notificações, TED).
+ */
+export const TARIFAS_ASAAS = {
+  consultadoEm: '2026-12-17',
+  promocaoAte: '2027-03-07',
+  pix: { fixoReais: 1.99, promocionalReais: 0.99, gratisPorMes: 100 },
+  cartaoCredito: { operacaoReais: 0.49, percentualBp: { '1': 299, '2-6': 349, '7-12': 399, '13-21': 429 }, promoBp: { '1': 199, '2-6': 249, '7-12': 299, '13-21': 329 }, diasParaReceber: 32 },
+  cartaoDebito: { operacaoReais: 0.35, percentualBp: 189, diasParaReceber: 1 },
+  boleto: { fixoReais: 1.99, promocionalReais: 0.99, diasParaReceber: 1 },
+  transferencia: { pixReais: 2, tedReais: 5, gratisPorMes: 30 },
+  notaFiscal: { fixoReais: 0.49 },
+  antecipacao: { cartaoAvistaPercentualMes: 1.15, cartaoParceladoPercentualMes: 1.6, boletoPixPercentualMes: 5.79 },
+  notificacao: { emailSmsReais: 0.99, whatsappVozReais: 0.55 },
+} as const;
+
+/**
+ * Parâmetros com as tarifas reais do Asaas. Aproximação no parcelamento: o modelo atual tem um
+ * percentual único; as faixas por número de parcelas estão em TARIFAS_ASAAS.
+ */
+export const PARAMETROS_ASAAS: ParametrosFinanceiros = {
+  versao: 'asaas-2026-12',
+  tarifas: {
+    processamento: { fixoCentavos: 0, percentualBp: 0, aplicada: false },
+    pix: { fixoCentavos: 199, percentualBp: 0, aplicada: true },
+    cartao: { fixoCentavos: 49, percentualBp: 299, aplicada: true },
+    parcelamento: { fixoCentavos: 0, percentualBp: 0, aplicada: false },
+    antecipacao: { fixoCentavos: 0, percentualBp: 115, aplicada: true },
+    transferencia: { fixoCentavos: 200, percentualBp: 0, aplicada: true },
+    outros: { fixoCentavos: 0, percentualBp: 0, aplicada: false },
+  },
+  liquidacaoPixDias: 1,
+  liquidacaoCartaoDias: 32,
+  faixasParcelamentoCartao: [
+    { ateParcelas: 1, percentualBp: 299 },
+    { ateParcelas: 6, percentualBp: 349 },
+    { ateParcelas: 12, percentualBp: 399 },
+    { ateParcelas: 21, percentualBp: 429 },
+  ],
+  vigenteDesde: '2026-12-17T00:00:00.000Z',
+};
+
 /** Versões conhecidas. Um pagamento sem versão usa a primeira (todos os anteriores ao PROMPT 12). */
-export const PARAMETROS_POR_VERSAO: Record<string, ParametrosFinanceiros> = { [PARAMETROS_DEMONSTRATIVOS.versao]: PARAMETROS_DEMONSTRATIVOS };
+export const PARAMETROS_POR_VERSAO: Record<string, ParametrosFinanceiros> = {
+  [PARAMETROS_DEMONSTRATIVOS.versao]: PARAMETROS_DEMONSTRATIVOS,
+  [PARAMETROS_ASAAS.versao]: PARAMETROS_ASAAS,
+};
 
 export const ROTULO_TARIFA: Record<TipoTarifa, string> = {
   processamento: 'Processamento',

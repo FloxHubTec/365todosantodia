@@ -172,6 +172,10 @@ export interface PedidoCheckout {
   canceladoUrl: string;
   expiradoUrl: string;
   chaveIdempotencia?: string;
+  /** Parte fixa da FloxHub, em centavos, liquidada junto com a cobrança. */
+  splitValorFixoCentavos?: number | null;
+  /** Carteira Asaas que recebe a parte fixa (Wallet ID da beneficiária). */
+  walletId?: string | null;
 }
 
 /** Imagem mínima exigida pelo contrato do Checkout (PNG transparente de 1x1). */
@@ -184,11 +188,18 @@ const IMAGEM_ITEM_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lE
  */
 export function corpoDoCheckout(pedido: PedidoCheckout): Record<string, unknown> {
   const parcelado = pedido.maxParcelas > 1;
+  // O Checkout usa `splits` (no plural). A diferença líquida não destinada fica na
+  // conta que criou a cobrança, que é a do 365.
+  const splits =
+    pedido.splitValorFixoCentavos !== null && pedido.splitValorFixoCentavos !== undefined && pedido.splitValorFixoCentavos > 0 && pedido.walletId
+      ? [{ walletId: pedido.walletId, fixedValue: reais(pedido.splitValorFixoCentavos) }]
+      : undefined;
   return {
     billingTypes: ['CREDIT_CARD'],
     chargeTypes: parcelado ? ['DETACHED', 'INSTALLMENT'] : ['DETACHED'],
     ...(parcelado ? { installment: { maxInstallmentCount: Math.min(21, pedido.maxParcelas) } } : {}),
     minutesToExpire: 60,
+    ...(splits ? { splits } : {}),
     ...(pedido.chaveIdempotencia ? { externalReference: pedido.chaveIdempotencia.slice(0, 200) } : {}),
     callback: {
       successUrl: pedido.sucessoUrl,

@@ -10,11 +10,13 @@ import { Alerta } from '@/components/ui/Alerta';
 import { Botao, BotaoLink } from '@/components/ui/Botao';
 import { CabecalhoPagina, CabecalhoSecao } from '@/components/ui/Cabecalhos';
 import { AreaTexto, Campo, Seletor } from '@/components/ui/Campo';
+import { Interruptor } from '@/components/ui/Escolhas';
 import { Carregando } from '@/components/ui/Carregando';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { Tabela } from '@/components/ui/Tabela';
 import { useAvisos } from '@/components/feedback/Avisos';
 import { servidorUrl } from '@/config/ambiente';
+import { TARIFAS_ASAAS } from '@/config/financeiro';
 import {
   CAPACIDADES_GATEWAY,
   ITENS_CONFIGURACAO_GATEWAY,
@@ -117,7 +119,21 @@ export function BeneficiarioMaster() {
       await alterarBeneficiario(
         operador,
         b.id,
-        { nomeFantasia: String(f.get('nomeFantasia') ?? ''), contatoEmail: String(f.get('contatoEmail') ?? ''), contatoTelefone: String(f.get('contatoTelefone') ?? ''), statusCadastral: String(f.get('statusCadastral')) as StatusCadastral },
+        {
+          nomeFantasia: String(f.get('nomeFantasia') ?? ''),
+          contatoEmail: String(f.get('contatoEmail') ?? ''),
+          contatoTelefone: String(f.get('contatoTelefone') ?? ''),
+          statusCadastral: String(f.get('statusCadastral')) as StatusCadastral,
+          razaoSocial: String(f.get('razaoSocial') ?? ''),
+          cnpj: String(f.get('cnpj') ?? ''),
+          carteiraId: String(f.get('carteiraId') ?? ''),
+          chavePix: String(f.get('chavePix') ?? ''),
+          contaDestino: {
+            ...b.contaDestino,
+            descricao: String(f.get('contaDestinoDescricao') ?? ''),
+            titular: String(f.get('contaDestinoTitular') ?? ''),
+          },
+        },
         String(f.get('motivo') ?? ''),
       );
       mostrar({ tom: 'sucesso', mensagem: 'Cadastro atualizado e registrado no histórico.' });
@@ -165,11 +181,17 @@ export function BeneficiarioMaster() {
         {editando ? (
           <form onSubmit={salvar} className="flex max-w-2xl flex-col gap-4 rounded-grande border border-borda bg-superficie p-5" aria-label="Editar cadastro do beneficiário">
             <Campo tamanho="admin" rotulo="Nome fantasia" name="nomeFantasia" defaultValue={b.nomeFantasia} erro={erros.nomeFantasia} obrigatorio />
+            <Campo tamanho="admin" rotulo="Razão social" name="razaoSocial" defaultValue={b.razaoSocial} erro={erros.razaoSocial} />
+            <Campo tamanho="admin" rotulo="CNPJ" name="cnpj" inputMode="numeric" defaultValue={b.cnpj} erro={erros.cnpj} />
+            <Campo tamanho="admin" rotulo="Wallet ID (conta Asaas)" name="carteiraId" defaultValue={b.carteiraId} erro={erros.carteiraId} obrigatorio />
             <Campo tamanho="admin" rotulo="E-mail de contato" name="contatoEmail" type="email" defaultValue={b.contatoEmail} erro={erros.contatoEmail} obrigatorio />
             <Campo tamanho="admin" rotulo="Telefone de contato" name="contatoTelefone" defaultValue={b.contatoTelefone} />
+            <Campo tamanho="admin" rotulo="Chave PIX" name="chavePix" defaultValue={b.chavePix ?? ''} erro={erros.chavePix} />
+            <Campo tamanho="admin" rotulo="Descrição da conta de destino" name="contaDestinoDescricao" defaultValue={b.contaDestino.descricao} erro={erros.contaDestino} />
+            <Campo tamanho="admin" rotulo="Titular da conta de destino" name="contaDestinoTitular" defaultValue={b.contaDestino.titular} />
             <Seletor tamanho="admin" rotulo="Situação cadastral" name="statusCadastral" opcoes={(Object.keys(ROTULO_STATUS_CADASTRAL) as StatusCadastral[]).map((valor) => ({ valor, texto: ROTULO_STATUS_CADASTRAL[valor] }))} defaultValue={b.statusCadastral} />
             <AreaTexto tamanho="admin" rotulo="Motivo da alteração" name="motivo" erro={erros.motivo} obrigatorio />
-            <p className="text-admin-legenda text-texto-secundario">Dados bancários, CNPJ e contas no provedor não são editados nesta fase: a validação acontece com o provedor na segunda fase.</p>
+            <p className="text-admin-legenda text-texto-secundario">O Wallet ID é o identificador único da conta Asaas, usado no split e nas transferências entre contas. A validação bancária acontece com o provedor.</p>
             {erroGeral && !Object.keys(erros).length && <Alerta tom="erro" titulo={erroGeral} />}
             <div className="flex flex-wrap gap-3">
               <Botao type="submit" tamanho="admin">
@@ -254,6 +276,7 @@ export function RegrasSplitMaster() {
             { chave: 'valor', titulo: 'Valor por mês', alinhamento: 'direita', render: (r) => formatarMoeda(r.valorMesFloxhubCentavos) },
             { chave: 'vigencia', titulo: 'Vigência', render: (r) => `${formatarDataCivil(r.vigenteDesde)}${r.vigenteAte ? ` a ${formatarDataCivil(r.vigenteAte)}` : ' em diante'}` },
             { chave: 'tarifas', titulo: 'Tarifas', render: (r) => ROTULO_MODALIDADE[r.tarifas.modalidade] },
+            { chave: 'parametros', titulo: 'Imposto e reserva', render: (r) => `${((r.parametros?.impostoPercentualBp ?? 0) / 100).toLocaleString('pt-BR')}% · ${r.parametros?.reservaReembolsoDias ?? 0} dias${r.parametros?.emitirNfAutomaticamente ? ' · NF automática' : ''}` },
             { chave: 'situacao', titulo: 'Situação', render: (r) => <Selo tom={r.situacao === 'vigente' ? 'sucesso' : r.situacao === 'programada' ? 'informacao' : 'neutro'}>{ROTULO_SITUACAO_REGRA[r.situacao]}</Selo> },
             { chave: 'obs', titulo: 'Observação', render: (r) => r.observacao },
             { chave: 'por', titulo: 'Criada', render: (r) => `${formatarDataHora(r.criadaEm)} por ${r.criadaPor}` },
@@ -278,6 +301,7 @@ export function NovaRegraSplit() {
   const { mostrar } = useAvisos();
   const consulta = useConsulta(() => listarRegras(operador), [operador]);
   const [modalidade, setModalidade] = useState<ModalidadeTarifas>('a_definir');
+  const [emitirNf, setEmitirNf] = useState(false);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [previa, setPrevia] = useState<{ mensal: number; trimestral: number; anual: number } | null>(null);
   const voltar = (
@@ -289,6 +313,8 @@ export function NovaRegraSplit() {
   if (!consulta.dados) return <Carregando />;
   const atual = consulta.dados.find((r) => r.situacao === 'vigente') ?? consulta.dados[0];
   const amanha = somarDias(dataCivil(), 1);
+  // A versão é numérica no banco: a próxima é a maior existente mais um.
+  const proximaVersao = Math.max(0, ...consulta.dados.map((r) => Number(r.versao)).filter((n) => Number.isFinite(n))) + 1;
 
   const enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -297,6 +323,8 @@ export function NovaRegraSplit() {
     const valor = centavosDoTexto(texto('valor'));
     setErros({});
     const rateio = Number(texto('rateio').replace(',', '.') || '50');
+    const imposto = Number(texto('imposto').replace(',', '.'));
+    const reserva = Number(texto('reserva').replace(',', '.'));
     try {
       const regra = await criarRegra(operador, {
         versao: texto('versao').trim(),
@@ -308,6 +336,12 @@ export function NovaRegraSplit() {
           rateioFloxhubBp: Number.isFinite(rateio) ? Math.round(rateio * 100) : -1,
           porForma: { pix: (texto('pix') as ResponsavelTarifa) || 'a_definir', cartao: (texto('cartao') as ResponsavelTarifa) || 'a_definir' },
           porTipo: {},
+        },
+        parametros: {
+          impostoPercentualBp: Number.isFinite(imposto) ? Math.round(imposto * 100) : -1,
+          reservaReembolsoDias: Number.isFinite(reserva) ? Math.round(reserva) : -1,
+          emitirNfAutomaticamente: emitirNf,
+          tarifasAsaas: TARIFAS_ASAAS as unknown as Record<string, unknown>,
         },
         observacao: texto('observacao'),
       });
@@ -324,7 +358,7 @@ export function NovaRegraSplit() {
       <AvisoSplit />
       <form onSubmit={enviar} className="flex max-w-3xl flex-col gap-4 rounded-grande border border-borda bg-superficie p-5" aria-label="Nova versão da regra de split">
         <div className="grid gap-4 tablet:grid-cols-2">
-          <Campo tamanho="admin" rotulo="Nome da versão" name="versao" defaultValue={`demonstracao-${consulta.dados.length + 1}`} ajuda="Letras minúsculas, números e hífen." erro={erros.versao} obrigatorio />
+          <Campo tamanho="admin" rotulo="Número da versão" name="versao" inputMode="numeric" defaultValue={String(proximaVersao)} ajuda="Só dígitos. Cada versão vale para vendas a partir da data de início." erro={erros.versao} obrigatorio />
           <Campo
             tamanho="admin"
             rotulo="Valor por mês contratado da FloxHub (R$)"
@@ -348,6 +382,17 @@ export function NovaRegraSplit() {
               <Seletor tamanho="admin" rotulo="Tarifa do cartão" name="cartao" opcoes={RESPONSAVEIS} defaultValue="a_definir" />
             </>
           )}
+          <Campo tamanho="admin" rotulo="Imposto da 365 sobre o bruto (%)" name="imposto" inputMode="decimal" defaultValue="6" erro={erros.parametros} ajuda="Descontado só da parte do 365, além dos tributos da nota fiscal." />
+          <Campo tamanho="admin" rotulo="Reserva para reembolso (dias)" name="reserva" inputMode="numeric" defaultValue="7" ajuda="O repasse só fica sacável depois deste prazo, contado da compra." />
+        </div>
+        <Interruptor tamanho="admin" rotulo="Emitir nota fiscal automaticamente" descricao="Desligado, a nota só é emitida quando o assinante pedir." ligado={emitirNf} aoMudar={setEmitirNf} />
+        <div className="rounded-medio border border-borda bg-fundo-secundario p-4 text-admin-legenda text-texto-secundario">
+          <p className="font-semibold text-texto">Tarifas do Asaas registradas nesta versão</p>
+          <p>
+            PIX {formatarMoeda(TARIFAS_ASAAS.pix.fixoReais * 100)} · cartão {formatarMoeda(TARIFAS_ASAAS.cartaoCredito.operacaoReais * 100)} +{' '}
+            {(TARIFAS_ASAAS.cartaoCredito.percentualBp['1'] / 100).toLocaleString('pt-BR')}% à vista · nota fiscal {formatarMoeda(TARIFAS_ASAAS.notaFiscal.fixoReais * 100)} · transferência PIX{' '}
+            {formatarMoeda(TARIFAS_ASAAS.transferencia.pixReais * 100)}. A tabela é sincronizada do endpoint de taxas da conta.
+          </p>
         </div>
         <AreaTexto tamanho="admin" rotulo="Motivo e observações autorizadas" name="observacao" erro={erros.observacao} obrigatorio />
         <section aria-labelledby="sec-previa-regra" className="rounded-medio border border-borda p-4">

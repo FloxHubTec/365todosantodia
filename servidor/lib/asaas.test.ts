@@ -54,6 +54,17 @@ describe('checkout hospedado', () => {
     expect(corpo.installment).toBeUndefined();
   });
 
+  it('envia o split da FloxHub no Checkout quando há carteira e valor', () => {
+    const corpo = JSON.parse(JSON.stringify(corpoDoCheckout({ ...pedido, splitValorFixoCentavos: 4500, walletId: 'wallet-floxhub' })));
+    expect(corpo.splits).toEqual([{ walletId: 'wallet-floxhub', fixedValue: 45 }]);
+  });
+
+  it('sem carteira ou sem valor não envia splits', () => {
+    expect(JSON.parse(JSON.stringify(corpoDoCheckout({ ...pedido, splitValorFixoCentavos: 4500 }))).splits).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(corpoDoCheckout({ ...pedido, walletId: 'wallet-floxhub' }))).splits).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(corpoDoCheckout({ ...pedido, splitValorFixoCentavos: 0, walletId: 'wallet-floxhub' }))).splits).toBeUndefined();
+  });
+
   it('reconhece o ambiente pela URL', () => {
     expect(ehSandbox('https://api-sandbox.asaas.com/v3')).toBe(true);
     expect(ehSandbox('https://api.asaas.com/v3')).toBe(false);

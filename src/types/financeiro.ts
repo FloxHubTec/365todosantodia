@@ -49,6 +49,11 @@ export interface ParametrosFinanceiros {
   liquidacaoPixDias: number;
   /** Dias corridos por parcela do cartão: a parcela n liquida em n × este prazo. */
   liquidacaoCartaoDias: number;
+  /**
+   * Faixas de percentual do cartão por número de parcelas, quando o provedor cobra por faixa.
+   * Ausente: vale o percentual único de `tarifas.cartao` mais `tarifas.parcelamento`.
+   */
+  faixasParcelamentoCartao?: Array<{ ateParcelas: number; percentualBp: number }>;
   vigenteDesde: DataISO;
 }
 

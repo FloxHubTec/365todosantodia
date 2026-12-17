@@ -14,6 +14,7 @@ import type {
   MetodoPagamento,
   OperacaoAssinatura,
   ParametrosFinanceiros,
+  ParametrosRegraSplit,
   RegraSplit,
   ResponsabilidadeTarifas,
   ResponsavelTarifa,
@@ -29,17 +30,27 @@ import { dataCivil, formatarMoeda } from './formatacao';
 
 export const BENEFICIARIOS: BeneficiarioChave[] = ['floxhub', 'casa365'];
 
+/** Imposto da 365 sobre o valor bruto. Versão sem parâmetro vale zero. */
+export const impostoDaRegra = (regra: RegraSplit, valorCentavos: Centavos): Centavos =>
+  Math.max(0, percentual(Math.max(0, valorCentavos), regra.parametros?.impostoPercentualBp ?? 0));
+
+/** Dias de reserva do repasse, contados da compra, para cobrir reembolso. */
+export const reservaDaRegra = (regra: RegraSplit): number => Math.max(0, regra.parametros?.reservaReembolsoDias ?? 0);
+
 /* ---------- Versões da regra (seção 3) ---------- */
 
 /** Regra guardada na venda. Versão desconhecida cai na inicial e é sinalizada na conciliação. */
 export function regraDaVersao(versao: string, regras: RegraSplit[]): { regra: RegraSplit; encontrada: boolean } {
-  const regra = regras.find((r) => r.versao === versao);
+  // A versão pode chegar como número (gravada pelo servidor) ou texto (lida do banco).
+  const regra = regras.find((r) => String(r.versao) === String(versao));
   return regra ? { regra, encontrada: true } : { regra: REGRA_SPLIT_INICIAL, encontrada: false };
 }
 
 /** Versão que vale numa data civil: a de início mais recente que já começou. */
 export function regraVigenteEm(regras: RegraSplit[], data: DataCivil): RegraSplit {
-  const validas = regras.filter((r) => r.vigenteDesde <= data).sort((a, b) => b.vigenteDesde.localeCompare(a.vigenteDesde));
+  // O banco devolve timestamptz; a comparação é pela data civil, não pelo instante.
+  const dia = (d: string) => d.slice(0, 10);
+  const validas = regras.filter((r) => dia(r.vigenteDesde) <= data).sort((a, b) => dia(b.vigenteDesde).localeCompare(dia(a.vigenteDesde)));
   return validas[0] ?? REGRA_SPLIT_INICIAL;
 }
 
@@ -53,10 +64,11 @@ export interface NovaRegra {
   valorMesFloxhubCentavos: Centavos;
   vigenteDesde: DataCivil;
   tarifas: ResponsabilidadeTarifas;
+  parametros?: ParametrosRegraSplit;
   observacao: string;
 }
 
-export type CampoRegra = 'versao' | 'valor' | 'vigencia' | 'tarifas' | 'observacao';
+export type CampoRegra = 'versao' | 'valor' | 'vigencia' | 'tarifas' | 'parametros' | 'observacao';
 
 /**
  * Nova versão nunca é retroativa (seção 3): começa depois de hoje e depois da última versão.
@@ -64,14 +76,21 @@ export type CampoRegra = 'versao' | 'valor' | 'vigencia' | 'tarifas' | 'observac
  */
 export function validarNovaRegra(n: NovaRegra, regras: RegraSplit[], hoje: DataCivil): Array<{ campo: CampoRegra; texto: string }> {
   const faltas: Array<{ campo: CampoRegra; texto: string }> = [];
-  if (!/^[a-z0-9-]{3,40}$/.test(n.versao)) faltas.push({ campo: 'versao', texto: 'Use de 3 a 40 letras minúsculas, números ou hífen.' });
-  else if (regras.some((r) => r.versao === n.versao)) faltas.push({ campo: 'versao', texto: 'Já existe uma versão com este nome.' });
+  // A versão é o número gravado no banco (coluna inteira): só dígitos, sem repetir.
+  if (!/^\d{1,9}$/.test(n.versao) || Number(n.versao) <= 0) faltas.push({ campo: 'versao', texto: 'Use o número da versão, só com dígitos.' });
+  else if (regras.some((r) => String(r.versao) === n.versao)) faltas.push({ campo: 'versao', texto: 'Já existe uma versão com este número.' });
   if (!Number.isInteger(n.valorMesFloxhubCentavos) || n.valorMesFloxhubCentavos <= 0) faltas.push({ campo: 'valor', texto: 'Informe um valor por mês maior que zero.' });
   const ultima = [...regras].sort((a, b) => b.vigenteDesde.localeCompare(a.vigenteDesde))[0];
   if (!/^\d{4}-\d{2}-\d{2}$/.test(n.vigenteDesde) || n.vigenteDesde <= hoje) faltas.push({ campo: 'vigencia', texto: 'A nova versão começa a partir de amanhã. Vendas já registradas mantêm a regra delas.' });
   else if (ultima && n.vigenteDesde <= ultima.vigenteDesde) faltas.push({ campo: 'vigencia', texto: 'Escolha uma data depois do início da última versão.' });
   const bp = n.tarifas.rateioFloxhubBp;
   if (!Number.isInteger(bp) || bp < 0 || bp > 10_000) faltas.push({ campo: 'tarifas', texto: 'O rateio precisa ficar entre 0% e 100%.' });
+  if (n.parametros) {
+    const imposto = n.parametros.impostoPercentualBp;
+    const reserva = n.parametros.reservaReembolsoDias;
+    if (!Number.isInteger(imposto) || imposto < 0 || imposto > 10_000) faltas.push({ campo: 'parametros', texto: 'O imposto precisa ficar entre 0% e 100%.' });
+    if (!Number.isInteger(reserva) || reserva < 0 || reserva > 90) faltas.push({ campo: 'parametros', texto: 'A reserva para reembolso precisa ficar entre 0 e 90 dias.' });
+  }
   if (n.observacao.trim().length < 10) faltas.push({ campo: 'observacao', texto: 'Explique o motivo da nova versão em pelo menos 10 caracteres.' });
   return faltas;
 }
@@ -117,9 +136,12 @@ export function tarifasPorTipo(metodo: MetodoPagamento, valorParcela: Centavos, 
       tipos.processamento = regra(t.processamento);
     }
   } else {
-    tipos.cartao = regra(t.cartao);
+    // Com faixas do provedor, o percentual do cartão depende do número de parcelas e o
+    // adicional de parcelamento não é somado de novo.
+    const faixa = totalParcelas > 1 ? parametros.faixasParcelamentoCartao?.find((f) => totalParcelas <= f.ateParcelas) : undefined;
+    if (t.cartao.aplicada) tipos.cartao = t.cartao.fixoCentavos + percentual(valorParcela, faixa?.percentualBp ?? t.cartao.percentualBp);
     tipos.processamento = regra(t.processamento);
-    if (totalParcelas > 1) tipos.parcelamento = regra(t.parcelamento);
+    if (totalParcelas > 1 && !parametros.faixasParcelamentoCartao) tipos.parcelamento = regra(t.parcelamento);
   }
   return Object.fromEntries(Object.entries(tipos).filter(([, v]) => (v ?? 0) > 0));
 }
@@ -278,6 +300,8 @@ export interface DistribuicaoSplit {
   ajustes: AjusteSplit[];
   liquidoFloxhubCentavos: Centavos;
   liquido365Centavos: Centavos;
+  /** Imposto da 365 sobre o valor bruto, descontado só da parte dela. */
+  impostoCentavos: Centavos;
   situacao: SituacaoDistribuicao;
   motivo: string | null;
   /** Data da confirmação (ou do registro, se pendente). */
@@ -353,6 +377,8 @@ export function distribuirVenda(v: VendaFinanceira, regras: RegraSplit[]): Distr
 
   const floxhubBruto = v.pagamento ? somar(validas.map((p) => p.floxhubCentavos)) : Math.min(floxhubContratual, valorFinal);
   const casa365Bruto = v.pagamento ? somar(validas.map((p) => p.casa365Centavos)) : Math.max(0, valorFinal - floxhubContratual);
+  // Imposto sobre o bruto, sempre da parte do 365; nunca reduz a remuneração da FloxHub.
+  const imposto = v.pagamento ? impostoDaRegra(regra, valorFinal) : 0;
   return {
     vendaId: v.id,
     assinanteId: v.assinanteId,
@@ -373,7 +399,8 @@ export function distribuirVenda(v: VendaFinanceira, regras: RegraSplit[]): Distr
     tarifas,
     ajustes,
     liquidoFloxhubCentavos: floxhubBruto - tarifas.floxhub,
-    liquido365Centavos: casa365Bruto - tarifas.casa365,
+    liquido365Centavos: casa365Bruto - tarifas.casa365 - imposto,
+    impostoCentavos: imposto,
     situacao,
     motivo,
     referencia: dataCivil(new Date(v.confirmadaEm ?? v.criadaEm)),
@@ -407,8 +434,8 @@ function ajustesDaVenda(v: VendaFinanceira): AjusteSplit[] {
 
 /* ---------- Extrato e carteira (seções 15 e 16) ---------- */
 
-export type StatusLancamento = 'pendente' | 'previsto' | 'disponivel' | 'bloqueado' | 'em_processamento' | 'transferido' | 'cancelado' | 'informativo';
-export type TipoLancamento = 'venda_pendente' | 'repasse' | 'tarifa' | 'reserva_tarifa' | 'saque' | 'ajuste';
+export type StatusLancamento = 'pendente' | 'previsto' | 'disponivel' | 'reservado' | 'bloqueado' | 'em_processamento' | 'transferido' | 'cancelado' | 'informativo';
+export type TipoLancamento = 'venda_pendente' | 'repasse' | 'tarifa' | 'imposto' | 'reserva_tarifa' | 'saque' | 'ajuste';
 
 export interface Lancamento {
   id: string;
@@ -427,6 +454,8 @@ export interface Lancamento {
   status: StatusLancamento;
   /** Entra na conta do saldo disponível. */
   afetaSaldo: boolean;
+  /** Data em que a reserva de reembolso termina. Null quando não há reserva. */
+  liberadoEm: DataCivil | null;
   /** Saldo disponível depois deste lançamento. Null quando o lançamento não mexe no saldo. */
   saldoCentavos: Centavos | null;
 }
@@ -447,10 +476,20 @@ export const saqueAtivo = (s: Pick<Saque, 'situacao'>) => s.situacao === 'em_pro
  * Lançamentos de uma beneficiária, do mais antigo ao mais recente, com o saldo disponível
  * calculado a cada passo. Uma beneficiária nunca vê lançamentos da outra.
  */
-export function lancamentosDe(b: BeneficiarioChave, distribuicoes: DistribuicaoSplit[], saques: Saque[]): Lancamento[] {
+export function lancamentosDe(
+  b: BeneficiarioChave,
+  distribuicoes: DistribuicaoSplit[],
+  saques: Saque[],
+  opcoes: { hoje?: DataCivil } = {},
+): Lancamento[] {
   const lista: Lancamento[] = [];
-  const base = { beneficiario: b, saqueId: null, entradaCentavos: 0, saidaCentavos: 0, tarifaCentavos: 0, ajusteCentavos: 0, saldoCentavos: null };
+  const hoje = opcoes.hoje ?? null;
+  const base = { beneficiario: b, saqueId: null, entradaCentavos: 0, saidaCentavos: 0, tarifaCentavos: 0, ajusteCentavos: 0, liberadoEm: null, saldoCentavos: null };
   for (const d of distribuicoes) {
+    // Reserva de reembolso: o dinheiro já liquidou, mas só fica sacável depois do prazo.
+    const dias = reservaDaRegra(d.regra);
+    const liberadoEm = dias > 0 ? somarDias(d.referencia, dias) : null;
+    const reservadoAgora = !!(hoje && liberadoEm && liberadoEm > hoje);
     if (d.situacao === 'pendente') {
       const parte = b === 'floxhub' ? d.floxhubBrutoCentavos : d.casa365BrutoCentavos;
       lista.push({ ...base, id: `${d.vendaId}:pendente:${b}`, data: d.referencia, tipo: 'venda_pendente', descricao: `Venda aguardando pagamento · ${d.planoNome}`, identificador: d.vendaId, vendaId: d.vendaId, entradaCentavos: parte, status: 'pendente', afetaSaldo: false });
@@ -458,12 +497,17 @@ export function lancamentosDe(b: BeneficiarioChave, distribuicoes: DistribuicaoS
     }
     for (const p of d.parcelasSplit) {
       const status = statusDaParcela(d, p);
+      const statusEfetivo: StatusLancamento = reservadoAgora && status === 'disponivel' ? 'reservado' : status;
       const data = p.liquidadoEm ?? p.liquidacaoPrevista;
       const chave = `${p.pagamentoId}:${p.numero}`;
-      const conta = status === 'disponivel';
-      lista.push({ ...base, id: `${chave}:repasse:${b}`, data, tipo: 'repasse', descricao: `Repasse da parcela ${p.numero} de ${p.de} · ${d.planoNome}`, identificador: chave, vendaId: d.vendaId, entradaCentavos: parteDe(b, p), status, afetaSaldo: conta });
+      const conta = statusEfetivo === 'disponivel';
+      lista.push({ ...base, id: `${chave}:repasse:${b}`, data, tipo: 'repasse', descricao: `Repasse da parcela ${p.numero} de ${p.de} · ${d.planoNome}`, identificador: chave, vendaId: d.vendaId, entradaCentavos: parteDe(b, p), status: statusEfetivo, afetaSaldo: conta, liberadoEm });
       const tarifa = tarifaDe(b, p.tarifa);
-      if (tarifa > 0) lista.push({ ...base, id: `${chave}:tarifa:${b}`, data, tipo: 'tarifa', descricao: `Tarifa atribuída da parcela ${p.numero}`, identificador: chave, vendaId: d.vendaId, saidaCentavos: tarifa, tarifaCentavos: tarifa, status, afetaSaldo: conta });
+      if (tarifa > 0) lista.push({ ...base, id: `${chave}:tarifa:${b}`, data, tipo: 'tarifa', descricao: `Tarifa atribuída da parcela ${p.numero}`, identificador: chave, vendaId: d.vendaId, saidaCentavos: tarifa, tarifaCentavos: tarifa, status: statusEfetivo, afetaSaldo: conta, liberadoEm });
+      // Imposto da 365 sobre o valor da parcela, no mesmo prazo do repasse.
+      const impostoParcela = b === 'casa365' ? impostoDaRegra(d.regra, p.valorCentavos) : 0;
+      if (impostoParcela > 0)
+        lista.push({ ...base, id: `${chave}:imposto:${b}`, data, tipo: 'imposto', descricao: `Imposto da 365 da parcela ${p.numero}`, identificador: chave, vendaId: d.vendaId, saidaCentavos: impostoParcela, status: statusEfetivo, afetaSaldo: conta, liberadoEm });
       if (p.tarifa.semResponsavel > 0 && status !== 'cancelado')
         lista.push({
           ...base,
@@ -477,6 +521,7 @@ export function lancamentosDe(b: BeneficiarioChave, distribuicoes: DistribuicaoS
           tarifaCentavos: p.tarifa.semResponsavel,
           status: conta ? 'bloqueado' : status,
           afetaSaldo: conta,
+          liberadoEm,
         });
     }
     for (const a of d.ajustes.filter((x) => x.tipo === 'ajuste'))
@@ -495,7 +540,7 @@ export function lancamentosDe(b: BeneficiarioChave, distribuicoes: DistribuicaoS
   });
 }
 
-const ORDEM: TipoLancamento[] = ['venda_pendente', 'repasse', 'tarifa', 'reserva_tarifa', 'ajuste', 'saque'];
+const ORDEM: TipoLancamento[] = ['venda_pendente', 'repasse', 'tarifa', 'imposto', 'reserva_tarifa', 'ajuste', 'saque'];
 const ordemTipo = (t: TipoLancamento) => ORDEM.indexOf(t);
 
 export interface Carteira {
@@ -504,11 +549,15 @@ export interface Carteira {
   pendenteCentavos: Centavos;
   aReceberCentavos: Centavos;
   bloqueadoCentavos: Centavos;
+  /** Liquidado, mas ainda dentro dos 7 dias de reserva para reembolso. */
+  reservadoPrazoCentavos: Centavos;
   emProcessamentoCentavos: Centavos;
   transferidoCentavos: Centavos;
   ajustesCentavos: Centavos;
   tarifasCentavos: Centavos;
   tarifasReservadasCentavos: Centavos;
+  /** Imposto da 365 já descontado dos lançamentos. */
+  impostosCentavos: Centavos;
   /** Repasse líquido já liquidado, antes de reservas e saques. */
   liquidadoCentavos: Centavos;
 }
@@ -518,7 +567,7 @@ export function carteiraDe(b: BeneficiarioChave, lancamentos: Lancamento[]): Car
   const meus = lancamentos.filter((l) => l.beneficiario === b);
   const soma = (f: (l: Lancamento) => boolean, v: (l: Lancamento) => Centavos) => somar(meus.filter(f).map(v));
   const liquido = (l: Lancamento) => l.entradaCentavos - l.saidaCentavos;
-  const ehValor = (l: Lancamento) => l.tipo === 'repasse' || l.tipo === 'tarifa' || l.tipo === 'reserva_tarifa';
+  const ehValor = (l: Lancamento) => l.tipo === 'repasse' || l.tipo === 'tarifa' || l.tipo === 'imposto' || l.tipo === 'reserva_tarifa';
   return {
     beneficiario: b,
     disponivelCentavos: soma((l) => l.afetaSaldo, liquido),
@@ -527,11 +576,13 @@ export function carteiraDe(b: BeneficiarioChave, lancamentos: Lancamento[]): Car
     // Venda retida: o repasse inteiro fica bloqueado e a reserva de tarifa já está dentro dele.
     // Venda liberada: só a reserva de tarifa sem responsável fica bloqueada no saldo.
     bloqueadoCentavos: soma((l) => (l.tipo === 'repasse' || l.tipo === 'tarifa') && l.status === 'bloqueado', liquido) + soma((l) => l.tipo === 'reserva_tarifa' && l.status === 'bloqueado' && l.afetaSaldo, (l) => l.saidaCentavos),
+    reservadoPrazoCentavos: soma((l) => l.status === 'reservado', liquido),
     emProcessamentoCentavos: soma((l) => l.tipo === 'saque' && l.status === 'em_processamento', (l) => l.saidaCentavos),
     transferidoCentavos: soma((l) => l.tipo === 'saque' && l.status === 'transferido', (l) => l.saidaCentavos),
     ajustesCentavos: soma((l) => l.tipo === 'ajuste', (l) => l.ajusteCentavos),
     tarifasCentavos: soma((l) => l.tipo === 'tarifa' && l.status !== 'cancelado', (l) => l.tarifaCentavos),
     tarifasReservadasCentavos: soma((l) => l.tipo === 'reserva_tarifa' && l.status !== 'cancelado', (l) => l.tarifaCentavos),
+    impostosCentavos: soma((l) => l.tipo === 'imposto' && l.status !== 'cancelado', (l) => l.saidaCentavos),
     liquidadoCentavos: soma((l) => (l.tipo === 'repasse' || l.tipo === 'tarifa') && l.status === 'disponivel', liquido),
   };
 }
@@ -650,6 +701,8 @@ export interface EntradaSimulacao {
   responsabilidade: ResponsabilidadeTarifas;
   valorMesFloxhubCentavos: Centavos;
   hoje: DataCivil;
+  /** Imposto da 365 sobre o bruto, em pontos-base (600 = 6%). */
+  impostoPercentualBp?: number;
 }
 
 export interface ResultadoSimulacao {
@@ -658,6 +711,7 @@ export interface ResultadoSimulacao {
   tarifas: TarifaAtribuida;
   liquidoFloxhubCentavos: Centavos;
   liquido365Centavos: Centavos;
+  impostoCentavos: Centavos;
 }
 
 /** Calcula sem gravar: não cria venda, cobrança, lançamento nem histórico. */
@@ -687,12 +741,14 @@ export function simularSplit(e: EntradaSimulacao, parametros: ParametrosFinancei
     };
   });
   const tarifas = somarTarifas(parcelas.map((p) => p.tarifa));
+  const imposto = percentual(final, e.impostoPercentualBp ?? 0);
   return {
     viabilidade: avaliarViabilidade({ valorCentavos: e.valorCentavos, meses: e.meses, descontoCentavos: e.descontoCentavos, tarifasCentavos: tarifas.total, regra }),
     parcelas,
     tarifas,
     liquidoFloxhubCentavos: somar(parcelas.map((p) => p.liquidoFloxhubCentavos)),
-    liquido365Centavos: somar(parcelas.map((p) => p.liquido365Centavos)),
+    liquido365Centavos: somar(parcelas.map((p) => p.liquido365Centavos)) - imposto,
+    impostoCentavos: imposto,
   };
 }
 
@@ -789,6 +845,7 @@ export const ROTULO_STATUS_LANCAMENTO: Record<StatusLancamento, string> = {
   pendente: 'Aguardando pagamento',
   previsto: 'A receber',
   disponivel: 'Disponível',
+  reservado: 'Reservado pelo prazo de reembolso',
   bloqueado: 'Reservado',
   em_processamento: 'Em processamento',
   transferido: 'Transferido',
@@ -800,6 +857,7 @@ export const ROTULO_TIPO_LANCAMENTO: Record<TipoLancamento, string> = {
   venda_pendente: 'Venda aguardando pagamento',
   repasse: 'Repasse',
   tarifa: 'Tarifa',
+  imposto: 'Imposto da 365',
   reserva_tarifa: 'Reserva de tarifa',
   saque: 'Saque',
   ajuste: 'Ajuste',

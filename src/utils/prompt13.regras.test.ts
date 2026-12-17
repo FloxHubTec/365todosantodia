@@ -5,7 +5,7 @@
  * simulador. Tudo em centavos inteiros.
  */
 import { describe, expect, it } from 'vitest';
-import { PARAMETROS_DEMONSTRATIVOS } from '@/config/financeiro';
+import { PARAMETROS_ASAAS, PARAMETROS_DEMONSTRATIVOS } from '@/config/financeiro';
 import { LIMITES_SAQUE, REGRA_SPLIT_INICIAL } from '@/config/split';
 import type { AjusteFinanceiro, OcorrenciaFinanceira, Pagamento, RegistroExterno, RegraSplit, ResponsabilidadeTarifas, Saque } from '@/types';
 import { cronograma, montarVendas } from './financeiro';
@@ -17,6 +17,7 @@ import {
   conciliarSplit,
   distribuirVenda,
   encadearRegras,
+  impostoDaRegra,
   lancamentosDe,
   recebimentosFuturos,
   regraVigenteEm,
@@ -24,6 +25,7 @@ import {
   repartirParcelas,
   simularSplit,
   situacaoRegra,
+  tarifasPorTipo,
   situacaoSaqueEm,
   validarNovaRegra,
   validarSaque,
@@ -198,7 +200,7 @@ describe('Viabilidade, descontos e valor insuficiente (seção 4)', () => {
 });
 
 describe('Versões da regra (seção 3)', () => {
-  const nova = (n: Partial<NovaRegra> = {}): NovaRegra => ({ versao: 'versao-2027', valorMesFloxhubCentavos: 5000, vigenteDesde: '2027-01-01', tarifas: REGRA_SPLIT_INICIAL.tarifas, observacao: 'Reajuste contratual de demonstração', ...n });
+  const nova = (n: Partial<NovaRegra> = {}): NovaRegra => ({ versao: '2027', valorMesFloxhubCentavos: 5000, vigenteDesde: '2027-01-01', tarifas: REGRA_SPLIT_INICIAL.tarifas, observacao: 'Reajuste contratual de demonstração', ...n });
   const HOJE = '2026-12-05';
   const regraNova: RegraSplit = { ...nova(), vigenteAte: null, criadaEm: '2026-12-05T12:00:00.000Z', criadaPor: 'Teste' };
 
@@ -216,15 +218,15 @@ describe('Versões da regra (seção 3)', () => {
     expect(campos(nova({ valorMesFloxhubCentavos: 45.5 }))).toEqual(['valor']);
     expect(campos(nova({ tarifas: { ...REGRA_SPLIT_INICIAL.tarifas, rateioFloxhubBp: 10001 } }))).toEqual(['tarifas']);
     expect(campos(nova({ observacao: 'curto' }))).toEqual(['observacao']);
-    expect(validarNovaRegra(nova({ versao: 'outra', vigenteDesde: '2026-12-31' }), [REGRA_SPLIT_INICIAL, regraNova], HOJE).map((f) => f.campo)).toEqual(['vigencia']);
+    expect(validarNovaRegra(nova({ versao: '3', vigenteDesde: '2026-12-31' }), [REGRA_SPLIT_INICIAL, regraNova], HOJE).map((f) => f.campo)).toEqual(['vigencia']);
   });
 
   it('encadeia: a anterior termina no dia antes da nova e cada data tem uma única versão vigente', () => {
     const regras = encadearRegras([REGRA_SPLIT_INICIAL], regraNova);
     expect(regras.find((r) => r.versao === REGRA_SPLIT_INICIAL.versao)?.vigenteAte).toBe('2026-12-31');
-    expect(regras.find((r) => r.versao === 'versao-2027')?.vigenteAte).toBeNull();
+    expect(regras.find((r) => r.versao === '2027')?.vigenteAte).toBeNull();
     expect(regraVigenteEm(regras, '2026-12-31').versao).toBe(REGRA_SPLIT_INICIAL.versao);
-    expect(regraVigenteEm(regras, '2027-01-01').versao).toBe('versao-2027');
+    expect(regraVigenteEm(regras, '2027-01-01').versao).toBe('2027');
     expect(situacaoRegra(regraNova, regras, HOJE)).toBe('programada');
     expect(situacaoRegra(REGRA_SPLIT_INICIAL, regras, HOJE)).toBe('vigente');
     expect(situacaoRegra(REGRA_SPLIT_INICIAL, regras, '2027-02-01')).toBe('encerrada');
@@ -233,7 +235,7 @@ describe('Versões da regra (seção 3)', () => {
   it('cada venda usa a versão guardada nela; versão desconhecida é sinalizada', () => {
     const regras = encadearRegras([REGRA_SPLIT_INICIAL], regraNova);
     const antiga = uma([pg('antiga')], {}, regras);
-    const nova2027 = uma([pg('nova', { versao: 'versao-2027' })], {}, regras);
+    const nova2027 = uma([pg('nova', { versao: '2027' })], {}, regras);
     expect(antiga.regra.versao).toBe(REGRA_SPLIT_INICIAL.versao);
     expect(antiga.floxhubBrutoCentavos).toBe(4500);
     expect(nova2027.floxhubBrutoCentavos).toBe(5000);
@@ -337,6 +339,55 @@ describe('Extrato e carteiras (seções 15 e 16)', () => {
     expect(ant.quantidade).toBe(3);
     expect(ant.tarifaDefinida).toBe(false);
     expect(ant.liquidoEstimadoCentavos).toBe(ant.elegivelCentavos);
+  });
+});
+
+describe('Faixas de tarifa do cartão do Asaas', () => {
+  it.each([
+    [1, 348],
+    [3, 398],
+    [10, 448],
+    [18, 478],
+  ])('com %i parcela(s), a tarifa do cartão é %i centavos em R$ 100,00', (parcelas, esperado) => {
+    expect(tarifasPorTipo('cartao', 10000, 1, parcelas, PARAMETROS_ASAAS).cartao).toBe(esperado);
+  });
+
+  it('sem faixas configuradas continua somando cartão e parcelamento', () => {
+    const t = tarifasPorTipo('cartao', 10000, 1, 3, PARAMETROS_DEMONSTRATIVOS);
+    expect(t.cartao).toBe(300);
+    expect(t.parcelamento).toBe(100);
+  });
+});
+
+describe('Imposto da 365 e reserva para reembolso', () => {
+  const comParametros = (parametros: RegraSplit['parametros']): RegraSplit => ({ ...REGRA_SPLIT_INICIAL, parametros });
+
+  it('desconta 6% do bruto só da parte do 365, sem tocar na FloxHub', () => {
+    const d = uma([pg('com-imposto')], {}, [comParametros({ impostoPercentualBp: 600, reservaReembolsoDias: 0 })]);
+    expect(impostoDaRegra(d.regra, 12000)).toBe(720);
+    expect(d.floxhubBrutoCentavos).toBe(4500);
+    expect(d.casa365BrutoCentavos).toBe(7500);
+    expect(d.impostoCentavos).toBe(720);
+    expect(d.liquidoFloxhubCentavos).toBe(4500);
+    expect(d.liquido365Centavos).toBe(6780);
+    expect(carteiraDe('casa365', lancamentosDe('casa365', [d], [])).impostosCentavos).toBe(720);
+  });
+
+  it('sem parâmetro a regra antiga continua valendo: imposto zero', () => {
+    const d = uma([pg('sem-imposto')]);
+    expect(d.impostoCentavos).toBe(0);
+    expect(d.liquido365Centavos).toBe(7500);
+  });
+
+  it('reserva o repasse liquidado por 7 dias contados da compra', () => {
+    const p = pg('pix-reserva');
+    const d = uma([p], { externos: liquidarTudo(p) }, [comParametros({ impostoPercentualBp: 0, reservaReembolsoDias: 7 })]);
+    expect(d.referencia).toBe('2026-11-01');
+    const antes = lancamentosDe('casa365', [d], [], { hoje: '2026-11-05' });
+    expect(antes.filter((x) => x.tipo === 'repasse').every((x) => x.status === 'reservado' && x.liberadoEm === '2026-11-08')).toBe(true);
+    expect(carteiraDe('casa365', antes)).toMatchObject({ disponivelCentavos: 0, reservadoPrazoCentavos: 7500 });
+    const noDia = lancamentosDe('casa365', [d], [], { hoje: '2026-11-08' });
+    expect(carteiraDe('casa365', noDia)).toMatchObject({ disponivelCentavos: 7400, reservadoPrazoCentavos: 0 });
   });
 });
 
