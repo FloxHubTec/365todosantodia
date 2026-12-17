@@ -22,10 +22,11 @@ import { useConsulta } from '@/hooks/useConsulta';
 import { alterarSenha, atualizarDadosPessoais, desistirExclusao, montarExportacaoConta, obterSolicitacaoExclusao, registrarAlteracaoPreferencia, solicitarExclusao } from '@/services/conta';
 import { ErroAcesso, mensagemDeErro } from '@/types/erros';
 import { salvarNoAparelho } from '@/utils/arquivo';
+import { mascararDocumento, somenteDigitos, validarCpfCnpj } from '@/utils/documento';
 import { dataCivil, formatarData, formatarDataHora, formatarTelefone } from '@/utils/formatacao';
 import { mascararCelular, normalizarEmail, validarCelular, validarEmail, validarNome, validarSenhaNova } from '@/utils/validacao';
 
-type Erros = Partial<Record<'nome' | 'email' | 'telefone', string>>;
+type Erros = Partial<Record<'nome' | 'email' | 'telefone' | 'cpfCnpj', string>>;
 
 /**
  * A61 Editar meus dados (PROMPT 08, seção 7). Usa a mesma base de usuários da sessão. Troca
@@ -39,6 +40,7 @@ export function MeusDados() {
   const [nome, setNome] = useState(usuario?.nome ?? '');
   const [email, setEmail] = useState(usuario?.email ?? '');
   const [telefone, setTelefone] = useState(usuario?.telefone ? mascararCelular(usuario.telefone) : '');
+  const [cpfCnpj, setCpfCnpj] = useState(sessao?.assinante?.cpfCnpj ? mascararDocumento(sessao.assinante.cpfCnpj) : '');
   const [erros, setErros] = useState<Erros>({});
   const [salvando, setSalvando] = useState(false);
   const [confirmarContato, setConfirmarContato] = useState(false);
@@ -54,7 +56,7 @@ export function MeusDados() {
     setSalvando(true);
     setResultado(null);
     try {
-      await atualizarDadosPessoais(usuario.id, { nome, email, telefone });
+      await atualizarDadosPessoais(usuario.id, { nome, email, telefone, ...(sessao?.assinante ? { cpfCnpj: somenteDigitos(cpfCnpj) } : {}) });
       await recarregar();
       setResultado({ tom: 'sucesso', texto: 'Seus dados foram atualizados.' });
     } catch (erro) {
@@ -66,9 +68,14 @@ export function MeusDados() {
   };
   const enviar = (e: FormEvent) => {
     e.preventDefault();
-    const novos: Erros = { nome: validarNome(nome) ?? undefined, email: validarEmail(email) ?? undefined, telefone: validarCelular(telefone) ?? undefined };
+    const novos: Erros = {
+      nome: validarNome(nome) ?? undefined,
+      email: validarEmail(email) ?? undefined,
+      telefone: validarCelular(telefone) ?? undefined,
+      cpfCnpj: sessao?.assinante ? (validarCpfCnpj(cpfCnpj) ?? undefined) : undefined,
+    };
     setErros(novos);
-    if (novos.nome || novos.email || novos.telefone || offline) return;
+    if (novos.nome || novos.email || novos.telefone || novos.cpfCnpj || offline) return;
     if (mudouEmail || mudouTelefone) setConfirmarContato(true);
     else void salvar();
   };
@@ -103,6 +110,17 @@ export function MeusDados() {
             ajuda="Exemplo: (81) 99999-9999"
             obrigatorio
           />
+          {sessao.assinante && (
+            <Campo
+              rotulo="CPF ou CNPJ"
+              value={cpfCnpj}
+              onChange={(e) => setCpfCnpj(mascararDocumento(e.target.value))}
+              erro={erros.cpfCnpj}
+              inputMode="numeric"
+              autoComplete="off"
+              ajuda="Necessário para emitir cobranças. Fica guardado com segurança e não aparece em listas públicas."
+            />
+          )}
           {resultado && (
             <Alerta tom={resultado.tom} titulo={resultado.tom === 'sucesso' ? 'Pronto' : 'Não foi possível salvar'} urgente={resultado.tom === 'erro'}>
               {resultado.texto}

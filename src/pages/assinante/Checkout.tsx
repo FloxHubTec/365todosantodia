@@ -115,6 +115,8 @@ export function Checkout() {
     );
 
   const assinanteId = sessao.assinante.id;
+  // A demonstração simula o banco e não precisa de documento; no modo real, sim.
+  const temDocumento = sessao.demonstrativa || Boolean(sessao.assinante.cpfCnpj);
   const operacao = operacaoPara(assinatura, plano.id);
   const metodoEscolhido = metodo ?? plano.metodos[0] ?? 'pix';
   const opcoesParcelas = parcelasPermitidas(plano, metodoEscolhido);
@@ -123,6 +125,10 @@ export function Checkout() {
 
   const confirmar = async () => {
     if (enviando || offline) return;
+    if (!temDocumento) {
+      setErro('Informe seu CPF ou CNPJ em Meus dados antes de pagar.');
+      return;
+    }
     setEnviando(true);
     setErro(null);
     try {
@@ -199,13 +205,23 @@ export function Checkout() {
           <p className="text-apoio text-texto-secundario">{plano.renovacao}</p>
         </section>
 
+        {!temDocumento && (
+          <Alerta tom="atencao" titulo="Falta seu CPF ou CNPJ">
+            Ele é necessário para emitir a cobrança.
+            <div className="mt-3">
+              <BotaoLink to="/app/perfil/editar" variante="secundario" tamanho="compacto">
+                Completar meus dados
+              </BotaoLink>
+            </div>
+          </Alerta>
+        )}
         {erro && (
           <Alerta tom="erro" titulo="O pagamento não começou" urgente>
             {erro}
           </Alerta>
         )}
         <div className="flex flex-col gap-3">
-          <Botao icone={metodoEscolhido === 'pix' ? ArrowRight : CreditCard} larguraTotal onClick={() => void confirmar()} carregando={enviando} textoCarregando="Preparando o pagamento..." disabled={offline}>
+          <Botao icone={metodoEscolhido === 'pix' ? ArrowRight : CreditCard} larguraTotal onClick={() => void confirmar()} carregando={enviando} textoCarregando="Preparando o pagamento..." disabled={offline || !temDocumento}>
             {metodoEscolhido === 'pix' ? 'Confirmar e pagar com PIX' : 'Confirmar e pagar com cartão'}
           </Botao>
           {ajuda}

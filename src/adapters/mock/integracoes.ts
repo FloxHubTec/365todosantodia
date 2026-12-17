@@ -25,7 +25,6 @@ const CATALOGO: Array<Omit<IntegracaoCredenciais, 'campos'> & { campos: Array<Om
       { campo: 'webhook_token', rotulo: 'Token do webhook', obrigatorio: false, ajuda: 'Token combinado no painel do Asaas.' },
       { campo: 'base_url', rotulo: 'Endereço da API', obrigatorio: false, ajuda: 'O padrão é o ambiente Sandbox.' },
       { campo: 'wallet_id', rotulo: 'Carteira da FloxHub (wallet ID)', obrigatorio: false, ajuda: 'Carteira que recebe a parte fixa do split.' },
-      { campo: 'cliente_teste', rotulo: 'CPF ou CNPJ de teste', obrigatorio: false, ajuda: 'Cliente do Sandbox usado nas cobranças de teste.' },
       { campo: 'split_fixo_centavos', rotulo: 'Valor fixo do split (centavos)', obrigatorio: false, ajuda: 'Valor inteiro em centavos.' },
     ],
   },

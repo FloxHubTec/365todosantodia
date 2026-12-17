@@ -7,6 +7,7 @@ import { clienteServidor } from './clienteServidor';
 import { exigirPermissaoNoServidor, MODULOS_EXCLUSIVOS_DO_MASTER, MODULOS_SEMPRE_ATIVOS } from './autorizacaoAdministrativa';
 import { montarCondicoesDoCheckout, operacaoDoCheckout, type MetodoCheckout, type PlanoParaCheckout } from './checkout';
 import { assinanteDaConta, type ContaAutenticada } from './conta';
+import { somenteDigitos, validarCpfCnpj } from './documento';
 import { ErroApi } from './erros';
 import { regraVigente, type RegraSplit } from './split';
 
@@ -125,6 +126,13 @@ export async function exigirPermissaoDaOperacaoConta(conta: ContaAutenticada, op
     return;
   }
 
+  // A própria pessoa edita os próprios dados, sem permissão administrativa.
+  if (operacao === 'perfil_dados' && txt(dados.usuarioId) === conta.usuario.id) return;
+  if (operacao === 'perfil_foto') {
+    const assinante = await assinanteDaConta(conta);
+    if (assinante && assinante.id === txt(dados.assinanteId)) return;
+  }
+
   const regra = OPERACOES_CONTA[operacao];
   if (!regra) throw new ErroApi('DADOS_INVALIDOS', 'Operação desconhecida.');
   await exigirPermissaoNoServidor(conta, regra.modulo, regra.acoes);
@@ -187,7 +195,14 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
       if (!usuarioId) throw new ErroApi('DADOS_INVALIDOS', 'Informe a conta.');
       const { error } = await cliente.from('usuarios').update({ email: txt(dados.email), telefone: txt(dados.telefone) || null }).eq('id', usuarioId);
       conferir(error);
-      const { error: erroNome } = await cliente.from('assinantes').update({ nome: txt(dados.nome) }).eq('usuario_id', usuarioId);
+      const mudanca: Dados = { nome: txt(dados.nome) };
+      // Documento é opcional no perfil, mas, quando enviado, precisa ser válido.
+      if ('cpfCnpj' in dados) {
+        const documento = somenteDigitos(txt(dados.cpfCnpj));
+        if (documento && !validarCpfCnpj(documento)) throw new ErroApi('DADOS_INVALIDOS', 'Este CPF ou CNPJ não é válido.');
+        mudanca.cpf_cnpj = documento || null;
+      }
+      const { error: erroNome } = await cliente.from('assinantes').update(mudanca).eq('usuario_id', usuarioId);
       conferir(erroNome);
       return null;
     }

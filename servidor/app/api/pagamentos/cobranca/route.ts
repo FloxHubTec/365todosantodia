@@ -1,5 +1,6 @@
 import { registrarEvento } from '@/lib/auditoria';
 import { criarCobrancaPix, obterQrCodePix } from '@/lib/asaas';
+import { clienteAsaasDoAssinante } from '@/lib/clienteGateway';
 import { clienteServidor } from '@/lib/clienteServidor';
 import { valoresEfetivos } from '@/lib/cofre';
 import { assinanteDaConta, exigirConta } from '@/lib/conta';
@@ -47,9 +48,8 @@ export async function POST(requisicao: Request): Promise<Response> {
         throw new ErroApi('DADOS_INVALIDOS', 'Este pagamento não está aguardando cobrança.');
       }
       // Cliente, carteira e split vêm do servidor, nunca do navegador.
-      const valores = await valoresEfetivos('asaas', ['cliente_teste', 'split_fixo_centavos', 'wallet_id']);
-      const clienteProvedor = valores.cliente_teste ?? '';
-      if (!clienteProvedor) throw new ErroApi('INTERNO', 'O provedor ainda não está configurado para cobranças.');
+      const clienteProvedor = await clienteAsaasDoAssinante(assinante.id);
+      const valores = await valoresEfetivos('asaas', ['split_fixo_centavos', 'wallet_id']);
       const splitCentavos = Number(valores.split_fixo_centavos ?? 0);
       const walletId = valores.wallet_id ?? null;
 

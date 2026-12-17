@@ -2,6 +2,17 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 17/12/2026 · CPF do pagador, cliente no Asaas e persistência do provedor
+
+- `assinantes` ganhou `cpf_cnpj` (11 ou 14 dígitos), editável em Meus dados com máscara e validação de dígitos verificadores. É dado pessoal: só a própria pessoa lê e o servidor escreve; nunca vai para log ou auditoria. Migração `documento_pagador`.
+- O checkout exige o documento no modo real e leva a pessoa a completá-lo; a demonstração segue simulando sem documento.
+- Nova tabela `clientes_gateway` (migração `clientes_gateway`), acessível só pelo servidor, guarda o `cus_...` do assinante. O servidor procura o cliente pelo CPF/CNPJ e cria se não existir antes de gerar a cobrança PIX ou o Checkout do cartão.
+- O campo de CPF de teste saiu do catálogo de integrações: o documento agora vem do cadastro do próprio assinante.
+- C12 Pagamentos: o cartão "Provedor" mostra a seleção atual (não só a salva), a área de registro fica visível para quem pode editar e o valor confirmado pelo servidor permanece na tela depois de salvar.
+- `base_url` do Asaas é normalizada para terminar em `/v3` e a falha do provedor passa a guardar status e resposta no log do servidor, sem expor nada ao assinante.
+- Corrigida a edição de perfil do assinante no modo real: `perfil_dados` e `perfil_foto` agora aceitam a própria conta, não só administradores.
+- As migrações novas ainda precisam ser aplicadas ao projeto Supabase antes de testar a cobrança.
+
 ## 17/12/2026 · Checkout do assinante passa pelo servidor
 
 - Corrigido o erro 403 (`permission denied for table pagamentos`) ao assinar um plano no modo Supabase. O navegador não escreve mais direto em `pagamentos`: a nova operação `pagamento_iniciar` de `/api/escrita/conta` confere que o assinante é da própria conta e cria o pedido com a chave de serviço.

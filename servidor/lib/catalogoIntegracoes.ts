@@ -47,7 +47,6 @@ export const CATALOGO_INTEGRACOES: readonly DefinicaoIntegracao[] = [
       { campo: 'webhook_token', rotulo: 'Token do webhook', variavelAmbiente: 'ASAAS_WEBHOOK_TOKEN', ajuda: 'Token combinado no painel do Asaas para autenticar os avisos recebidos.' },
       { campo: 'base_url', rotulo: 'Endereço da API', variavelAmbiente: 'ASAAS_BASE_URL', ajuda: 'O padrão é o ambiente Sandbox do Asaas.' },
       { campo: 'wallet_id', rotulo: 'Carteira da FloxHub (wallet ID)', variavelAmbiente: 'ASAAS_WALLET_ID', ajuda: 'Carteira que recebe a parte fixa do split.' },
-      { campo: 'cliente_teste', rotulo: 'CPF ou CNPJ de teste', variavelAmbiente: 'ASAAS_CLIENTE_TESTE', ajuda: 'Cliente do Sandbox usado nas cobranças de teste.' },
       { campo: 'split_fixo_centavos', rotulo: 'Valor fixo do split (centavos)', variavelAmbiente: 'ASAAS_SPLIT_FIXO_CENTAVOS', ajuda: 'Valor inteiro em centavos. A regra oficial fica em Regras de split.' },
     ],
   },

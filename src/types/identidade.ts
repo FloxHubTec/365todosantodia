@@ -25,6 +25,8 @@ export interface Assinante {
   nome: string;
   fotoUrl: string | null;
   dataIngresso: DataISO;
+  /** CPF ou CNPJ em dígitos, para o pagador no provedor. Dado pessoal. */
+  cpfCnpj?: string | null;
 }
 
 export interface Administrador {

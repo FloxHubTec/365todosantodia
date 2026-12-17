@@ -209,6 +209,8 @@ export interface DadosPessoais {
   nome: string;
   email: string;
   telefone: string;
+  /** CPF ou CNPJ em dígitos, necessário para cobranças no provedor. */
+  cpfCnpj?: string;
 }
 
 export interface PlanosRepository {

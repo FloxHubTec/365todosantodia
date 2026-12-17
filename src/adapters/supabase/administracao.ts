@@ -151,6 +151,7 @@ function assinanteDe(r: Record<string, unknown>) {
     nome: r.nome as string,
     fotoUrl: (r.foto_url as string | null) ?? null,
     dataIngresso: r.data_ingresso as string,
+    cpfCnpj: (r.cpf_cnpj as string | null) ?? null,
   };
 }
 

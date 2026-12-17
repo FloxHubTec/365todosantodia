@@ -23,10 +23,16 @@ export function reais(centavos: number): number {
   return Math.round(centavos) / 100;
 }
 
+/** Endereço da API sempre com a versão: salvar sem `/v3` não pode virar 404. */
+export function normalizarBase(url: string): string {
+  const limpa = url.trim().replace(/\/+$/, '');
+  return /\/v\d+$/.test(limpa) ? limpa : `${limpa}/v3`;
+}
+
 /** Credencial em vigor: cofre do administrador primeiro, ambiente depois. */
 async function credenciais(): Promise<{ baseUrl: string; chave: string }> {
   const valores = await valoresEfetivos('asaas', ['base_url', 'api_key']);
-  const baseUrl = (valores.base_url ?? variavelOpcional('ASAAS_BASE_URL', 'https://api-sandbox.asaas.com/v3') ?? 'https://api-sandbox.asaas.com/v3').replace(/\/+$/, '');
+  const baseUrl = normalizarBase(valores.base_url ?? variavelOpcional('ASAAS_BASE_URL', 'https://api-sandbox.asaas.com/v3') ?? 'https://api-sandbox.asaas.com/v3');
   const chave = valores.api_key ?? exigirVariavel('ASAAS_API_KEY');
   return { baseUrl, chave };
 }
@@ -54,8 +60,11 @@ export async function chamar<T>(metodo: string, caminho: string, corpo?: unknown
     throw new ErroApi('FALHA_PROVEDOR', 'O provedor respondeu em formato inesperado.');
   }
   if (!resposta.ok) {
-    // Nunca devolve a mensagem do provedor nem dados de cartão ao cliente.
-    return Promise.reject(new ErroApi('FALHA_PROVEDOR', 'A cobrança não pôde ser criada.', { causa: new Error('provedor recusou') }));
+    // O detalhe fica só na causa (log do servidor). Nunca volta ao cliente.
+    const detalhe = JSON.stringify(dados).slice(0, 800);
+    return Promise.reject(
+      new ErroApi('FALHA_PROVEDOR', 'A cobrança não pôde ser criada.', { causa: new Error(`Asaas ${resposta.status}: ${detalhe}`) }),
+    );
   }
   return dados as T;
 }
@@ -116,6 +125,25 @@ export async function criarAssinatura(pedido: {
   return { idExterno: dados.id, situacao: dados.status ?? 'ACTIVE' };
 }
 
+/**
+ * Cliente do provedor para o pagador: procura pelo documento e cria se não existir.
+ * O Asaas referencia o cliente pelo id (`cus_...`), nunca pelo CPF.
+ */
+export async function resolverCliente(pedido: { cpfCnpj: string; nome: string; email: string | null }): Promise<string> {
+  const documento = pedido.cpfCnpj.replace(/\D/g, '');
+  if (!documento) throw new ErroApi('DADOS_INVALIDOS', 'Informe seu CPF ou CNPJ no perfil antes de pagar.');
+  const busca = await chamar<{ data?: Array<{ id?: string }> }>('GET', `/customers?cpfCnpj=${encodeURIComponent(documento)}`);
+  const existente = busca.data?.find((c) => typeof c.id === 'string')?.id;
+  if (existente) return existente;
+  const criado = await chamar<{ id?: string }>('POST', '/customers', {
+    name: pedido.nome,
+    cpfCnpj: documento,
+    ...(pedido.email ? { email: pedido.email } : {}),
+  });
+  if (!criado.id) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou o cliente.');
+  return criado.id;
+}
+
 export interface CheckoutCriado {
   idExterno: string;
   url: string;
@@ -136,12 +164,14 @@ export async function criarCheckout(pedido: {
   valorCentavos: number;
   maxParcelas: number;
   descricao: string;
+  clienteProvedor: string;
   sucessoUrl: string;
   canceladoUrl: string;
   expiradoUrl: string;
 }): Promise<CheckoutCriado> {
   const parcelado = pedido.maxParcelas > 1;
   const dados = await chamar<{ id?: string }>('POST', '/checkouts', {
+    customer: pedido.clienteProvedor,
     billingTypes: ['CREDIT_CARD'],
     chargeTypes: parcelado ? ['DETACHED', 'INSTALLMENT'] : ['DETACHED'],
     ...(parcelado ? { installment: { maxInstallmentCount: Math.min(21, pedido.maxParcelas) } } : {}),

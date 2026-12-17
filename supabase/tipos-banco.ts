@@ -226,6 +226,7 @@ export type Database = {
       assinantes: {
         Row: {
           atualizado_em: string
+          cpf_cnpj: string | null
           criado_em: string
           data_ingresso: string
           foto_url: string | null
@@ -237,6 +238,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           atualizado_em?: string
+          cpf_cnpj?: string | null
           criado_em?: string
           data_ingresso?: string
           foto_url?: string | null
@@ -247,6 +249,7 @@ export type Database = {
         }
         Update: {
           atualizado_em?: string
+          cpf_cnpj?: string | null
           criado_em?: string
           data_ingresso?: string
           foto_url?: string | null
@@ -480,6 +483,39 @@ export type Database = {
             columns: ["pai_id"]
             isOneToOne: false
             referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clientes_gateway: {
+        Row: {
+          assinante_id: string
+          atualizado_em: string
+          criado_em: string
+          id_externo: string
+          provedor: string
+        }
+        ComputedFields: never
+        Insert: {
+          assinante_id: string
+          atualizado_em?: string
+          criado_em?: string
+          id_externo: string
+          provedor: string
+        }
+        Update: {
+          assinante_id?: string
+          atualizado_em?: string
+          criado_em?: string
+          id_externo?: string
+          provedor?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clientes_gateway_assinante_id_fkey"
+            columns: ["assinante_id"]
+            isOneToOne: false
+            referencedRelation: "assinantes"
             referencedColumns: ["id"]
           },
         ]

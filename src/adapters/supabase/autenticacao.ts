@@ -44,6 +44,7 @@ interface AssinanteBanco {
   nome: string;
   foto_url: string | null;
   data_ingresso: string;
+  cpf_cnpj?: string | null;
 }
 
 interface AdministradorBanco {
@@ -90,7 +91,7 @@ export function consultasSupabase(cliente: SupabaseClient): ConsultasSessao {
       const [{ data: assinante }, { data: administrador }] = await Promise.all([
         cliente
           .from('assinantes')
-          .select('id, usuario_id, numero_publico, nome, foto_url, data_ingresso')
+          .select('id, usuario_id, numero_publico, nome, foto_url, data_ingresso, cpf_cnpj')
           .eq('usuario_id', usuarioId)
           .maybeSingle(),
         cliente.from('administradores').select('id, usuario_id, situacao').eq('usuario_id', usuarioId).maybeSingle(),
@@ -169,6 +170,7 @@ export async function montarSessao(
         nome: dados.assinante.nome,
         fotoUrl: dados.assinante.foto_url,
         dataIngresso: dados.assinante.data_ingresso,
+        cpfCnpj: dados.assinante.cpf_cnpj ?? null,
       }
     : null;
 

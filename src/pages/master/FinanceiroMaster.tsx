@@ -398,7 +398,7 @@ export function PagamentosIntegracao() {
         ? 'Credenciais no servidor'
         : 'Não conectada';
   const situacaoDoItem = (item: string): string => {
-    if (item === 'Provedor') return config.provedorEmAvaliacao === 'nao_definido' ? 'não definido' : ROTULO_PROVEDOR[config.provedorEmAvaliacao];
+    if (item === 'Provedor') return atual.provedorEmAvaliacao === 'nao_definido' ? 'não definido' : ROTULO_PROVEDOR[atual.provedorEmAvaliacao];
     if (item === 'Webhooks') return servidorUrl ? 'endereço disponível' : 'endereço a definir';
     return 'não configurado';
   };
@@ -408,9 +408,10 @@ export function PagamentosIntegracao() {
   const salvar = async () => {
     setErro(null);
     try {
-      await salvarGateway(operador, atual, motivo);
+      const salvo = await salvarGateway(operador, atual, motivo);
       mostrar({ tom: 'sucesso', mensagem: 'Verificação registrada. Nenhum serviço foi conectado.' });
-      setRascunho(null);
+      // Mantém o que o servidor confirmou na tela; o histórico recarrega abaixo.
+      setRascunho(salvo);
       setMotivo('');
       consulta.recarregar();
     } catch (x) {
@@ -501,17 +502,20 @@ export function PagamentosIntegracao() {
               );
             })}
           </ul>
-          {editar && rascunho && (
+          {editar && (
             <div className="flex max-w-2xl flex-col gap-3">
               <AreaTexto tamanho="admin" rotulo="O que foi verificado e onde" value={motivo} onChange={(e) => setMotivo(e.target.value)} obrigatorio />
+              {rascunho && <p className="text-admin-corpo text-texto-secundario">Alteração ainda não registrada.</p>}
               {erro && <Alerta tom="erro" titulo={erro} />}
               <div className="flex flex-wrap gap-3">
-                <Botao tamanho="admin" onClick={salvar}>
+                <Botao tamanho="admin" onClick={salvar} disabled={!rascunho}>
                   Registrar verificação
                 </Botao>
-                <Botao tamanho="admin" variante="secundario" onClick={() => setRascunho(null)}>
-                  Descartar alterações
-                </Botao>
+                {rascunho && (
+                  <Botao tamanho="admin" variante="secundario" onClick={() => setRascunho(null)}>
+                    Descartar alterações
+                  </Botao>
+                )}
               </div>
             </div>
           )}

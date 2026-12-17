@@ -29,7 +29,7 @@ export const assinaturasSimuladas = criarRepositorioLocal<{ assinatura: Assinatu
 /** Fotos entram na fila de sincronização: na Fase 2 vão para o Supabase Storage. */
 export const fotosLocais = criarRepositorioLocal<{ fotoUrl: string }>('fotos_perfil');
 /** Nome, e-mail e telefone alterados em Meus dados (Fase 2: servidor, com confirmação real). */
-export const dadosPessoaisLocais = criarRepositorioLocal<{ nome: string; email: string; telefone: string }>('dados_pessoais');
+export const dadosPessoaisLocais = criarRepositorioLocal<{ nome: string; email: string; telefone: string; cpfCnpj?: string | null }>('dados_pessoais');
 
 /** Senha única dos perfis fixos de demonstração. Não é credencial real. */
 export const SENHA_DEMONSTRACAO = 'demonstracao365';
@@ -66,12 +66,18 @@ export async function carregarBase(): Promise<Base> {
     fotoPorTitular.has(item.id) ? { ...item, fotoUrl: fotoPorTitular.get(item.id) ?? null } : item;
   const assinantes = [...dados.assinantes, ...contas.map((c) => c.dados.assinante)]
     .map(comFoto)
-    .map((a) => (dadosPorUsuario.has(a.usuarioId) ? { ...a, nome: dadosPorUsuario.get(a.usuarioId)?.nome ?? a.nome } : a));
+    .map((a) => {
+      const d = dadosPorUsuario.get(a.usuarioId);
+      return d ? { ...a, nome: d.nome, cpfCnpj: d.cpfCnpj ?? a.cpfCnpj ?? null } : a;
+    });
   const assinaturas = new Map<string, Assinatura | null>();
   for (const a of assinantes) assinaturas.set(a.id, dados.assinaturas.find((s) => s.assinanteId === a.id) ?? null);
   for (const s of simuladas) assinaturas.set(s.id, s.dados.assinatura);
   for (const [id, a] of assinaturas) if (a) assinaturas.set(id, aplicarMudancaVencida(a));
-  const usuarios = [...dados.usuarios, ...contas.map((c) => c.dados.usuario)].map(comFoto).map((u) => ({ ...u, ...dadosPorUsuario.get(u.id) }));
+  const usuarios = [...dados.usuarios, ...contas.map((c) => c.dados.usuario)].map(comFoto).map((u) => {
+    const d = dadosPorUsuario.get(u.id);
+    return d ? { ...u, nome: d.nome, email: d.email, telefone: d.telefone } : u;
+  });
   return { usuarios, assinantes, assinaturas, planos };
 }
 

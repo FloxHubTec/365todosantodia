@@ -1,5 +1,6 @@
 import { registrarEvento } from '@/lib/auditoria';
 import { criarCheckout, linkDoCheckout } from '@/lib/asaas';
+import { clienteAsaasDoAssinante } from '@/lib/clienteGateway';
 import { clienteServidor } from '@/lib/clienteServidor';
 import { assinanteDaConta, exigirConta } from '@/lib/conta';
 import { comCors, origemPermitida, respostaPreflight } from '@/lib/cors';
@@ -52,6 +53,7 @@ export async function POST(requisicao: Request): Promise<Response> {
         valorCentavos: Number(pagamento.valor_centavos),
         maxParcelas: Math.max(1, Number(pagamento.parcelas ?? 1)),
         descricao: planoNome,
+        clienteProvedor: await clienteAsaasDoAssinante(assinante.id),
         sucessoUrl: `${app}/app/checkout/${pagamentoId}/resultado`,
         canceladoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
         expiradoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,

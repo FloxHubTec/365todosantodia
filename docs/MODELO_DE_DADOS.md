@@ -9,7 +9,7 @@ Convenções: `id` UUID; datas `timestamptz` em UTC; dinheiro em centavos `integ
 | Entidade | Campos principais | Observações |
 |---|---|---|
 | `usuarios` | id, email, telefone, tipo (assinante, administrador, master), situação | Fase 2: vinculado ao Supabase Auth |
-| `assinantes` | id, usuario_id, numero_publico (único, `365-XXXXXXXX`), nome, foto_url, data_ingresso | Número imutável (RN-01) |
+| `assinantes` | id, usuario_id, numero_publico (único, `365-XXXXXXXX`), nome, foto_url, data_ingresso, cpf_cnpj | Número imutável (RN-01). `cpf_cnpj` (11 ou 14 dígitos) identifica o pagador no provedor: dado pessoal, nunca em log ou auditoria. Cliente do provedor fica em `clientes_gateway` (assinante_id, provedor, id_externo), acessível só pelo servidor |
 | `perfis_preferencias` | usuario_id, tamanho_texto, contraste, reduzir_animacao, tutorial_concluido, consentimentos por canal | |
 | `aceites_termos` | usuario_id, documento, versao, aceito_em | |
 | `dispositivos` | id, usuario_id, descricao, ultimo_acesso, autorizado | |

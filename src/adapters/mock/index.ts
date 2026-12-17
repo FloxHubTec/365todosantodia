@@ -9,6 +9,7 @@ import { lerSessaoLocal, limparSessaoLocal, salvarSessaoLocal } from '@/storage/
 import type { AceiteDocumento, Notificacao, Sessao, Usuario } from '@/types';
 import { ErroAcesso } from '@/types/erros';
 import { gerarNumeroPublico } from '@/utils/assinante';
+import { somenteDigitos, validarCpfCnpj } from '@/utils/documento';
 import { normalizarEmail, validarCelular, validarEmail, validarNome, validarSenhaNova } from '@/utils/validacao';
 import type { AssinanteResumo, Repositorios } from '../contratos';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
@@ -238,12 +239,17 @@ export const repositoriosMock: Repositorios = {
     },
     atualizarDados(usuarioId, d) {
       return comArmazenamento(async () => {
-        const invalido = validarNome(d.nome) ?? validarEmail(d.email) ?? validarCelular(d.telefone);
+        const invalido = validarNome(d.nome) ?? validarEmail(d.email) ?? validarCelular(d.telefone) ?? (d.cpfCnpj ? validarCpfCnpj(d.cpfCnpj) : null);
         if (invalido) throw new ErroAcesso('dados_invalidos');
         const base = await carregarBase();
         const email = normalizarEmail(d.email);
         if (base.usuarios.some((u) => u.email === email && u.id !== usuarioId)) throw new ErroAcesso('email_em_uso');
-        await dadosPessoaisLocais.salvar(usuarioId, { nome: d.nome.trim().replace(/\s+/g, ' '), email, telefone: d.telefone.replace(/\D/g, '') });
+        await dadosPessoaisLocais.salvar(usuarioId, {
+          nome: d.nome.trim().replace(/\s+/g, ' '),
+          email,
+          telefone: d.telefone.replace(/\D/g, ''),
+          ...(d.cpfCnpj !== undefined ? { cpfCnpj: somenteDigitos(d.cpfCnpj) || null } : {}),
+        });
         await esperar(undefined);
       });
     },
