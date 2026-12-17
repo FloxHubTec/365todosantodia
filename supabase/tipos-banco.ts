@@ -1968,6 +1968,7 @@ export type Database = {
           criado_em: string
           id: string
           id_externo: string
+          link: string | null
           metodo: string
           pagamento_id: string | null
           situacao: string
@@ -1981,6 +1982,7 @@ export type Database = {
           criado_em?: string
           id?: string
           id_externo: string
+          link?: string | null
           metodo: string
           pagamento_id?: string | null
           situacao: string
@@ -1993,6 +1995,7 @@ export type Database = {
           criado_em?: string
           id?: string
           id_externo?: string
+          link?: string | null
           metodo?: string
           pagamento_id?: string | null
           situacao?: string

@@ -1,6 +1,5 @@
 import { registrarEvento } from '@/lib/auditoria';
-import { criarCheckout, linkDoCheckout } from '@/lib/asaas';
-import { dadosDoPagador } from '@/lib/clienteGateway';
+import { criarCheckout } from '@/lib/asaas';
 import { clienteServidor } from '@/lib/clienteServidor';
 import { assinanteDaConta, exigirConta } from '@/lib/conta';
 import { comCors, origemPermitida, respostaPreflight } from '@/lib/cors';
@@ -34,7 +33,7 @@ export async function POST(requisicao: Request): Promise<Response> {
 
     const { data: gateway, error: erroGateway } = await clienteServidor()
       .from('pagamentos_gateway')
-      .select('id_externo')
+      .select('id_externo, link')
       .eq('pagamento_id', pagamentoId)
       .maybeSingle();
     if (erroGateway) throw new ErroApi('INTERNO', 'Não foi possível consultar a cobrança.', { causa: erroGateway });
@@ -43,12 +42,16 @@ export async function POST(requisicao: Request): Promise<Response> {
     const planoNome = typeof condicoes.planoNome === 'string' ? condicoes.planoNome : '365 Todo Santo Dia';
     const planoId = typeof condicoes.planoId === 'string' ? condicoes.planoId : '';
     const app = origemPermitida();
+    // O Asaas recusa endereços de retorno que não sejam públicos e HTTPS.
+    if (!app.startsWith('https://')) {
+      throw new ErroApi('INTERNO', 'O endereço público do aplicativo não está configurado para o pagamento com cartão.');
+    }
 
-    let idExterno = gateway?.id_externo as string | undefined;
+    const urlSalva = gateway?.link as string | undefined;
     let url: string;
-    if (idExterno) {
-      // Checkout já criado: o link é sempre montado a partir do id guardado.
-      url = await linkDoCheckout(idExterno);
+    if (urlSalva) {
+      // Checkout já criado: o mesmo link é reaproveitado, sem duplicar.
+      url = urlSalva;
     } else {
       const { data: plano } = planoId
         ? await clienteServidor().from('planos').select('parcelas_maximas').eq('id', planoId).maybeSingle()
@@ -57,19 +60,18 @@ export async function POST(requisicao: Request): Promise<Response> {
         valorCentavos: Number(pagamento.valor_centavos),
         maxParcelas: Math.max(1, Number(plano?.parcelas_maximas ?? pagamento.parcelas ?? 1)),
         descricao: planoNome,
-        cliente: await dadosDoPagador(assinante.id),
         chaveIdempotencia: `${pagamentoId}:checkout`,
         sucessoUrl: `${app}/app/checkout/${pagamentoId}/resultado`,
         canceladoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
         expiradoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
       });
-      idExterno = criado.idExterno;
       url = criado.url;
 
       const { error: erroInsercao } = await clienteServidor().from('pagamentos_gateway').upsert(
         {
           pagamento_id: pagamentoId,
           id_externo: criado.idExterno,
+          link: criado.url,
           metodo: 'cartao',
           valor_centavos: Number(pagamento.valor_centavos),
           situacao: 'PENDING',

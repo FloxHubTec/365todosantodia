@@ -24,17 +24,17 @@ describe('checkout hospedado', () => {
     valorCentavos: 12000,
     maxParcelas: 3,
     descricao: 'Plano Mensal com um nome bem comprido',
-    cliente: { nome: 'Douglas', cpfCnpj: '52998224725', email: 'douglas@exemplo.test' },
     sucessoUrl: 'https://app.exemplo.test/sucesso',
     canceladoUrl: 'https://app.exemplo.test/cancelado',
     expiradoUrl: 'https://app.exemplo.test/expirado',
     chaveIdempotencia: 'pagamento:checkout',
   };
 
-  it('segue o contrato: sem customer, com customerData, imagem e nome curto', () => {
+  it('segue o contrato: sem customer e sem customerData, com imagem e nome curto', () => {
     const corpo = JSON.parse(JSON.stringify(corpoDoCheckout(pedido)));
     expect(corpo.customer).toBeUndefined();
-    expect(corpo.customerData).toEqual({ name: 'Douglas', cpfCnpj: '52998224725', email: 'douglas@exemplo.test' });
+    // Com customerData o Asaas exige telefone e endereço completos; o pagador preenche na página.
+    expect(corpo.customerData).toBeUndefined();
     expect(corpo.callback).toEqual({
       successUrl: pedido.sucessoUrl,
       cancelUrl: pedido.canceladoUrl,

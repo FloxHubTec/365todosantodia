@@ -168,7 +168,6 @@ export interface PedidoCheckout {
   valorCentavos: number;
   maxParcelas: number;
   descricao: string;
-  cliente: { nome: string; cpfCnpj: string; email: string | null };
   sucessoUrl: string;
   canceladoUrl: string;
   expiradoUrl: string;
@@ -178,7 +177,11 @@ export interface PedidoCheckout {
 /** Imagem mínima exigida pelo contrato do Checkout (PNG transparente de 1x1). */
 const IMAGEM_ITEM_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-/** Corpo exatamente como o contrato do Asaas pede (sem `customer`, com `customerData`). */
+/**
+ * Corpo exatamente como o contrato do Asaas pede. Sem `customer` e sem
+ * `customerData`: quando os dados do pagador são enviados, o Asaas exige
+ * telefone e endereço completos. A página hospedada pede os dados ao pagador.
+ */
 export function corpoDoCheckout(pedido: PedidoCheckout): Record<string, unknown> {
   const parcelado = pedido.maxParcelas > 1;
   return {
@@ -191,11 +194,6 @@ export function corpoDoCheckout(pedido: PedidoCheckout): Record<string, unknown>
       successUrl: pedido.sucessoUrl,
       cancelUrl: pedido.canceladoUrl,
       expiredUrl: pedido.expiradoUrl,
-    },
-    customerData: {
-      name: pedido.cliente.nome,
-      cpfCnpj: pedido.cliente.cpfCnpj,
-      ...(pedido.cliente.email ? { email: pedido.cliente.email } : {}),
     },
     items: [
       {
@@ -213,9 +211,10 @@ export function corpoDoCheckout(pedido: PedidoCheckout): Record<string, unknown>
  * passam pelo nosso servidor nem pelo navegador da aplicação.
  */
 export async function criarCheckout(pedido: PedidoCheckout): Promise<CheckoutCriado> {
-  const dados = await chamar<{ id?: string }>('POST', '/checkouts', corpoDoCheckout(pedido));
+  // O Asaas devolve o link pronto do checkout; não montamos a URL por conta própria.
+  const dados = await chamar<{ id?: string; link?: string }>('POST', '/checkouts', corpoDoCheckout(pedido));
   if (!dados.id) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou o checkout.');
-  return { idExterno: dados.id, url: await linkDoCheckout(dados.id) };
+  return { idExterno: dados.id, url: dados.link ?? (await linkDoCheckout(dados.id)) };
 }
 
 /** Ação exclusiva do Sandbox: confirma a cobrança e dispara os eventos reais do webhook. */

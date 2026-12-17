@@ -2,6 +2,13 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 17/12/2026 · Checkout do cartão conferido contra o Sandbox real
+
+- O Checkout do cartão foi testado contra o Sandbox do Asaas com as credenciais do cofre. O contrato só aceita endereços de retorno públicos em HTTPS: `http://localhost:5173` é recusado. O servidor agora avisa que o endereço público não está configurado em vez de devolver erro genérico do provedor.
+- `customerData` foi removido: quando enviado, o Asaas exige telefone e endereço completos (rua, número, CEP, bairro). Sem ele, a página hospedada pede esses dados ao pagador, que é o fluxo previsto.
+- O link do Checkout agora é o devolvido pelo Asaas (`link`), guardado em `pagamentos_gateway.link` (migração `gateway_link`, aplicada), em vez de uma URL montada por nós.
+- `ORIGEM_PERMITIDA` precisa ser o endereço público HTTPS do aplicativo no ambiente do servidor para o pagamento com cartão funcionar.
+
 ## 17/12/2026 · Checkout do cartão e simulação no Sandbox
 
 - Corrigido o corpo do Checkout hospedado do Asaas conforme a especificação oficial: sem `customer`, com `customerData` (nome, CPF/CNPJ e e-mail), `imageBase64` obrigatório no item, nome do item com no máximo 30 caracteres, `callback` completo e `externalReference`. Era isso que causava o `FALHA_PROVEDOR` no cartão.
