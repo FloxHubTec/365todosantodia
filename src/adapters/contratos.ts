@@ -260,10 +260,22 @@ export interface CartaoDemonstracao {
  * Pagamentos do assinante. Fase 1: simulados no aparelho. Fase 2: o servidor cria a cobrança
  * no provedor e confirma pelo webhook (RN-10.6); as telas não mudam.
  */
+export interface CobrancaPix {
+  codigo: string;
+  imagem: string | null;
+  expiraEm: string | null;
+}
+
 export interface PagamentosRepository {
   listar(assinanteId: string): Promise<Pagamento[]>;
   obter(assinanteId: string, id: string): Promise<Pagamento | null>;
   iniciar(pedido: NovoPagamento): Promise<Pagamento>;
+  /** Código PIX real do servidor; null na demonstração. */
+  obterCobrancaPix(assinanteId: string, id: string): Promise<CobrancaPix | null>;
+  /** Pergunta ao provedor e aplica a confirmação se já foi pago. */
+  verificarPagamento(assinanteId: string, id: string): Promise<Pagamento>;
+  /** Endereço do checkout hospedado do cartão; null na demonstração. */
+  iniciarCobrancaCartao(assinanteId: string, id: string): Promise<string | null>;
   listarCartoesDemonstracao(): Promise<CartaoDemonstracao[]>;
   pagarComCartao(assinanteId: string, id: string, cartao: ResultadoCartao): Promise<{ pagamento: Pagamento; resultado: ResultadoCartao }>;
   /** Somente Fase 1: resposta simulada do banco ao PIX. */

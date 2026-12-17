@@ -16,6 +16,8 @@ export const listarPlanosAtivos = async () => (await listarPlanos()).filter((p) 
 export const listarPagamentos = (assinanteId: string) => repositorios.pagamentos.listar(assinanteId);
 export const obterPagamento = (assinanteId: string, id: string) => repositorios.pagamentos.obter(assinanteId, id);
 export const iniciarPagamento = (pedido: NovoPagamento) => repositorios.pagamentos.iniciar(pedido);
+export const obterCobrancaPix = (assinanteId: string, id: string) => repositorios.pagamentos.obterCobrancaPix(assinanteId, id);
+export const iniciarCobrancaCartao = (assinanteId: string, id: string) => repositorios.pagamentos.iniciarCobrancaCartao(assinanteId, id);
 export const listarCartoesDemonstracao = () => repositorios.pagamentos.listarCartoesDemonstracao();
 /** Pagamento confirmado: avisos de renovação e cobrança que deixaram de valer saem da fila (PROMPT 11, seção 15). */
 async function depoisDoPagamento(assinanteId: string, p: Pagamento) {
@@ -32,6 +34,13 @@ export async function pagarComCartao(assinanteId: string, id: string, cartao: Re
 
 export async function simularRetornoPix(assinanteId: string, id: string, resultado: 'confirmado' | 'expirado') {
   const p = await repositorios.pagamentos.simularRetornoPix(assinanteId, id, resultado);
+  await depoisDoPagamento(assinanteId, p);
+  return p;
+}
+
+/** Confere no provedor se o PIX já caiu e devolve o pagamento atualizado. */
+export async function verificarPagamento(assinanteId: string, id: string) {
+  const p = await repositorios.pagamentos.verificarPagamento(assinanteId, id);
   await depoisDoPagamento(assinanteId, p);
   return p;
 }

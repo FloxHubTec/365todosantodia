@@ -302,9 +302,10 @@ describe('Meu Planner (A38 a A47)', () => {
     await titulo('Minha gratidão');
     await userEvent.type(screen.getByLabelText('Pelo que você é grato hoje?'), 'Pelo telefonema da minha filha.');
     await userEvent.click(screen.getByRole('button', { name: 'Registrar gratidão' }));
-    expect(await screen.findByText('Pelo telefonema da minha filha.')).toBeInTheDocument();
     expect((await diarioMock.registros.listar(MARIA)).filter((r) => r.tipo === 'gratidao')).toHaveLength(3);
-    const item = screen.getByText('Pelo telefonema da minha filha.').closest('li') as HTMLElement;
+    // Espera a lista recarregada: o texto no campo de escrita também casa com getByText.
+    const secao = await screen.findByRole('region', { name: 'Registros anteriores' });
+    const item = (await within(secao).findByText('Pelo telefonema da minha filha.')).closest('li') as HTMLElement;
     await userEvent.click(within(item).getByRole('button', { name: 'Editar' }));
     const campo = within(item).getByLabelText('Editar gratidão');
     await userEvent.type(campo, ' E pela visita.');

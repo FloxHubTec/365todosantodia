@@ -191,6 +191,14 @@ export const pagamentosMock: PagamentosRepository = {
     return esperar(await salvarPagamento(novo));
   },
 
+  // Na demonstração o código é montado na tela a partir do código do pedido.
+  obterCobrancaPix: async () => esperar(null),
+
+  verificarPagamento: async (assinanteId, id) => esperar(await obterDoTitular(assinanteId, id)),
+
+  // A demonstração simula o banco na própria tela, sem checkout externo.
+  iniciarCobrancaCartao: async () => esperar(null),
+
   listarCartoesDemonstracao: () => esperar(CARTOES),
 
   async pagarComCartao(assinanteId, id, cartao) {

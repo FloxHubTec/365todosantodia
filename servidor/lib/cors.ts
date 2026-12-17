@@ -4,6 +4,9 @@
  */
 const ORIGEM_PERMITIDA = process.env.ORIGEM_PERMITIDA ?? 'http://localhost:5173';
 
+/** Endereço público da SPA, usado também nos retornos do checkout do provedor. */
+export const origemPermitida = (): string => ORIGEM_PERMITIDA.replace(/\/$/, '');
+
 export function comCors(resposta: Response): Response {
   resposta.headers.set('Access-Control-Allow-Origin', ORIGEM_PERMITIDA);
   resposta.headers.set('Vary', 'Origin');

@@ -420,19 +420,21 @@ export const pagamentosSupabase: PagamentosRepository = {
     return linha && linha.assinante_id === assinanteId ? pagamentoDe(linha) : null;
   },
   async iniciar(pedido) {
-    const { data, error } = await banco().from('pagamentos').upsert({
-      codigo: `PG-${uuid().slice(0, 8)}`,
-      assinante_id: pedido.assinanteId,
-      operacao: pedido.operacao,
-      condicoes: {},
-      metodo: pedido.metodo,
-      parcelas: pedido.parcelas,
-      valor_centavos: 0,
-      situacao: 'iniciado',
-      chave_idempotencia: pedido.chaveIdempotencia,
-    }, { onConflict: 'chave_idempotencia' }).select('*').single();
-    conferir([{ error }]);
-    return pagamentoDe(data as unknown as Record<string, unknown>);
+    // Valor, condições e operação são decididos no servidor a partir do plano gravado.
+    const linha = await escreverConta('pagamento_iniciar', { ...pedido });
+    if (!linha || typeof linha !== 'object') return falha('desconhecido');
+    return pagamentoDe(linha as Record<string, unknown>);
+  },
+  async obterCobrancaPix(_assinanteId, id) {
+    return chamarServidor<{ codigo: string; imagem: string | null; expiraEm: string | null }>(clienteSupabase, '/api/pagamentos/cobranca', { pagamentoId: id });
+  },
+  async verificarPagamento(_assinanteId, id) {
+    const linha = await chamarServidor<Record<string, unknown>>(clienteSupabase, '/api/pagamentos/verificar', { pagamentoId: id });
+    return pagamentoDe(linha);
+  },
+  async iniciarCobrancaCartao(_assinanteId, id) {
+    const { url } = await chamarServidor<{ url: string }>(clienteSupabase, '/api/pagamentos/checkout', { pagamentoId: id });
+    return url;
   },
   async listarCartoesDemonstracao() {
     return [];

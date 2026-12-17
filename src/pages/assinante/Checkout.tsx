@@ -23,16 +23,19 @@ import {
   OPERACAO_TEXTO,
   codigoPixDemonstrativo,
   dividirEmParcelas,
+  iniciarCobrancaCartao,
   iniciarPagamento,
   listarCartoesDemonstracao,
   listarPlanos,
   novaVigencia,
+  obterCobrancaPix,
   obterPagamento,
   operacaoPara,
   pagarComCartao,
   parcelasPermitidas,
   simularRetornoPix,
   textoDuracao,
+  verificarPagamento,
   type ResultadoCartao,
 } from '@/services/comercial';
 import type { Assinatura, MetodoPagamento, OperacaoAssinatura, Pagamento, Plano } from '@/types';
@@ -265,21 +268,30 @@ export function PagamentoPix() {
   const [verificando, setVerificando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [copia, setCopia] = useState<'copiado' | 'falhou' | null>(null);
+  // No modo real o código vem do provedor; na demonstração é montado na tela.
+  const cobranca = useConsulta(
+    () =>
+      assinanteId && pedidoId && !sessao?.demonstrativa && pagamento?.metodo === 'pix'
+        ? obterCobrancaPix(assinanteId, pedidoId)
+        : Promise.resolve(null),
+    [assinanteId, pedidoId, sessao?.demonstrativa, pagamento?.metodo],
+  );
 
   if (equipe || !pagamento) return <EstadoPagamento titulo="Pagar com PIX" equipe={equipe} consulta={consulta} />;
   if (pagamento.metodo !== 'pix') return <Navigate to={`/app/checkout/${pedidoId}/cartao`} replace />;
   if (pagamento.situacao !== 'aguardando' && pagamento.situacao !== 'expirado') return <Navigate to={`/app/checkout/${pedidoId}/resultado`} replace />;
 
-  const codigo = codigoPixDemonstrativo(pagamento.codigo);
+  const codigo = cobranca.dados?.codigo ?? (sessao?.demonstrativa ? codigoPixDemonstrativo(pagamento.codigo) : '');
   const offline = estado === 'offline';
 
   const verificar = async () => {
     setVerificando(true);
     setAviso(null);
     try {
-      const p = await obterPagamento(assinanteId, pedidoId);
+      const p = await verificarPagamento(assinanteId, pedidoId);
       if (p) setAtualizado(p);
       if (p?.situacao === 'aguardando') setAviso('Ainda não recebemos a confirmação. Se você já pagou, aguarde alguns minutos e verifique de novo.');
+      else if (p?.situacao === 'confirmado') setAviso('Pagamento confirmado. Seu acesso já está liberado.');
     } catch {
       setAviso('Não foi possível verificar agora. Confira sua conexão e tente de novo.');
     } finally {
@@ -345,12 +357,31 @@ export function PagamentoPix() {
           </ol>
         </section>
 
-        <QrIlustrativo semente={pagamento.codigo} />
+        {cobranca.dados?.imagem ? (
+          <img src={`data:image/png;base64,${cobranca.dados.imagem}`} alt="QR Code do PIX" className="mx-auto size-48 rounded-medio border border-borda bg-card p-2" />
+        ) : sessao?.demonstrativa ? (
+          <QrIlustrativo semente={pagamento.codigo} />
+        ) : (
+          <Esqueleto className="mx-auto size-48" />
+        )}
 
         <section aria-labelledby="sec-codigo" className="flex flex-col gap-3">
           <CabecalhoSecao id="sec-codigo" titulo="Código PIX copia e cola" />
-          <p className="rounded-medio border border-borda bg-card p-4 font-mono text-apoio break-all select-all">{codigo}</p>
-          <Botao variante="secundario" icone={Copy} larguraTotal onClick={() => void copiar()}>
+          {cobranca.situacao === 'erro' ? (
+            <Alerta tom="erro" titulo="Não foi possível preparar o código PIX" urgente>
+              Confira sua conexão e tente de novo. Nenhuma cobrança foi feita.
+              <div className="mt-3">
+                <Botao variante="secundario" tamanho="compacto" onClick={cobranca.recarregar}>
+                  Tentar de novo
+                </Botao>
+              </div>
+            </Alerta>
+          ) : codigo ? (
+            <p className="rounded-medio border border-borda bg-card p-4 font-mono text-apoio break-all select-all">{codigo}</p>
+          ) : (
+            <Esqueleto className="h-20 w-full" />
+          )}
+          <Botao variante="secundario" icone={Copy} larguraTotal onClick={() => void copiar()} disabled={!codigo}>
             Copiar código
           </Botao>
           <p role="status" className="text-apoio">
@@ -396,12 +427,14 @@ export function PagamentoPix() {
  */
 export function PagamentoCartao() {
   const { pedidoId, assinanteId, consulta, pagamento, setAtualizado, equipe } = usePagamento();
+  const { sessao } = useSessao();
   const { estado } = useConexao();
   const navegar = useNavigate();
   const cartoes = useConsulta(listarCartoesDemonstracao, []);
   const [cartao, setCartao] = useState<ResultadoCartao>('aprovado');
   const [processando, setProcessando] = useState(false);
   const [falha, setFalha] = useState(false);
+  const demonstrativa = sessao?.demonstrativa === true;
 
   if (equipe || !pagamento) return <EstadoPagamento titulo="Pagar com cartão" equipe={equipe} consulta={consulta} />;
   if (pagamento.metodo !== 'cartao') return <Navigate to={`/app/checkout/${pedidoId}/pix`} replace />;
@@ -413,6 +446,12 @@ export function PagamentoCartao() {
     setProcessando(true);
     setFalha(false);
     try {
+      // No modo real o cartão é digitado na página segura do provedor.
+      const url = await iniciarCobrancaCartao(assinanteId, pedidoId);
+      if (url) {
+        window.location.assign(url);
+        return;
+      }
       const { pagamento: p, resultado } = await pagarComCartao(assinanteId, pedidoId, cartao);
       setAtualizado(p);
       if (resultado === 'falha') setFalha(true);
@@ -438,8 +477,16 @@ export function PagamentoCartao() {
         </p>
 
         <section aria-labelledby="sec-cartao" className="flex flex-col gap-3">
-          <CabecalhoSecao id="sec-cartao" titulo="Cartão de demonstração" descricao="Nesta versão nenhum número de cartão é pedido. Escolha como o banco vai responder." />
-          {cartoes.dados ? (
+          <CabecalhoSecao
+            id="sec-cartao"
+            titulo={demonstrativa ? 'Cartão de demonstração' : 'Pagamento seguro pelo provedor'}
+            descricao={
+              demonstrativa
+                ? 'Nesta versão nenhum número de cartão é pedido. Escolha como o banco vai responder.'
+                : 'Você será levado à página do provedor de pagamento para digitar os dados do cartão. O 365 não recebe nem guarda o número do cartão.'
+            }
+          />
+          {!demonstrativa ? null : cartoes.dados ? (
             <GrupoOpcoes
               legenda="Qual resposta você quer ver?"
               nome="cartao"
@@ -460,17 +507,19 @@ export function PagamentoCartao() {
         )}
         <AvisoSemInternet mensagem="Para pagar, é preciso estar conectado." />
         <div className="flex flex-col gap-3">
-          <Botao icone={CreditCard} larguraTotal onClick={() => void pagar()} carregando={processando} textoCarregando="Processando o pagamento..." disabled={offline || !cartoes.dados}>
-            {`Pagar ${formatarMoeda(pagamento.valorCentavos)}`}
+          <Botao icone={CreditCard} larguraTotal onClick={() => void pagar()} carregando={processando} textoCarregando="Processando o pagamento..." disabled={offline || (demonstrativa && !cartoes.dados)}>
+            {demonstrativa ? `Pagar ${formatarMoeda(pagamento.valorCentavos)}` : 'Continuar para o pagamento seguro'}
           </Botao>
           <BotaoLink to={`/app/checkout/${pagamento.condicoes.planoId}`} variante="secundario" larguraTotal>
             Escolher outra forma de pagamento
           </BotaoLink>
           {ajuda}
         </div>
-        <AvisoDemonstracao>
-          Na versão final, os dados do cartão serão digitados num ambiente seguro do provedor de pagamento. O 365 não guarda número nem código de segurança do cartão.
-        </AvisoDemonstracao>
+        {demonstrativa && (
+          <AvisoDemonstracao>
+            Na versão final, os dados do cartão serão digitados num ambiente seguro do provedor de pagamento. O 365 não guarda número nem código de segurança do cartão.
+          </AvisoDemonstracao>
+        )}
       </div>
     </>
   );

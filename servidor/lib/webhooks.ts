@@ -10,6 +10,7 @@ import { clienteServidor } from './clienteServidor';
 import { obterSegredo } from './cofre';
 import { ErroApi } from './erros';
 import { verificarLimite } from './limitacao';
+import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
 
 export const EVENTOS_ACEITOS = [
   'PAYMENT_CREATED',
@@ -28,6 +29,10 @@ export const EVENTOS_ACEITOS = [
   'TRANSFER_DONE',
   'TRANSFER_FAILED',
   'TRANSFER_CANCELLED',
+  'CHECKOUT_CREATED',
+  'CHECKOUT_PAID',
+  'CHECKOUT_CANCELED',
+  'CHECKOUT_EXPIRED',
 ] as const;
 
 export type EventoAceito = (typeof EVENTOS_ACEITOS)[number];
@@ -38,6 +43,7 @@ export interface PayloadWebhook {
   dateCreated?: string;
   payment?: { id?: string; status?: string; value?: number; netValue?: number };
   subscription?: { id?: string; status?: string };
+  checkout?: { id?: string; status?: string };
 }
 
 export function validarPayload(dados: unknown): PayloadWebhook {
@@ -92,10 +98,13 @@ export function situacaoDoEvento(evento: string): string | null {
       return 'transferencia';
     case 'PAYMENT_CONFIRMED':
     case 'PAYMENT_RECEIVED':
+    case 'CHECKOUT_PAID':
       return 'confirmado';
     case 'PAYMENT_OVERDUE':
+    case 'CHECKOUT_EXPIRED':
       return 'expirado';
     case 'PAYMENT_DELETED':
+    case 'CHECKOUT_CANCELED':
       return 'cancelado';
     case 'PAYMENT_REFUNDED':
       return 'reembolsado';
@@ -117,7 +126,10 @@ export async function aplicarEvento(evento: {
 }): Promise<void> {
   const cliente = clienteServidor();
   const transferencia = evento.payload as unknown as { transfer?: { id?: string } };
-  const idExterno = evento.payload.payment?.id ?? evento.payload.subscription?.id ?? transferencia.transfer?.id ?? null;
+  // Evento de checkout se refere ao checkout, mesmo quando traz o pagamento junto.
+  const idExterno = evento.evento.startsWith('CHECKOUT_')
+    ? (evento.payload.checkout?.id ?? null)
+    : (evento.payload.payment?.id ?? evento.payload.subscription?.id ?? transferencia.transfer?.id ?? null);
   const situacao = situacaoDoEvento(evento.evento);
 
   const transferenciaSituacao: Record<string, string> = {
@@ -138,6 +150,13 @@ export async function aplicarEvento(evento: {
         .from('saques')
         .update({ situacao: transferenciaSituacao[evento.evento], atualizado_em: new Date().toISOString() })
         .eq('id_externo', idExterno);
+    }
+
+    // Confirmação do pagamento chega aqui: ativa ou renova a assinatura uma única vez.
+    if (['confirmado', 'expirado', 'cancelado', 'reembolsado', 'contestacao'].includes(situacao)) {
+      const { data: gateway } = await cliente.from('pagamentos_gateway').select('pagamento_id').eq('id_externo', idExterno).maybeSingle();
+      const pagamentoId = gateway?.pagamento_id as string | undefined;
+      if (pagamentoId) await aplicarSituacaoExterna(pagamentoId, situacao);
     }
 
     await registrarEvento({

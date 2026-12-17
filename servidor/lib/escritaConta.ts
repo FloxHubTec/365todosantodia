@@ -5,8 +5,10 @@
  */
 import { clienteServidor } from './clienteServidor';
 import { exigirPermissaoNoServidor, MODULOS_EXCLUSIVOS_DO_MASTER, MODULOS_SEMPRE_ATIVOS } from './autorizacaoAdministrativa';
-import type { ContaAutenticada } from './conta';
+import { montarCondicoesDoCheckout, operacaoDoCheckout, type MetodoCheckout, type PlanoParaCheckout } from './checkout';
+import { assinanteDaConta, type ContaAutenticada } from './conta';
 import { ErroApi } from './erros';
+import { regraVigente, type RegraSplit } from './split';
 
 type Dados = Record<string, unknown>;
 
@@ -116,6 +118,13 @@ async function aplicarPlanosVencidos(): Promise<number> {
  * o serviço da SPA faz.
  */
 export async function exigirPermissaoDaOperacaoConta(conta: ContaAutenticada, operacao: string, dados: Dados): Promise<void> {
+  // Checkout é do próprio assinante: não passa por permissão administrativa.
+  if (operacao === 'pagamento_iniciar') {
+    const assinante = await assinanteDaConta(conta);
+    if (!assinante || assinante.id !== txt(dados.assinanteId)) throw new ErroApi('SEM_PERMISSAO', 'Sua conta não tem permissão para esta ação.');
+    return;
+  }
+
   const regra = OPERACOES_CONTA[operacao];
   if (!regra) throw new ErroApi('DADOS_INVALIDOS', 'Operação desconhecida.');
   await exigirPermissaoNoServidor(conta, regra.modulo, regra.acoes);
@@ -139,6 +148,35 @@ async function assinaturaAtual(assinanteId: string): Promise<Dados | null> {
   const { data, error } = await clienteServidor().from('assinaturas').select('*').eq('assinante_id', assinanteId).order('criado_em', { ascending: false }).limit(1).maybeSingle();
   conferir(error);
   return (data as Dados | null) ?? null;
+}
+
+function planoDoCheckout(r: Dados): PlanoParaCheckout {
+  return {
+    id: txt(r.id),
+    nome: txt(r.nome),
+    meses: Number(r.meses),
+    precoCentavos: Number(r.preco_centavos),
+    beneficios: Array.isArray(r.beneficios) ? r.beneficios.filter((b): b is string => typeof b === 'string') : [],
+    ativo: r.ativo === true,
+    arquivadoEm: (r.arquivado_em as string | null) ?? null,
+    versao: Number(r.versao ?? 1),
+    cobranca: r.cobranca === 'unica' ? 'unica' : 'recorrente',
+    metodos: Array.isArray(r.metodos) ? r.metodos.filter((m): m is string => typeof m === 'string') : [],
+    parcelasMaximas: Math.max(1, Number(r.parcelas_maximas ?? 1)),
+  };
+}
+
+/** Versão da regra de split válida hoje; o pagamento guarda a versão da venda. */
+async function versaoRegraVigente(agora: Date): Promise<number> {
+  const { data, error } = await clienteServidor().from('regras_split_versoes').select('versao, valor_fixo_centavos, vigente_desde, vigente_ate');
+  conferir(error);
+  const regras: RegraSplit[] = ((data ?? []) as Dados[]).map((r) => ({
+    versao: Number(r.versao),
+    valorFixoCentavos: Number(r.valor_fixo_centavos),
+    vigenteDesde: txt(r.vigente_desde),
+    vigenteAte: (r.vigente_ate as string | null) ?? null,
+  }));
+  return regraVigente(regras, agora.toISOString().slice(0, 10))?.versao ?? 0;
 }
 
 export async function executarOperacaoConta(operacao: string, dados: Dados): Promise<unknown> {
@@ -251,6 +289,79 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
       const { error } = await cliente.from('assinaturas').update({ recorrente: dados.ligada === true }).eq('id', String(atual.id));
       conferir(error);
       return null;
+    }
+    case 'pagamento_iniciar': {
+      const assinanteId = txt(dados.assinanteId);
+      const planoId = txt(dados.planoId);
+      const metodo = txt(dados.metodo) as MetodoCheckout;
+      const parcelas = num(dados.parcelas) ?? 1;
+      const chave = txt(dados.chaveIdempotencia);
+      if (!assinanteId || !planoId || !['pix', 'cartao'].includes(metodo) || !Number.isInteger(parcelas) || parcelas < 1 || chave.length < 16) {
+        throw new ErroApi('DADOS_INVALIDOS', 'Confira o plano, a forma de pagamento e as parcelas.');
+      }
+
+      // Toques repetidos devolvem o mesmo pedido, nunca criam outro.
+      const { data: repetido, error: erroRepetido } = await cliente.from('pagamentos').select('*').eq('chave_idempotencia', chave).maybeSingle();
+      conferir(erroRepetido);
+      if (repetido) {
+        if ((repetido as Dados).assinante_id !== assinanteId) throw new ErroApi('SEM_PERMISSAO', 'Sua conta não tem permissão para esta ação.');
+        return repetido;
+      }
+
+      const { data: planoLinha, error: erroPlano } = await cliente.from('planos').select('*').eq('id', planoId).maybeSingle();
+      conferir(erroPlano);
+      if (!planoLinha) throw new ErroApi('DADOS_INVALIDOS', 'Este plano não está disponível agora.');
+      const plano = planoDoCheckout(planoLinha as Dados);
+
+      const agora = new Date();
+      const atual = await assinaturaAtual(assinanteId);
+      const operacao = operacaoDoCheckout(
+        atual ? { planoId: txt(atual.plano_id), situacao: txt(atual.situacao), vencimento: (atual.vencimento as string | null) ?? null } : null,
+        plano.id,
+        agora,
+      );
+      const condicoes = montarCondicoesDoCheckout(plano, metodo, parcelas, await versaoRegraVigente(agora), agora);
+
+      // Primeira contratação: a assinatura fica pendente do pagamento, sem dar acesso.
+      if (!atual && operacao === 'contratacao') {
+        const hoje = agora.toISOString().slice(0, 10);
+        const { error: erroAssinatura } = await cliente.from('assinaturas').insert({
+          assinante_id: assinanteId,
+          plano_id: plano.id,
+          situacao: 'pendente',
+          inicio: hoje,
+          vencimento: hoje,
+          recorrente: false,
+          condicoes,
+        });
+        conferir(erroAssinatura);
+      }
+
+      const id = crypto.randomUUID();
+      const { data: criado, error: erroCriacao } = await cliente
+        .from('pagamentos')
+        .insert({
+          id,
+          codigo: `PG-${id.slice(0, 8).toUpperCase()}`,
+          assinante_id: assinanteId,
+          operacao,
+          condicoes,
+          metodo,
+          parcelas,
+          valor_centavos: plano.precoCentavos,
+          situacao: 'aguardando',
+          expira_em: metodo === 'pix' ? new Date(agora.getTime() + 30 * 60_000).toISOString() : null,
+          chave_idempotencia: chave,
+        })
+        .select('*')
+        .single();
+      // Corrida entre duas abas: a chave única vence e a segunda lê o mesmo pedido.
+      if (erroCriacao?.code === '23505') {
+        const { data: mesmo } = await cliente.from('pagamentos').select('*').eq('chave_idempotencia', chave).maybeSingle();
+        if (mesmo) return mesmo;
+      }
+      conferir(erroCriacao);
+      return criado;
     }
     case 'pagamento_atualizar': {
       const mudanca = (dados.mudanca ?? {}) as Dados;

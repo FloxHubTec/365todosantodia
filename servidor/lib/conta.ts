@@ -19,6 +19,13 @@ export interface ContaAutenticada {
   token: string;
 }
 
+/** Assinante da própria conta autenticada. Nunca aceita identificador do corpo. */
+export async function assinanteDaConta(conta: ContaAutenticada): Promise<{ id: string; nome: string } | null> {
+  const { data, error } = await clienteServidor().from('assinantes').select('id, nome').eq('usuario_id', conta.usuario.id).maybeSingle();
+  if (error) throw new ErroApi('INTERNO', 'Não foi possível confirmar seu cadastro agora.', { causa: error });
+  return data ? { id: data.id as string, nome: data.nome as string } : null;
+}
+
 export function tokenDaRequisicao(requisicao: Request): string {
   const cabecalho = requisicao.headers.get('authorization') ?? '';
   return cabecalho.toLowerCase().startsWith('bearer ') ? cabecalho.slice(7).trim() : '';

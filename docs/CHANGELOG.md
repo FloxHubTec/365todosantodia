@@ -2,6 +2,17 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 17/12/2026 · Checkout do assinante passa pelo servidor
+
+- Corrigido o erro 403 (`permission denied for table pagamentos`) ao assinar um plano no modo Supabase. O navegador não escreve mais direto em `pagamentos`: a nova operação `pagamento_iniciar` de `/api/escrita/conta` confere que o assinante é da própria conta e cria o pedido com a chave de serviço.
+- Operação, valor, parcelas e condições congeladas são decididos no servidor a partir do plano gravado no banco (`servidor/lib/checkout.ts`, com testes), nunca pelo preço enviado pelo navegador. Toques repetidos devolvem o mesmo pedido pela chave de idempotência.
+- A primeira contratação registra a assinatura como pendente, sem dar acesso antes do pagamento.
+- PIX real: `/api/pagamentos/cobranca` agora exige a conta, confere que o pagamento é do próprio assinante, cria a cobrança no Asaas com o valor gravado no banco e devolve o QR Code e o código copia e cola oficiais. A tela deixa de exibir o código demonstrativo no modo real.
+- Cartão no modo real: `/api/pagamentos/checkout` cria o Checkout hospedado do Asaas e a SPA redireciona para a página segura do provedor. O número do cartão nunca passa pelo servidor nem pela aplicação.
+- Confirmação: o webhook (`PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `CHECKOUT_PAID` e eventos de estorno/contestação) atualiza o pagamento e ativa, renova, reativa ou programa a troca de plano uma única vez (`servidor/lib/pagamentoConfirmacao.ts`). A tela de PIX também consulta o provedor sob demanda em `/api/pagamentos/verificar`.
+- Corrigido o teste instável de gratidão do PROMPT 07: ele lia o texto do campo de escrita antes da lista recarregar.
+- Falta homologar com credenciais reais do Asaas em Sandbox (PD-188).
+
 ## 17/12/2026 · Decisões aplicadas: preços, módulos, retenção e aprovação de saque
 
 - PD-135: preços confirmados pela responsável. O marcador ilustrativo saiu dos três planos e das versões vigentes na produção, sem mudar preços nem versões; os avisos só aparecem no modo simulado ou se um plano voltar a ser marcado.
