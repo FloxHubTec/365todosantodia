@@ -199,6 +199,9 @@ export const pagamentosMock: PagamentosRepository = {
   // A demonstração simula o banco na própria tela, sem checkout externo.
   iniciarCobrancaCartao: async () => esperar(null),
 
+  // A simulação de Sandbox é do provedor real; na demonstração usamos a própria tela.
+  simularPagamentoSandbox: async () => esperar(undefined),
+
   listarCartoesDemonstracao: () => esperar(CARTOES),
 
   async pagarComCartao(assinanteId, id, cartao) {

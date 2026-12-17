@@ -33,6 +33,7 @@ import {
   operacaoPara,
   pagarComCartao,
   parcelasPermitidas,
+  simularPagamentoSandbox,
   simularRetornoPix,
   textoDuracao,
   verificarPagamento,
@@ -282,6 +283,7 @@ export function PagamentoPix() {
   const { sessao } = useSessao();
   const { estado } = useConexao();
   const [verificando, setVerificando] = useState(false);
+  const [simulando, setSimulando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [copia, setCopia] = useState<'copiado' | 'falhou' | null>(null);
   // No modo real o código vem do provedor; na demonstração é montado na tela.
@@ -312,6 +314,18 @@ export function PagamentoPix() {
       setAviso('Não foi possível verificar agora. Confira sua conexão e tente de novo.');
     } finally {
       setVerificando(false);
+    }
+  };
+  const simularSandbox = async () => {
+    setSimulando(true);
+    setAviso(null);
+    try {
+      await simularPagamentoSandbox(assinanteId, pedidoId);
+      setAviso('Pagamento simulado no Sandbox. Em instantes o webhook confirma; toque em Verificar pagamento.');
+    } catch {
+      setAviso('Não foi possível simular agora. Tente de novo.');
+    } finally {
+      setSimulando(false);
     }
   };
   const simular = async (resultado: 'confirmado' | 'expirado') => {
@@ -410,6 +424,11 @@ export function PagamentoPix() {
           <Botao icone={RefreshCw} larguraTotal onClick={() => void verificar()} carregando={verificando} textoCarregando="Verificando..." disabled={offline}>
             Verificar pagamento
           </Botao>
+          {cobranca.dados?.sandbox && pagamento.situacao === 'aguardando' && (
+            <Botao variante="secundario" larguraTotal onClick={() => void simularSandbox()} carregando={simulando} textoCarregando="Simulando..." disabled={offline}>
+              Simular pagamento no Sandbox
+            </Botao>
+          )}
           <p role="status" className="text-apoio">
             {aviso}
           </p>

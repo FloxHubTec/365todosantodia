@@ -28,6 +28,7 @@ import type {
   AdministracaoRepository,
   AssinantesRepository,
   AssinaturasRepository,
+  CobrancaPix,
   CrmRepository,
   FinanceiroRepository,
   GovernancaRepository,
@@ -427,7 +428,10 @@ export const pagamentosSupabase: PagamentosRepository = {
     return pagamentoDe(linha as Record<string, unknown>);
   },
   async obterCobrancaPix(_assinanteId, id) {
-    return chamarServidor<{ codigo: string; imagem: string | null; expiraEm: string | null }>(clienteSupabase, '/api/pagamentos/cobranca', { pagamentoId: id });
+    return chamarServidor<CobrancaPix>(clienteSupabase, '/api/pagamentos/cobranca', { pagamentoId: id });
+  },
+  async simularPagamentoSandbox(_assinanteId, id) {
+    await chamarServidor(clienteSupabase, '/api/pagamentos/sandbox', { pagamentoId: id });
   },
   async verificarPagamento(_assinanteId, id) {
     const linha = await chamarServidor<Record<string, unknown>>(clienteSupabase, '/api/pagamentos/verificar', { pagamentoId: id });

@@ -1,5 +1,5 @@
 import { registrarEvento } from '@/lib/auditoria';
-import { criarCobrancaPix, obterQrCodePix } from '@/lib/asaas';
+import { ambienteAsaas, criarCobrancaPix, obterQrCodePix } from '@/lib/asaas';
 import { clienteAsaasDoAssinante } from '@/lib/clienteGateway';
 import { clienteServidor } from '@/lib/clienteServidor';
 import { valoresEfetivos } from '@/lib/cofre';
@@ -89,7 +89,8 @@ export async function POST(requisicao: Request): Promise<Response> {
     }
 
     const qr = await obterQrCodePix(idExterno);
-    return comCors(Response.json({ idExterno, ...qr }, { status: 201 }));
+    // O botão de simulação só aparece quando o próprio servidor está no Sandbox.
+    return comCors(Response.json({ idExterno, ...qr, sandbox: (await ambienteAsaas()) === 'sandbox' }, { status: 201 }));
   } catch (erro) {
     return comCors(respostaDeErro(erro));
   }

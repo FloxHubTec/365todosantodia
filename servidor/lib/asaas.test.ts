@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { converterReaisParaCentavos, normalizarBase } from './asaas';
+import { converterReaisParaCentavos, corpoDoCheckout, ehSandbox, normalizarBase } from './asaas';
 import { situacaoDoEvento, validarPayload } from './webhooks';
 
 describe('conversão de valores', () => {
@@ -16,6 +16,46 @@ describe('endereço da API', () => {
     expect(normalizarBase('https://api-sandbox.asaas.com')).toBe('https://api-sandbox.asaas.com/v3');
     expect(normalizarBase('https://api-sandbox.asaas.com/v3/')).toBe('https://api-sandbox.asaas.com/v3');
     expect(normalizarBase(' https://api.asaas.com/v3 ')).toBe('https://api.asaas.com/v3');
+  });
+});
+
+describe('checkout hospedado', () => {
+  const pedido = {
+    valorCentavos: 12000,
+    maxParcelas: 3,
+    descricao: 'Plano Mensal com um nome bem comprido',
+    cliente: { nome: 'Douglas', cpfCnpj: '52998224725', email: 'douglas@exemplo.test' },
+    sucessoUrl: 'https://app.exemplo.test/sucesso',
+    canceladoUrl: 'https://app.exemplo.test/cancelado',
+    expiradoUrl: 'https://app.exemplo.test/expirado',
+    chaveIdempotencia: 'pagamento:checkout',
+  };
+
+  it('segue o contrato: sem customer, com customerData, imagem e nome curto', () => {
+    const corpo = JSON.parse(JSON.stringify(corpoDoCheckout(pedido)));
+    expect(corpo.customer).toBeUndefined();
+    expect(corpo.customerData).toEqual({ name: 'Douglas', cpfCnpj: '52998224725', email: 'douglas@exemplo.test' });
+    expect(corpo.callback).toEqual({
+      successUrl: pedido.sucessoUrl,
+      cancelUrl: pedido.canceladoUrl,
+      expiredUrl: pedido.expiradoUrl,
+    });
+    expect(corpo.items[0].name.length).toBeLessThanOrEqual(30);
+    expect(corpo.items[0]).toMatchObject({ quantity: 1, value: 120 });
+    expect(corpo.items[0].imageBase64).toBeTruthy();
+    expect(corpo.installment).toEqual({ maxInstallmentCount: 3 });
+    expect(corpo.chargeTypes).toEqual(['DETACHED', 'INSTALLMENT']);
+  });
+
+  it('à vista não envia installment', () => {
+    const corpo = JSON.parse(JSON.stringify(corpoDoCheckout({ ...pedido, maxParcelas: 1 })));
+    expect(corpo.chargeTypes).toEqual(['DETACHED']);
+    expect(corpo.installment).toBeUndefined();
+  });
+
+  it('reconhece o ambiente pela URL', () => {
+    expect(ehSandbox('https://api-sandbox.asaas.com/v3')).toBe(true);
+    expect(ehSandbox('https://api.asaas.com/v3')).toBe(false);
   });
 });
 

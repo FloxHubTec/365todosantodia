@@ -18,6 +18,7 @@ export const obterPagamento = (assinanteId: string, id: string) => repositorios.
 export const iniciarPagamento = (pedido: NovoPagamento) => repositorios.pagamentos.iniciar(pedido);
 export const obterCobrancaPix = (assinanteId: string, id: string) => repositorios.pagamentos.obterCobrancaPix(assinanteId, id);
 export const iniciarCobrancaCartao = (assinanteId: string, id: string) => repositorios.pagamentos.iniciarCobrancaCartao(assinanteId, id);
+export const simularPagamentoSandbox = (assinanteId: string, id: string) => repositorios.pagamentos.simularPagamentoSandbox(assinanteId, id);
 export const listarCartoesDemonstracao = () => repositorios.pagamentos.listarCartoesDemonstracao();
 /** Pagamento confirmado: avisos de renovação e cobrança que deixaram de valer saem da fila (PROMPT 11, seção 15). */
 async function depoisDoPagamento(assinanteId: string, p: Pagamento) {

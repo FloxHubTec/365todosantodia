@@ -266,6 +266,8 @@ export interface CobrancaPix {
   codigo: string;
   imagem: string | null;
   expiraEm: string | null;
+  /** O servidor está no Sandbox do provedor: a simulação de pagamento é permitida. */
+  sandbox: boolean;
 }
 
 export interface PagamentosRepository {
@@ -278,6 +280,8 @@ export interface PagamentosRepository {
   verificarPagamento(assinanteId: string, id: string): Promise<Pagamento>;
   /** Endereço do checkout hospedado do cartão; null na demonstração. */
   iniciarCobrancaCartao(assinanteId: string, id: string): Promise<string | null>;
+  /** Só no Sandbox: pede ao provedor a confirmação da cobrança. */
+  simularPagamentoSandbox(assinanteId: string, id: string): Promise<void>;
   listarCartoesDemonstracao(): Promise<CartaoDemonstracao[]>;
   pagarComCartao(assinanteId: string, id: string, cartao: ResultadoCartao): Promise<{ pagamento: Pagamento; resultado: ResultadoCartao }>;
   /** Somente Fase 1: resposta simulada do banco ao PIX. */

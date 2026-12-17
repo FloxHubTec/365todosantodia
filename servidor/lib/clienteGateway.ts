@@ -9,6 +9,33 @@ import { clienteServidor } from './clienteServidor';
 import { validarCpfCnpj } from './documento';
 import { ErroApi } from './erros';
 
+export interface DadosDoPagador {
+  nome: string;
+  cpfCnpj: string;
+  email: string | null;
+}
+
+/** Nome, documento e e-mail do próprio assinante, conferidos no servidor. */
+export async function dadosDoPagador(assinanteId: string): Promise<DadosDoPagador> {
+  const cliente = clienteServidor();
+  const { data: assinante, error } = await cliente
+    .from('assinantes')
+    .select('nome, cpf_cnpj, usuario_id')
+    .eq('id', assinanteId)
+    .maybeSingle();
+  if (error) throw new ErroApi('INTERNO', 'Não foi possível consultar seus dados.', { causa: error });
+  const documento = (assinante?.cpf_cnpj as string | null | undefined) ?? '';
+  if (!documento) throw new ErroApi('DADOS_INVALIDOS', 'Informe seu CPF ou CNPJ em Meus dados antes de pagar.');
+  if (!validarCpfCnpj(documento)) throw new ErroApi('DADOS_INVALIDOS', 'O CPF ou CNPJ do seu perfil não é válido. Corrija em Meus dados.');
+
+  const { data: usuario } = await cliente.from('usuarios').select('email').eq('id', assinante?.usuario_id as string).maybeSingle();
+  return {
+    nome: (assinante?.nome as string | undefined) ?? 'Assinante',
+    cpfCnpj: documento,
+    email: (usuario?.email as string | undefined) ?? null,
+  };
+}
+
 export async function clienteAsaasDoAssinante(assinanteId: string): Promise<string> {
   const cliente = clienteServidor();
   const { data: guardado, error: erroCache } = await cliente
@@ -20,22 +47,8 @@ export async function clienteAsaasDoAssinante(assinanteId: string): Promise<stri
   if (erroCache) throw new ErroApi('INTERNO', 'Não foi possível consultar o cliente do pagamento.', { causa: erroCache });
   if (guardado?.id_externo) return guardado.id_externo as string;
 
-  const { data: assinante, error: erroAssinante } = await cliente
-    .from('assinantes')
-    .select('nome, cpf_cnpj, usuario_id')
-    .eq('id', assinanteId)
-    .maybeSingle();
-  if (erroAssinante) throw new ErroApi('INTERNO', 'Não foi possível consultar seus dados.', { causa: erroAssinante });
-  const documento = (assinante?.cpf_cnpj as string | null | undefined) ?? '';
-  if (!documento) throw new ErroApi('DADOS_INVALIDOS', 'Informe seu CPF ou CNPJ em Meus dados antes de pagar.');
-  if (!validarCpfCnpj(documento)) throw new ErroApi('DADOS_INVALIDOS', 'O CPF ou CNPJ do seu perfil não é válido. Corrija em Meus dados.');
-
-  const { data: usuario } = await cliente.from('usuarios').select('email').eq('id', assinante?.usuario_id as string).maybeSingle();
-  const idExterno = await resolverCliente({
-    cpfCnpj: documento,
-    nome: (assinante?.nome as string | undefined) ?? 'Assinante',
-    email: (usuario?.email as string | undefined) ?? null,
-  });
+  const pagador = await dadosDoPagador(assinanteId);
+  const idExterno = await resolverCliente(pagador);
   const { error: erroSalvar } = await cliente
     .from('clientes_gateway')
     .upsert({ assinante_id: assinanteId, provedor: 'asaas', id_externo: idExterno }, { onConflict: 'assinante_id,provedor' });

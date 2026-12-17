@@ -29,6 +29,14 @@ export function normalizarBase(url: string): string {
   return /\/v\d+$/.test(limpa) ? limpa : `${limpa}/v3`;
 }
 
+export const ehSandbox = (baseUrl: string): boolean => baseUrl.includes('sandbox');
+
+/** Ambiente em vigor, decidido pela credencial. Nunca pelo navegador. */
+export async function ambienteAsaas(): Promise<'sandbox' | 'producao'> {
+  const { baseUrl } = await credenciais();
+  return ehSandbox(baseUrl) ? 'sandbox' : 'producao';
+}
+
 /** Credencial em vigor: cofre do administrador primeiro, ambiente depois. */
 async function credenciais(): Promise<{ baseUrl: string; chave: string }> {
   const valores = await valoresEfetivos('asaas', ['base_url', 'api_key']);
@@ -156,35 +164,63 @@ export async function linkDoCheckout(idExterno: string): Promise<string> {
   return `${host}/checkoutSession/show?id=${encodeURIComponent(idExterno)}`;
 }
 
-/**
- * Checkout hospedado pelo Asaas para cartão de crédito. Os dados do cartão nunca
- * passam pelo nosso servidor nem pelo navegador da aplicação.
- */
-export async function criarCheckout(pedido: {
+export interface PedidoCheckout {
   valorCentavos: number;
   maxParcelas: number;
   descricao: string;
-  clienteProvedor: string;
+  cliente: { nome: string; cpfCnpj: string; email: string | null };
   sucessoUrl: string;
   canceladoUrl: string;
   expiradoUrl: string;
-}): Promise<CheckoutCriado> {
+  chaveIdempotencia?: string;
+}
+
+/** Imagem mínima exigida pelo contrato do Checkout (PNG transparente de 1x1). */
+const IMAGEM_ITEM_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+/** Corpo exatamente como o contrato do Asaas pede (sem `customer`, com `customerData`). */
+export function corpoDoCheckout(pedido: PedidoCheckout): Record<string, unknown> {
   const parcelado = pedido.maxParcelas > 1;
-  const dados = await chamar<{ id?: string }>('POST', '/checkouts', {
-    customer: pedido.clienteProvedor,
+  return {
     billingTypes: ['CREDIT_CARD'],
     chargeTypes: parcelado ? ['DETACHED', 'INSTALLMENT'] : ['DETACHED'],
     ...(parcelado ? { installment: { maxInstallmentCount: Math.min(21, pedido.maxParcelas) } } : {}),
     minutesToExpire: 60,
+    ...(pedido.chaveIdempotencia ? { externalReference: pedido.chaveIdempotencia.slice(0, 200) } : {}),
     callback: {
       successUrl: pedido.sucessoUrl,
       cancelUrl: pedido.canceladoUrl,
       expiredUrl: pedido.expiradoUrl,
     },
-    items: [{ name: pedido.descricao.slice(0, 100), quantity: 1, value: reais(pedido.valorCentavos) }],
-  });
+    customerData: {
+      name: pedido.cliente.nome,
+      cpfCnpj: pedido.cliente.cpfCnpj,
+      ...(pedido.cliente.email ? { email: pedido.cliente.email } : {}),
+    },
+    items: [
+      {
+        name: pedido.descricao.slice(0, 30),
+        quantity: 1,
+        value: reais(pedido.valorCentavos),
+        imageBase64: IMAGEM_ITEM_BASE64,
+      },
+    ],
+  };
+}
+
+/**
+ * Checkout hospedado pelo Asaas para cartão de crédito. Os dados do cartão nunca
+ * passam pelo nosso servidor nem pelo navegador da aplicação.
+ */
+export async function criarCheckout(pedido: PedidoCheckout): Promise<CheckoutCriado> {
+  const dados = await chamar<{ id?: string }>('POST', '/checkouts', corpoDoCheckout(pedido));
   if (!dados.id) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou o checkout.');
   return { idExterno: dados.id, url: await linkDoCheckout(dados.id) };
+}
+
+/** Ação exclusiva do Sandbox: confirma a cobrança e dispara os eventos reais do webhook. */
+export async function confirmarPagamentoSandbox(idExterno: string): Promise<void> {
+  await chamar('POST', `/sandbox/payment/${encodeURIComponent(idExterno)}/confirm`);
 }
 
 export interface QrCodePix {

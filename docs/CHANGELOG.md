@@ -2,6 +2,13 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 17/12/2026 · Checkout do cartão e simulação no Sandbox
+
+- Corrigido o corpo do Checkout hospedado do Asaas conforme a especificação oficial: sem `customer`, com `customerData` (nome, CPF/CNPJ e e-mail), `imageBase64` obrigatório no item, nome do item com no máximo 30 caracteres, `callback` completo e `externalReference`. Era isso que causava o `FALHA_PROVEDOR` no cartão.
+- Nova rota `/api/pagamentos/sandbox`: no ambiente de Sandbox, chama `POST /sandbox/payment/{id}/confirm` do Asaas, que confirma a cobrança e dispara os eventos reais do webhook. Fora do Sandbox o servidor recusa a operação.
+- A tela de PIX mostra "Simular pagamento no Sandbox" somente quando o servidor informa que a credencial é de Sandbox.
+- Testes do contrato do Checkout e da identificação do ambiente no servidor.
+
 ## 17/12/2026 · CPF do pagador, cliente no Asaas e persistência do provedor
 
 - `assinantes` ganhou `cpf_cnpj` (11 ou 14 dígitos), editável em Meus dados com máscara e validação de dígitos verificadores. É dado pessoal: só a própria pessoa lê e o servidor escreve; nunca vai para log ou auditoria. Migração `documento_pagador`.

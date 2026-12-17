@@ -1,6 +1,6 @@
 import { registrarEvento } from '@/lib/auditoria';
 import { criarCheckout, linkDoCheckout } from '@/lib/asaas';
-import { clienteAsaasDoAssinante } from '@/lib/clienteGateway';
+import { dadosDoPagador } from '@/lib/clienteGateway';
 import { clienteServidor } from '@/lib/clienteServidor';
 import { assinanteDaConta, exigirConta } from '@/lib/conta';
 import { comCors, origemPermitida, respostaPreflight } from '@/lib/cors';
@@ -41,6 +41,7 @@ export async function POST(requisicao: Request): Promise<Response> {
 
     const condicoes = (pagamento.condicoes ?? {}) as Record<string, unknown>;
     const planoNome = typeof condicoes.planoNome === 'string' ? condicoes.planoNome : '365 Todo Santo Dia';
+    const planoId = typeof condicoes.planoId === 'string' ? condicoes.planoId : '';
     const app = origemPermitida();
 
     let idExterno = gateway?.id_externo as string | undefined;
@@ -49,11 +50,15 @@ export async function POST(requisicao: Request): Promise<Response> {
       // Checkout já criado: o link é sempre montado a partir do id guardado.
       url = await linkDoCheckout(idExterno);
     } else {
+      const { data: plano } = planoId
+        ? await clienteServidor().from('planos').select('parcelas_maximas').eq('id', planoId).maybeSingle()
+        : { data: null };
       const criado = await criarCheckout({
         valorCentavos: Number(pagamento.valor_centavos),
-        maxParcelas: Math.max(1, Number(pagamento.parcelas ?? 1)),
+        maxParcelas: Math.max(1, Number(plano?.parcelas_maximas ?? pagamento.parcelas ?? 1)),
         descricao: planoNome,
-        clienteProvedor: await clienteAsaasDoAssinante(assinante.id),
+        cliente: await dadosDoPagador(assinante.id),
+        chaveIdempotencia: `${pagamentoId}:checkout`,
         sucessoUrl: `${app}/app/checkout/${pagamentoId}/resultado`,
         canceladoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
         expiradoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
