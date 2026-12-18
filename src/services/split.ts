@@ -519,6 +519,58 @@ export async function listarBeneficiarios(op: Operador | null): Promise<Benefici
   return repositorios.split.listarBeneficiarios();
 }
 
+/** Empresas do modelo que ainda não têm cadastro. São duas, fixas. */
+export function beneficiariosFaltando(lista: Beneficiario[]): BeneficiarioChave[] {
+  return (['floxhub', 'casa365'] as BeneficiarioChave[]).filter((chave) => !lista.some((b) => b.id === chave));
+}
+
+/**
+ * Cria a beneficiária que falta, com o mínimo para ela existir e aparecer no detalhe.
+ * Wallet ID, CNPJ, conta e credenciais são completados na ficha, nunca inventados aqui.
+ */
+export async function criarBeneficiario(
+  op: Operador | null,
+  chave: BeneficiarioChave,
+  contato: { nomeFantasia: string; contatoEmail: string; contatoTelefone: string },
+  motivo: string,
+  agora: Date = new Date(),
+): Promise<Beneficiario> {
+  exigir(op, 'split', 'criar');
+  const lista = await repositorios.split.listarBeneficiarios();
+  if (lista.some((b) => b.id === chave)) {
+    throw new ErroEditorial('Beneficiário já cadastrado.', [{ campo: 'chave', texto: 'Esta empresa já tem cadastro. Abra a ficha para editar.' }]);
+  }
+  const faltas: Array<{ campo: string; texto: string }> = [];
+  if (contato.nomeFantasia.trim().length < 2) faltas.push({ campo: 'nomeFantasia', texto: 'Informe o nome fantasia.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contato.contatoEmail.trim())) faltas.push({ campo: 'contatoEmail', texto: 'Informe um e-mail válido.' });
+  if (motivo.trim().length < 10) faltas.push({ campo: 'motivo', texto: 'Explique o motivo em pelo menos 10 caracteres.' });
+  if (faltas.length) throw new ErroEditorial('Revise os campos indicados.', faltas);
+
+  const nome = contato.nomeFantasia.trim();
+  const novo: Beneficiario = {
+    id: chave,
+    razaoSocial: nome,
+    nomeFantasia: nome,
+    cnpj: '',
+    responsavelLegal: '',
+    contatoEmail: contato.contatoEmail.trim(),
+    contatoTelefone: contato.contatoTelefone.trim(),
+    contaGateway: null,
+    carteiraId: `pendente-${chave}`,
+    statusCadastral: 'em_preparacao',
+    contaDestino: { id: `conta-${chave}`, descricao: '', titular: '', validada: false },
+    chavePix: null,
+    administradoresFinanceiros: [],
+    estruturas: [],
+    atualizadoEm: agora.toISOString(),
+    atualizadoPor: op.autor.nome,
+  };
+  await repositorios.split.salvarBeneficiario(novo);
+  await repositorios.split.registrarHistorico({ por: op.autor.nome, acao: 'beneficiario_criado', alvoId: chave, detalhe: `Criado: ${nome}. Motivo: ${motivo.trim()}` });
+  await registrarOperacao(op, 'split', 'criar', { tipo: 'beneficiario', id: chave, rotulo: nome }, 'Beneficiário criado');
+  return novo;
+}
+
 export async function obterBeneficiario(op: Operador | null, id: BeneficiarioChave, agora: Date = new Date()) {
   exigir(op, 'split', 'visualizar');
   const [lista, regras, historico, admins, funcoes] = await Promise.all([

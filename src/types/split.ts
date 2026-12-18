@@ -135,7 +135,7 @@ export interface ConfiguracaoGateway {
   atualizadoPor: string;
 }
 
-export type AcaoHistoricoSplit = 'regra_criada' | 'beneficiario_alterado' | 'saque_solicitado' | 'gateway_alterado';
+export type AcaoHistoricoSplit = 'regra_criada' | 'beneficiario_criado' | 'beneficiario_alterado' | 'saque_solicitado' | 'gateway_alterado';
 
 /** Histórico do split: somente inserção (seções 3 e 19). */
 export interface HistoricoSplit {

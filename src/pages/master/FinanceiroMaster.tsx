@@ -36,7 +36,7 @@ import { AvisoSplit } from '@/features/financeiro/split';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
 import { obterIntegracoes } from '@/services/integracoes';
-import { alterarBeneficiario, criarRegra, listarBeneficiarios, listarRegras, obterBeneficiario, obterGateway, salvarGateway } from '@/services/split';
+import { alterarBeneficiario, beneficiariosFaltando, criarBeneficiario, criarRegra, listarBeneficiarios, listarRegras, obterBeneficiario, obterGateway, salvarGateway } from '@/services/split';
 import type { BeneficiarioChave, CapacidadeGateway, ConfiguracaoGateway, ModalidadeTarifas, ResponsavelTarifa, SituacaoVerificacao, StatusCadastral } from '@/types';
 import { ErroEditorial, mensagemDeErro } from '@/types/erros';
 import { dataCivil, formatarDataHora, formatarMoeda, formatarTelefone } from '@/utils/formatacao';
@@ -51,11 +51,59 @@ const errosDoCampo = (e: unknown) => (e instanceof ErroEditorial ? Object.fromEn
 
 export function BeneficiariosMaster() {
   const operador = useOperador();
+  const { mostrar } = useAvisos();
   const consulta = useConsulta(() => listarBeneficiarios(operador), [operador]);
+  const [erros, setErros] = useState<Record<string, string>>({});
+  const [erroGeral, setErroGeral] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  // Enquanto a lista não chegou, não afirma que falta cadastro.
+  const faltando = consulta.dados ? beneficiariosFaltando(consulta.dados) : [];
+
+  const criar = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setErros({});
+    setErroGeral(null);
+    setEnviando(true);
+    try {
+      const b = await criarBeneficiario(
+        operador,
+        String(f.get('chave')) as BeneficiarioChave,
+        { nomeFantasia: String(f.get('nomeFantasia') ?? ''), contatoEmail: String(f.get('contatoEmail') ?? ''), contatoTelefone: String(f.get('contatoTelefone') ?? '') },
+        String(f.get('motivo') ?? ''),
+      );
+      mostrar({ tom: 'sucesso', mensagem: `${b.nomeFantasia} criado. Complete os dados na ficha.` });
+      consulta.recarregar();
+    } catch (x) {
+      setErros(errosDoCampo(x));
+      setErroGeral(mensagemDeErro(x));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
   return (
     <>
       <CabecalhoPagina variante="admin" titulo="Beneficiários" descricao="As duas empresas que recebem a divisão das vendas. Dados fictícios na demonstração; nenhum dado bancário real é pedido." />
       <AvisoSplit />
+      {faltando.length > 0 && (
+        <section aria-labelledby="sec-ben-criar" className="mb-8 flex flex-col gap-3">
+          <CabecalhoSecao variante="admin" id="sec-ben-criar" titulo="Cadastrar beneficiário" descricao="Só aparece a empresa ainda sem cadastro. Depois de criar, complete Wallet ID, CNPJ e conta na ficha." />
+          <form onSubmit={criar} className="flex max-w-2xl flex-col gap-4 rounded-grande border border-borda bg-superficie p-5" aria-label="Cadastrar beneficiário" noValidate>
+            <Seletor tamanho="admin" rotulo="Empresa" name="chave" opcoes={faltando.map((chave) => ({ valor: chave, texto: NOME_BENEFICIARIO[chave] }))} />
+            <Campo tamanho="admin" rotulo="Nome fantasia" name="nomeFantasia" erro={erros.nomeFantasia} obrigatorio />
+            <Campo tamanho="admin" rotulo="E-mail de contato" name="contatoEmail" type="email" erro={erros.contatoEmail} obrigatorio />
+            <Campo tamanho="admin" rotulo="Telefone de contato" name="contatoTelefone" inputMode="tel" ajuda="DDD e número. Opcional." erro={erros.contatoTelefone} />
+            <AreaTexto tamanho="admin" rotulo="Motivo do cadastro" name="motivo" erro={erros.motivo} obrigatorio />
+            {erroGeral && !Object.keys(erros).length && <Alerta tom="erro" titulo={erroGeral} />}
+            <div>
+              <Botao type="submit" tamanho="admin" carregando={enviando}>
+                Criar beneficiário
+              </Botao>
+            </div>
+          </form>
+        </section>
+      )}
       {consulta.situacao === 'erro' ? (
         <EstadoErro tamanho="admin" titulo="Não foi possível carregar os beneficiários" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
       ) : (

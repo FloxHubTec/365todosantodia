@@ -23,6 +23,7 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 
 - A leitura das operações administrativas passou a normalizar os dois formatos gravados: os registros novos trazem `autor` e `modulo`, os antigos tinham só `por` (nome ou e-mail). A rota `/api/auditoria` passou a gravar os dois campos novos, e a ficha do administrador voltou a listar as operações recentes, casando pelo identificador ou, nos registros antigos, pelo e-mail. Antes, a ausência de `autor` quebrava a página do administrador.
 - A semente de referência voltou ao banco de produção depois do reinício: funções Coordenação 365, Editorial e Relacionamento, com 60 permissões, e a função Coordenação 365 atribuída à Carla. O Master manteve a própria ficha.
+- Beneficiários restaurados no banco de produção (`floxhub` e `casa365`), com Wallet ID pendente para preenchimento na ficha, e a rota `/master/financeiro/beneficiarios` ganhou o cadastro da empresa que falta (só as duas do modelo, sem duplicar). Depois de criar, Wallet ID, CNPJ, conta e credenciais são preenchidos na ficha. Nenhuma regra do split foi inventada: a tabela de versões está vazia e a primeira pode ser criada em `/master/financeiro/regras`.
 
 ## 17/12/2026 · Split para a FloxHub no cartão, Wallet ID e parâmetros da regra
 
