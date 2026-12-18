@@ -12,7 +12,7 @@
  */
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'node:crypto';
 import { ErroConfiguracao } from './ambiente';
-import { campoDoCatalogo, CATALOGO_INTEGRACOES } from './catalogoIntegracoes';
+import { campoDoCatalogo, CATALOGO_INTEGRACOES, type OpcaoCampo } from './catalogoIntegracoes';
 import { clienteServidor } from './clienteServidor';
 import { ErroApi } from './erros';
 
@@ -53,12 +53,13 @@ export interface ValorCifrado {
   dica: string | null;
 }
 
-/** Últimos 4 caracteres, só quando o segredo é longo o bastante para não expor o valor. */
-export function dicaDoSegredo(valor: string): string | null {
-  return valor.length >= 12 ? valor.slice(-4) : null;
+/** Dica do segredo, só quando ele é longo o bastante para não expor o valor. */
+export function dicaDoSegredo(valor: string, modo: 'inicio' | 'fim' = 'fim'): string | null {
+  if (valor.length < 12) return null;
+  return modo === 'inicio' ? valor.slice(0, 12) : valor.slice(-4);
 }
 
-export function cifrar(valor: string): ValorCifrado {
+export function cifrar(valor: string, modoDica: 'inicio' | 'fim' = 'fim'): ValorCifrado {
   const { chave, id } = chaveAtiva();
   const iv = randomBytes(TAMANHO_IV);
   const cifra = createCipheriv(ALGORITMO, chave, iv);
@@ -68,7 +69,7 @@ export function cifrar(valor: string): ValorCifrado {
     iv: iv.toString('base64'),
     tag: cifra.getAuthTag().toString('base64'),
     chaveId: id,
-    dica: dicaDoSegredo(valor),
+    dica: dicaDoSegredo(valor, modoDica),
   };
 }
 
@@ -144,7 +145,8 @@ export async function salvarCredencial(entrada: {
   if (!valor) throw new ErroApi('DADOS_INVALIDOS', 'Informe o valor da credencial.');
   if (valor.length > TAMANHO_MAXIMO_VALOR) throw new ErroApi('DADOS_INVALIDOS', 'O valor passa do tamanho máximo.');
 
-  const cifrado = cifrar(valor);
+  const definicao = campoDoCatalogo(entrada.servico, entrada.campo);
+  const cifrado = cifrar(valor, definicao?.dica ?? 'fim');
   const { error } = await clienteServidor().from(TABELA).upsert({
     servico: entrada.servico,
     campo: entrada.campo,
@@ -172,6 +174,12 @@ export interface CampoNaTela {
   rotulo: string;
   obrigatorio: boolean;
   ajuda: string | null;
+  /** Lista de escolha, quando o campo é uma opção fechada. */
+  opcoes: OpcaoCampo[] | null;
+  /** Valor atual de um campo público (não secreto), quando houver. */
+  valorAtual: string | null;
+  /** Como ler a dica: início ou fim do valor guardado. */
+  dicaModo: 'inicio' | 'fim';
   origem: OrigemCredencial;
   dica: string | null;
   atualizadoEm: string | null;
@@ -211,6 +219,15 @@ export async function listarSituacao(): Promise<IntegracaoNaTela[]> {
     for (const u of usuarios ?? []) nomes.set(u.id as string, (u.email as string | null) ?? 'ADM Master');
   }
 
+  // Campos públicos (por exemplo, o ambiente da API) podem voltar para a tela; os demais, só a dica.
+  const publicos = new Map<string, string | null>();
+  for (const servico of CATALOGO_INTEGRACOES) {
+    const campos = servico.campos.filter((c) => c.publico);
+    if (!campos.length) continue;
+    const efetivos = await valoresEfetivos(servico.chave, campos.map((c) => c.campo));
+    for (const campo of campos) publicos.set(`${servico.chave}:${campo.campo}`, efetivos[campo.campo] ?? null);
+  }
+
   return CATALOGO_INTEGRACOES.map((servico) => ({
     chave: servico.chave,
     nome: servico.nome,
@@ -224,6 +241,9 @@ export async function listarSituacao(): Promise<IntegracaoNaTela[]> {
         rotulo: campo.rotulo,
         obrigatorio: campo.obrigatorio === true,
         ajuda: campo.ajuda ?? null,
+        opcoes: campo.opcoes ?? null,
+        valorAtual: campo.publico ? (publicos.get(`${servico.chave}:${campo.campo}`) ?? null) : null,
+        dicaModo: campo.dica ?? 'fim',
         origem: linha ? 'banco' : daAmbiente ? 'ambiente' : 'nao_configurada',
         dica: linha?.dica ?? null,
         atualizadoEm: linha?.atualizado_em ?? null,

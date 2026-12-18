@@ -197,7 +197,6 @@ const CASOS: Array<[string, string, PerfilTeste | undefined, string | RegExp]> =
   ['beneficiário', '/master/financeiro/beneficiarios/floxhub', 'master', 'FloxHub'],
   ['regras de split', '/master/financeiro/regras', 'master', 'Regras de split'],
   ['nova versão de regra', '/master/financeiro/regras/nova', 'master', 'Nova versão de regra'],
-  ['pagamentos (integração)', '/master/integracoes/pagamentos', 'master', 'Pagamentos'],
   ['painel master', '/master', 'master', 'Painel Master'],
   ['administradores', '/master/administradores', 'master', 'Administradores'],
   ['administrador', `/master/administradores/${IDS.administradorDemo}`, 'master', 'Carla Mendes'],

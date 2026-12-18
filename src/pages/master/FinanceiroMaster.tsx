@@ -1,10 +1,10 @@
 /**
- * ADM Master (PROMPT 13): C14 · Beneficiários, C15 · Beneficiário, C16 · Regras de split, C17 ·
- * Nova versão de regra e C12 · Pagamentos (credenciais do gateway no cofre, webhook e capacidades).
+ * ADM Master (PROMPT 13): C14 · Beneficiários, C15 · Beneficiário, C16 · Regras de split e
+ * C17 · Nova versão de regra. A configuração do provedor (C12) fica em /master/integracoes.
  * Toda alteração tem motivo e fica no histórico.
  */
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, ExternalLink, Plus } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
 import { Botao, BotaoLink } from '@/components/ui/Botao';
@@ -15,29 +15,21 @@ import { Carregando } from '@/components/ui/Carregando';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { Tabela } from '@/components/ui/Tabela';
 import { useAvisos } from '@/components/feedback/Avisos';
-import { servidorUrl } from '@/config/ambiente';
 import { TARIFAS_ASAAS } from '@/config/financeiro';
 import {
-  CAPACIDADES_GATEWAY,
-  ITENS_CONFIGURACAO_GATEWAY,
   NOME_BENEFICIARIO,
   ROTULO_MODALIDADE,
-  ROTULO_PROVEDOR,
   ROTULO_RESPONSAVEL,
   ROTULO_SITUACAO_REGRA,
   ROTULO_STATUS_CADASTRAL,
-  ROTULO_VERIFICACAO,
-  URL_DOCUMENTACAO_ASAAS,
 } from '@/config/split';
 import { useOperador } from '@/features/administracao/comum';
-import { EditorCredenciais } from '@/features/integracoes/Credenciais';
 import { centavosDoTexto, linkTexto, Selo, textoDeCentavos } from '@/features/financeiro/comum';
 import { AvisoSplit } from '@/features/financeiro/split';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
-import { obterIntegracoes } from '@/services/integracoes';
-import { alterarBeneficiario, beneficiariosFaltando, criarBeneficiario, criarRegra, listarBeneficiarios, listarRegras, obterBeneficiario, obterGateway, salvarGateway } from '@/services/split';
-import type { BeneficiarioChave, CapacidadeGateway, ConfiguracaoGateway, ModalidadeTarifas, ResponsavelTarifa, SituacaoVerificacao, StatusCadastral } from '@/types';
+import { alterarBeneficiario, beneficiariosFaltando, criarBeneficiario, criarRegra, listarBeneficiarios, listarRegras, obterBeneficiario } from '@/services/split';
+import type { BeneficiarioChave, ModalidadeTarifas, ResponsavelTarifa, StatusCadastral } from '@/types';
 import { ErroEditorial, mensagemDeErro } from '@/types/erros';
 import { dataCivil, formatarDataHora, formatarMoeda, formatarTelefone } from '@/utils/formatacao';
 import { somarDias } from '@/utils/datas';
@@ -466,171 +458,6 @@ export function NovaRegraSplit() {
 }
 
 /* ---------- C12 · Pagamentos (configuração prevista do provedor) ---------- */
-
-export function PagamentosIntegracao() {
-  const operador = useOperador();
-  const permitido = usePermissao();
-  const { mostrar } = useAvisos();
-  const consulta = useConsulta(() => obterGateway(operador), [operador]);
-  const credenciais = useConsulta(() => obterIntegracoes(operador), [operador]);
-  const [rascunho, setRascunho] = useState<Pick<ConfiguracaoGateway, 'provedorEmAvaliacao' | 'capacidades'> | null>(null);
-  const [motivo, setMotivo] = useState('');
-  const [erro, setErro] = useState<string | null>(null);
-  if (consulta.situacao === 'erro') return <EstadoErro tamanho="admin" titulo="Não foi possível carregar a configuração" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />;
-  if (!consulta.dados) return <Carregando />;
-  const { config, historico } = consulta.dados;
-  const atual = rascunho ?? config;
-  const editar = permitido('integracoes', 'editar');
-  const servicosGateway = (credenciais.dados ?? []).filter((s) => s.chave === 'asaas' || s.chave === 'mercado_pago');
-  const servicoDoProvedor = servicosGateway.find((s) => s.chave === atual.provedorEmAvaliacao);
-  const situacaoProvedor = !servicoDoProvedor
-    ? 'Provedor não definido'
-    : servicoDoProvedor.campos.some((c) => c.origem === 'banco')
-      ? 'Credenciais no cofre'
-      : servicoDoProvedor.campos.some((c) => c.origem === 'ambiente')
-        ? 'Credenciais no servidor'
-        : 'Não conectada';
-  const situacaoDoItem = (item: string): string => {
-    if (item === 'Provedor') return atual.provedorEmAvaliacao === 'nao_definido' ? 'não definido' : ROTULO_PROVEDOR[atual.provedorEmAvaliacao];
-    if (item === 'Webhooks') return servidorUrl ? 'endereço disponível' : 'endereço a definir';
-    return 'não configurado';
-  };
-  const mudar = (chave: CapacidadeGateway, mudanca: Partial<{ situacao: SituacaoVerificacao; observacao: string }>) =>
-    setRascunho({ ...atual, capacidades: { ...atual.capacidades, [chave]: { ...(atual.capacidades[chave] ?? { situacao: 'a_verificar' as const, observacao: '' }), ...mudanca } } });
-
-  const salvar = async () => {
-    setErro(null);
-    try {
-      const salvo = await salvarGateway(operador, atual, motivo);
-      mostrar({ tom: 'sucesso', mensagem: 'Verificação registrada. Nenhum serviço foi conectado.' });
-      // Mantém o que o servidor confirmou na tela; o histórico recarrega abaixo.
-      setRascunho(salvo);
-      setMotivo('');
-      consulta.recarregar();
-    } catch (x) {
-      setErro(mensagemDeErro(x));
-    }
-  };
-
-  return (
-    <>
-      <CabecalhoPagina variante="admin" titulo="Pagamentos" descricao="Configuração do provedor de pagamento: credenciais cifradas no banco, webhook do gateway e capacidades a confirmar antes da integração." />
-      <Alerta tom="informacao" titulo="Credenciais gerenciadas nesta tela" className="mb-6">
-        As chaves do Asaas e do Mercado Pago ficam cifradas no banco e nunca voltam para o navegador. Trocar uma credencial não exige nova publicação. O teste de conexão só consulta o provedor, sem movimentar dinheiro.
-      </Alerta>
-      <div className="flex flex-col gap-8">
-        <section aria-labelledby="sec-gw-situacao" className="flex flex-col gap-3">
-          <CabecalhoSecao variante="admin" id="sec-gw-situacao" titulo="Situação" descricao={config.atualizadoEm ? `Atualizado em ${formatarDataHora(config.atualizadoEm)} por ${config.atualizadoPor}.` : 'Nenhuma verificação registrada ainda. As capacidades começam "a verificar".'} />
-          <div className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-3">
-            <Seletor
-              tamanho="admin"
-              rotulo="Provedor em avaliação"
-              opcoes={(Object.keys(ROTULO_PROVEDOR) as Array<keyof typeof ROTULO_PROVEDOR>).map((valor) => ({ valor, texto: ROTULO_PROVEDOR[valor] }))}
-              value={atual.provedorEmAvaliacao}
-              disabled={!editar}
-              onChange={(e) => setRascunho({ ...atual, provedorEmAvaliacao: e.target.value as ConfiguracaoGateway['provedorEmAvaliacao'] })}
-            />
-            <div className="rounded-medio border border-borda p-4">
-              <p className="text-admin-legenda text-texto-secundario">Ambiente</p>
-              <p className="text-admin-corpo font-semibold">Definido pela credencial (Sandbox por padrão)</p>
-            </div>
-            <div className="rounded-medio border border-borda p-4">
-              <p className="text-admin-legenda text-texto-secundario">Situação da integração</p>
-              <p className="text-admin-corpo font-semibold">{situacaoProvedor}</p>
-            </div>
-          </div>
-          <p className="text-admin-corpo">
-            Referência oficial do Asaas:{' '}
-            <a href={URL_DOCUMENTACAO_ASAAS} target="_blank" rel="noreferrer noopener" className={`${linkTexto} inline-flex items-center gap-1`}>
-              documentação do Asaas
-              <ExternalLink aria-hidden className="size-4" />
-              <span className="sr-only">(abre em nova aba)</span>
-            </a>
-          </p>
-        </section>
-        {credenciais.situacao === 'erro' ? (
-          <Alerta tom="erro" titulo="Não foi possível carregar as credenciais do provedor">
-            {mensagemDeErro(credenciais.erro)}
-          </Alerta>
-        ) : !credenciais.dados ? (
-          <Carregando />
-        ) : (
-          <EditorCredenciais servicos={servicosGateway} operador={operador} aoAlterar={credenciais.recarregar} />
-        )}
-        <section aria-labelledby="sec-gw-itens" className="flex flex-col gap-3">
-          <CabecalhoSecao variante="admin" id="sec-gw-itens" titulo="O que será configurado na segunda fase" />
-          <ul className="grid gap-2 tablet:grid-cols-2 notebook:grid-cols-3">
-            {ITENS_CONFIGURACAO_GATEWAY.map((i) => (
-              <li key={i} className="rounded-medio border border-borda p-3 text-admin-corpo">
-                {`${i}: ${situacaoDoItem(i)}`}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section aria-labelledby="sec-gw-capacidades" className="flex flex-col gap-3">
-          <CabecalhoSecao variante="admin" id="sec-gw-capacidades" titulo="Capacidades a confirmar antes da integração" descricao="Registre o que foi confirmado na documentação do provedor. Nada aqui ativa um serviço." />
-          <ul className="flex flex-col gap-3">
-            {CAPACIDADES_GATEWAY.map((c) => {
-              const capacidade = atual.capacidades[c.chave] ?? { situacao: 'a_verificar' as const, observacao: '' };
-              return (
-                <li key={c.chave} className="grid gap-3 rounded-medio border border-borda bg-superficie p-4 notebook:grid-cols-[1fr_16rem]">
-                  <div>
-                    <p className="text-admin-corpo font-semibold">{c.nome}</p>
-                    <p className="text-admin-corpo text-texto-secundario">{c.pergunta}</p>
-                    {editar ? (
-                      <Campo tamanho="admin" rotulo={`Observação sobre ${c.nome.toLowerCase()}`} value={capacidade.observacao} onChange={(e) => mudar(c.chave, { observacao: e.target.value })} className="mt-2" />
-                    ) : (
-                      capacidade.observacao && <p className="mt-2 text-admin-corpo">{capacidade.observacao}</p>
-                    )}
-                  </div>
-                  <Seletor
-                    tamanho="admin"
-                    rotulo="Situação"
-                    opcoes={(Object.keys(ROTULO_VERIFICACAO) as SituacaoVerificacao[]).map((valor) => ({ valor, texto: ROTULO_VERIFICACAO[valor] }))}
-                    value={capacidade.situacao}
-                    disabled={!editar}
-                    onChange={(e) => mudar(c.chave, { situacao: e.target.value as SituacaoVerificacao })}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-          {editar && (
-            <div className="flex max-w-2xl flex-col gap-3">
-              <AreaTexto tamanho="admin" rotulo="O que foi verificado e onde" value={motivo} onChange={(e) => setMotivo(e.target.value)} obrigatorio />
-              {rascunho && <p className="text-admin-corpo text-texto-secundario">Alteração ainda não registrada.</p>}
-              {erro && <Alerta tom="erro" titulo={erro} />}
-              <div className="flex flex-wrap gap-3">
-                <Botao tamanho="admin" onClick={salvar} disabled={!rascunho}>
-                  Registrar verificação
-                </Botao>
-                {rascunho && (
-                  <Botao tamanho="admin" variante="secundario" onClick={() => setRascunho(null)}>
-                    Descartar alterações
-                  </Botao>
-                )}
-              </div>
-            </div>
-          )}
-        </section>
-        <section aria-labelledby="sec-gw-hist" className="flex flex-col gap-3">
-          <CabecalhoSecao variante="admin" id="sec-gw-hist" titulo="Histórico" descricao="Somente inserção." />
-          <Tabela
-            legenda="Histórico da configuração"
-            colunas={[
-              { chave: 'em', titulo: 'Quando', render: (h) => formatarDataHora(h.em) },
-              { chave: 'detalhe', titulo: 'O que foi registrado', cabecalhoLinha: true, render: (h) => h.detalhe },
-              { chave: 'por', titulo: 'Responsável', render: (h) => h.por },
-            ]}
-            itens={historico}
-            chaveItem={(h) => h.id}
-            vazio={<EstadoVazio titulo="Nenhuma verificação registrada" />}
-          />
-        </section>
-      </div>
-    </>
-  );
-}
 
 export const beneficiarioDoEndereco = (id: string): BeneficiarioChave | null => (id === 'floxhub' || id === 'casa365' ? id : null);
 export { NOME_BENEFICIARIO };

@@ -1,7 +1,7 @@
 /**
  * Editor de credenciais das integrações e dados do webhook do gateway.
  *
- * Compartilhado por C11 (/master/integracoes) e C12 (/master/integracoes/pagamentos).
+ * Compartilhado por C11 (/master/integracoes) e C13 (/master/integracoes/comunicacao).
  * O valor do segredo só sobe: depois de guardado, aparece apenas a origem, a dica
  * dos últimos caracteres e quem alterou por último.
  */
@@ -9,7 +9,7 @@ import { useState, type KeyboardEvent } from 'react';
 import { Alerta } from '@/components/ui/Alerta';
 import { Botao } from '@/components/ui/Botao';
 import { CabecalhoSecao } from '@/components/ui/Cabecalhos';
-import { AreaTexto, Campo } from '@/components/ui/Campo';
+import { AreaTexto, Campo, Seletor } from '@/components/ui/Campo';
 import { SeloStatus, type TomStatus } from '@/components/ui/SeloStatus';
 import { useAvisos } from '@/components/feedback/Avisos';
 import { servidorUrl } from '@/config/ambiente';
@@ -30,7 +30,7 @@ const codigosDosEventos = (webhook: WebhookGateway): string =>
 function situacaoDaCredencial(c: CampoCredencial): { tom: TomStatus; selo: string; detalhe: string } {
   if (c.origem === 'banco') {
     const detalhe = [
-      c.dica ? `termina em ${c.dica}` : null,
+      c.valorAtual ? `valor atual ${c.valorAtual}` : c.dica ? (c.dicaModo === 'inicio' ? `começa com ${c.dica}` : `termina em ${c.dica}`) : null,
       c.atualizadoEm ? `atualizada em ${formatarDataHora(c.atualizadoEm)}` : null,
       c.atualizadoPor ? `por ${c.atualizadoPor}` : null,
     ]
@@ -39,7 +39,7 @@ function situacaoDaCredencial(c: CampoCredencial): { tom: TomStatus; selo: strin
     return { tom: 'sucesso', selo: 'Guardada no cofre', detalhe: detalhe || 'Valor guardado e cifrado.' };
   }
   if (c.origem === 'ambiente') {
-    return { tom: 'informacao', selo: 'Variável de ambiente', detalhe: 'Configurada no servidor. Ao salvar no cofre, o valor guardado passa a valer.' };
+    return { tom: 'informacao', selo: 'Variável de ambiente', detalhe: c.valorAtual ? `Valor atual: ${c.valorAtual}.` : 'Configurada no servidor. Ao salvar no cofre, o valor guardado passa a valer.' };
   }
   return { tom: 'neutro', selo: 'Não configurada', detalhe: 'Nenhum valor guardado para este campo.' };
 }
@@ -169,11 +169,30 @@ export function EditorCredenciais({ servicos, operador, aoAlterar, mostrarWebhoo
   const salvar = async (integracao: IntegracaoCredenciais) => {
     const servico = integracao.chave;
     const motivo = (motivos[servico] ?? '').trim();
+    const valorNaTela = (c: IntegracaoCredenciais['campos'][number]): string => {
+      const digitado = (valores[chaveDoCampo(servico, c.campo)] ?? '').trim();
+      if (digitado) return digitado;
+      return c.valorAtual ?? (c.opcoes?.length ? (c.opcoes[0]?.valor ?? '') : '');
+    };
     const paraSalvar = integracao.campos.filter((c) => {
       const chave = chaveDoCampo(servico, c.campo);
-      return !remover[chave] && (valores[chave] ?? '').trim().length > 0;
+      if (remover[chave]) return false;
+      if ((valores[chave] ?? '').trim().length > 0) return true;
+      // Lista de escolha ainda não guardada: o valor que está na tela precisa ser gravado,
+      // mesmo que a pessoa não tenha mudado a opção padrão.
+      return Boolean(c.opcoes?.length) && !c.valorAtual;
     });
     const paraRemover = integracao.campos.filter((c) => remover[chaveDoCampo(servico, c.campo)] && c.origem === 'banco');
+
+    // Trocar um ambiente já configurado sem a chave correspondente deixaria a
+    // integração apontando para um provedor onde a chave antiga não vale.
+    const ambiente = integracao.campos.find((c) => c.campo === 'base_url' && c.opcoes?.length);
+    const escolhido = ambiente ? valorNaTela(ambiente) : '';
+    const chaveNova = (valores[chaveDoCampo(servico, 'api_key')] ?? '').trim();
+    if (ambiente?.valorAtual && escolhido && escolhido !== ambiente.valorAtual && !chaveNova) {
+      setErros({ [`${servico}:geral`]: 'Ao trocar entre Sandbox e Produção, informe também a chave de API do novo ambiente.' });
+      return;
+    }
 
     if (!paraSalvar.length && !paraRemover.length) {
       setErros({ [`${servico}:geral`]: 'Nada foi alterado. Preencha um valor ou marque uma credencial para remover.' });
@@ -188,7 +207,7 @@ export function EditorCredenciais({ servicos, operador, aoAlterar, mostrarWebhoo
     setErros({});
     try {
       for (const c of paraSalvar) {
-        await salvarCredencial(operador, { servico, campo: c.campo, valor: valores[chaveDoCampo(servico, c.campo)] ?? '', motivo });
+        await salvarCredencial(operador, { servico, campo: c.campo, valor: valorNaTela(c), motivo });
       }
       for (const c of paraRemover) {
         await removerCredencial(operador, { servico, campo: c.campo, motivo });
@@ -268,18 +287,32 @@ export function EditorCredenciais({ servicos, operador, aoAlterar, mostrarWebhoo
                   </div>
                   {gerenciar && (
                     <div className="grid gap-3 notebook:grid-cols-[1fr_auto] notebook:items-end">
-                      <Campo
-                        tamanho="admin"
-                        rotulo={c.rotulo}
-                        name={chave}
-                        type="password"
-                        autoComplete="new-password"
-                        value={valores[chave] ?? ''}
-                        disabled={marcado}
-                        onChange={(e) => setValores((v) => ({ ...v, [chave]: e.target.value }))}
-                        ajuda={c.ajuda ?? undefined}
-                        erro={erros[`${ativa.chave}:valor`]}
-                      />
+                      {c.opcoes?.length ? (
+                        <Seletor
+                          tamanho="admin"
+                          rotulo={c.rotulo}
+                          name={chave}
+                          value={valores[chave] ?? c.valorAtual ?? c.opcoes[0]?.valor ?? ''}
+                          disabled={marcado}
+                          onChange={(e) => setValores((v) => ({ ...v, [chave]: e.target.value }))}
+                          opcoes={c.opcoes.map((o) => ({ valor: o.valor, texto: o.rotulo }))}
+                          ajuda={c.ajuda ?? undefined}
+                          erro={erros[`${ativa.chave}:valor`]}
+                        />
+                      ) : (
+                        <Campo
+                          tamanho="admin"
+                          rotulo={c.rotulo}
+                          name={chave}
+                          type="password"
+                          autoComplete="new-password"
+                          value={valores[chave] ?? ''}
+                          disabled={marcado}
+                          onChange={(e) => setValores((v) => ({ ...v, [chave]: e.target.value }))}
+                          ajuda={c.ajuda ?? undefined}
+                          erro={erros[`${ativa.chave}:valor`]}
+                        />
+                      )}
                       {c.origem === 'banco' && (
                         <label htmlFor={`remover-${chave}`} className="flex min-h-10 items-center gap-2 text-admin-corpo">
                           <input id={`remover-${chave}`} type="checkbox" checked={marcado} onChange={(e) => setRemover((r) => ({ ...r, [chave]: e.target.checked }))} className="size-5" />

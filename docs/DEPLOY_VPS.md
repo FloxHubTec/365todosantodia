@@ -89,7 +89,6 @@ ASAAS_BASE_URL=https://api-sandbox.asaas.com/v3
 ASAAS_API_KEY=
 ASAAS_WEBHOOK_TOKEN=
 ASAAS_CLIENTE_TESTE=
-ASAAS_WALLET_ID=
 
 ORIGEM_PERMITIDA=https://app.seudominio.com.br
 SERVICO_AGENDADOR_TOKEN=gere-um-segredo-longo

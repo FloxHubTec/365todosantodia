@@ -29,6 +29,11 @@ describe('cofre de credenciais', () => {
     expect(dicaDoSegredo('123456789012')).toBe('9012');
   });
 
+  it('mostra o início do segredo quando o campo pede', () => {
+    expect(dicaDoSegredo('$aact_hmlg_123456789', 'inicio')).toBe('$aact_hmlg_1');
+    expect(dicaDoSegredo('curto', 'inicio')).toBeNull();
+  });
+
   it('recusa valor adulterado', () => {
     const cifrado = cifrar('valor-secreto-123456');
     const bruto = Buffer.from(cifrado.valorCifrado, 'base64');

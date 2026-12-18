@@ -233,7 +233,7 @@ Rotas sem teste automático: nenhuma.
 | C25 | ADM Master | `/master/auditoria/linha-do-tempo/:usuarioId` | Linha do tempo | auditoria:implementada | 14 | implementada | tela (1), visual | Abre com aviso de dados deste aparelho |
 | C26 | ADM Master | `/master/auditoria/exportacoes` | Exportações | auditoria:implementada | 14 | implementada | tela (1), visual | Abre com aviso de dados deste aparelho |
 | C11 | ADM Master | `/master/integracoes` | Integrações | integracoes:implementada | 14 | implementada | tela (2), visual, axe | Abre com aviso de dados deste aparelho |
-| C12 | ADM Master | `/master/integracoes/pagamentos` | Pagamentos | integracoes:implementada | 13 | implementada | tela (2), visual, axe | Abre com aviso de dados deste aparelho |
+| C12 | ADM Master | `/master/integracoes` | Pagamentos (consolidado em C11) | integracoes:implementada | 13 | implementada | tela (2), visual, axe | Abre com aviso de dados deste aparelho |
 | C13 | ADM Master | `/master/integracoes/comunicacao` | Canais de comunicação | integracoes:implementada | 14 | implementada | tela (1), visual | Abre com aviso de dados deste aparelho |
 | C10 | ADM Master | `/master/configuracoes` | Configurações gerais | infraestrutura:implementada | 14 | implementada | tela (2), visual, axe | Abre com aviso de dados deste aparelho |
 | C10S | ADM Master | `/master/configuracoes/seguranca` | Segurança | infraestrutura:implementada | 14 | implementada | tela (1), visual | Abre com aviso de dados deste aparelho |

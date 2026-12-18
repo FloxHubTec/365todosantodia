@@ -35,7 +35,6 @@ const TELAS: Array<[string, string | RegExp]> = [
   ['/admin/financeiro/saques', 'Saques · FloxHub'],
   ['/admin/financeiro/saques/saque-demo-1', 'Saque SQ-0001'],
   ['/admin/financeiro/saques/novo', 'Solicitar saque'],
-  ['/master/integracoes/pagamentos', 'Pagamentos'],
   ['/master/financeiro/beneficiarios', 'Beneficiários'],
   ['/master/financeiro/beneficiarios/casa365', '365 Todo Santo Dia'],
   ['/master/financeiro/regras', 'Regras de split'],
@@ -103,16 +102,6 @@ describe('permissões nas telas (seção 24)', () => {
     renderizarApp('/admin/financeiro/carteira', 'master');
     await titulo('Carteira · FloxHub');
     expect(await screen.findByRole('link', { name: 'Solicitar saque' }, { timeout: 5000 })).toBeInTheDocument();
-  });
-
-  it('a configuração do provedor gerencia credenciais no cofre e mostra o webhook', async () => {
-    renderizarApp('/master/integracoes/pagamentos', 'master');
-    await titulo('Pagamentos');
-    expect(await screen.findByRole('tab', { name: 'Asaas' }, { timeout: 5000 })).toHaveAttribute('aria-selected', 'true');
-    expect(await screen.findByLabelText('Chave de API')).toBeInTheDocument();
-    expect(screen.getByText('Webhook do gateway')).toBeInTheDocument();
-    expect(screen.getByText('PAYMENT_RECEIVED')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Salvar alterações' })).toHaveLength(1);
   });
 });
 

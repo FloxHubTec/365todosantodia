@@ -18,6 +18,11 @@ export type ServicoIntegracao =
   | 'push'
   | 'monitoramento';
 
+export interface OpcaoCampo {
+  valor: string;
+  rotulo: string;
+}
+
 export interface CampoIntegracao {
   campo: string;
   rotulo: string;
@@ -25,6 +30,12 @@ export interface CampoIntegracao {
   variavelAmbiente?: string;
   obrigatorio?: boolean;
   ajuda?: string;
+  /** Quando presente, a tela mostra uma lista de escolha em vez de texto livre. */
+  opcoes?: OpcaoCampo[];
+  /** Valor não secreto: pode voltar para a tela (por exemplo, o ambiente da API). */
+  publico?: boolean;
+  /** Parte do segredo mostrada como dica: o início (padrão para chaves com prefixo) ou o fim. */
+  dica?: 'inicio' | 'fim';
 }
 
 export interface DefinicaoIntegracao {
@@ -43,10 +54,12 @@ export const CATALOGO_INTEGRACOES: readonly DefinicaoIntegracao[] = [
     finalidade: 'Cobranças PIX e cartão, recorrência, split e saques.',
     teste: 'asaas',
     campos: [
-      { campo: 'api_key', rotulo: 'Chave de API', variavelAmbiente: 'ASAAS_API_KEY', obrigatorio: true, ajuda: 'Chave da conta principal do Asaas. Use a de Sandbox enquanto não houver ambiente aprovado.' },
+      { campo: 'base_url', rotulo: 'Ambiente da API', variavelAmbiente: 'ASAAS_BASE_URL', publico: true, opcoes: [
+        { valor: 'https://api-sandbox.asaas.com/v3', rotulo: 'Sandbox (testes)' },
+        { valor: 'https://api.asaas.com/v3', rotulo: 'Produção' },
+      ], ajuda: 'Sandbox e Produção têm contas e chaves próprias. Use a chave do mesmo ambiente: a de Sandbox não funciona em Produção.' },
+      { campo: 'api_key', rotulo: 'Chave de API', variavelAmbiente: 'ASAAS_API_KEY', obrigatorio: true, dica: 'inicio', ajuda: 'Chave da conta principal do Asaas. O início ($aact_hmlg_ ou $aact_prod_) identifica o ambiente.' },
       { campo: 'webhook_token', rotulo: 'Token do webhook', variavelAmbiente: 'ASAAS_WEBHOOK_TOKEN', ajuda: 'Token combinado no painel do Asaas para autenticar os avisos recebidos.' },
-      { campo: 'base_url', rotulo: 'Endereço da API', variavelAmbiente: 'ASAAS_BASE_URL', ajuda: 'O padrão é o ambiente Sandbox do Asaas.' },
-      { campo: 'wallet_id', rotulo: 'Carteira da FloxHub (wallet ID)', variavelAmbiente: 'ASAAS_WALLET_ID', ajuda: 'Carteira que recebe a parte fixa do split.' },
       { campo: 'split_fixo_centavos', rotulo: 'Valor fixo do split (centavos)', variavelAmbiente: 'ASAAS_SPLIT_FIXO_CENTAVOS', ajuda: 'Valor inteiro em centavos. A regra oficial fica em Regras de split.' },
     ],
   },

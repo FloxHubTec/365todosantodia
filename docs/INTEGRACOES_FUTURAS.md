@@ -4,7 +4,7 @@ Nenhuma integração foi realizada. As credenciais das integrações ficam cifra
 
 ## Cofre de credenciais (16/12/2026)
 
-A Fase 2 ganhou o cofre de credenciais das integrações, em `/master/integracoes`, exclusivo do ADM Master. Os valores ficam cifrados em `integracoes_credenciais` (AES-256-GCM no servidor, chave mestra em `CRIPTO_CHAVE_ATIVA`), nunca em texto puro e nunca no navegador. O servidor lê o cofre primeiro e a variável de ambiente depois, então trocar uma chave não exige nova publicação. O teste de conexão só consulta um endereço de leitura do Asaas, do Resend ou da Meta com a credencial informada. A tela de Pagamentos (`/master/integracoes/pagamentos`) usa o mesmo cofre para Asaas e Mercado Pago e mostra o endereço do webhook e os eventos recomendados de cada gateway.
+A Fase 2 ganhou o cofre de credenciais das integrações, em `/master/integracoes`, exclusivo do ADM Master. Os valores ficam cifrados em `integracoes_credenciais` (AES-256-GCM no servidor, chave mestra em `CRIPTO_CHAVE_ATIVA`), nunca em texto puro e nunca no navegador. O servidor lê o cofre primeiro e a variável de ambiente depois, então trocar uma chave não exige nova publicação. O teste de conexão só consulta um endereço de leitura do Asaas, do Resend ou da Meta com a credencial informada. A mesma tela escolhe o ambiente do Asaas (Sandbox ou Produção), mostra o endereço do webhook e os eventos recomendados de cada gateway e reúne a verificação das capacidades do provedor.
 
 Os Canais de comunicação (`/master/integracoes/comunicacao`, C13) usam o mesmo cofre para WhatsApp e e-mail. O webhook do WhatsApp fica em `/api/webhooks/whatsapp`: a verificação usa o token do cofre e cada aviso é conferido pela assinatura `X-Hub-Signature-256` com o segredo do aplicativo. A tabela `whatsapp_eventos` guarda só metadados (identificador, tipo, situação e nome do modelo), nunca o texto da mensagem, o telefone ou o conteúdo bruto. O envio pela Cloud API da Meta acontece apenas com token, identificador do número, modelo aprovado e consentimento da pessoa; sem essas condições, a fila continua pendente ou recusa o envio.
 
@@ -31,7 +31,7 @@ interface ProvedorPagamento {
 }
 ```
 
-A interface do usuário depende só desse contrato. A escolha do provedor é configuração do ADM Master (C12).
+A interface do usuário depende só desse contrato. A escolha do provedor é configuração do ADM Master (C11).
 
 ### Preparação feita no PROMPT 08
 

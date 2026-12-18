@@ -96,7 +96,7 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 - Carteira própria: o ADM Master opera a da FloxHub e consulta a do 365 somente para leitura; quem tem `carteira:visualizar` na equipe do 365 vê só a do 365. O serviço confere a carteira em toda leitura, exportação e saque (RN-18.10).
 - Saque exige `saques:criar` e só sai da carteira própria; pedido para a outra empresa é recusado como falta de permissão, mesmo para o ADM Master.
 - Exportar extrato exige `carteira:exportar` e fica registrado. Indicadores de carteira só aparecem a quem abre a carteira.
-- Regras de split (C16, C17), beneficiários (C14, C15) e todos os saques (C20) exigem o módulo `split`, não delegável. A configuração do provedor (C12) exige `integracoes` e não tem campo de credencial.
+- Regras de split (C16, C17), beneficiários (C14, C15) e todos os saques (C20) exigem o módulo `split`, não delegável. A configuração do provedor, agora na tela de Integrações (C11), exige `integracoes`.
 - Integrações (C11) exigem o módulo `integracoes`, não delegável: só o ADM Master lê (`visualizar`) e altera ou testa credenciais (`gerenciar`). O valor do segredo é só de escrita e nunca volta à interface.
 - O painel da FloxHub (C18) exige `split:visualizar`; o do 365 (B40), `distribuicao_financeira:visualizar`.
 

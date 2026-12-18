@@ -194,7 +194,6 @@ const TELAS: Array<{ nome: string; caminho: string; perfil?: Perfil }> = [
   { nome: 'master-regras-split', caminho: '/master/financeiro/regras', perfil: 'master' },
   { nome: 'master-nova-regra', caminho: '/master/financeiro/regras/nova', perfil: 'master' },
   { nome: 'master-todos-saques', caminho: '/master/financeiro/saques', perfil: 'master' },
-  { nome: 'master-pagamentos', caminho: '/master/integracoes/pagamentos', perfil: 'master' },
   { nome: 'admin-relatorio-split', caminho: '/admin/relatorios/spl_distribuicao', perfil: 'master' },
   { nome: 'master-painel-executivo', caminho: '/master', perfil: 'master' },
   { nome: 'master-administradores', caminho: '/master/administradores', perfil: 'master' },
@@ -553,7 +552,7 @@ test('texto extra grande em 320px nas telas do PROMPT 13', async ({ page }) => {
     '/admin/financeiro/extrato',
     '/admin/financeiro/saques/novo',
     '/master/financeiro/regras',
-    '/master/integracoes/pagamentos',
+    '/master/integracoes',
   ]) {
     await page.goto(caminho);
     await aguardarTela(page);

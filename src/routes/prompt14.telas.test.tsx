@@ -103,6 +103,8 @@ describe('credenciais e webhooks das integrações (C11)', () => {
     expect(await screen.findByText('Webhook do gateway')).toBeInTheDocument();
     expect(screen.getByText('PAYMENT_RECEIVED')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Salvar alterações' })).toHaveLength(1);
+    // A configuração do provedor veio para cá junto das credenciais.
+    expect(await screen.findByRole('combobox', { name: 'Ambiente da API' }, { timeout: 5000 })).toBeInTheDocument();
 
     await usuario.click(screen.getByRole('tab', { name: 'Mercado Pago' }));
     expect(await screen.findByText('Esta rota ainda não está publicada')).toBeInTheDocument();

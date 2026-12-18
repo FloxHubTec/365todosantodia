@@ -247,7 +247,6 @@ export const CATALOGO_ROTAS: EntradaCatalogo[] = [
   { id: 'C25', titulo: 'Linha do tempo', caminho: '/master/auditoria/linha-do-tempo/:usuarioId', ambiente: 'master', modulo: 'auditoria', grupo: 'Logs e auditoria', situacao: 'implementada', prompt: '14', menu: false },
   { id: 'C26', titulo: 'Exportações', caminho: '/master/auditoria/exportacoes', ambiente: 'master', modulo: 'auditoria', grupo: 'Logs e auditoria', situacao: 'implementada', prompt: '14' },
   { id: 'C11', titulo: 'Integrações', caminho: '/master/integracoes', ambiente: 'master', modulo: 'integracoes', grupo: 'Integrações', situacao: 'implementada', prompt: '14' },
-  { id: 'C12', titulo: 'Pagamentos', caminho: '/master/integracoes/pagamentos', ambiente: 'master', modulo: 'integracoes', grupo: 'Integrações', situacao: 'implementada', prompt: '13' },
   { id: 'C13', titulo: 'Canais de comunicação', caminho: '/master/integracoes/comunicacao', ambiente: 'master', modulo: 'integracoes', grupo: 'Integrações', situacao: 'implementada', prompt: '14' },
   { id: 'C10', titulo: 'Configurações gerais', caminho: '/master/configuracoes', ambiente: 'master', modulo: 'infraestrutura', grupo: 'Configurações', situacao: 'implementada', prompt: '14' },
   { id: 'C10S', titulo: 'Segurança', caminho: '/master/configuracoes/seguranca', ambiente: 'master', modulo: 'infraestrutura', grupo: 'Configurações', situacao: 'implementada', prompt: '14' },

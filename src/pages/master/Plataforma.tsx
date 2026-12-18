@@ -19,7 +19,7 @@ import { SeloStatus } from '@/components/ui/SeloStatus';
 import { Tabela } from '@/components/ui/Tabela';
 import { useAvisos } from '@/components/feedback/Avisos';
 import { ROTULO_GRUPO, ROTULO_QUALIDADE_META, ROTULO_SITUACAO_META, TOM_SITUACAO_META } from '@/config/gatilhos';
-import { CANAIS_PREVISTOS, INTEGRACOES, WEBHOOKS_COMUNICACAO } from '@/config/integracoes';
+import { CANAIS_PREVISTOS, WEBHOOKS_COMUNICACAO } from '@/config/integracoes';
 import { POLITICA_RETENCAO } from '@/config/retencao';
 import { useSessao } from '@/contexts/SessaoContext';
 import { useOperador } from '@/features/administracao/comum';
@@ -207,21 +207,6 @@ export function IntegracoesMaster() {
       ) : (
         <div className="flex flex-col gap-8">
           <EditorCredenciais servicos={lista} operador={operador} aoAlterar={consulta.recarregar} />
-          <section aria-labelledby="int-previstas" className="flex flex-col gap-3">
-            <CabecalhoSecao variante="admin" id="int-previstas" titulo="Integrações previstas" descricao="Finalidade de cada serviço externo. A configuração de credencial acontece nas abas acima." />
-            <Tabela
-              legenda="Integrações previstas"
-              colunas={[
-                { chave: 'n', titulo: 'Serviço', cabecalhoLinha: true, render: (i) => (i.para ? <Link to={i.para} className={link}>{i.nome}</Link> : i.nome) },
-                { chave: 'f', titulo: 'Para que serve', render: (i) => i.finalidade },
-                { chave: 'h', titulo: 'Hoje', render: (i) => i.hoje },
-                { chave: 'r', titulo: 'Antes de conectar', render: (i) => i.requisitos },
-              ]}
-              itens={INTEGRACOES}
-              chaveItem={(i) => i.chave}
-              vazio={null}
-            />
-          </section>
         </div>
       )}
     </>

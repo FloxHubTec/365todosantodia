@@ -35,7 +35,6 @@ Environment Variables (Production e Preview):
 | `ASAAS_API_KEY` | Chave do Asaas Sandbox | para pagamentos |
 | `ASAAS_WEBHOOK_TOKEN` | Token do header do webhook | para pagamentos |
 | `ASAAS_CLIENTE_TESTE` | Cliente de teste do Sandbox | para pagamentos |
-| `ASAAS_WALLET_ID` | Carteira do Sandbox | para split |
 | `CRON_SECRET` | Valida a rodada agendada | sim, com cron |
 | `SERVICO_AGENDADOR_TOKEN` | Alternativa local ao segredo do cron | opcional |
 | `RESEND_API_KEY` | Envio de e-mail | para e-mail |

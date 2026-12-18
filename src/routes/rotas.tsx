@@ -210,7 +210,6 @@ const BeneficiariosMaster = sobDemanda(() => import('@/pages/master/FinanceiroMa
 const BeneficiarioMaster = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'BeneficiarioMaster');
 const RegrasSplitMaster = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'RegrasSplitMaster');
 const NovaRegraSplit = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'NovaRegraSplit');
-const PagamentosIntegracao = sobDemanda(() => import('@/pages/master/FinanceiroMaster'), 'PagamentosIntegracao');
 const AdministradoresMaster = sobDemanda(() => import('@/pages/master/Governanca'), 'AdministradoresMaster');
 const AdministradorMaster = sobDemanda(() => import('@/pages/master/Governanca'), 'AdministradorMaster');
 const NovoAdministrador = sobDemanda(() => import('@/pages/master/Governanca'), 'NovoAdministrador');
@@ -527,7 +526,6 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'financeiro/regras', element: <ExigirModulo modulo="split"><RegrasSplitMaster /></ExigirModulo> },
           { path: 'financeiro/regras/nova', element: <ExigirModulo modulo="split" acao="criar"><NovaRegraSplit /></ExigirModulo> },
           { path: 'financeiro/saques', element: <ExigirModulo modulo="split"><SaquesAdmin todos /></ExigirModulo> },
-          { path: 'integracoes/pagamentos', element: <ExigirModulo modulo="integracoes"><PagamentosIntegracao /></ExigirModulo> },
           { path: '*', element: <NaoEncontrada variante="admin" /> },
         ],
       },

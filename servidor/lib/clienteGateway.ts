@@ -55,3 +55,15 @@ export async function clienteAsaasDoAssinante(assinanteId: string): Promise<stri
   if (erroSalvar) throw new ErroApi('INTERNO', 'Não foi possível guardar o cliente do pagamento.', { causa: erroSalvar });
   return idExterno;
 }
+
+/**
+ * Carteira que recebe a parte fixa do split: a cadastrada na beneficiária FloxHub.
+ * O valor da credencial foi removido; a fonte é o cadastro, que o Master mantém.
+ * Carteira ainda pendente devolve null, e o split não é enviado.
+ */
+export async function carteiraDaFloxhub(): Promise<string | null> {
+  const { data, error } = await clienteServidor().from('beneficiarios').select('wallet_id').eq('id', 'floxhub').maybeSingle();
+  if (error) throw new ErroApi('INTERNO', 'Não foi possível consultar a carteira da FloxHub.', { causa: error });
+  const carteira = ((data?.wallet_id as string | null | undefined) ?? '').trim();
+  return carteira && !carteira.toLowerCase().startsWith('pendente') ? carteira : null;
+}
