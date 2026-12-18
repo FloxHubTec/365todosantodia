@@ -2,10 +2,12 @@
  * CORS das rotas usadas pela SPA, que fica em outro domínio.
  * A origem permitida é configuração, nunca "*" com credenciais.
  */
-const ORIGEM_PERMITIDA = process.env.ORIGEM_PERMITIDA ?? 'http://localhost:5173';
+// A comparação do navegador é exata: "https://site/" não vale para a origem "https://site".
+// A barra no fim (comum ao copiar o endereço) é removida aqui, não na configuração.
+const ORIGEM_PERMITIDA = (process.env.ORIGEM_PERMITIDA ?? 'http://localhost:5173').trim().replace(/\/+$/, '');
 
 /** Endereço público da SPA, usado também nos retornos do checkout do provedor. */
-export const origemPermitida = (): string => ORIGEM_PERMITIDA.replace(/\/$/, '');
+export const origemPermitida = (): string => ORIGEM_PERMITIDA;
 
 export function comCors(resposta: Response): Response {
   resposta.headers.set('Access-Control-Allow-Origin', ORIGEM_PERMITIDA);
