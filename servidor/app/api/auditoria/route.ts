@@ -47,7 +47,10 @@ export async function POST(requisicao: Request): Promise<Response> {
         dados: {
           id: crypto.randomUUID(),
           em: new Date().toISOString(),
+          autor: { id: conta.usuario.id, nome: conta.nome, perfil: conta.tipo },
+          // `por` continua gravado para os registros antigos e para leitura direta.
           por: conta.nome,
+          modulo,
           acao,
           alvo,
           detalhe,

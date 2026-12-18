@@ -14,6 +14,7 @@ import { ErroAcesso, ErroEditorial } from '@/types/erros';
 import { AREAS_MODULOS, conflitosDoAdministrador, ehCritica, normalizarPermissoes, resolverPermissao, validarFuncao, validarPermissaoIndividual, type RascunhoFuncao } from '@/utils/permissoes';
 import { simularPermissoes } from '@/utils/simuladorPermissoes';
 import { exigir, registrarOperacao, type Operador } from './gestao';
+import { operacaoDaPessoa } from '@/utils/operacoesAdministrativas';
 import { criarAdministradorNoServidor, governancaNoServidor } from '@/adapters/supabase/governancaRemota';
 
 const MOTIVO_MINIMO = 10;
@@ -127,7 +128,7 @@ export async function obterAdministrador(op: Operador | null, id: Id) {
     simulacao: linha.master ? null : simularPermissoes(ficha.administrador, funcoes),
     conflitosDetalhe: linha.master ? [] : conflitosDoAdministrador(ficha.administrador, funcoes),
     historico: historico.filter((h) => h.alvo.tipo === 'administrador' && h.alvo.id === id),
-    operacoesRecentes: operacoes.filter((o) => o.autor.id === ficha.administrador.usuarioId).slice(0, 10),
+    operacoesRecentes: operacoes.filter((o) => operacaoDaPessoa(o, ficha.administrador.usuarioId, ficha.email)).slice(0, 10),
     proprio: op?.autor.id === ficha.administrador.usuarioId,
   };
 }

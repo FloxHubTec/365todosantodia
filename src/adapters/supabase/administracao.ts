@@ -43,6 +43,7 @@ import type {
 } from '../contratos';
 import { CAPACIDADES_GATEWAY } from '@/config/split';
 import { clienteConsulta, invalidarConsultas } from '@/lib/consulta';
+import { normalizarOperacao, type OperacaoGravada } from '@/utils/operacoesAdministrativas';
 import { conferir, listarAdmin, obterAdmin, removerAdmin, salvarAdmin, uuid } from './auxiliares';
 import { conteudosSupabase } from './catalogo';
 import { clienteSupabase } from './cliente';
@@ -593,7 +594,7 @@ export const administracaoSupabase: AdministracaoRepository = {
       detalhe: r.detalhe ?? null,
     });
   },
-  listarOperacoes: () => listarAdmin('governanca', 'operacoes'),
+  listarOperacoes: async () => (await listarAdmin<OperacaoGravada>('governanca', 'operacoes')).map(normalizarOperacao),
   async registrarAcesso(usuarioId) {
     await salvarAdmin('governanca', 'acessos', { id: usuarioId, usuarioId, em: new Date().toISOString() });
   },
