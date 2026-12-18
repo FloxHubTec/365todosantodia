@@ -30,6 +30,7 @@ import { obterIntegracoes } from '@/services/integracoes';
 import { listarModelos } from '@/services/relacionamento';
 import { estadoAplicacaoInstalavel } from '@/pwa/registrar';
 import { obterConfiguracoes, obterMonitoramento, obterPrivacidade, PARAMETROS_PLATAFORMA, salvarConfiguracoes } from '@/services/plataforma';
+import { executarManutencao, obterManutencao } from '@/services/manutencao';
 
 import { ErroEditorial, mensagemDeErro } from '@/types/erros';
 import { formatarDataHora, formatarNumero } from '@/utils/formatacao';
@@ -140,6 +141,7 @@ export function ConfiguracoesMaster() {
               vazio={<EstadoVazio titulo="Nenhuma alteração registrada" />}
             />
           </section>
+          <ManutencaoMaster />
         </div>
       )}
     </>
@@ -496,5 +498,120 @@ export function MinhaContaMaster() {
         </div>
       </div>
     </>
+  );
+}
+
+/* ---------- C30 · Manutenção da base ---------- */
+
+/**
+ * Ações irreversíveis do ADM Master, com motivo e confirmação.
+ * O servidor confere de novo a conta e repete as validações.
+ */
+export function ManutencaoMaster() {
+  const operador = useOperador();
+  const { sessao } = useSessao();
+  const { mostrar } = useAvisos();
+  const consulta = useConsulta(() => obterManutencao(operador), [operador]);
+  const [erros, setErros] = useState<Record<string, string>>({});
+  const [erroGeral, setErroGeral] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState<'bloquear_contas_teste' | 'reiniciar' | null>(null);
+  const email = sessao?.usuario.email ?? '';
+  const d = consulta.dados;
+
+  const executar = async (acao: 'bloquear_contas_teste' | 'reiniciar', dados: { motivo: string; confirmacao?: string }) => {
+    setErros({});
+    setErroGeral(null);
+    setEnviando(acao);
+    try {
+      const r = await executarManutencao(operador, acao, dados);
+      if (r.tipo === 'bloquear_contas_teste') {
+        mostrar({ tom: 'sucesso', mensagem: r.bloqueadas.length ? `${r.bloqueadas.length} conta${r.bloqueadas.length > 1 ? 's' : ''} de teste bloqueada${r.bloqueadas.length > 1 ? 's' : ''}.` : 'Nenhuma conta @exemplo.test encontrada.' });
+      } else {
+        mostrar({ tom: 'sucesso', mensagem: `Base reiniciada. Foi mantida a conta ${r.mantido}. Saia e entre de novo.` });
+      }
+      consulta.recarregar();
+    } catch (x) {
+      setErros(errosDoCampo(x));
+      setErroGeral(mensagemDeErro(x));
+    } finally {
+      setEnviando(null);
+    }
+  };
+
+  return (
+    <section aria-labelledby="sec-manutencao" className="flex flex-col gap-6">
+      <CabecalhoSecao variante="admin" id="sec-manutencao" titulo="Manutenção da base" descricao="Limpeza de contas de teste e reinício da base pelo ADM Master. Área não delegável." />
+      <Alerta tom="atencao" titulo="Ações irreversíveis">
+        O reinício apaga assinantes, conteúdos, pagamentos, registros de auditoria e todas as contas do Auth, menos a sua. Não há como desfazer pelo aplicativo. Faça uma cópia de segurança do banco antes.
+      </Alerta>
+      {consulta.situacao === 'erro' ? (
+        <EstadoErro tamanho="admin" titulo="Não foi possível carregar a manutenção" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
+      ) : consulta.situacao === 'carregando' && !d ? (
+        <Carregando />
+      ) : !d ? (
+        <EstadoVazio titulo="Só no ambiente real" descricao="Na demonstração não há banco para limpar ou reiniciar." />
+      ) : (
+        <div className="flex flex-col gap-10">
+          <section aria-labelledby="sec-man-prev" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="sec-man-prev" titulo="O que existe agora" descricao="Números da base conectada, atualizados ao abrir esta tela." />
+            <ListaDados
+              itens={[
+                ['Conta Master', d.emailMaster],
+                ['Usuários', formatarNumero(d.usuarios)],
+                ['Administradores', formatarNumero(d.administradores)],
+                ['Assinantes', formatarNumero(d.assinantes)],
+                ['Contas @exemplo.test', formatarNumero(d.contasTeste)],
+                ['Contas de teste com acesso', formatarNumero(d.contasTesteComAcesso)],
+              ]}
+            />
+          </section>
+
+          <section aria-labelledby="sec-man-teste" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="sec-man-teste" titulo="Bloquear contas de teste" descricao="Bane no Auth e suspende o perfil só das contas terminadas em @exemplo.test. A exclusão é recusada pelo banco porque o histórico de auditoria as referencia." />
+            <form
+              className="flex max-w-2xl flex-col gap-4 rounded-grande border border-borda bg-superficie p-5"
+              aria-label="Bloquear contas de teste"
+              noValidate
+              onSubmit={(e: FormEvent<HTMLFormElement>) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                void executar('bloquear_contas_teste', { motivo: String(f.get('motivoTeste') ?? '') });
+              }}
+            >
+              <AreaTexto tamanho="admin" rotulo="Motivo" name="motivoTeste" erro={erros.motivo} obrigatorio />
+              {enviando === 'bloquear_contas_teste' ? null : erroGeral && !Object.keys(erros).length ? <Alerta tom="erro" titulo={erroGeral} /> : null}
+              <div>
+                <Botao type="submit" tamanho="admin" variante="secundario" carregando={enviando === 'bloquear_contas_teste'} disabled={enviando !== null}>
+                  Bloquear contas @exemplo.test
+                </Botao>
+              </div>
+            </form>
+          </section>
+
+          <section aria-labelledby="sec-man-reiniciar" className="flex flex-col gap-3">
+            <CabecalhoSecao variante="admin" id="sec-man-reiniciar" titulo="Reiniciar a base" descricao="Deixa só a sua conta. Tudo o mais é apagado, inclusive o histórico de auditoria e os registros financeiros." />
+            <form
+              className="flex max-w-2xl flex-col gap-4 rounded-grande border border-erro bg-superficie p-5"
+              aria-label="Reiniciar a base"
+              noValidate
+              onSubmit={(e: FormEvent<HTMLFormElement>) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                void executar('reiniciar', { motivo: String(f.get('motivoReinicio') ?? ''), confirmacao: String(f.get('confirmacao') ?? '') });
+              }}
+            >
+              <Campo tamanho="admin" rotulo="Digite o seu e-mail para confirmar" name="confirmacao" type="email" ajuda={email ? `A conta atual é ${email}.` : 'O e-mail da conta Master.'} erro={erros.confirmacao} obrigatorio />
+              <AreaTexto tamanho="admin" rotulo="Motivo" name="motivoReinicio" erro={erros.motivo} obrigatorio />
+              {enviando === 'reiniciar' ? null : erroGeral && !Object.keys(erros).length ? <Alerta tom="erro" titulo={erroGeral} /> : null}
+              <div>
+                <Botao type="submit" tamanho="admin" variante="critico" carregando={enviando === 'reiniciar'} disabled={enviando !== null}>
+                  Reiniciar a base e manter só a minha conta
+                </Botao>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+    </section>
   );
 }

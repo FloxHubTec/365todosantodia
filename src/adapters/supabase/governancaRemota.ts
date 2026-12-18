@@ -38,6 +38,35 @@ export async function criarAdministradorNoServidor(dados: {
   return chamar<RespostaCriacao>('/api/governanca/administradores', dados);
 }
 
+export interface PreviaManutencao {
+  emailMaster: string;
+  usuarios: number;
+  administradores: number;
+  assinantes: number;
+  contasTeste: number;
+  contasTesteComAcesso: number;
+}
+
+export type ResultadoManutencao =
+  | { tipo: 'bloquear_contas_teste'; bloqueadas: string[] }
+  | { tipo: 'reiniciar'; mantido: string; usuariosRemovidos: number };
+
+export async function obterManutencaoNoServidor(): Promise<PreviaManutencao> {
+  return chamar<PreviaManutencao>('/api/master/manutencao');
+}
+
+export async function executarManutencaoNoServidor(
+  acao: 'bloquear_contas_teste' | 'reiniciar',
+  dados: { motivo: string; confirmacao?: string },
+): Promise<ResultadoManutencao> {
+  const resposta = await chamar<{ bloqueadas?: string[]; mantido?: string; usuariosRemovidos?: number }>(
+    '/api/master/manutencao',
+    { acao, ...dados },
+  );
+  if (acao === 'bloquear_contas_teste') return { tipo: 'bloquear_contas_teste', bloqueadas: resposta.bloqueadas ?? [] };
+  return { tipo: 'reiniciar', mantido: resposta.mantido ?? '', usuariosRemovidos: resposta.usuariosRemovidos ?? 0 };
+}
+
 export async function atualizarAdministradorNoServidor(
   id: string,
   dados: Partial<Pick<FichaAdministrador, 'nome' | 'email' | 'telefone' | 'departamento'>> & {
