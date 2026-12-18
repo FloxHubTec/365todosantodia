@@ -6,6 +6,7 @@
  */
 import { repositorios } from '@/adapters';
 import { AVISO_GERENCIAL, PARAMETROS_DEMONSTRATIVOS } from '@/config/financeiro';
+import { clienteConsulta } from '@/lib/consulta';
 import { NOME_BENEFICIARIO, ROTULO_SITUACAO_SAQUE } from '@/config/split';
 import type { Beneficiario, BeneficiarioChave, Centavos, ConfiguracaoGateway, DataCivil, Id, MetodoPagamento, RegraSplit, Saque, StatusCadastral } from '@/types';
 import { ErroAcesso, ErroEditorial } from '@/types/erros';
@@ -84,12 +85,18 @@ interface ContextoSplit {
 }
 
 async function carregar(agora: Date): Promise<ContextoSplit> {
-  const [fin, regras, saquesBrutos] = await Promise.all([carregarContextoFinanceiro(agora), repositorios.split.listarRegras(), repositorios.split.listarSaques()]);
-  const distribuicoes = fin.vendas.map((v) => distribuirVenda(v, regras)).filter((d): d is DistribuicaoSplit => d !== null);
-  const saques = saquesBrutos.map((s) => situacaoSaqueEm(s, agora)).sort((a, b) => b.solicitadoEm.localeCompare(a.solicitadoEm));
-  const hoje = dataCivil(agora);
-  const lancamentos = { floxhub: lancamentosDe('floxhub', distribuicoes, saques, { hoje }), casa365: lancamentosDe('casa365', distribuicoes, saques, { hoje }) };
-  return { fin, regras, distribuicoes, saques, lancamentos, hoje: dataCivil(agora) };
+  // Uma carga por dia para todas as telas do split: elas releem a mesma base.
+  return clienteConsulta.fetchQuery({
+    queryKey: ['base', 'split', dataCivil(agora)],
+    queryFn: async () => {
+      const [fin, regras, saquesBrutos] = await Promise.all([carregarContextoFinanceiro(agora), repositorios.split.listarRegras(), repositorios.split.listarSaques()]);
+      const distribuicoes = fin.vendas.map((v) => distribuirVenda(v, regras)).filter((d): d is DistribuicaoSplit => d !== null);
+      const saques = saquesBrutos.map((s) => situacaoSaqueEm(s, agora)).sort((a, b) => b.solicitadoEm.localeCompare(a.solicitadoEm));
+      const hoje = dataCivil(agora);
+      const lancamentos = { floxhub: lancamentosDe('floxhub', distribuicoes, saques, { hoje }), casa365: lancamentosDe('casa365', distribuicoes, saques, { hoje }) };
+      return { fin, regras, distribuicoes, saques, lancamentos, hoje };
+    },
+  });
 }
 
 const pessoaDe = (ctx: ContextoSplit, id: Id) => {

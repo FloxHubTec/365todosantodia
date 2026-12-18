@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { exigirMaster } from '@/lib/conta';
 import { comCors, respostaPreflight } from '@/lib/cors';
 import { escreverDadosFinanceiros } from '@/lib/dadosFinanceiros';
@@ -16,6 +17,8 @@ export async function POST(requisicao: Request): Promise<Response> {
       throw new ErroApi('DADOS_INVALIDOS', 'Informe os dados da operação.');
     }
     await escreverDadosFinanceiros({ recurso: recurso as never, dados: corpo.dados as Record<string, unknown> });
+    // A leitura em cache de /api/financeiro/dados fica antiga a partir daqui.
+    revalidateTag('financeiro', 'max');
     return comCors(new Response(JSON.stringify({ ok: true }), { status: 201, headers: { 'Content-Type': 'application/json' } }));
   } catch (erro) {
     return comCors(respostaDeErro(erro));

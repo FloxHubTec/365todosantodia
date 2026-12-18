@@ -7,7 +7,7 @@
  */
 import { Suspense, useEffect, useState } from 'react';
 import { ArrowLeft, LayoutDashboard, LogOut, Menu, Search, ShieldCheck } from 'lucide-react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import logo from '@/assets/logotipo-365-256.webp';
 import { IndicadorConexao } from '@/components/feedback/IndicadorConexao';
 import { Botao, BotaoLink } from '@/components/ui/Botao';
@@ -113,7 +113,15 @@ function OutrosPaineis({ atual, aoNavegar }: { atual: AmbientePainel; aoNavegar?
 /** `ambiente`: rotas do painel aberto. `identidade`: quem está logado (o Master mantém o escudo e o nome FloxHub também dentro da Administração 365). */
 function ConteudoMenu({ ambiente, identidade, atual, aoNavegar }: { ambiente: AmbientePainel; identidade: AmbientePainel; atual: AmbientePainel; aoNavegar?: () => void }) {
   const { autorizacao } = useSessao();
+  const { pathname } = useLocation();
   const grupos = montarMenu(ambiente, autorizacao);
+  // Só o item mais específico fica marcado. Sem isso, /admin/financeiro acendia junto com
+  // /admin/financeiro/saques e /admin/financeiro/saques/novo, e o menu mostrava dois ou três.
+  const caminhoAtivo =
+    grupos
+      .flatMap(([, rotas]) => rotas.map((r) => r.caminho))
+      .filter((c) => pathname === c || pathname.startsWith(`${c}/`))
+      .sort((a, b) => b.length - a.length)[0] ?? null;
   return (
     <div className="flex h-full flex-col gap-6 bg-menu px-3 py-5 text-menu-texto">
       <div className="flex items-center gap-3 px-2">
@@ -134,19 +142,17 @@ function ConteudoMenu({ ambiente, identidade, atual, aoNavegar }: { ambiente: Am
               {rotas.map((r) =>
                 r.situacao !== 'planejada' ? (
                   <li key={r.id}>
-                    <NavLink
+                    <Link
                       to={r.caminho}
-                      end={r.caminho === '/admin' || r.caminho === '/master'}
                       onClick={aoNavegar}
-                      className={({ isActive }) =>
-                        cx(
-                          'flex min-h-10 items-center rounded-pequeno border-l-[3px] px-3 text-admin-corpo foco-visivel transicao-rapida',
-                          isActive ? 'border-menu-ativo bg-menu-texto/10 font-semibold text-menu-ativo' : 'border-transparent hover:bg-menu-texto/5',
-                        )
-                      }
+                      aria-current={r.caminho === caminhoAtivo ? 'page' : undefined}
+                      className={cx(
+                        'flex min-h-10 items-center rounded-pequeno border-l-[3px] px-3 text-admin-corpo foco-visivel transicao-rapida',
+                        r.caminho === caminhoAtivo ? 'border-menu-ativo bg-menu-texto/10 font-semibold text-menu-ativo' : 'border-transparent hover:bg-menu-texto/5',
+                      )}
                     >
                       {r.titulo}
-                    </NavLink>
+                    </Link>
                   </li>
                 ) : (
                   <li key={r.id} className="flex min-h-10 items-center justify-between gap-2 px-3 text-admin-corpo text-menu-texto/60" title={`Previsto no PROMPT ${r.prompt}`}>

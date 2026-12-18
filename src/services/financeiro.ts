@@ -6,6 +6,7 @@
  */
 import { repositorios } from '@/adapters';
 import { AVISO_GERENCIAL, PARAMETROS_DEMONSTRATIVOS, ROTULO_ESTADO_FINANCEIRO, ROTULO_LIQUIDACAO, ROTULO_STATUS_CUPOM, ROTULO_TARIFA, ROTULO_TIPO_TRANSACAO } from '@/config/financeiro';
+import { clienteConsulta } from '@/lib/consulta';
 import type { AjusteFinanceiro, Centavos, Cupom, DataCivil, EstadoFinanceiro, HistoricoFinanceiro, Id, MetodoPagamento, OcorrenciaFinanceira, OperacaoAssinatura, Pagamento, Plano, RegistroCRM, StatusCupom, TipoTransacao } from '@/types';
 import { ErroAcesso, ErroEditorial } from '@/types/erros';
 import { gerarCsvTabela, type ColunaCsv } from '@/utils/csv';
@@ -55,16 +56,22 @@ interface Contexto {
 export const carregarContextoFinanceiro = (agora: Date) => carregar(agora);
 
 async function carregar(agora: Date): Promise<Contexto> {
-  const [base, ocorrencias, externos, ajustes, historico, regras] = await Promise.all([
-    carregarBaseAdministrativa(),
-    repositorios.financeiro.listarOcorrencias(),
-    repositorios.financeiro.listarRegistrosExternos(agora),
-    repositorios.financeiro.listarAjustes(),
-    repositorios.financeiro.listarHistorico(),
-    repositorios.split.listarRegras(),
-  ]);
-  const vendas = montarVendas({ pagamentos: base.pagamentos, ocorrencias, externos, ajustes, regras });
-  return { vendas, transacoes: transacoesDe(vendas), pessoas: new Map(base.registros.map((r) => [r.assinante.id, r])), planos: base.planos, ocorrencias, historico, base };
+  // Uma carga por dia para a central financeira e o split: as duas leem a mesma base.
+  return clienteConsulta.fetchQuery({
+    queryKey: ['base', 'financeiro', dataCivil(agora)],
+    queryFn: async () => {
+      const [base, ocorrencias, externos, ajustes, historico, regras] = await Promise.all([
+        carregarBaseAdministrativa(),
+        repositorios.financeiro.listarOcorrencias(),
+        repositorios.financeiro.listarRegistrosExternos(agora),
+        repositorios.financeiro.listarAjustes(),
+        repositorios.financeiro.listarHistorico(),
+        repositorios.split.listarRegras(),
+      ]);
+      const vendas = montarVendas({ pagamentos: base.pagamentos, ocorrencias, externos, ajustes, regras });
+      return { vendas, transacoes: transacoesDe(vendas), pessoas: new Map(base.registros.map((r) => [r.assinante.id, r])), planos: base.planos, ocorrencias, historico, base };
+    },
+  });
 }
 
 const pessoaDe = (ctx: Contexto, id: Id) => {

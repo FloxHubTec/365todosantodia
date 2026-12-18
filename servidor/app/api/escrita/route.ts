@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { registrarEvento } from '@/lib/auditoria';
 import { exigirPermissaoNoServidor } from '@/lib/autorizacaoAdministrativa';
 import { exigirConta } from '@/lib/conta';
@@ -61,6 +62,9 @@ export async function POST(requisicao: Request): Promise<Response> {
         dados: { entidade },
       });
     }
+    // Coleções administrativas do financeiro (ajustes, cupons, histórico) também são lidas
+    // pelo endpoint em cache: qualquer escrita administrativa invalida a marca.
+    revalidateTag('financeiro', 'max');
     return comCors(Response.json({ ok: true }));
   } catch (erro) {
     return comCors(respostaDeErro(erro));

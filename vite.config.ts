@@ -37,6 +37,9 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    // Em desenvolvimento a SPA e a API ficam na mesma origem: sem CORS, sem preflight.
+    // A produção precisa da mesma reescrita (ou de VITE_SERVIDOR_URL apontando para a API).
+    proxy: { '/api': { target: 'http://localhost:3000', changeOrigin: true } },
     // A máquina de desenvolvimento atingiu o limite de inotify (PD-081). O polling mantém a
     // atualização automática. Use VITE_POLLING=0 depois de elevar fs.inotify.max_user_watches.
     watch: {
@@ -53,6 +56,9 @@ export default defineConfig({
     restoreMocks: true,
     // PD-152: telas inteiras no jsdom passavam do limite padrão de 5 s com a máquina carregada,
     // sem falha real (isoladas, passam em 1 a 2 s). O limite maior não muda nenhuma verificação.
-    testTimeout: 15_000,
+    testTimeout: 20_000,
+    // A máquina de desenvolvimento tem 2 processadores lógicos. Muitos workers ao mesmo tempo
+    // disputavam CPU com os próprios testes e produziam falhas por atraso, não por erro.
+    maxWorkers: 2,
   },
 });

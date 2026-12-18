@@ -231,7 +231,7 @@ describe('extrato exportado (seção 16)', () => {
 });
 
 describe('versões da regra de split (seção 3)', () => {
-  const nova = { versao: 'reajuste-teste', valorMesFloxhubCentavos: 5000, vigenteDesde: '2026-12-10', tarifas: { modalidade: 'unica' as const, responsavel: 'casa365' as const, rateioFloxhubBp: 5000, porForma: { pix: 'a_definir' as const, cartao: 'a_definir' as const }, porTipo: {} }, observacao: 'Reajuste de demonstração para os testes' };
+  const nova = { versao: '2', valorMesFloxhubCentavos: 5000, vigenteDesde: '2026-12-10', tarifas: { modalidade: 'unica' as const, responsavel: 'casa365' as const, rateioFloxhubBp: 5000, porForma: { pix: 'a_definir' as const, cartao: 'a_definir' as const }, porTipo: {} }, observacao: 'Reajuste de demonstração para os testes' };
 
   it('só o ADM Master cria, nunca com data retroativa, e a criação fica registrada', async () => {
     await semPermissao(criarRegra(FINANCEIRO, nova, AGORA));
@@ -241,11 +241,11 @@ describe('versões da regra de split (seção 3)', () => {
     expect(criada.vigenteAte).toBeNull();
     const regras = await listarRegras(MASTER, AGORA);
     expect(regras.map((r) => [r.versao, r.situacao, r.vigenteAte])).toEqual([
-      ['reajuste-teste', 'programada', null],
+      ['2', 'programada', null],
       ['demonstracao-1', 'vigente', '2026-12-09'],
     ]);
     expect((await regraParaSimular(FINANCEIRO, AGORA)).versao).toBe('demonstracao-1');
-    expect((await regraParaSimular(FINANCEIRO, new Date('2026-12-10T15:00:00.000Z'))).versao).toBe('reajuste-teste');
+    expect((await regraParaSimular(FINANCEIRO, new Date('2026-12-10T15:00:00.000Z'))).versao).toBe('2');
     expect((await repositorios.administracao.listarOperacoes()).filter((o) => o.modulo === 'split' && o.acao === 'criar')).toHaveLength(1);
   });
 
@@ -255,11 +255,11 @@ describe('versões da regra de split (seção 3)', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-12-11T15:00:00.000Z'));
     const p = await iniciarPagamento({ assinanteId: '11000000-0000-4000-8000-000000000002', planoId: IDS.planoTrimestral, operacao: 'renovacao', metodo: 'cartao', parcelas: 1, chaveIdempotencia: 'p13-regra-nova' });
-    expect(p.condicoes.regraFinanceiraVersao).toBe('reajuste-teste');
+    expect(p.condicoes.regraFinanceiraVersao).toBe('2');
     await pagarComCartao('11000000-0000-4000-8000-000000000002', p.id, 'aprovado');
     const agora = new Date('2026-12-11T16:00:00.000Z');
     const novaVenda = await obterDistribuicaoVenda(MASTER, p.vendaId ?? p.id, agora);
-    expect(novaVenda?.distribuicao.regra.versao).toBe('reajuste-teste');
+    expect(novaVenda?.distribuicao.regra.versao).toBe('2');
     expect(novaVenda?.distribuicao.floxhubBrutoCentavos).toBe(5000 * 3);
     const depois = await obterDistribuicaoVenda(MASTER, MARIA_VENDA, agora);
     expect(depois?.distribuicao.regra.versao).toBe(antes?.distribuicao.regra.versao);

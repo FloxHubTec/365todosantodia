@@ -21,6 +21,7 @@ import type {
   RegistroExterno,
   RegraSplit,
   Saque,
+  SecaoDadosFinanceiros,
 } from '@/types';
 import { ErroAcesso, type MotivoErroAcesso } from '@/types/erros';
 import type {
@@ -41,6 +42,7 @@ import type {
   SuporteRepository,
 } from '../contratos';
 import { CAPACIDADES_GATEWAY } from '@/config/split';
+import { clienteConsulta, invalidarConsultas } from '@/lib/consulta';
 import { conferir, listarAdmin, obterAdmin, removerAdmin, salvarAdmin, uuid } from './auxiliares';
 import { conteudosSupabase } from './catalogo';
 import { clienteSupabase } from './cliente';
@@ -60,8 +62,15 @@ interface DadosDoServidor {
   historicoSplit: HistoricoSplit[];
 }
 
-function dadosDoServidor(): Promise<DadosDoServidor> {
-  return chamarServidor<DadosDoServidor>(clienteSupabase, '/api/financeiro/dados');
+/**
+ * Leitura financeira do servidor, por seção e em cache curto: duas telas que precisam
+ * da mesma seção compartilham uma requisição só.
+ */
+function dadosDoServidor(secao?: SecaoDadosFinanceiros): Promise<DadosDoServidor> {
+  return clienteConsulta.fetchQuery({
+    queryKey: ['servidor-financeiro', secao ?? 'tudo'],
+    queryFn: ({ signal }) => chamarServidor<DadosDoServidor>(clienteSupabase, `/api/financeiro/dados${secao ? `?secao=${secao}` : ''}`, undefined, signal),
+  });
 }
 
 /** Escrita privilegiada de conta, planos, assinaturas, pagamentos, avisos e fila. */
@@ -157,12 +166,21 @@ function assinanteDe(r: Record<string, unknown>) {
 }
 
 
-async function linhas(tabela: string, coluna?: string, valor?: string): Promise<Array<Record<string, unknown>>> {
-  let consulta = banco().from(tabela).select('*');
-  if (coluna && valor !== undefined) consulta = consulta.eq(coluna, valor);
-  const { data, error } = await consulta;
-  conferir([{ error }]);
-  return (data ?? []) as unknown as Array<Record<string, unknown>>;
+/**
+ * Leitura de tabela inteira, por chave, em cache curto: governança e administração leem
+ * as mesmas tabelas várias vezes na mesma navegação. Uma gravação invalida o cache.
+ */
+function linhas(tabela: string, coluna?: string, valor?: string): Promise<Array<Record<string, unknown>>> {
+  return clienteConsulta.fetchQuery({
+    queryKey: ['tabela', tabela, coluna ?? null, valor ?? null],
+    queryFn: async () => {
+      let consulta = banco().from(tabela).select('*');
+      if (coluna && valor !== undefined) consulta = consulta.eq(coluna, valor);
+      const { data, error } = await consulta;
+      conferir([{ error }]);
+      return (data ?? []) as unknown as Array<Record<string, unknown>>;
+    },
+  });
 }
 
 /** Funções reais com as permissões vinculadas, na forma do domínio. */
@@ -220,6 +238,8 @@ async function gravarFuncao(funcao: Funcao): Promise<void> {
       );
     }
   }
+  // Escrita direta nas tabelas de governança: as leituras em cache ficam antigas.
+  invalidarConsultas();
 }
 
 export const assinantesSupabase: AssinantesRepository = {
@@ -466,11 +486,13 @@ export const privacidadeSupabase: PrivacidadeRepository = {
   async solicitarExclusao(usuarioId) {
     const { error } = await banco().from('solicitacoes_exclusao').upsert({ usuario_id: usuarioId }, { onConflict: 'usuario_id' });
     conferir([{ error }]);
+    invalidarConsultas();
     return { solicitadaEm: new Date().toISOString(), situacao: 'registrada' as const };
   },
   async desistirExclusao(usuarioId) {
     const { error } = await banco().from('solicitacoes_exclusao').delete().eq('usuario_id', usuarioId);
     conferir([{ error }]);
+    invalidarConsultas();
   },
   async listarSolicitacoesExclusao() {
     return (await linhas('solicitacoes_exclusao')).map((r) => ({
@@ -747,8 +769,8 @@ export const relacionamentoSupabase: RelacionamentoRepository = {
 };
 
 export const financeiroSupabase: FinanceiroRepository = {
-  listarOcorrencias: async () => (await dadosDoServidor()).ocorrencias,
-  listarRegistrosExternos: async () => (await dadosDoServidor()).registrosExternos,
+  listarOcorrencias: async () => (await dadosDoServidor('conciliacao')).ocorrencias,
+  listarRegistrosExternos: async () => (await dadosDoServidor('conciliacao')).registrosExternos,
   listarAjustes: () => listarAdmin('financeiro', 'ajustes'),
   registrarAjuste: (ajuste) => salvarAdmin('financeiro', 'ajustes', ajuste),
   listarAnalises: () => listarAdmin('financeiro', 'analises'),
@@ -786,7 +808,7 @@ const TARIFAS_PADRAO: RegraSplit['tarifas'] = { modalidade: 'a_definir', respons
 
 export const splitSupabase: SplitRepository = {
   async listarRegras() {
-    const dados = await dadosDoServidor();
+    const dados = await dadosDoServidor('regras');
     return ((dados.regras as unknown[]) as Array<Record<string, unknown>>).map((r) => ({
       versao: String(r.versao),
       valorMesFloxhubCentavos: Number(r.valor_fixo_centavos),
@@ -815,7 +837,7 @@ export const splitSupabase: SplitRepository = {
     }
   },
   async listarBeneficiarios() {
-    const dados = await dadosDoServidor();
+    const dados = await dadosDoServidor('beneficiarios');
     return ((dados.beneficiarios as unknown[]) as Array<Record<string, unknown>>).map((r) => ({
       id: r.id as string,
       razaoSocial: (r.razao_social as string | null) ?? (r.nome_fantasia as string),
@@ -839,7 +861,7 @@ export const splitSupabase: SplitRepository = {
     await escreverNoServidor('beneficiario', { ...beneficiario, walletId: beneficiario.carteiraId });
   },
   async listarSaques() {
-    const dados = await dadosDoServidor();
+    const dados = await dadosDoServidor('saques');
     return ((dados.saques as unknown[]) as Array<Record<string, unknown>>).map((r) => ({
       id: r.id as string,
       codigo: (r.codigo as string | null) ?? (r.id as string),
@@ -872,7 +894,7 @@ export const splitSupabase: SplitRepository = {
     return saque;
   },
   async obterGateway() {
-    const salvo = (await dadosDoServidor()).gateway as ConfiguracaoGateway | null;
+    const salvo = (await dadosDoServidor('gateway')).gateway as ConfiguracaoGateway | null;
     // Sem configuração salva, todas as capacidades começam "a verificar" em vez de vazio.
     const capacidades = Object.fromEntries(
       CAPACIDADES_GATEWAY.map((c) => [c.chave, salvo?.capacidades?.[c.chave] ?? { situacao: 'a_verificar' as const, observacao: '' }]),
@@ -885,7 +907,7 @@ export const splitSupabase: SplitRepository = {
     };
   },
   salvarGateway: (configuracao) => escreverNoServidor('gateway', { ...configuracao, id: 'principal' }),
-  listarHistorico: async () => (await dadosDoServidor()).historicoSplit,
+  listarHistorico: async () => (await dadosDoServidor('historico_split')).historicoSplit,
   registrarHistorico: (registro) =>
     escreverNoServidor('historico_split', { ...registro, id: uuid(), em: new Date().toISOString() } as unknown as Record<string, unknown>),
 };

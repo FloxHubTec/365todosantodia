@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { ProvedorAvisos } from '@/components/feedback/Avisos';
+import { clienteConsulta } from '@/lib/consulta';
 import { ProvedorConexao } from '@/contexts/ConexaoContext';
 import { ProvedorPreferencias } from '@/contexts/PreferenciasContext';
 import { ProvedorSessao } from '@/contexts/SessaoContext';
@@ -15,7 +17,9 @@ export function App() {
         <ProvedorConexao>
           <ProvedorSessao>
             <ProvedorAvisos>
-              <RouterProvider router={roteador} />
+              <QueryClientProvider client={clienteConsulta}>
+                <RouterProvider router={roteador} />
+              </QueryClientProvider>
             </ProvedorAvisos>
           </ProvedorSessao>
         </ProvedorConexao>

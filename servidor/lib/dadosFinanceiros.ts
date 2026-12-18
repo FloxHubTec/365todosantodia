@@ -3,6 +3,7 @@
  * A SPA nunca recebe a chave de serviço e não consulta estas tabelas diretamente.
  */
 import { clienteServidor } from './clienteServidor';
+import { ocorrenciasDe, registrosExternosDe, type LinhaConciliacao } from './conciliacaoDominio';
 import { ErroApi } from './erros';
 
 const banco = () => clienteServidor();
@@ -16,39 +17,127 @@ function conferir(error: unknown): void {
   if (error) throw new ErroApi('INTERNO', 'Não foi possível consultar os dados financeiros.', { causa: error });
 }
 
-export async function lerDadosFinanceiros() {
-  const [ocorrencias, externos, ajustes, analises, cupons, historico, regras, beneficiarios, saques, gateway, historicoSplit] =
-    await Promise.all([
+/**
+ * Seções de leitura. Cada tela pede só o que mostra, em vez de baixar todas as tabelas
+ * financeiras a cada chamada. Sem seção, tudo é lido (compatível com chamadas antigas).
+ */
+export const SECOES_FINANCEIRAS = [
+  'conciliacao',
+  'regras',
+  'beneficiarios',
+  'saques',
+  'gateway',
+  'historico_split',
+  'ajustes',
+  'analises',
+  'cupons',
+  'historico',
+] as const;
+
+export type SecaoFinanceira = (typeof SECOES_FINANCEIRAS)[number];
+
+const vazio = () => ({
+  ocorrencias: [] as unknown[],
+  registrosExternos: [] as unknown[],
+  ajustes: [] as unknown[],
+  analises: [] as unknown[],
+  cupons: [] as unknown[],
+  historico: [] as unknown[],
+  regras: [] as Array<Record<string, unknown>>,
+  beneficiarios: [] as Array<Record<string, unknown>>,
+  saques: [] as unknown[],
+  gateway: null as Record<string, unknown> | null,
+  historicoSplit: [] as unknown[],
+});
+
+type ParteFinanceira = Partial<ReturnType<typeof vazio>>;
+
+const colecaoAdministrativa = (colecao: string) =>
+  banco().from('dados_administrativos').select('dados').eq('modulo', 'financeiro').eq('colecao', colecao);
+
+const leitores: Record<SecaoFinanceira, () => Promise<ParteFinanceira>> = {
+  async conciliacao() {
+    const [registros, gateway] = await Promise.all([
       banco().from('conciliacao_registros').select('*').order('conciliado_em', { ascending: false }),
-      banco().from('conciliacao_registros').select('*'),
-      banco().from('dados_administrativos').select('dados').eq('modulo', 'financeiro').eq('colecao', 'ajustes'),
-      banco().from('dados_administrativos').select('dados').eq('modulo', 'financeiro').eq('colecao', 'analises'),
-      banco().from('dados_administrativos').select('dados').eq('modulo', 'financeiro').eq('colecao', 'cupons'),
-      banco().from('dados_administrativos').select('dados').eq('modulo', 'financeiro').eq('colecao', 'historico'),
-      banco().from('regras_split_versoes').select('*').order('versao', { ascending: false }),
-      banco().from('beneficiarios').select('*').order('nome_fantasia'),
-      banco().from('saques').select('*').order('criado_em', { ascending: false }),
-      banco().from('dados_administrativos').select('dados').eq('modulo', 'financeiro').eq('colecao', 'gateway').eq('registro_id', 'principal').maybeSingle(),
-      banco().from('dados_administrativos').select('dados').eq('modulo', 'financeiro').eq('colecao', 'historico_split'),
+      banco().from('pagamentos_gateway').select('id_externo, pagamento_id'),
     ]);
+    conferir(registros.error);
+    conferir(gateway.error);
+    const linhas = (registros.data ?? []) as unknown as LinhaConciliacao[];
+    // O vínculo com o pagamento interno (e daí com o assinante) não está na tabela de conciliação.
+    const pagamentoPorExterno = new Map(
+      (gateway.data ?? [])
+        .filter((g) => g.pagamento_id)
+        .map((g) => [String(g.id_externo), String(g.pagamento_id)] as const),
+    );
+    const idsPagamento = [...new Set(pagamentoPorExterno.values())];
+    const pagamentos = idsPagamento.length
+      ? await banco().from('pagamentos').select('id, assinante_id').in('id', idsPagamento)
+      : { data: [] as Array<{ id: string; assinante_id: string }>, error: null };
+    conferir(pagamentos.error);
+    const assinantePorPagamento = new Map((pagamentos.data ?? []).map((p) => [String(p.id), String(p.assinante_id)] as const));
+    return {
+      ocorrencias: ocorrenciasDe(linhas, pagamentoPorExterno, assinantePorPagamento),
+      registrosExternos: registrosExternosDe(linhas, pagamentoPorExterno),
+    };
+  },
+  async regras() {
+    const { data, error } = await banco().from('regras_split_versoes').select('*').order('versao', { ascending: false });
+    conferir(error);
+    return { regras: data ?? [] };
+  },
+  async beneficiarios() {
+    const { data, error } = await banco().from('beneficiarios').select('*').order('nome_fantasia');
+    conferir(error);
+    return { beneficiarios: data ?? [] };
+  },
+  async saques() {
+    const { data, error } = await banco().from('saques').select('*').order('criado_em', { ascending: false });
+    conferir(error);
+    return { saques: (data ?? []).map((r) => ({ ...r, valor_centavos: Number(r.valor_centavos) })) };
+  },
+  async gateway() {
+    const { data, error } = await banco()
+      .from('dados_administrativos')
+      .select('dados')
+      .eq('modulo', 'financeiro')
+      .eq('colecao', 'gateway')
+      .eq('registro_id', 'principal')
+      .maybeSingle();
+    conferir(error);
+    return { gateway: (data?.dados as Record<string, unknown> | undefined) ?? null };
+  },
+  async historico_split() {
+    const { data, error } = await colecaoAdministrativa('historico_split');
+    conferir(error);
+    return { historicoSplit: (data ?? []).map((r) => r.dados) };
+  },
+  async ajustes() {
+    const { data, error } = await colecaoAdministrativa('ajustes');
+    conferir(error);
+    return { ajustes: (data ?? []).map((r) => r.dados) };
+  },
+  async analises() {
+    const { data, error } = await colecaoAdministrativa('analises');
+    conferir(error);
+    return { analises: (data ?? []).map((r) => r.dados) };
+  },
+  async cupons() {
+    const { data, error } = await colecaoAdministrativa('cupons');
+    conferir(error);
+    return { cupons: (data ?? []).map((r) => r.dados) };
+  },
+  async historico() {
+    const { data, error } = await colecaoAdministrativa('historico');
+    conferir(error);
+    return { historico: (data ?? []).map((r) => r.dados) };
+  },
+};
 
-  for (const resultado of [ocorrencias, externos, ajustes, analises, cupons, historico, regras, beneficiarios, saques, gateway, historicoSplit]) {
-    conferir(resultado.error);
-  }
-
-  return {
-    ocorrencias: (ocorrencias.data ?? []).map((r) => ({ ...r, parcela: Number(r.parcela), tarifa_centavos: Number(r.tarifa_centavos ?? 0), valor_centavos: Number(r.valor_centavos) })),
-    registrosExternos: externos.data ?? [],
-    ajustes: (ajustes.data ?? []).map((r) => r.dados),
-    analises: (analises.data ?? []).map((r) => r.dados),
-    cupons: (cupons.data ?? []).map((r) => r.dados),
-    historico: (historico.data ?? []).map((r) => r.dados),
-    regras: regras.data ?? [],
-    beneficiarios: beneficiarios.data ?? [],
-    saques: (saques.data ?? []).map((r) => ({ ...r, valor_centavos: Number(r.valor_centavos) })),
-    gateway: (gateway.data?.dados as Record<string, unknown> | undefined) ?? null,
-    historicoSplit: (historicoSplit.data ?? []).map((r) => r.dados),
-  };
+export async function lerDadosFinanceiros(secao?: SecaoFinanceira) {
+  const secoes = secao ? [secao] : SECOES_FINANCEIRAS;
+  const partes = await Promise.all(secoes.map((s) => leitores[s]()));
+  return Object.assign(vazio(), ...partes);
 }
 
 export interface EscritaFinanceira {

@@ -1,5 +1,6 @@
 /** Auxiliares comuns aos adaptadores reais. Nenhum valor secreto é registrado. */
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { clienteConsulta, invalidarConsultas } from '@/lib/consulta';
 import type { Id } from '@/types';
 import { ErroAcesso } from '@/types/erros';
 import { clienteSupabase } from './cliente';
@@ -68,6 +69,7 @@ export async function salvarPessoal(colecao: string, titularId: Id, registro: ob
     atualizado_em: new Date().toISOString(),
   }, { onConflict: 'titular_id,colecao,registro_id' });
   if (error) throw new ErroAcesso('conexao', { cause: error });
+  invalidarConsultas();
 }
 
 export async function removerPessoal(colecao: string, titularId: Id, registroId: Id): Promise<void> {
@@ -79,6 +81,7 @@ export async function removerPessoal(colecao: string, titularId: Id, registroId:
     .eq('colecao', colecao)
     .eq('registro_id', registroId);
   if (error) throw new ErroAcesso('conexao', { cause: error });
+  invalidarConsultas();
 }
 
 /** Coleção pessoal genérica, no formato do contrato. */
@@ -97,26 +100,37 @@ export interface RegistroAdministrativo {
   dados: Record<string, unknown>;
 }
 
-export async function listarAdmin<T>(modulo: string, colecao: string): Promise<T[]> {
-  const { data, error } = await clienteSupabase
-    .from('dados_administrativos')
-    .select('dados')
-    .eq('modulo', modulo)
-    .eq('colecao', colecao);
-  if (error) throw new ErroAcesso('conexao', { cause: error });
-  return (data ?? []).map((linha) => linha.dados as T);
+/** Leitura de coleção administrativa em cache curto, por módulo e coleção. */
+export function listarAdmin<T>(modulo: string, colecao: string): Promise<T[]> {
+  return clienteConsulta.fetchQuery({
+    queryKey: ['admin', modulo, colecao],
+    queryFn: async () => {
+      const { data, error } = await clienteSupabase
+        .from('dados_administrativos')
+        .select('dados')
+        .eq('modulo', modulo)
+        .eq('colecao', colecao);
+      if (error) throw new ErroAcesso('conexao', { cause: error });
+      return (data ?? []).map((linha) => linha.dados as T);
+    },
+  });
 }
 
-export async function obterAdmin<T>(modulo: string, colecao: string, registroId: Id): Promise<T | null> {
-  const { data, error } = await clienteSupabase
-    .from('dados_administrativos')
-    .select('dados')
-    .eq('modulo', modulo)
-    .eq('colecao', colecao)
-    .eq('registro_id', registroId)
-    .maybeSingle();
-  if (error) throw new ErroAcesso('conexao', { cause: error });
-  return (data?.dados as T | undefined) ?? null;
+export function obterAdmin<T>(modulo: string, colecao: string, registroId: Id): Promise<T | null> {
+  return clienteConsulta.fetchQuery({
+    queryKey: ['admin', modulo, colecao, registroId],
+    queryFn: async () => {
+      const { data, error } = await clienteSupabase
+        .from('dados_administrativos')
+        .select('dados')
+        .eq('modulo', modulo)
+        .eq('colecao', colecao)
+        .eq('registro_id', registroId)
+        .maybeSingle();
+      if (error) throw new ErroAcesso('conexao', { cause: error });
+      return (data?.dados as T | undefined) ?? null;
+    },
+  });
 }
 
 export function uuid(): string {
@@ -132,6 +146,7 @@ export async function salvarAdmin(modulo: string, colecao: string, registro: obj
     dados: registro as unknown as Record<string, unknown>,
   }, { onConflict: 'modulo,colecao,registro_id' });
   if (error) throw new ErroAcesso('conexao', { cause: error });
+  invalidarConsultas();
 }
 
 export { clienteSupabase };
@@ -144,6 +159,7 @@ export async function removerAdmin(modulo: string, colecao: string, registroId: 
     .eq('colecao', colecao)
     .eq('registro_id', registroId);
   if (error) throw new ErroAcesso('conexao', { cause: error });
+  invalidarConsultas();
 }
 
 /** Cliente opcional, para consultas que precisam de um cliente explícito. */

@@ -67,25 +67,45 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   const [suporte, setSuporte] = useState<SessaoSuporte | null>(null);
   const [suporteRecusado, setSuporteRecusado] = useState(false);
 
+  /**
+   * Funções e módulos desativados só importam nos ambientes administrativos. Carregá-los
+   * para todo assinante atrasava a abertura do aplicativo sem mudar nada na experiência dele.
+   */
+  const carregarAutorizacao = useCallback(async (alvo: Sessao | null) => {
+    if (!alvo || (alvo.perfil !== 'administrador' && alvo.perfil !== 'master')) {
+      setFuncoes([]);
+      setModulosDesativados([]);
+      return;
+    }
+    const [funcoesAtuais, desativados] = await Promise.all([listarFuncoes(), modulosDesativadosDaSessao()]);
+    setFuncoes(funcoesAtuais);
+    setModulosDesativados(desativados);
+  }, []);
+
   const aplicar = useCallback(async (nova: Sessao | null) => {
     const vigente = await assinaturaDe(nova);
     confirmarPrevia(nova?.perfil);
     setSessao(nova);
     setAssinatura(vigente);
-  }, []);
+    await carregarAutorizacao(nova);
+  }, [carregarAutorizacao]);
 
   useEffect(() => {
     let ativo = true;
-    Promise.all([autenticacao.restaurarSessao(), listarFuncoes(), modulosDesativadosDaSessao()])
-      .then(async ([restauracao, lista, desativados]) => {
-        setModulosDesativados(desativados);
+    autenticacao
+      .restaurarSessao()
+      .then(async (restauracao) => {
         const pedidoSuporte = pedidoDeSuporte();
         if (pedidoSuporte) {
           // Quadro da sessão de suporte: a identidade passa a ser a da conta atendida, só leitura.
+          // Aqui as funções são as do ADM Master que abriu o quadro, mesmo que a conta atendida
+          // seja assinante, por isso são lidas sem o filtro de perfil.
+          const [lista, desativados] = await Promise.all([listarFuncoes(), modulosDesativadosDaSessao()]);
           const preparada = await prepararSessaoDoQuadro(pedidoSuporte, restauracao.sessao);
           const vigenteSuporte = preparada ? await assinaturaDe(preparada.identidade) : null;
           if (!ativo) return;
           setFuncoes(lista);
+          setModulosDesativados(desativados);
           if (!preparada) {
             setSuporteRecusado(true);
             return;
@@ -102,14 +122,15 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
         setSessao(restauracao.sessao);
         setAssinatura(vigente);
         setSessaoEncerrada(restauracao.invalida);
-        setFuncoes(lista);
+        // Assinante abre direto; administrador espera só o que o painel dele precisa.
+        await carregarAutorizacao(restauracao.sessao);
       })
       .catch(() => ativo && setSessao(null))
       .finally(() => ativo && setCarregando(false));
     return () => {
       ativo = false;
     };
-  }, []);
+  }, [carregarAutorizacao]);
 
   const entrar = useCallback(
     async (credenciais: CredenciaisEntrada) => {
@@ -154,6 +175,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     confirmarPrevia(null);
     setSessao(null);
     setAssinatura(null);
+    setFuncoes([]);
+    setModulosDesativados([]);
   }, [suporte, sessao]);
 
   const recarregar = useCallback(async () => {

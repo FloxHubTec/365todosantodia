@@ -79,6 +79,22 @@ export interface OcorrenciaFinanceira {
   idExterno: string | null;
 }
 
+/**
+ * Seções de `/api/financeiro/dados`: cada tela pede só o que mostra.
+ * Espelha `SECOES_FINANCEIRAS` em `servidor/lib/dadosFinanceiros.ts`.
+ */
+export type SecaoDadosFinanceiros =
+  | 'conciliacao'
+  | 'regras'
+  | 'beneficiarios'
+  | 'saques'
+  | 'gateway'
+  | 'historico_split'
+  | 'ajustes'
+  | 'analises'
+  | 'cupons'
+  | 'historico';
+
 /** Registro do provedor simulado (seção 13): o que o extrato do gateway informaria por parcela. */
 export interface RegistroExterno {
   id: Id;

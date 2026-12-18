@@ -12,6 +12,9 @@ export function comCors(resposta: Response): Response {
   resposta.headers.set('Vary', 'Origin');
   resposta.headers.set('Access-Control-Allow-Headers', 'authorization, content-type');
   resposta.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  // O navegador guarda a resposta do preflight: sem isso, cada chamada de dados repetia
+  // o OPTIONS. Um dia é o máximo aceito pelos navegadores.
+  resposta.headers.set('Access-Control-Max-Age', '86400');
   return resposta;
 }
 

@@ -7,6 +7,7 @@
  * servidor repete cada verificação.
  */
 import { repositorios } from '@/adapters';
+import { clienteConsulta } from '@/lib/consulta';
 import { MODULOS, NOME_ACAO } from '@/config/modulos';
 import type { AcaoGovernanca, Administrador, AlvoGovernanca, DataISO, FichaAdministrador, Funcao, HistoricoGovernanca, Id, ModuloChave, NovoAdministrador, Permissao, PermissaoIndividual, RegistroAdministrativo } from '@/types';
 import { ErroAcesso, ErroEditorial } from '@/types/erros';
@@ -67,10 +68,16 @@ export interface FiltroAdministradores {
 const ehMaster = (f: FichaAdministrador, usuariosMaster: Set<string>) => usuariosMaster.has(f.administrador.usuarioId);
 
 async function carregar() {
-  const [fichas, funcoes, ultimos, usuarios] = await Promise.all([repositorios.governanca.listarFichas(), repositorios.governanca.listarFuncoes(), repositorios.governanca.listarUltimosAcessos(), repositorios.administracao.listarAdministradores()]);
-  const masters = new Set(usuarios.filter((u) => u.usuario.tipo === 'master').map((u) => u.usuario.id));
-  const acessos = new Map<string, string | null>(Object.entries(ultimos));
-  return { fichas, funcoes, masters, acessos };
+  // Uma leitura por ciclo para todas as telas da governança: elas pedem a mesma base.
+  return clienteConsulta.fetchQuery({
+    queryKey: ['base', 'governanca'],
+    queryFn: async () => {
+      const [fichas, funcoes, ultimos, usuarios] = await Promise.all([repositorios.governanca.listarFichas(), repositorios.governanca.listarFuncoes(), repositorios.governanca.listarUltimosAcessos(), repositorios.administracao.listarAdministradores()]);
+      const masters = new Set(usuarios.filter((u) => u.usuario.tipo === 'master').map((u) => u.usuario.id));
+      const acessos = new Map<string, string | null>(Object.entries(ultimos));
+      return { fichas, funcoes, masters, acessos };
+    },
+  });
 }
 
 function linhaDe(f: FichaAdministrador, funcoes: Funcao[], masters: Set<string>, acessos: Map<string, string | null>): LinhaAdministrador {

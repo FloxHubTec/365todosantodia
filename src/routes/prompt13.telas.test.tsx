@@ -3,7 +3,7 @@
  * empresa é só consulta e os fluxos de saque, simulador e nova versão de regra funcionam.
  * Regras e serviços estão em utils/prompt13.regras.test.ts e services/prompt13.split.test.ts.
  */
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -54,6 +54,18 @@ describe('rotas do PROMPT 13', () => {
   it.each(TELAS)('%s abre para o ADM Master', async (caminho, nome) => {
     renderizarApp(caminho, 'master');
     expect(await titulo(nome)).toBeInTheDocument();
+  });
+
+  it('o menu marca só o item da tela aberta, não a seção inteira', async () => {
+    renderizarApp('/admin/financeiro/saques', 'master');
+    await titulo('Saques · FloxHub');
+    // O menu pode aparecer no painel lateral e na gaveta: cada cópia marca um único item.
+    for (const menu of screen.getAllByRole('navigation', { name: 'Menu do painel' })) {
+      const ativos = within(menu)
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('aria-current') === 'page');
+      expect(ativos).toHaveLength(1);
+    }
   });
 
   it('venda sem distribuição e saque inexistente explicam o que aconteceu', async () => {

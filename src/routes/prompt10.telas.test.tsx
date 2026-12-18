@@ -163,7 +163,8 @@ describe('o que a equipe salva chega ao aplicativo', () => {
     await titulo('Novo conteúdo');
     await userEvent.type(await screen.findByRole('textbox', { name: /^Título/ }), 'Respirar antes de responder');
     await userEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
-    await waitFor(() => expect(roteador.state.location.pathname).toMatch(/^\/admin\/conteudos\/cont-/), { timeout: 4000 });
+    // O identificador é um UUID desde a Fase 2 (as tabelas reais usam uuid).
+    await waitFor(() => expect(roteador.state.location.pathname).toMatch(/^\/admin\/conteudos\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/), { timeout: 4000 });
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Respirar antes de responder'), { timeout: 4000 });
     expect(await screen.findByText('Incompleto')).toBeInTheDocument();
   }, 20_000);

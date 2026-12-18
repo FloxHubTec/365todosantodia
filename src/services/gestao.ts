@@ -32,6 +32,7 @@ import { avaliarAcesso, type SituacaoAcesso } from '@/utils/acesso';
 import { chamadoEmAndamento, dataContratacao, ETIQUETAS_CALCULADAS, etiquetasDoRegistro, filtrarRegistros, ordenarRegistros, PREFIXO_CALCULADA, type CampoOrdemCRM, type EtiquetaCalculada, type OpcoesBusca } from '@/utils/crm';
 import { gerarCsvTabela, type ColunaCsv } from '@/utils/csv';
 import { listarAtividades, resumirEngajamento, type EntradaEngajamento, type TipoAtividade } from '@/utils/engajamento';
+import { clienteConsulta, invalidarConsultas } from '@/lib/consulta';
 import { formatarData, formatarDataHora } from '@/utils/formatacao';
 import { calcularIndicadores, listarCancelamentos, resumirRenovacoes, serieAtivasPorPlano, serieEvolucaoBase, serieEventos, serieNovosAssinantes, serieVencimentos, type FiltroPainel } from '@/utils/indicadores';
 import type { PeriodoCivil } from '@/utils/periodos';
@@ -63,10 +64,18 @@ export async function registrarOperacao(op: Operador, modulo: ModuloChave, acao:
     await repositorios.administracao.registrarOperacao({ autor: { ...op.autor, perfil: op.perfil }, modulo, acao, alvo, detalhe });
   } catch {
     // Falha no registro local não desfaz a operação demonstrativa.
+  } finally {
+    // Toda operação administrativa passa por aqui: as leituras em cache ficam antigas.
+    invalidarConsultas();
   }
 }
 
-export const carregarBaseAdministrativa = () => repositorios.administracao.carregarBase();
+/**
+ * Base administrativa compartilhada: várias telas e serviços leem a mesma base.
+ * O cache curto evita repetir as mesmas consultas; uma gravação a invalida.
+ */
+export const carregarBaseAdministrativa = () =>
+  clienteConsulta.fetchQuery({ queryKey: ['base', 'administrativa'], queryFn: () => repositorios.administracao.carregarBase() });
 
 /* Dashboard (seções 6 a 10) */
 

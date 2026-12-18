@@ -5,6 +5,7 @@
  * para o servidor não aplicar duas vezes. O que foi recebido sai da fila; o
  * que deu conflito ou foi recusado fica, com o motivo, para resolução.
  */
+import { invalidarConsultas } from '@/lib/consulta';
 import { abrirBanco } from '@/storage/bancoLocal';
 import { listarPendentes } from '@/storage/filaSincronizacao';
 import type { ServicoSincronizacao } from '../contratos';
@@ -44,6 +45,7 @@ export const sincronizacaoSupabase: ServicoSincronizacao = {
 
     // Sai da fila o que o servidor recebeu ou já tinha.
     const concluidas = new Set([...resultado.recebidas, ...resultado.repetidas]);
+    if (concluidas.size) invalidarConsultas();
     const pendentesPorChave = new Map(
       pendentes.map((operacao) => [identificador(operacao.colecao, operacao.registroId, operacao.criadaEm), operacao]),
     );

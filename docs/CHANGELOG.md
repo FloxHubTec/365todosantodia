@@ -2,6 +2,23 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 18/12/2026 · Desempenho das telas administrativas e do aplicativo
+
+- As leituras da interface passaram a usar cache (TanStack Query, DT-132) dentro do mesmo `useConsulta`: voltar a uma tela reaproveita o que já veio, duas leituras iguais viram uma requisição só, e ao trocar um filtro a lista anterior fica visível até a nova chegar. Depois de cada gravação o cache é invalidado, então a tela reflete a mudança sem recarregar tudo.
+- O endpoint `/api/financeiro/dados` passou a aceitar `?secao=` e cada tela pede só o que mostra (regras, beneficiários, saques, gateway, conciliação, histórico). A conciliação era lida duas vezes na mesma chamada; agora uma leitura serve às duas listas.
+- As bases compartilhadas (administrativa, governança, financeira e split) são carregadas uma vez por ciclo em vez de uma vez por chamador. Uma tela que pedia administradores e funções fazia duas cargas completas das mesmas tabelas.
+- No servidor, a leitura financeira do ADM Master usa `use cache` com `cacheTag('financeiro')` (30 s de validade, 60 s de revalidação, 300 s de expiração) e é invalidada por `revalidateTag` nas escritas financeiras e administrativas (DT-133).
+- Migração `20261218090000_desempenho_consultas.sql`, aplicada ao banco do projeto: índices para as colunas que a RLS junta em cada leitura (administradores, funções, permissões e vínculos) e `auth.uid()` dentro de subconsulta nas funções de autorização, como o Supabase recomenda. Os seis índices foram conferidos no banco.
+- A abertura do aplicativo deixou de carregar funções administrativas e módulos desativados para o assinante: esses dados só são lidos nos ambientes administrativos (ou numa sessão de suporte).
+- O menu dos painéis passou a marcar um único item, o mais específico do endereço aberto: antes, `/admin/financeiro` acendia junto com `/admin/financeiro/saques` e `/admin/financeiro/saques/novo`. O `aria-current="page"` continua num só item e há teste cobrindo isso.
+- A SPA passou a falar com a API na mesma origem por padrão: em desenvolvimento o proxy do Vite encaminha `/api` ao servidor Next e, sem `VITE_SERVIDOR_URL`, não há CORS nem preflight. O preflight ganhou `Access-Control-Max-Age` de um dia, para o navegador não repetir o `OPTIONS` a cada chamada.
+- As leituras do Supabase que alimentam governança e administração (coleções de `dados_administrativos` e tabelas como funções e permissões) passaram a ser compartilhadas em cache curto, com invalidação nas gravações: a mesma seção não é baixada várias vezes na mesma navegação.
+- A rota financeira do servidor devolve `Server-Timing` (autorização, leitura e total) e registra o tempo no log, separando no DevTools o tempo do servidor do tempo de renderização.
+- A conciliação do modo real passou a traduzir cada linha para o formato do domínio: registro externo por parcela, ligado ao pagamento interno por `pagamentos_gateway`, e ocorrência só de estorno ou chargeback, ligada ao assinante. Antes, a mesma linha crua era devolvida como os dois formatos e não casava com nenhuma venda.
+- `useConsulta` passa o sinal de cancelamento para a busca, e `chamarServidor`/`enviarArquivo` aceitam `AbortSignal`. Leituras compartilhadas em cache não são canceladas por um consumidor, o que derrubaria a busca de outro; o resultado atrasado continua descartado.
+- A suíte de testes passou a rodar com no máximo 2 workers (a máquina tem 2 processadores lógicos), 20 s por teste, 8 s de espera do Testing Library e sem repetição de consultas que falham. Antes, dezenas de workers disputavam CPU e produziam falhas por atraso, não por erro. Na repetição, as falhas caíram de 29 para 11 (975 de 986 testes aprovados, em cerca de 11 minutos), e cada arquivo restante passa quando roda isolado.
+- Testes: a base `prompt13.split` passou a usar versões numéricas da regra, como a interface e o banco exigem, e o teste da tela de novo conteúdo passou a esperar o identificador UUID real.
+
 ## 17/12/2026 · Split para a FloxHub no cartão, Wallet ID e parâmetros da regra
 
 - O Checkout hospedado do cartão agora envia `splits` com o Wallet ID e o valor fixo da FloxHub, lidos do servidor (cofre), como o PIX já fazia. O restante líquido fica na conta do 365, que cria a cobrança.
