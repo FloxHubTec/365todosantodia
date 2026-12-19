@@ -44,6 +44,7 @@ import { useOperador } from '@/features/administracao/comum';
 import { LINK } from '@/features/editorial/comum';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
+import { enviarModeloParaMeta } from '@/services/integracoes';
 import {
   ACOES_AUTOMACAO,
   alterarStatusAutomacao,
@@ -596,9 +597,12 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
   const [m, setM] = useState(inicial);
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
+  const [enviandoMeta, setEnviandoMeta] = useState(false);
   const mudar = (p: Partial<ModeloMensagem>) => setM((x) => ({ ...x, ...p }));
   const meta = metaDoModelo(m);
   const mudarMeta = (p: Partial<ModeloWhatsAppMeta>) => setM((x) => ({ ...x, meta: { ...metaDoModelo(x), ...p } }));
+  const semSalvar = !novo && JSON.stringify(m) !== JSON.stringify(inicial);
+  const podeEnviarMeta = !novo && m.canal === 'whatsapp' && permitido('integracoes', 'gerenciar') && !meta.idMeta && inicial.status !== 'arquivado';
   const problemas = [...validarModelo(m), ...(m.canal === 'whatsapp' ? validarModeloMeta(m) : [])];
   const [tentou, setTentou] = useState(false);
   const erroDe = (campo: string) => (tentou ? problemas.filter((p) => p.campo === campo).map((p) => p.texto).join(' ') || undefined : undefined);
@@ -629,6 +633,19 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
       aoMudar();
     } catch (x) {
       setErro(mensagemDeErro(x));
+    }
+  };
+  const enviarMeta = async () => {
+    setErro(null);
+    setEnviandoMeta(true);
+    try {
+      const resultado = await enviarModeloParaMeta(operador, inicial.id);
+      mostrar({ tom: resultado.ok ? 'sucesso' : 'informacao', mensagem: resultado.mensagem });
+      if (resultado.ok) aoMudar();
+    } catch (x) {
+      setErro(mensagemDeErro(x));
+    } finally {
+      setEnviandoMeta(false);
     }
   };
 
@@ -762,6 +779,11 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
                   opcoes={(Object.keys(ROTULO_SITUACAO_META) as SituacaoModeloMeta[]).map((s) => ({ valor: s, texto: ROTULO_SITUACAO_META[s] }))}
                   ajuda="Em produção, o webhook da Meta atualiza esta situação. Enquanto isso, registre o que o WhatsApp Manager mostra."
                 />
+                {meta.idMeta && (
+                  <p className="text-admin-legenda text-texto-secundario">
+                    Enviado à Meta com o identificador {meta.idMeta}. A situação é atualizada pela sincronização em Canais de comunicação.
+                  </p>
+                )}
                 {meta.situacao === 'recusado' && (
                   <AreaTexto tamanho="admin" rotulo="Motivo da recusa" value={meta.motivoRecusa ?? ''} onChange={(e) => mudarMeta({ motivoRecusa: e.target.value || null })} rows={3} ajuda="Copie o motivo informado pela Meta, sem dados pessoais." />
                 )}
@@ -787,6 +809,11 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
                 {novo ? 'Salvar rascunho' : 'Salvar alterações'}
               </Botao>
             )}
+            {podeEnviarMeta && (
+              <Botao type="button" tamanho="admin" variante="secundario" carregando={enviandoMeta} textoCarregando="Enviando" disabled={semSalvar} onClick={() => void enviarMeta()}>
+                Enviar para a Meta
+              </Botao>
+            )}
             {!novo && permitido('automacoes', 'gerenciar') && inicial.status !== 'arquivado' && (
               <>
                 {inicial.status !== 'ativo' && (
@@ -805,6 +832,9 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
               </>
             )}
           </div>
+          {semSalvar && podeEnviarMeta && (
+            <p className="text-admin-legenda text-texto-secundario">Salve as alterações antes de enviar para a Meta: o texto enviado é o que está guardado.</p>
+          )}
         </form>
         <div className="flex flex-col gap-6">
           <PreviaModelo modelo={m} />

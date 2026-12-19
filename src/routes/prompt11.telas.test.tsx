@@ -160,6 +160,14 @@ describe('modelos e automações (seções 12 e 18)', () => {
     expect(await screen.findByText(/Use só minúsculas, números e sublinhado/)).toBeInTheDocument();
   });
 
+  it('o modelo do WhatsApp é enviado para a Meta pelo editor, com aviso na demonstração', async () => {
+    const usuario = userEvent.setup();
+    renderizarApp('/admin/automacoes/modelos/mod-vencimento-whatsapp', 'master');
+    await titulo(/Vencimento pelo WhatsApp/);
+    await usuario.click(await screen.findByRole('button', { name: 'Enviar para a Meta' }));
+    expect(await screen.findByText(/nenhum modelo é enviado/)).toBeInTheDocument();
+  });
+
   it('processar a fila mostra o resumo e o aviso chega à central do assinante', async () => {
     const usuario = userEvent.setup();
     renderizarApp('/admin/automacoes/fila', 'master');

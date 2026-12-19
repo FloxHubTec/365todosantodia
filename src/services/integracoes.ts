@@ -12,17 +12,19 @@ import type {
   EntradaSalvarCredencial,
   EntradaTesteWhatsapp,
   GrupoGatilho,
+  Id,
   IntegracaoCredenciais,
   ModeloMensagem,
   ModeloWhatsAppNaMeta,
   ResumoSincronizacaoWhatsapp,
+  ResultadoCriacaoModeloWhatsapp,
   ResultadoTesteIntegracao,
   ResultadoTesteWhatsapp,
 } from '@/types';
 import { ErroEditorial, mensagemDeErro } from '@/types/erros';
 import { casarModelosComMeta, corpoDivergeDaMeta, metaDoModelo, textoComParametrosMapeados, type MapeamentoParametro } from '@/utils/relacionamento';
 import { carregarBaseAdministrativa, exigir, registrarOperacao, type Operador } from './gestao';
-import { modeloEmBranco, salvarModelo } from './relacionamento';
+import { modeloEmBranco, obterModelo, salvarModelo } from './relacionamento';
 
 export async function obterIntegracoes(op: Operador | null): Promise<IntegracaoCredenciais[]> {
   exigir(op, 'integracoes', 'visualizar');
@@ -163,6 +165,29 @@ export async function importarModeloWhatsApp(op: Operador | null, entrada: Entra
     },
   };
   return salvarModelo(op, modelo);
+}
+
+/**
+ * Envia um modelo local para a Meta e, quando ela aceita, aplica ao modelo
+ * guardado o identificador e a situação em análise. O texto enviado é o salvo,
+ * não o que estiver aberto sem salvar no editor.
+ */
+export async function enviarModeloParaMeta(op: Operador | null, modeloId: Id): Promise<ResultadoCriacaoModeloWhatsapp> {
+  exigir(op, 'integracoes', 'gerenciar');
+  exigir(op, 'automacoes', 'editar');
+
+  const resultado = await repositorios.integracoes.criarModeloWhatsapp({ modeloId });
+  if (!resultado.ok || !resultado.idMeta) return resultado;
+
+  const atual = await obterModelo(op, modeloId);
+  if (atual.modelo) {
+    const meta = metaDoModelo(atual.modelo);
+    await salvarModelo(op, {
+      ...atual.modelo,
+      meta: { ...meta, idMeta: resultado.idMeta, situacao: resultado.situacao ?? 'em_analise', categoria: resultado.categoria ?? meta.categoria },
+    });
+  }
+  return resultado;
 }
 
 /** Pessoas que podem receber um teste, com o número público para a tela. Nunca o telefone. */

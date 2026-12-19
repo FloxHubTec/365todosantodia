@@ -84,6 +84,20 @@ export interface ResultadoSincronizacaoWhatsapp {
   aviso?: string | null;
 }
 
+/** Envio de um modelo local para a Meta. Só o identificador: o servidor lê o resto. */
+export interface EntradaCriarModeloWhatsapp {
+  modeloId: Id;
+}
+
+export interface ResultadoCriacaoModeloWhatsapp {
+  ok: boolean;
+  mensagem: string;
+  /** Preenchidos quando a Meta aceitou o modelo para análise. */
+  idMeta?: string;
+  situacao?: SituacaoModeloMeta;
+  categoria?: CategoriaModeloMeta;
+}
+
 /** Envio de teste de um modelo do WhatsApp para uma assinante. */
 export interface EntradaTesteWhatsapp {
   modeloId: Id;

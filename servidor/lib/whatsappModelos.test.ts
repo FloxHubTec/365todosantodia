@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  criarModeloNaMeta,
   extrairModelo,
+  lerModeloParaCriar,
   lerModeloParaTeste,
   lerPagina,
   listarModelosDaMeta,
+  montarCorpoModelo,
   montarUrlModelos,
   parametrosDeExemplo,
   traduzirCategoria,
@@ -167,5 +170,141 @@ describe('modelos do WhatsApp na Meta', () => {
     process.env.META_WABA_ID = 'waba-1';
     vi.stubGlobal('fetch', vi.fn(async () => new Response('erro do provedor com detalhe', { status: 401 })));
     await expect(listarModelosDaMeta()).rejects.toThrow(/não aceitou a consulta/);
+  });
+
+  it('prepara a criação na Meta só com modelo válido, ainda não enviado', () => {
+    const modeloNovo = {
+      canal: 'whatsapp',
+      status: 'rascunho',
+      texto: 'Olá, {{primeiro_nome}}! Sua assinatura do {{plano}} foi ativada.',
+      meta: {
+        nome: 'boas_vindas_assinante',
+        idioma: 'pt_BR',
+        categoria: 'utilidade',
+        formatoParametros: 'nomeado',
+        cabecalho: 'Boas-vindas',
+        rodape: '365 Todo Santo Dia',
+        botoes: [{ tipo: 'resposta_rapida', texto: 'Falar com o suporte', valor: '' }],
+      },
+    };
+
+    expect(lerModeloParaCriar(modeloNovo)).toEqual({
+      ok: true,
+      modelo: {
+        nome: 'boas_vindas_assinante',
+        idioma: 'pt_BR',
+        categoria: 'utilidade',
+        formato: 'nomeado',
+        cabecalho: 'Boas-vindas',
+        corpo: 'Olá, {{primeiro_nome}}! Sua assinatura do {{plano}} foi ativada.',
+        rodape: '365 Todo Santo Dia',
+        botoes: [{ tipo: 'resposta_rapida', texto: 'Falar com o suporte', valor: '' }],
+      },
+    });
+
+    expect(lerModeloParaCriar({ ...modeloNovo, status: 'arquivado' })).toMatchObject({ ok: false, motivo: expect.stringMatching(/arquivado/) });
+    expect(lerModeloParaCriar({ ...modeloNovo, canal: 'app' })).toMatchObject({ ok: false });
+    expect(lerModeloParaCriar({ ...modeloNovo, meta: { ...modeloNovo.meta, idMeta: '123' } })).toMatchObject({ ok: false, motivo: expect.stringMatching(/já foi enviado/) });
+    expect(lerModeloParaCriar({ ...modeloNovo, meta: { ...modeloNovo.meta, categoria: 'autenticacao' } })).toMatchObject({ ok: false, motivo: expect.stringMatching(/Autenticação/) });
+    expect(lerModeloParaCriar({ ...modeloNovo, texto: 'Olá, {{variavel_nao_autorizada}}.' })).toMatchObject({ ok: false, motivo: expect.stringMatching(/não autorizada/) });
+    expect(lerModeloParaCriar({ ...modeloNovo, texto: 'Olá, {{constructor}}.' })).toMatchObject({ ok: false, motivo: expect.stringMatching(/não autorizada/) });
+    expect(lerModeloParaCriar({ ...modeloNovo, texto: 'Olá, {{1}} e {{3}}.', meta: { ...modeloNovo.meta, formatoParametros: 'posicional' } })).toMatchObject({ ok: false, motivo: expect.stringMatching(/em ordem/) });
+    expect(lerModeloParaCriar({ ...modeloNovo, meta: { ...modeloNovo.meta, rodape: 'Vem {{plano}}' } })).toMatchObject({ ok: false, motivo: expect.stringMatching(/Rodapé/) });
+    expect(lerModeloParaCriar({ ...modeloNovo, meta: { ...modeloNovo.meta, botoes: [{ tipo: 'url', texto: 'Ver', valor: 'http://inseguro' }] } })).toMatchObject({ ok: false, motivo: expect.stringMatching(/https/) });
+  });
+
+  it('monta o corpo oficial com exemplos dos parâmetros e dos botões', () => {
+    const base = {
+      nome: 'boas_vindas_assinante',
+      idioma: 'pt_BR',
+      categoria: 'utilidade' as const,
+      formato: 'nomeado' as const,
+      cabecalho: 'Olá, {{primeiro_nome}}',
+      corpo: 'Olá, {{primeiro_nome}}! Sua assinatura do {{plano}} está ativa.',
+      rodape: '365 Todo Santo Dia',
+      botoes: [
+        { tipo: 'resposta_rapida' as const, texto: 'Falar com o suporte', valor: '' },
+        { tipo: 'url' as const, texto: 'Abrir o app', valor: 'https://365todosantodia.com.br/app/hoje' },
+        { tipo: 'telefone' as const, texto: 'Ligar', valor: '+5511999999999' },
+      ],
+    };
+    expect(montarCorpoModelo(base)).toEqual({
+      name: 'boas_vindas_assinante',
+      language: 'pt_BR',
+      category: 'UTILITY',
+      parameter_format: 'NAMED',
+      components: [
+        { type: 'HEADER', format: 'TEXT', text: 'Olá, {{primeiro_nome}}', example: { header_text_named_params: [{ param_name: 'primeiro_nome', example: 'Maria' }] } },
+        {
+          type: 'BODY',
+          text: 'Olá, {{primeiro_nome}}! Sua assinatura do {{plano}} está ativa.',
+          example: {
+            body_text_named_params: [
+              { param_name: 'primeiro_nome', example: 'Maria' },
+              { param_name: 'plano', example: 'Plano Anual' },
+            ],
+          },
+        },
+        { type: 'FOOTER', text: '365 Todo Santo Dia' },
+        {
+          type: 'BUTTONS',
+          buttons: [
+            { type: 'QUICK_REPLY', text: 'Falar com o suporte' },
+            { type: 'URL', text: 'Abrir o app', url: 'https://365todosantodia.com.br/app/hoje' },
+            { type: 'PHONE_NUMBER', text: 'Ligar', phone_number: '+5511999999999' },
+          ],
+        },
+      ],
+    });
+
+    const posicional = montarCorpoModelo({ ...base, formato: 'posicional', cabecalho: '', rodape: '', botoes: [], corpo: 'Olá, {{1}} e {{2}}.' });
+    expect(posicional).toMatchObject({
+      parameter_format: 'POSITIONAL',
+      components: [{ type: 'BODY', text: 'Olá, {{1}} e {{2}}.', example: { body_text: [['Exemplo de 1', 'Exemplo de 2']] } }],
+    });
+  });
+
+  it('cria na Meta com o token do cofre, sem devolvê-lo, e traduz a análise', async () => {
+    process.env.META_ACCESS_TOKEN = 'token-de-teste';
+    process.env.META_WABA_ID = 'waba-1';
+    process.env.META_API_VERSION = 'v21.0';
+
+    const chamadas: Array<{ url: string; init: RequestInit }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init: RequestInit) => {
+        chamadas.push({ url, init });
+        return new Response(JSON.stringify({ id: 'tpl-1', status: 'PENDING', category: 'UTILITY' }), { status: 200 });
+      }),
+    );
+
+    const modelo = {
+      nome: 'boas_vindas_assinante',
+      idioma: 'pt_BR',
+      categoria: 'utilidade' as const,
+      formato: 'nomeado' as const,
+      cabecalho: '',
+      corpo: 'Olá, {{primeiro_nome}}!',
+      rodape: '',
+      botoes: [],
+    };
+    const criado = await criarModeloNaMeta(modelo);
+    expect(criado).toEqual({ idMeta: 'tpl-1', nome: 'boas_vindas_assinante', idioma: 'pt_BR', categoria: 'utilidade', situacao: 'em_analise' });
+    expect(chamadas).toHaveLength(1);
+    expect(chamadas[0]?.url).toBe('https://graph.facebook.com/v21.0/waba-1/message_templates');
+    expect(chamadas[0]?.init.method).toBe('POST');
+    expect((chamadas[0]?.init.headers as Record<string, string>).Authorization).toBe('Bearer token-de-teste');
+    expect(JSON.parse(String(chamadas[0]?.init.body))).toMatchObject({ name: 'boas_vindas_assinante', category: 'UTILITY' });
+    expect(JSON.stringify(criado)).not.toContain('token-de-teste');
+  });
+
+  it('sem credencial não cria e, com recusa, devolve mensagem segura', async () => {
+    const modelo = { nome: 'teste', idioma: 'pt_BR', categoria: 'utilidade' as const, formato: 'nomeado' as const, cabecalho: '', corpo: 'Olá.', rodape: '', botoes: [] };
+    await expect(criarModeloNaMeta(modelo)).rejects.toThrow(/configurados/);
+
+    process.env.META_ACCESS_TOKEN = 'token-de-teste';
+    process.env.META_WABA_ID = 'waba-1';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('erro do provedor com detalhe', { status: 400 })));
+    await expect(criarModeloNaMeta(modelo)).rejects.toThrow(/não aceitou o modelo/);
   });
 });

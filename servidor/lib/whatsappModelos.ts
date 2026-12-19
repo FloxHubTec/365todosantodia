@@ -6,7 +6,9 @@
  * componentes e parâmetros. O token nunca sai do servidor e a mensagem do
  * provedor não volta para o cliente nem para os logs.
  *
- * Endpoint oficial: GET /{api_version}/{waba_id}/message_templates
+ * Endpoints oficiais:
+ *   GET  /{api_version}/{waba_id}/message_templates  (lista)
+ *   POST /{api_version}/{waba_id}/message_templates  (cria e envia para análise)
  */
 import { valoresEfetivos } from './cofre';
 import { ErroApi } from './erros';
@@ -233,6 +235,11 @@ export const EXEMPLOS_VARIAVEIS: Record<string, string> = {
   instituicao: '365 Todo Santo Dia',
 };
 
+/** Valor de exemplo de uma variável, só para nomes realmente conhecidos. */
+function exemploDa(nome: string): string {
+  return Object.hasOwn(EXEMPLOS_VARIAVEIS, nome) ? (EXEMPLOS_VARIAVEIS[nome] as string) : `Exemplo de ${nome}`;
+}
+
 /** Parâmetros do corpo na ordem em que aparecem, com um valor de exemplo para cada. */
 export function parametrosDeExemplo(textoDoModelo: string): Array<{ nome: string; texto: string }> {
   const nomes = [
@@ -242,7 +249,7 @@ export function parametrosDeExemplo(textoDoModelo: string): Array<{ nome: string
         .filter((nome) => /^[a-z0-9_]{1,64}$/.test(nome)),
     ),
   ];
-  return nomes.map((nome) => ({ nome, texto: EXEMPLOS_VARIAVEIS[nome] ?? `Exemplo de ${nome}` }));
+  return nomes.map((nome) => ({ nome, texto: exemploDa(nome) }));
 }
 
 export interface ModeloParaTeste {
@@ -276,4 +283,219 @@ export function lerModeloParaTeste(dados: unknown): LeituraModeloTeste {
 
   const formato: FormatoParametrosNaMeta = meta.formatoParametros === 'posicional' ? 'posicional' : 'nomeado';
   return { ok: true, modelo: { nome, idioma, formato, parametros: parametrosDeExemplo(modelo.texto) } };
+}
+
+/* Envio de um modelo local para a Meta */
+
+export type TipoBotaoNaMeta = 'resposta_rapida' | 'url' | 'telefone';
+
+export interface BotaoParaMeta {
+  tipo: TipoBotaoNaMeta;
+  texto: string;
+  valor: string;
+}
+
+/** O modelo local já conferido, pronto para virar o corpo da criação na Meta. */
+export interface ModeloParaCriar {
+  nome: string;
+  idioma: string;
+  categoria: CategoriaNaMeta;
+  formato: FormatoParametrosNaMeta;
+  cabecalho: string;
+  corpo: string;
+  rodape: string;
+  botoes: BotaoParaMeta[];
+}
+
+export type LeituraModeloParaCriar = { ok: true; modelo: ModeloParaCriar } | { ok: false; motivo: string };
+
+const MAXIMO_CORPO = 1024;
+const MAXIMO_CABECALHO = 60;
+const MAXIMO_RODAPE = 60;
+const MAXIMO_BOTAO = 20;
+const MAXIMO_PARAMETROS = 10;
+
+const nomesVariaveis = (valor: string): string[] =>
+  [...valor.matchAll(/\{\{([^{}]+)\}\}/g)].map((achado) => (achado[1] ?? '').trim());
+
+const chavesFechadas = (valor: string): boolean => (valor.match(/\{\{/g) ?? []).length === (valor.match(/\}\}/g) ?? []).length;
+
+/**
+ * Confere o texto de um componente e devolve o motivo do primeiro problema.
+ * No formato nomeado, só entram as variáveis autorizadas do aplicativo (as
+ * mesmas dos exemplos); no posicional, elas são numeradas a partir de 1.
+ */
+function problemaNasVariaveis(valor: string, formato: FormatoParametrosNaMeta, maximo: number): string | null {
+  if (!chavesFechadas(valor)) return 'Feche as chaves de todas as variáveis.';
+  const nomes = nomesVariaveis(valor);
+  if (new Set(nomes).size !== nomes.length) return 'A mesma variável não pode aparecer duas vezes.';
+  if (nomes.length > maximo) return `Use no máximo ${maximo} variável(is) neste componente.`;
+  for (const nome of nomes) {
+    if (formato === 'posicional') {
+      if (!/^\d+$/.test(nome)) return 'No formato posicional, use variáveis numeradas: {{1}}, {{2}}...';
+    } else if (!Object.hasOwn(EXEMPLOS_VARIAVEIS, nome)) {
+      return `Variável não autorizada: {{${nome}}}.`;
+    }
+  }
+  if (formato === 'posicional') {
+    const numeros = [...new Set(nomes)].map(Number).sort((a, b) => a - b);
+    if (numeros.some((numero, indice) => numero !== indice + 1)) return 'No formato posicional, numere as variáveis em ordem, sem pular: {{1}}, {{2}}...';
+  }
+  return null;
+}
+
+/**
+ * Lê o modelo local guardado em `dados_administrativos` antes de enviá-lo à
+ * Meta. Repete no servidor as regras do editor: canal, limites, variáveis
+ * autorizadas, botões e a estrutura da categoria.
+ */
+export function lerModeloParaCriar(dados: unknown): LeituraModeloParaCriar {
+  if (!dados || typeof dados !== 'object' || Array.isArray(dados)) return { ok: false, motivo: 'O modelo de mensagem não foi encontrado.' };
+  const modelo = dados as { canal?: unknown; status?: unknown; texto?: unknown; meta?: unknown };
+  if (modelo.canal !== 'whatsapp') return { ok: false, motivo: 'Só um modelo do canal WhatsApp pode ser enviado para a Meta.' };
+  if (modelo.status === 'arquivado') return { ok: false, motivo: 'O modelo está arquivado e não pode ser enviado.' };
+  if (typeof modelo.texto !== 'string' || !modelo.texto.trim()) return { ok: false, motivo: 'O modelo não tem texto.' };
+  if (!modelo.meta || typeof modelo.meta !== 'object' || Array.isArray(modelo.meta)) return { ok: false, motivo: 'O modelo não tem os dados da Meta.' };
+
+  const meta = modelo.meta as Record<string, unknown>;
+  if (meta.idMeta) return { ok: false, motivo: 'Este modelo já foi enviado à Meta. Sincronize para atualizar a situação.' };
+  const nome = texto(meta.nome, 512);
+  const idioma = texto(meta.idioma, 20);
+  if (!/^[a-z0-9_]{1,512}$/.test(nome)) return { ok: false, motivo: 'O nome do modelo na Meta está inválido.' };
+  if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(idioma)) return { ok: false, motivo: 'O idioma do modelo está inválido.' };
+  if (meta.categoria === 'autenticacao') return { ok: false, motivo: 'A categoria Autenticação tem estrutura própria e ainda não é enviada por aqui.' };
+  const categoria: CategoriaNaMeta = meta.categoria === 'marketing' ? 'marketing' : 'utilidade';
+  const formato: FormatoParametrosNaMeta = meta.formatoParametros === 'posicional' ? 'posicional' : 'nomeado';
+
+  const corpo = modelo.texto.trim();
+  if (corpo.length > MAXIMO_CORPO) return { ok: false, motivo: `O texto do modelo passa de ${MAXIMO_CORPO} caracteres.` };
+  const cabecalho = texto(meta.cabecalho, MAXIMO_CABECALHO + 1);
+  const rodape = texto(meta.rodape, MAXIMO_RODAPE + 1);
+  if (cabecalho.length > MAXIMO_CABECALHO) return { ok: false, motivo: `O cabeçalho passa de ${MAXIMO_CABECALHO} caracteres.` };
+  if (rodape.length > MAXIMO_RODAPE) return { ok: false, motivo: `O rodapé passa de ${MAXIMO_RODAPE} caracteres.` };
+
+  for (const [rotulo, valor, maximo] of [
+    ['texto', corpo, MAXIMO_PARAMETROS],
+    ['cabeçalho', cabecalho, 1],
+    ['rodapé', rodape, 0],
+  ] as const) {
+    const problema = problemaNasVariaveis(valor, formato, maximo);
+    if (problema) return { ok: false, motivo: rotulo === 'texto' ? problema : `${rotulo[0]?.toUpperCase()}${rotulo.slice(1)}: ${problema}` };
+  }
+
+  const botoesBrutos = Array.isArray(meta.botoes) ? meta.botoes : [];
+  const botoes: BotaoParaMeta[] = [];
+  for (const bruto of botoesBrutos) {
+    if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return { ok: false, motivo: 'Um dos botões está em formato inesperado.' };
+    const botao = bruto as Record<string, unknown>;
+    const tipo = botao.tipo === 'url' ? 'url' : botao.tipo === 'telefone' ? 'telefone' : 'resposta_rapida';
+    const textoBotao = texto(botao.texto, MAXIMO_BOTAO + 1);
+    const valor = texto(botao.valor, 2000);
+    if (!textoBotao) return { ok: false, motivo: 'Todo botão precisa de texto.' };
+    if (textoBotao.length > MAXIMO_BOTAO) return { ok: false, motivo: `O texto de cada botão tem no máximo ${MAXIMO_BOTAO} caracteres.` };
+    if (nomesVariaveis(valor).length) return { ok: false, motivo: 'O endereço ou telefone do botão não pode ter variável.' };
+    if (tipo === 'url' && !/^https:\/\//.test(valor)) return { ok: false, motivo: 'O botão de endereço precisa de um link começando por https://.' };
+    if (tipo === 'telefone' && !/^\+?\d{10,15}$/.test(valor.replace(/\D/g, ''))) return { ok: false, motivo: 'O botão de ligação precisa de um telefone com DDD e país.' };
+    botoes.push({ tipo, texto: textoBotao, valor });
+  }
+  if (botoes.filter((b) => b.tipo === 'resposta_rapida').length > 10) return { ok: false, motivo: 'No máximo 10 respostas rápidas.' };
+  if (botoes.filter((b) => b.tipo !== 'resposta_rapida').length > 2) return { ok: false, motivo: 'No máximo 2 botões de ação.' };
+
+  return { ok: true, modelo: { nome, idioma, categoria, formato, cabecalho, corpo, rodape, botoes } };
+}
+
+/** Exemplos de um componente: nomeados com o nome do parâmetro, posicionais em lista. */
+function exemploDe(componente: 'header' | 'body', nomes: string[], formato: FormatoParametrosNaMeta): Record<string, unknown> {
+  if (formato === 'posicional') {
+    const valores = nomes.map(exemploDa);
+    return componente === 'header' ? { header_text: valores } : { body_text: [valores] };
+  }
+  const valores = nomes.map((nome) => ({ param_name: nome, example: exemploDa(nome) }));
+  return componente === 'header' ? { header_text_named_params: valores } : { body_text_named_params: valores };
+}
+
+/**
+ * Corpo da criação na Meta, no formato da documentação oficial: nome, idioma,
+ * categoria, formato dos parâmetros e os componentes preenchidos. Os exemplos
+ * das variáveis saem do próprio servidor, nunca de um texto digitado.
+ */
+export function montarCorpoModelo(modelo: ModeloParaCriar): Record<string, unknown> {
+  const componentes: Array<Record<string, unknown>> = [];
+  if (modelo.cabecalho) {
+    const nomes = nomesVariaveis(modelo.cabecalho);
+    componentes.push({ type: 'HEADER', format: 'TEXT', text: modelo.cabecalho, ...(nomes.length ? { example: exemploDe('header', nomes, modelo.formato) } : {}) });
+  }
+  const nomesCorpo = nomesVariaveis(modelo.corpo);
+  componentes.push({ type: 'BODY', text: modelo.corpo, ...(nomesCorpo.length ? { example: exemploDe('body', nomesCorpo, modelo.formato) } : {}) });
+  if (modelo.rodape) componentes.push({ type: 'FOOTER', text: modelo.rodape });
+  if (modelo.botoes.length) {
+    componentes.push({
+      type: 'BUTTONS',
+      buttons: modelo.botoes.map((b) =>
+        b.tipo === 'url'
+          ? { type: 'URL', text: b.texto, url: b.valor }
+          : b.tipo === 'telefone'
+            ? { type: 'PHONE_NUMBER', text: b.texto, phone_number: b.valor }
+            : { type: 'QUICK_REPLY', text: b.texto },
+      ),
+    });
+  }
+
+  return {
+    name: modelo.nome,
+    language: modelo.idioma,
+    category: modelo.categoria === 'marketing' ? 'MARKETING' : 'UTILITY',
+    parameter_format: modelo.formato === 'posicional' ? 'POSITIONAL' : 'NAMED',
+    components: componentes,
+  };
+}
+
+export interface ModeloCriadoNaMeta {
+  idMeta: string;
+  nome: string;
+  idioma: string;
+  categoria: CategoriaNaMeta;
+  situacao: SituacaoNaMeta;
+}
+
+/**
+ * Cria o modelo na WABA com as credenciais em vigor. A Meta analisa o conteúdo
+ * antes de aprovar; a resposta nasce em análise. O token nunca sai do servidor
+ * e a mensagem do provedor não volta ao cliente nem para os logs.
+ */
+export async function criarModeloNaMeta(modelo: ModeloParaCriar): Promise<ModeloCriadoNaMeta> {
+  const valores = await valoresEfetivos('whatsapp', ['access_token', 'waba_id', 'api_version']);
+  if (!valores.access_token || !valores.waba_id) {
+    throw new ErroApi('DADOS_INVALIDOS', 'O token de acesso e a identificação da conta comercial (WABA) precisam estar configurados.');
+  }
+
+  const versao = valores.api_version ?? 'v21.0';
+  const url = `https://graph.facebook.com/${encodeURIComponent(versao)}/${encodeURIComponent(valores.waba_id)}/message_templates`;
+  let resposta: Response;
+  try {
+    resposta = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${valores.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(montarCorpoModelo(modelo)),
+      signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+    });
+  } catch {
+    throw new ErroApi('FALHA_PROVEDOR', 'Não foi possível falar com a Meta agora. Confira a rede do servidor e tente de novo.');
+  }
+
+  const corpo = (await resposta.json().catch(() => null)) as { id?: unknown; status?: unknown; category?: unknown } | null;
+  if (!resposta.ok) {
+    // A mensagem do provedor não volta para o cliente nem para os logs.
+    throw new ErroApi('FALHA_PROVEDOR', 'A Meta não aceitou o modelo. Confira o nome, o idioma, a categoria e os exemplos das variáveis.');
+  }
+  const idMeta = texto(corpo?.id, 200);
+  if (!idMeta) throw new ErroApi('FALHA_PROVEDOR', 'A Meta devolveu uma resposta inesperada.');
+
+  return {
+    idMeta,
+    nome: modelo.nome,
+    idioma: modelo.idioma,
+    categoria: corpo?.category ? traduzirCategoria(corpo.category) : modelo.categoria,
+    situacao: traduzirSituacao(corpo?.status),
+  };
 }

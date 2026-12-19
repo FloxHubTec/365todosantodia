@@ -2,6 +2,13 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 19/12/2026 · Envio de modelos do WhatsApp para a Meta
+
+- O editor de modelo de mensagem (`/admin/automacoes/modelos/:id`) ganhou o botão "Enviar para a Meta" nos modelos do canal WhatsApp que ainda não foram enviados. O servidor lê o modelo guardado, confere de novo canal, limites, variáveis autorizadas, botões e categoria, monta os componentes oficiais (cabeçalho, corpo, rodapé e botões, com exemplos das variáveis) e chama `POST /{api_version}/{waba_id}/message_templates`. A Meta analisa o conteúdo antes de aprovar.
+- Nova rota `POST /api/integracoes/whatsapp/modelos/criar`, com autorização de ADM Master, permissão `integracoes/gerenciar`, limite de taxa e evento de auditoria sem token nem telefone. O adaptador Supabase chama a rota; o de demonstração devolve o aviso de que nada sai do aparelho.
+- Quando a Meta aceita, o modelo local recebe o identificador e a situação "Em análise" pelo `salvarModelo`, mantendo o histórico de versões. O botão some e a situação é atualizada pela sincronização em Canais de comunicação.
+- O envio usa o texto salvo: o editor desabilita o botão enquanto houver alterações não salvas. Cabeçalho de texto, rodapé e botões de resposta rápida, URL e telefone entram no payload; a categoria Autenticação fica de fora porque tem estrutura própria.
+
 ## 19/12/2026 · Sincronização dos modelos do WhatsApp com a WABA
 
 - Em Canais de comunicação (`/master/integracoes/comunicacao`), a seção Modelos do WhatsApp ganhou o botão "Sincronizar com a Meta". Com as credenciais do cofre, o servidor consulta `GET /{api_version}/{waba_id}/message_templates` (até 5 páginas de 100) e devolve nome, idioma, categoria, situação, qualidade, componentes e parâmetros. O token nunca sai do servidor.

@@ -111,10 +111,12 @@ import type {
   Sessao,
   SituacaoAssinatura,
   Usuario,
+  EntradaCriarModeloWhatsapp,
   EntradaCredencial,
   EntradaSalvarCredencial,
   EntradaTesteWhatsapp,
   IntegracaoCredenciais,
+  ResultadoCriacaoModeloWhatsapp,
   ResultadoSincronizacaoWhatsapp,
   ResultadoTesteIntegracao,
   ResultadoTesteWhatsapp,
@@ -669,6 +671,8 @@ export interface IntegracoesRepository {
   testar(servico: string): Promise<ResultadoTesteIntegracao>;
   /** Lê os modelos da WABA pela Meta. Só o servidor tem o token do cofre. */
   sincronizarModelosWhatsapp(): Promise<ResultadoSincronizacaoWhatsapp>;
+  /** Cria o modelo local na WABA. A Meta analisa antes de aprovar. */
+  criarModeloWhatsapp(entrada: EntradaCriarModeloWhatsapp): Promise<ResultadoCriacaoModeloWhatsapp>;
   /** Envia um modelo para uma assinante, com valores de exemplo, fora da fila das automações. */
   enviarTesteWhatsapp(entrada: EntradaTesteWhatsapp): Promise<ResultadoTesteWhatsapp>;
 }
