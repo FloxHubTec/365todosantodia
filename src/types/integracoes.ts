@@ -98,6 +98,18 @@ export interface ResultadoCriacaoModeloWhatsapp {
   categoria?: CategoriaModeloMeta;
 }
 
+/** Consulta da situação de um modelo já enviado à Meta, pelo modelo local. */
+export interface EntradaVerificarModeloWhatsapp {
+  modeloId: Id;
+}
+
+export interface ResultadoVerificacaoModeloWhatsapp {
+  encontrado: boolean;
+  /** O modelo como está na conta comercial, quando encontrado. */
+  modelo?: ModeloWhatsAppNaMeta | null;
+  aviso?: string | null;
+}
+
 /** Envio de teste de um modelo do WhatsApp para uma assinante. */
 export interface EntradaTesteWhatsapp {
   modeloId: Id;

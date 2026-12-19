@@ -115,11 +115,13 @@ import type {
   EntradaCredencial,
   EntradaSalvarCredencial,
   EntradaTesteWhatsapp,
+  EntradaVerificarModeloWhatsapp,
   IntegracaoCredenciais,
   ResultadoCriacaoModeloWhatsapp,
   ResultadoSincronizacaoWhatsapp,
   ResultadoTesteIntegracao,
   ResultadoTesteWhatsapp,
+  ResultadoVerificacaoModeloWhatsapp,
 } from '@/types';
 
 /**
@@ -673,6 +675,8 @@ export interface IntegracoesRepository {
   sincronizarModelosWhatsapp(): Promise<ResultadoSincronizacaoWhatsapp>;
   /** Cria o modelo local na WABA. A Meta analisa antes de aprovar. */
   criarModeloWhatsapp(entrada: EntradaCriarModeloWhatsapp): Promise<ResultadoCriacaoModeloWhatsapp>;
+  /** Lê na Meta a situação, o motivo da recusa e a qualidade de um modelo local. */
+  verificarModeloWhatsapp(entrada: EntradaVerificarModeloWhatsapp): Promise<ResultadoVerificacaoModeloWhatsapp>;
   /** Envia um modelo para uma assinante, com valores de exemplo, fora da fila das automações. */
   enviarTesteWhatsapp(entrada: EntradaTesteWhatsapp): Promise<ResultadoTesteWhatsapp>;
 }

@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 19/12/2026 · Situação dos modelos do WhatsApp na lista
+
+- Em Modelos de mensagem (`/admin/automacoes/modelos`), cada modelo do WhatsApp já enviado ganhou a ação "Verificar na Meta" (ADM Master). A consulta é feita agora na conta comercial, pelo nome e idioma, e a tela mostra situação, qualidade, categoria, última atualização e o motivo da recusa, com o atalho para abrir o modelo. O modelo local recebe só o que a Meta controla (situação, qualidade, motivo, identificador e data), com versão e auditoria.
+- Nova rota `POST /api/integracoes/whatsapp/modelos/status`, com permissão `integracoes/gerenciar`, limite de taxa e auditoria sem token. A Meta é lida por `GET /{waba_id}/message_templates?name=...`, sem tabela nova.
+- Um modelo recusado pode ser corrigido e reenviado pelo editor ("Corrigir e reenviar"): o servidor confere na Meta que ele está mesmo recusado antes de editar `POST /{id_do_template}` (nome e idioma não mudam), e a Meta analisa de novo. Modelo aprovado ou em análise não é reenviado.
+
 ## 19/12/2026 · Envio de modelos do WhatsApp para a Meta
 
 - O editor de modelo de mensagem (`/admin/automacoes/modelos/:id`) ganhou o botão "Enviar para a Meta" nos modelos do canal WhatsApp que ainda não foram enviados. O servidor lê o modelo guardado, confere de novo canal, limites, variáveis autorizadas, botões e categoria, monta os componentes oficiais (cabeçalho, corpo, rodapé e botões, com exemplos das variáveis) e chama `POST /{api_version}/{waba_id}/message_templates`. A Meta analisa o conteúdo antes de aprovar.

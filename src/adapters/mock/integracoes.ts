@@ -136,6 +136,10 @@ export const integracoesMock: IntegracoesRepository = {
     return esperar({ ok: false, mensagem: 'Na demonstração não há conexão com a Meta: nenhum modelo é enviado.' });
   },
 
+  async verificarModeloWhatsapp() {
+    return esperar({ encontrado: false, aviso: 'Na demonstração não há conexão com a Meta: nenhuma situação é consultada.' });
+  },
+
   async enviarTesteWhatsapp() {
     return esperar({ ok: false, mensagem: 'Na demonstração não há conexão com a Meta: nenhuma mensagem é enviada.' });
   },

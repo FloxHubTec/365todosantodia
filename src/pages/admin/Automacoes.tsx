@@ -44,7 +44,7 @@ import { useOperador } from '@/features/administracao/comum';
 import { LINK } from '@/features/editorial/comum';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
-import { enviarModeloParaMeta } from '@/services/integracoes';
+import { enviarModeloParaMeta, verificarModeloWhatsapp, type VerificacaoModeloWhatsapp } from '@/services/integracoes';
 import {
   ACOES_AUTOMACAO,
   alterarStatusAutomacao,
@@ -517,12 +517,87 @@ function ListaFila({ automacaoId }: { automacaoId: string | null }) {
 
 /* ---------- Modelos de mensagem ---------- */
 
+/** Detalhes lidos da Meta para um modelo: situação, qualidade e motivo da recusa. */
+function DetalheVerificacaoMeta({ verificacao }: { verificacao: VerificacaoModeloWhatsapp }) {
+  const { local, remoto, aviso } = verificacao;
+  return (
+    <section aria-live="polite" className="mt-6 flex flex-col gap-3 rounded-grande border border-borda bg-superficie p-5">
+      <CabecalhoSecao id="detalhe-meta" titulo={`Situação na Meta: ${local.nome}`} descricao="Dados lidos agora da conta comercial. O modelo local foi atualizado com eles." />
+      {remoto ? (
+        <>
+          <dl className="grid gap-3 tablet:grid-cols-2">
+            <div>
+              <dt className="text-admin-legenda text-texto-secundario">Situação</dt>
+              <dd>
+                <SeloStatus tom={TOM_SITUACAO_META[remoto.situacao]} tamanho="admin">{ROTULO_SITUACAO_META[remoto.situacao]}</SeloStatus>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-admin-legenda text-texto-secundario">Qualidade</dt>
+              <dd className="text-admin-corpo">{ROTULO_QUALIDADE_META[remoto.qualidade]}</dd>
+            </div>
+            <div>
+              <dt className="text-admin-legenda text-texto-secundario">Categoria</dt>
+              <dd className="text-admin-corpo">{ROTULO_CATEGORIA_META[remoto.categoria]}</dd>
+            </div>
+            <div>
+              <dt className="text-admin-legenda text-texto-secundario">Última atualização</dt>
+              <dd className="text-admin-corpo">{remoto.atualizadoEm ? formatarDataHora(remoto.atualizadoEm) : 'Não informada'}</dd>
+            </div>
+          </dl>
+          {remoto.motivoRecusa && (
+            <Alerta tom="erro" titulo="Motivo da recusa">
+              {remoto.motivoRecusa}
+            </Alerta>
+          )}
+          <p className="text-admin-corpo text-texto-secundario">
+            {remoto.situacao === 'recusado'
+              ? 'Corrija o texto e reenvie pelo editor: o modelo é reenviado com o mesmo nome.'
+              : remoto.situacao === 'aprovado'
+                ? 'Aprovado pela Meta. Ative o modelo e use-o nas automações.'
+                : remoto.situacao === 'em_analise'
+                  ? 'A Meta ainda está analisando. Verifique de novo em alguns minutos.'
+                  : 'A situação na Meta pede atenção antes de usar este modelo.'}
+          </p>
+          <div>
+            <BotaoLink to={`/admin/automacoes/modelos/${local.id}`} tamanho="admin" variante={remoto.situacao === 'recusado' ? 'primario' : 'secundario'}>
+              {remoto.situacao === 'recusado' ? 'Corrigir o modelo' : 'Abrir o modelo'}
+            </BotaoLink>
+          </div>
+        </>
+      ) : (
+        <p className="text-admin-corpo text-texto-secundario">{aviso ?? 'Este modelo não foi encontrado na Meta.'}</p>
+      )}
+    </section>
+  );
+}
+
 export function ModelosMensagem() {
   const operador = useOperador();
   const permitido = usePermissao();
   const consulta = useConsulta(() => listarModelos(operador), [operador]);
   const [canal, setCanal] = useState('');
+  const [verificando, setVerificando] = useState<string | null>(null);
+  const [verificacao, setVerificacao] = useState<VerificacaoModeloWhatsapp | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const podeVerificar = permitido('integracoes', 'gerenciar');
   const lista = (consulta.dados ?? []).filter((l) => l.modelo.categoria !== 'avulso' && (!canal || l.modelo.canal === canal));
+
+  const verificar = async (modeloId: string) => {
+    setVerificando(modeloId);
+    setErro(null);
+    setVerificacao(null);
+    try {
+      const resultado = await verificarModeloWhatsapp(operador, modeloId);
+      setVerificacao(resultado);
+      consulta.recarregar();
+    } catch (x) {
+      setErro(mensagemDeErro(x));
+    } finally {
+      setVerificando(null);
+    }
+  };
+
   return (
     <>
       <CabecalhoPagina
@@ -561,6 +636,11 @@ export function ModelosMensagem() {
                   <span className="flex flex-wrap items-center gap-2">
                     <SeloStatus tom={TOM_SITUACAO_META[meta.situacao]} tamanho="admin">{ROTULO_SITUACAO_META[meta.situacao]}</SeloStatus>
                     <span className="text-admin-legenda text-texto-secundario">Qualidade: {ROTULO_QUALIDADE_META[meta.qualidade].toLowerCase()}</span>
+                    {meta.idMeta && podeVerificar && (
+                      <Botao tamanho="adminPequeno" variante="terciario" carregando={verificando === l.modelo.id} textoCarregando="Verificando" onClick={() => void verificar(l.modelo.id)}>
+                        Verificar na Meta
+                      </Botao>
+                    )}
                   </span>
                 );
               },
@@ -573,6 +653,12 @@ export function ModelosMensagem() {
           vazio={<EstadoVazio titulo="Nenhum modelo neste canal" />}
         />
       )}
+      {erro && (
+        <Alerta tom="erro" titulo="Não foi possível verificar a situação">
+          {erro}
+        </Alerta>
+      )}
+      {verificacao && <DetalheVerificacaoMeta verificacao={verificacao} />}
     </>
   );
 }
@@ -602,7 +688,8 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
   const meta = metaDoModelo(m);
   const mudarMeta = (p: Partial<ModeloWhatsAppMeta>) => setM((x) => ({ ...x, meta: { ...metaDoModelo(x), ...p } }));
   const semSalvar = !novo && JSON.stringify(m) !== JSON.stringify(inicial);
-  const podeEnviarMeta = !novo && m.canal === 'whatsapp' && permitido('integracoes', 'gerenciar') && !meta.idMeta && inicial.status !== 'arquivado';
+  const podeReenviar = Boolean(meta.idMeta) && meta.situacao === 'recusado';
+  const podeEnviarMeta = !novo && m.canal === 'whatsapp' && permitido('integracoes', 'gerenciar') && (!meta.idMeta || podeReenviar) && inicial.status !== 'arquivado';
   const problemas = [...validarModelo(m), ...(m.canal === 'whatsapp' ? validarModeloMeta(m) : [])];
   const [tentou, setTentou] = useState(false);
   const erroDe = (campo: string) => (tentou ? problemas.filter((p) => p.campo === campo).map((p) => p.texto).join(' ') || undefined : undefined);
@@ -781,7 +868,9 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
                 />
                 {meta.idMeta && (
                   <p className="text-admin-legenda text-texto-secundario">
-                    Enviado à Meta com o identificador {meta.idMeta}. A situação é atualizada pela sincronização em Canais de comunicação.
+                    {meta.situacao === 'recusado'
+                      ? `Recusado pela Meta (identificador ${meta.idMeta}). Corrija o texto e use "Corrigir e reenviar".`
+                      : `Enviado à Meta com o identificador ${meta.idMeta}. A situação é atualizada em Modelos de mensagem, em "Verificar na Meta".`}
                   </p>
                 )}
                 {meta.situacao === 'recusado' && (
@@ -811,7 +900,7 @@ function FormularioModelo({ inicial, novo, versoes, aoMudar }: { inicial: Modelo
             )}
             {podeEnviarMeta && (
               <Botao type="button" tamanho="admin" variante="secundario" carregando={enviandoMeta} textoCarregando="Enviando" disabled={semSalvar} onClick={() => void enviarMeta()}>
-                Enviar para a Meta
+                {podeReenviar ? 'Corrigir e reenviar' : 'Enviar para a Meta'}
               </Botao>
             )}
             {!novo && permitido('automacoes', 'gerenciar') && inicial.status !== 'arquivado' && (

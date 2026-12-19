@@ -9,7 +9,7 @@ import { fecharBanco } from '@/storage/bancoLocal';
 import { ErroEditorial } from '@/types/erros';
 import type { Operador } from './gestao';
 import type { ModeloWhatsAppNaMeta } from '@/types';
-import { enviarModeloParaMeta, enviarTesteWhatsapp, importarModeloWhatsApp, listarDestinatariosDeTeste, obterIntegracoes, removerCredencial, salvarCredencial, sincronizarModelosWhatsapp, testarIntegracao } from './integracoes';
+import { enviarModeloParaMeta, enviarTesteWhatsapp, importarModeloWhatsApp, listarDestinatariosDeTeste, obterIntegracoes, removerCredencial, salvarCredencial, sincronizarModelosWhatsapp, testarIntegracao, verificarModeloWhatsapp } from './integracoes';
 
 const MASTER: Operador = { ctx: { perfil: 'master', administrador: null, funcoes }, autor: { id: IDS.usuarioMasterDemo, nome: 'Operação FloxHub' }, perfil: 'master' };
 const CARLA: Operador = {
@@ -92,6 +92,14 @@ describe('credenciais das integrações', () => {
     expect(resultado.mensagem).toMatch(/demonstração/);
     expect(resultado.idMeta).toBeUndefined();
     await expect(enviarModeloParaMeta(CARLA, 'mod-vencimento-whatsapp')).rejects.toMatchObject({ motivo: 'sem_permissao' });
+  });
+
+  it('verifica a situação na Meta na demonstração sem consultar nada', async () => {
+    const resultado = await verificarModeloWhatsapp(MASTER, 'mod-vencimento-whatsapp');
+    expect(resultado.local.id).toBe('mod-vencimento-whatsapp');
+    expect(resultado.remoto).toBeNull();
+    expect(resultado.aviso).toMatch(/demonstração/);
+    await expect(verificarModeloWhatsapp(CARLA, 'mod-vencimento-whatsapp')).rejects.toMatchObject({ motivo: 'sem_permissao' });
   });
 });
 

@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  consultarModeloNaMeta,
   criarModeloNaMeta,
+  editarModeloNaMeta,
   extrairModelo,
   lerModeloParaCriar,
+  lerModeloParaStatus,
   lerModeloParaTeste,
   lerPagina,
   listarModelosDaMeta,
   montarCorpoModelo,
+  montarUrlModeloPorNome,
   montarUrlModelos,
   parametrosDeExemplo,
   traduzirCategoria,
@@ -199,12 +203,15 @@ describe('modelos do WhatsApp na Meta', () => {
         corpo: 'Olá, {{primeiro_nome}}! Sua assinatura do {{plano}} foi ativada.',
         rodape: '365 Todo Santo Dia',
         botoes: [{ tipo: 'resposta_rapida', texto: 'Falar com o suporte', valor: '' }],
+        idMeta: null,
       },
     });
 
     expect(lerModeloParaCriar({ ...modeloNovo, status: 'arquivado' })).toMatchObject({ ok: false, motivo: expect.stringMatching(/arquivado/) });
     expect(lerModeloParaCriar({ ...modeloNovo, canal: 'app' })).toMatchObject({ ok: false });
     expect(lerModeloParaCriar({ ...modeloNovo, meta: { ...modeloNovo.meta, idMeta: '123' } })).toMatchObject({ ok: false, motivo: expect.stringMatching(/já foi enviado/) });
+    expect(lerModeloParaCriar({ ...modeloNovo, meta: { ...modeloNovo.meta, idMeta: '123', situacao: 'aprovado' } })).toMatchObject({ ok: false });
+    expect(lerModeloParaCriar({ ...modeloNovo, meta: { ...modeloNovo.meta, idMeta: '123', situacao: 'recusado' } })).toMatchObject({ ok: true, modelo: { idMeta: '123' } });
     expect(lerModeloParaCriar({ ...modeloNovo, meta: { ...modeloNovo.meta, categoria: 'autenticacao' } })).toMatchObject({ ok: false, motivo: expect.stringMatching(/Autenticação/) });
     expect(lerModeloParaCriar({ ...modeloNovo, texto: 'Olá, {{variavel_nao_autorizada}}.' })).toMatchObject({ ok: false, motivo: expect.stringMatching(/não autorizada/) });
     expect(lerModeloParaCriar({ ...modeloNovo, texto: 'Olá, {{constructor}}.' })).toMatchObject({ ok: false, motivo: expect.stringMatching(/não autorizada/) });
@@ -222,6 +229,7 @@ describe('modelos do WhatsApp na Meta', () => {
       cabecalho: 'Olá, {{primeiro_nome}}',
       corpo: 'Olá, {{primeiro_nome}}! Sua assinatura do {{plano}} está ativa.',
       rodape: '365 Todo Santo Dia',
+      idMeta: null,
       botoes: [
         { tipo: 'resposta_rapida' as const, texto: 'Falar com o suporte', valor: '' },
         { tipo: 'url' as const, texto: 'Abrir o app', valor: 'https://365todosantodia.com.br/app/hoje' },
@@ -287,6 +295,7 @@ describe('modelos do WhatsApp na Meta', () => {
       corpo: 'Olá, {{primeiro_nome}}!',
       rodape: '',
       botoes: [],
+      idMeta: null,
     };
     const criado = await criarModeloNaMeta(modelo);
     expect(criado).toEqual({ idMeta: 'tpl-1', nome: 'boas_vindas_assinante', idioma: 'pt_BR', categoria: 'utilidade', situacao: 'em_analise' });
@@ -299,12 +308,82 @@ describe('modelos do WhatsApp na Meta', () => {
   });
 
   it('sem credencial não cria e, com recusa, devolve mensagem segura', async () => {
-    const modelo = { nome: 'teste', idioma: 'pt_BR', categoria: 'utilidade' as const, formato: 'nomeado' as const, cabecalho: '', corpo: 'Olá.', rodape: '', botoes: [] };
+    const modelo = { nome: 'teste', idioma: 'pt_BR', categoria: 'utilidade' as const, formato: 'nomeado' as const, cabecalho: '', corpo: 'Olá.', rodape: '', botoes: [], idMeta: null };
     await expect(criarModeloNaMeta(modelo)).rejects.toThrow(/configurados/);
 
     process.env.META_ACCESS_TOKEN = 'token-de-teste';
     process.env.META_WABA_ID = 'waba-1';
     vi.stubGlobal('fetch', vi.fn(async () => new Response('erro do provedor com detalhe', { status: 400 })));
     await expect(criarModeloNaMeta(modelo)).rejects.toThrow(/não aceitou o modelo/);
+  });
+
+  it('lê o modelo local para conferir a situação na Meta', () => {
+    const modeloNovo = { canal: 'whatsapp', meta: { nome: 'boas_vindas_assinante', idioma: 'pt_BR' } };
+    expect(lerModeloParaStatus(modeloNovo)).toEqual({ ok: true, nome: 'boas_vindas_assinante', idioma: 'pt_BR' });
+    expect(lerModeloParaStatus({ ...modeloNovo, canal: 'app' })).toMatchObject({ ok: false });
+    expect(lerModeloParaStatus({ canal: 'whatsapp', meta: { nome: 'Nome inválido', idioma: 'pt_BR' } })).toMatchObject({ ok: false });
+    expect(lerModeloParaStatus(null)).toMatchObject({ ok: false });
+  });
+
+  it('consulta a situação de um modelo pelo nome e idioma, sem devolver o token', async () => {
+    process.env.META_ACCESS_TOKEN = 'token-de-teste';
+    process.env.META_WABA_ID = 'waba-1';
+
+    const urls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        urls.push(String(url));
+        return new Response(JSON.stringify({ data: [modeloMeta, { ...modeloMeta, id: '456', language: 'en_US' }] }), { status: 200 });
+      }),
+    );
+
+    const urlDireta = montarUrlModeloPorNome({ versao: 'v21.0', wabaId: 'waba 1', nome: 'aviso_vencimento' });
+    expect(urlDireta).toContain('name=aviso_vencimento');
+    expect(urlDireta).toContain('waba%201');
+    const encontrado = await consultarModeloNaMeta('aviso_vencimento', 'pt_BR');
+    expect(encontrado?.idMeta).toBe('123');
+    expect(urls[0]).toContain('name=aviso_vencimento');
+    expect(urls[0]).toContain('waba-1');
+    expect(await consultarModeloNaMeta('aviso_vencimento', 'es_ES')).toBeNull();
+    expect(JSON.stringify(encontrado)).not.toContain('token-de-teste');
+  });
+
+  it('só corrige na Meta um modelo recusado, sem trocar nome nem idioma', async () => {
+    process.env.META_ACCESS_TOKEN = 'token-de-teste';
+
+    const chamadas: Array<{ url: string; init: RequestInit }> = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init: RequestInit) => {
+        chamadas.push({ url, init });
+        return init.method === 'GET'
+          ? new Response(JSON.stringify({ status: 'REJECTED' }), { status: 200 })
+          : new Response(JSON.stringify({ success: true }), { status: 200 });
+      }),
+    );
+
+    const modelo = {
+      nome: 'boas_vindas_assinante',
+      idioma: 'pt_BR',
+      categoria: 'utilidade' as const,
+      formato: 'nomeado' as const,
+      cabecalho: '',
+      corpo: 'Olá, {{primeiro_nome}}!',
+      rodape: '',
+      botoes: [],
+      idMeta: 'tpl-1',
+    };
+    const resultado = await editarModeloNaMeta('tpl-1', modelo);
+    expect(resultado).toEqual({ idMeta: 'tpl-1', nome: 'boas_vindas_assinante', idioma: 'pt_BR', categoria: 'utilidade', situacao: 'em_analise' });
+    expect(chamadas[0]?.url).toBe('https://graph.facebook.com/v21.0/tpl-1?fields=status');
+    expect(chamadas[1]?.url).toBe('https://graph.facebook.com/v21.0/tpl-1');
+    const enviado = JSON.parse(String(chamadas[1]?.init.body)) as Record<string, unknown>;
+    expect(enviado).toMatchObject({ category: 'UTILITY', components: expect.any(Array) });
+    expect(enviado).not.toHaveProperty('name');
+    expect(enviado).not.toHaveProperty('language');
+
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ status: 'APPROVED' }), { status: 200 })));
+    await expect(editarModeloNaMeta('tpl-1', modelo)).rejects.toThrow(/não está recusado/);
   });
 });

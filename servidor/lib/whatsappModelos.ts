@@ -102,14 +102,25 @@ export function traduzirCategoria(categoria: unknown): CategoriaNaMeta {
   }
 }
 
+const CAMPOS_MODELO = 'id,name,language,category,status,quality_score,components,rejected_reason,parameter_format,last_updated_time';
+
+const urlModelos = (versao: string, wabaId: string): URL =>
+  new URL(`https://graph.facebook.com/${encodeURIComponent(versao)}/${encodeURIComponent(wabaId)}/message_templates`);
+
 /** URL da lista, com campos fixos e paginação por cursor. */
 export function montarUrlModelos(entrada: { versao: string; wabaId: string; depois?: string | null }): string {
-  const url = new URL(
-    `https://graph.facebook.com/${encodeURIComponent(entrada.versao)}/${encodeURIComponent(entrada.wabaId)}/message_templates`,
-  );
-  url.searchParams.set('fields', 'id,name,language,category,status,quality_score,components,rejected_reason,parameter_format,last_updated_time');
+  const url = urlModelos(entrada.versao, entrada.wabaId);
+  url.searchParams.set('fields', CAMPOS_MODELO);
   url.searchParams.set('limit', String(LIMITE_PAGINA));
   if (entrada.depois) url.searchParams.set('after', entrada.depois);
+  return url.toString();
+}
+
+/** URL da consulta por nome, usada para conferir a situação de um modelo só. */
+export function montarUrlModeloPorNome(entrada: { versao: string; wabaId: string; nome: string }): string {
+  const url = urlModelos(entrada.versao, entrada.wabaId);
+  url.searchParams.set('name', entrada.nome);
+  url.searchParams.set('fields', CAMPOS_MODELO);
   return url.toString();
 }
 
@@ -222,6 +233,43 @@ export async function listarModelosDaMeta(): Promise<ListaModelosNaMeta> {
   return { modelos, total: modelos.length, truncado };
 }
 
+/**
+ * Situação atual de um modelo na WABA, pelo nome e idioma, que a Meta trata
+ * como únicos. Devolve null quando não existe. Sem token ou WABA, nenhuma
+ * chamada é feita.
+ */
+export async function consultarModeloNaMeta(nome: string, idioma: string): Promise<ModeloNaMeta | null> {
+  const valores = await valoresEfetivos('whatsapp', ['access_token', 'waba_id', 'api_version']);
+  if (!valores.access_token || !valores.waba_id) {
+    throw new ErroApi('DADOS_INVALIDOS', 'O token de acesso e a identificação da conta comercial (WABA) precisam estar configurados.');
+  }
+
+  const versao = valores.api_version ?? 'v21.0';
+  const url = montarUrlModeloPorNome({ versao, wabaId: valores.waba_id, nome });
+  let resposta: Response;
+  try {
+    resposta = await fetch(url, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${valores.access_token}` },
+      signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+    });
+  } catch {
+    throw new ErroApi('FALHA_PROVEDOR', 'Não foi possível falar com a Meta agora. Confira a rede do servidor e tente de novo.');
+  }
+
+  if (!resposta.ok) {
+    try {
+      await resposta.body?.cancel();
+    } catch {
+      // O corpo de erro não é lido de propósito.
+    }
+    throw new ErroApi('FALHA_PROVEDOR', 'A Meta não aceitou a consulta do modelo. Confira o token, a conta comercial e a versão da API.');
+  }
+
+  const lida = lerPagina(await resposta.json().catch(() => null));
+  return lida.modelos.find((modelo) => modelo.nome === nome && modelo.idioma === idioma) ?? null;
+}
+
 /* Envio de teste de um modelo do WhatsApp */
 
 /** Valores de exemplo das variáveis autorizadas. Nenhum dado de pessoa é usado. */
@@ -285,6 +333,21 @@ export function lerModeloParaTeste(dados: unknown): LeituraModeloTeste {
   return { ok: true, modelo: { nome, idioma, formato, parametros: parametrosDeExemplo(modelo.texto) } };
 }
 
+export type LeituraModeloStatus = { ok: true; nome: string; idioma: string } | { ok: false; motivo: string };
+
+/** Lê nome e idioma de um modelo local para conferir a situação dele na Meta. */
+export function lerModeloParaStatus(dados: unknown): LeituraModeloStatus {
+  if (!dados || typeof dados !== 'object' || Array.isArray(dados)) return { ok: false, motivo: 'O modelo de mensagem não foi encontrado.' };
+  const modelo = dados as { canal?: unknown; meta?: unknown };
+  if (modelo.canal !== 'whatsapp') return { ok: false, motivo: 'Só um modelo do canal WhatsApp tem situação na Meta.' };
+  if (!modelo.meta || typeof modelo.meta !== 'object' || Array.isArray(modelo.meta)) return { ok: false, motivo: 'O modelo não tem os dados da Meta.' };
+  const meta = modelo.meta as Record<string, unknown>;
+  const nome = texto(meta.nome, 512);
+  const idioma = texto(meta.idioma, 20);
+  if (!/^[a-z0-9_]{1,512}$/.test(nome) || !/^[a-z]{2,3}(_[A-Z]{2})?$/.test(idioma)) return { ok: false, motivo: 'O nome ou o idioma do modelo na Meta está inválido.' };
+  return { ok: true, nome, idioma };
+}
+
 /* Envio de um modelo local para a Meta */
 
 export type TipoBotaoNaMeta = 'resposta_rapida' | 'url' | 'telefone';
@@ -305,6 +368,8 @@ export interface ModeloParaCriar {
   corpo: string;
   rodape: string;
   botoes: BotaoParaMeta[];
+  /** Identificador na Meta quando o modelo já existe e vai ser corrigido. */
+  idMeta: string | null;
 }
 
 export type LeituraModeloParaCriar = { ok: true; modelo: ModeloParaCriar } | { ok: false; motivo: string };
@@ -358,7 +423,9 @@ export function lerModeloParaCriar(dados: unknown): LeituraModeloParaCriar {
   if (!modelo.meta || typeof modelo.meta !== 'object' || Array.isArray(modelo.meta)) return { ok: false, motivo: 'O modelo não tem os dados da Meta.' };
 
   const meta = modelo.meta as Record<string, unknown>;
-  if (meta.idMeta) return { ok: false, motivo: 'Este modelo já foi enviado à Meta. Sincronize para atualizar a situação.' };
+  const idMeta = texto(meta.idMeta, 200) || null;
+  // Reenvio só corrige um modelo que a Meta recusou. Aprovado ou em análise, o conteúdo não é trocado.
+  if (idMeta && meta.situacao !== 'recusado') return { ok: false, motivo: 'Este modelo já foi enviado à Meta. Verifique a situação antes de reenviar.' };
   const nome = texto(meta.nome, 512);
   const idioma = texto(meta.idioma, 20);
   if (!/^[a-z0-9_]{1,512}$/.test(nome)) return { ok: false, motivo: 'O nome do modelo na Meta está inválido.' };
@@ -401,7 +468,7 @@ export function lerModeloParaCriar(dados: unknown): LeituraModeloParaCriar {
   if (botoes.filter((b) => b.tipo === 'resposta_rapida').length > 10) return { ok: false, motivo: 'No máximo 10 respostas rápidas.' };
   if (botoes.filter((b) => b.tipo !== 'resposta_rapida').length > 2) return { ok: false, motivo: 'No máximo 2 botões de ação.' };
 
-  return { ok: true, modelo: { nome, idioma, categoria, formato, cabecalho, corpo, rodape, botoes } };
+  return { ok: true, modelo: { nome, idioma, categoria, formato, cabecalho, corpo, rodape, botoes, idMeta } };
 }
 
 /** Exemplos de um componente: nomeados com o nome do parâmetro, posicionais em lista. */
@@ -493,6 +560,85 @@ export async function criarModeloNaMeta(modelo: ModeloParaCriar): Promise<Modelo
 
   return {
     idMeta,
+    nome: modelo.nome,
+    idioma: modelo.idioma,
+    categoria: corpo?.category ? traduzirCategoria(corpo.category) : modelo.categoria,
+    situacao: traduzirSituacao(corpo?.status),
+  };
+}
+
+/** Situação real de um template pelo identificador, antes de qualquer correção. */
+export async function consultarSituacaoPorId(idMeta: string): Promise<SituacaoNaMeta> {
+  const valores = await valoresEfetivos('whatsapp', ['access_token', 'api_version']);
+  if (!valores.access_token) {
+    throw new ErroApi('DADOS_INVALIDOS', 'O token de acesso do WhatsApp precisa estar configurado.');
+  }
+
+  const versao = valores.api_version ?? 'v21.0';
+  const url = `https://graph.facebook.com/${encodeURIComponent(versao)}/${encodeURIComponent(idMeta)}?fields=status`;
+  let resposta: Response;
+  try {
+    resposta = await fetch(url, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${valores.access_token}` },
+      signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+    });
+  } catch {
+    throw new ErroApi('FALHA_PROVEDOR', 'Não foi possível falar com a Meta agora. Confira a rede do servidor e tente de novo.');
+  }
+  if (!resposta.ok) {
+    try {
+      await resposta.body?.cancel();
+    } catch {
+      // O corpo de erro não é lido de propósito.
+    }
+    throw new ErroApi('FALHA_PROVEDOR', 'A Meta não aceitou a consulta do modelo. Confira o token e a versão da API.');
+  }
+
+  const corpo = (await resposta.json().catch(() => null)) as { status?: unknown } | null;
+  return traduzirSituacao(corpo?.status);
+}
+
+/**
+ * Corrige um modelo recusado na Meta. Nome e idioma não mudam: só os
+ * componentes e a categoria são reenviados, e a Meta analisa de novo. A
+ * situação real é conferida antes, para nunca resetar um modelo aprovado.
+ */
+export async function editarModeloNaMeta(idMeta: string, modelo: ModeloParaCriar): Promise<ModeloCriadoNaMeta> {
+  const situacaoAtual = await consultarSituacaoPorId(idMeta);
+  if (situacaoAtual !== 'recusado') {
+    throw new ErroApi('DADOS_INVALIDOS', 'O modelo não está recusado na Meta agora. Verifique a situação antes de reenviar.');
+  }
+
+  const valores = await valoresEfetivos('whatsapp', ['access_token', 'api_version']);
+  if (!valores.access_token) {
+    throw new ErroApi('DADOS_INVALIDOS', 'O token de acesso do WhatsApp precisa estar configurado.');
+  }
+
+  const versao = valores.api_version ?? 'v21.0';
+  const url = `https://graph.facebook.com/${encodeURIComponent(versao)}/${encodeURIComponent(idMeta)}`;
+  const corpoDoModelo = montarCorpoModelo(modelo);
+  let resposta: Response;
+  try {
+    resposta = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${valores.access_token}`, 'Content-Type': 'application/json' },
+      // Nome e idioma são imutáveis; o parâmetro de formato foi definido na criação.
+      body: JSON.stringify({ category: corpoDoModelo.category, components: corpoDoModelo.components }),
+      signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+    });
+  } catch {
+    throw new ErroApi('FALHA_PROVEDOR', 'Não foi possível falar com a Meta agora. Confira a rede do servidor e tente de novo.');
+  }
+
+  const corpo = (await resposta.json().catch(() => null)) as { id?: unknown; status?: unknown; category?: unknown } | null;
+  if (!resposta.ok) {
+    // A mensagem do provedor não volta para o cliente nem para os logs.
+    throw new ErroApi('FALHA_PROVEDOR', 'A Meta não aceitou a correção do modelo. Confira a categoria e os exemplos das variáveis.');
+  }
+
+  return {
+    idMeta: texto(corpo?.id, 200) || idMeta,
     nome: modelo.nome,
     idioma: modelo.idioma,
     categoria: corpo?.category ? traduzirCategoria(corpo.category) : modelo.categoria,

@@ -190,6 +190,45 @@ export async function enviarModeloParaMeta(op: Operador | null, modeloId: Id): P
   return resultado;
 }
 
+export interface VerificacaoModeloWhatsapp {
+  local: ModeloMensagem;
+  remoto: ModeloWhatsAppNaMeta | null;
+  aviso: string | null;
+}
+
+/**
+ * Consulta na Meta a situação de um modelo já enviado e aplica ao modelo local
+ * só o que a Meta controla: situação, qualidade, motivo da recusa, identificador
+ * e data. Devolve os detalhes para a tela mostrar o que corrigir.
+ */
+export async function verificarModeloWhatsapp(op: Operador | null, modeloId: Id): Promise<VerificacaoModeloWhatsapp> {
+  exigir(op, 'integracoes', 'gerenciar');
+  exigir(op, 'automacoes', 'editar');
+
+  const resultado = await repositorios.integracoes.verificarModeloWhatsapp({ modeloId });
+  const atual = await obterModelo(op, modeloId);
+  if (!atual.modelo) throw new ErroEditorial('O modelo não existe mais.');
+
+  const remoto = resultado.modelo ?? null;
+  let local = atual.modelo;
+  if (remoto) {
+    const meta = metaDoModelo(local);
+    const mudou =
+      meta.idMeta !== remoto.idMeta ||
+      meta.situacao !== remoto.situacao ||
+      meta.qualidade !== remoto.qualidade ||
+      (meta.motivoRecusa ?? null) !== (remoto.motivoRecusa ?? null) ||
+      meta.atualizadoEm !== remoto.atualizadoEm;
+    if (mudou) {
+      local = await salvarModelo(op, {
+        ...local,
+        meta: { ...meta, idMeta: remoto.idMeta, situacao: remoto.situacao, qualidade: remoto.qualidade, motivoRecusa: remoto.motivoRecusa, atualizadoEm: remoto.atualizadoEm },
+      });
+    }
+  }
+  return { local, remoto, aviso: resultado.aviso ?? null };
+}
+
 /** Pessoas que podem receber um teste, com o número público para a tela. Nunca o telefone. */
 export async function listarDestinatariosDeTeste(op: Operador | null): Promise<DestinatarioTesteWhatsapp[]> {
   exigir(op, 'integracoes', 'visualizar');

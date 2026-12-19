@@ -6,7 +6,7 @@ import { comCors, respostaPreflight } from '@/lib/cors';
 import { ErroApi, respostaDeErro } from '@/lib/erros';
 import { verificarLimite } from '@/lib/limitacao';
 import { lerCorpo, textoObrigatorio } from '@/lib/requisicao';
-import { criarModeloNaMeta, lerModeloParaCriar } from '@/lib/whatsappModelos';
+import { criarModeloNaMeta, editarModeloNaMeta, lerModeloParaCriar } from '@/lib/whatsappModelos';
 
 /**
  * Criação de um modelo do WhatsApp na WABA (ADM Master).
@@ -39,20 +39,23 @@ export async function POST(requisicao: Request): Promise<Response> {
     const leitura = lerModeloParaCriar(linha?.dados);
     if (!leitura.ok) throw new ErroApi('DADOS_INVALIDOS', leitura.motivo);
 
-    const criado = await criarModeloNaMeta(leitura.modelo);
+    const idMeta = leitura.modelo.idMeta;
+    const criado = idMeta ? await editarModeloNaMeta(idMeta, leitura.modelo) : await criarModeloNaMeta(leitura.modelo);
 
     await registrarEvento({
       categoria: 'administracao',
-      acao: 'modelo_whatsapp_enviado_meta',
+      acao: idMeta ? 'modelo_whatsapp_reenviado_meta' : 'modelo_whatsapp_enviado_meta',
       ator: { id: conta.usuario.id, nome: conta.nome, perfil: conta.tipo },
-      detalhe: `Enviou o modelo ${criado.nome} (${criado.idioma}) para a Meta.`,
+      detalhe: `${idMeta ? 'Reenviou' : 'Enviou'} o modelo ${criado.nome} (${criado.idioma}) para a Meta.`,
       dados: { nome: criado.nome, idioma: criado.idioma, categoria: criado.categoria, idMeta: criado.idMeta },
     });
 
     return comCors(
       Response.json({
         ok: true,
-        mensagem: 'Modelo enviado para a Meta. A aprovação pode levar alguns minutos.',
+        mensagem: idMeta
+          ? 'Modelo corrigido e reenviado para a Meta. A aprovação pode levar alguns minutos.'
+          : 'Modelo enviado para a Meta. A aprovação pode levar alguns minutos.',
         idMeta: criado.idMeta,
         situacao: criado.situacao,
         categoria: criado.categoria,
