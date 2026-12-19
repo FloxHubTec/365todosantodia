@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 19/12/2026 · Canais de comunicação separados por aba
+
+- Em Canais de comunicação (`/master/integracoes/comunicacao`), cada aba passou a reunir só o conteúdo do seu canal. WhatsApp: credenciais, webhook da Meta com eventos, modelos do WhatsApp e requisitos do canal, incluindo a nota da janela de 24 horas. E-mail: credenciais e requisitos do canal. Antes, webhook, modelos e requisitos dos dois canais apareciam juntos abaixo das abas, em qualquer uma delas.
+- O `EditorCredenciais` ganhou a propriedade opcional `extras`, que recebe conteúdo por chave de serviço e o mostra dentro do painel da aba. A tela Integrações (C11) não muda.
+- Teste da C13 atualizado para conferir que o conteúdo do WhatsApp sai da tela ao abrir a aba E-mail, e o contrário.
+
 ## 19/12/2026 · Situação dos modelos do WhatsApp na lista
 
 - Em Modelos de mensagem (`/admin/automacoes/modelos`), cada modelo do WhatsApp já enviado ganhou a ação "Verificar na Meta" (ADM Master). A consulta é feita agora na conta comercial, pelo nome e idioma, e a tela mostra situação, qualidade, categoria, última atualização e o motivo da recusa, com o atalho para abrir o modelo. O modelo local recebe só o que a Meta controla (situação, qualidade, motivo, identificador e data), com versão e auditoria.

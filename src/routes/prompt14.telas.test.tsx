@@ -126,6 +126,8 @@ describe('canais de comunicação (C13)', () => {
     expect(screen.getByText('message_template_status_update')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Modelos do WhatsApp' })).toBeInTheDocument();
     expect(await screen.findByText('Vencimento pelo WhatsApp')).toBeInTheDocument();
+    // A aba WhatsApp não mistura os requisitos do e-mail.
+    expect(screen.queryByText('Provedor de envio')).not.toBeInTheDocument();
 
     await usuario.click(await screen.findByRole('button', { name: 'Sincronizar com a Meta' }));
     expect((await screen.findAllByText(/não há conexão com a Meta/)).length).toBeGreaterThan(0);
@@ -148,6 +150,10 @@ describe('canais de comunicação (C13)', () => {
 
     await usuario.click(screen.getByRole('tab', { name: 'E-mail' }));
     expect(await screen.findByLabelText(/Chave de API do Resend/)).toBeInTheDocument();
+    // Ao trocar de aba, o conteúdo do WhatsApp sai da tela.
+    expect(screen.queryByRole('heading', { name: 'Modelos do WhatsApp' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Webhook do WhatsApp' })).not.toBeInTheDocument();
+    expect(screen.getByText('Provedor de envio')).toBeInTheDocument();
   });
 });
 

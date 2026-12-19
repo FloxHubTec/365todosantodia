@@ -4,7 +4,7 @@
  * C28 · Privacidade e LGPD e C29 · Minha conta Master. Nada aqui conecta serviço externo, pede
  * credencial ou mostra métrica que não existe.
  */
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { LogOut, RefreshCw } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
@@ -216,6 +216,29 @@ export function IntegracoesMaster() {
 
 /* ---------- C13 · Canais de comunicação ---------- */
 
+/** Requisitos do canal, além das credenciais, dentro da aba do próprio canal. */
+function RequisitosDoCanal({ chave }: { chave: string }) {
+  const canal = CANAIS_PREVISTOS.find((c) => c.chave === chave);
+  if (!canal) return null;
+  return (
+    <section aria-labelledby={`canal-requisitos-${chave}`} className="flex flex-col gap-3 border-t border-borda pt-5">
+      <CabecalhoSecao variante="admin" nivel={3} id={`canal-requisitos-${chave}`} titulo="Antes de conectar" descricao={`Requisitos do ${canal.nome}, além das credenciais.`} />
+      <div className="flex flex-col gap-2 rounded-grande border border-borda bg-superficie p-5">
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-admin-corpo">
+          {canal.previsto.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      </div>
+      {chave === 'whatsapp' && (
+        <p className="text-admin-corpo">
+          A janela de atendimento de 24 horas permite responder livremente a quem escreveu. Fora dela, só modelo aprovado e com consentimento. Decisões pendentes em PD-070 e PD-148.
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function CanaisComunicacao() {
   const operador = useOperador();
   const permitido = usePermissao();
@@ -227,37 +250,27 @@ export function CanaisComunicacao() {
   const webhook = WEBHOOKS_COMUNICACAO[0];
   const podeVerModelos = permitido('automacoes', 'visualizar');
 
+  // Cada aba reúne só o que é do seu canal: credenciais, webhook, modelos e requisitos.
+  const extras: Partial<Record<string, ReactNode>> = {
+    whatsapp: (
+      <>
+        {webhook && <SecaoWebhook webhook={webhook} />}
+        {podeVerModelos && <ModelosWhatsApp operador={operador} />}
+        <RequisitosDoCanal chave="whatsapp" />
+      </>
+    ),
+    email: <RequisitosDoCanal chave="email" />,
+  };
+
   return (
     <>
       <CabecalhoPagina variante="admin" titulo="Canais de comunicação" descricao="WhatsApp e e-mail: credenciais guardadas no cofre, endereço do webhook e modelos do WhatsApp segundo as regras da Meta." />
       {consulta.situacao === 'erro' ? (
         <EstadoErro tamanho="admin" titulo="Não foi possível carregar os canais" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
+      ) : !consulta.dados ? (
+        <Carregando />
       ) : (
-        <div className="flex flex-col gap-10">
-          {!consulta.dados ? (
-            <Carregando />
-          ) : (
-            <EditorCredenciais servicos={servicos} operador={operador} aoAlterar={consulta.recarregar} mostrarWebhook={false} />
-          )}
-          {webhook && <SecaoWebhook webhook={webhook} />}
-          {podeVerModelos && <ModelosWhatsApp operador={operador} />}
-          <section aria-labelledby="canal-requisitos" className="flex flex-col gap-3">
-            <CabecalhoSecao variante="admin" id="canal-requisitos" titulo="Antes de conectar" descricao="Requisitos de cada canal, além das credenciais." />
-            {CANAIS_PREVISTOS.map((c) => (
-              <div key={c.chave} className="flex flex-col gap-2 rounded-grande border border-borda bg-superficie p-5">
-                <p className="text-admin-rotulo font-semibold">{c.nome}</p>
-                <ul className="flex list-disc flex-col gap-1 pl-5 text-admin-corpo">
-                  {c.previsto.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <p className="text-admin-corpo">
-              A janela de atendimento de 24 horas permite responder livremente a quem escreveu. Fora dela, só modelo aprovado e com consentimento. Decisões pendentes em PD-070 e PD-148.
-            </p>
-          </section>
-        </div>
+        <EditorCredenciais servicos={servicos} operador={operador} aoAlterar={consulta.recarregar} mostrarWebhook={false} extras={extras} />
       )}
     </>
   );

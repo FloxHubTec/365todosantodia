@@ -5,7 +5,7 @@
  * O valor do segredo só sobe: depois de guardado, aparece apenas a origem, a dica
  * dos últimos caracteres e quem alterou por último.
  */
-import { useState, type KeyboardEvent } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Alerta } from '@/components/ui/Alerta';
 import { Botao } from '@/components/ui/Botao';
 import { CabecalhoSecao } from '@/components/ui/Cabecalhos';
@@ -114,13 +114,15 @@ interface EditorCredenciaisProps {
   /** Chamado depois de salvar ou remover, para recarregar os metadados. */
   aoAlterar?: () => void;
   mostrarWebhook?: boolean;
+  /** Conteúdo extra dentro do painel de cada aba, por chave de serviço. */
+  extras?: Partial<Record<string, ReactNode>>;
 }
 
 /**
  * Abas por serviço, com um único motivo e um único botão para o serviço inteiro:
  * salva os campos preenchidos e remove os marcados com "Remover ao salvar".
  */
-export function EditorCredenciais({ servicos, operador, aoAlterar, mostrarWebhook = true }: EditorCredenciaisProps) {
+export function EditorCredenciais({ servicos, operador, aoAlterar, mostrarWebhook = true, extras }: EditorCredenciaisProps) {
   const permitido = usePermissao();
   const { mostrar } = useAvisos();
   const [aba, setAba] = useState('');
@@ -351,6 +353,7 @@ export function EditorCredenciais({ servicos, operador, aoAlterar, mostrarWebhoo
           </div>
           {resultadoTeste && <Alerta tom={resultadoTeste.ok ? 'sucesso' : 'atencao'} titulo={resultadoTeste.mensagem} />}
           {mostrarWebhook && webhookDaAba && <SecaoWebhook webhook={webhookDaAba} />}
+          {extras?.[ativa.chave]}
         </section>
       )}
     </section>
