@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 19/12/2026 · E-mail na fila das automações e segredos do agendador
+
+- O canal de e-mail passou a ser processado na fila das automações. No aplicativo, um item de e-mail agora fica pendente com os valores das variáveis do modelo (`evento.email`) em vez de terminar em simulação; o servidor (`servidor/lib/automacoes.ts`) lê o modelo guardado em `dados_administrativos`, renderiza assunto e texto com esses valores e envia pelo Resend. Sem credenciais, o item continua pendente; com modelo inativo ou destinatário sem e-mail válido, falha com motivo.
+- `servidor/lib/emailModelos.ts` ganhou `renderizarComValores` e `lerModeloEmailDaFila`, com testes.
+- Valores locais de `SERVICO_AGENDADOR_TOKEN` e `CRON_SECRET` criados em `servidor/.env.local` (ignorado pelo Git), com orientação de geração em `servidor/.env.example` e em `docs/DEPLOY_VERCEL.md`. O cron já estava configurado em `servidor/vercel.json` (diário às 03:00 UTC); faltavam os segredos.
+
 ## 19/12/2026 · Links das mensagens pela origem do aplicativo
 
 - Os exemplos da variável `{{link}}` e o link real montado nas automações deixaram de usar o domínio fixo `365todosantodia.com.br`. No navegador, a base passou a ser `window.location.origin` (`origemAplicativo` em `src/config/ambiente.ts`); no servidor, `ORIGEM_PERMITIDA`, lida por `origemPermitida()` em `servidor/lib/cors.ts` e usada em `servidor/lib/exemplosVariaveis.ts`.

@@ -624,8 +624,16 @@ export function processarItem(item: ExecucaoAutomacao, ctx: ContextoRelacionamen
       evento: { ...item.evento, whatsapp: { modelo: meta.nome, idioma: meta.idioma, formato: meta.formatoParametros, parametros } },
     });
   }
-  const resultado = { app: 'Aviso colocado na central de avisos da pessoa (simulação).', email: 'Simulado. Nenhum e-mail foi enviado.' }[item.canal];
-  const decisao = fim('executado_simulacao', resultado, null, { tentativas, proximaTentativa: null });
+  if (item.canal === 'email') {
+    // O envio é do servidor: aqui só se preparam os valores das variáveis do modelo.
+    const parametros = parametrosMeta(`${modelo.titulo} ${modelo.texto}`, valores);
+    return fim('pendente', 'Aguardando envio pelo servidor.', null, {
+      tentativas,
+      proximaTentativa: null,
+      evento: { ...item.evento, email: { modelo: modelo.nome, parametros } },
+    });
+  }
+  const decisao = fim('executado_simulacao', 'Aviso colocado na central de avisos da pessoa (simulação).', null, { tentativas, proximaTentativa: null });
   if (item.canal === 'app') decisao.aviso = { usuarioId: r.assinante.usuarioId, titulo: titulo.texto.trim(), corpo: corpo.texto.trim(), destino: destinoDa(a, item.evento) };
   return decisao;
 }

@@ -50,3 +50,24 @@ export function lerModeloEmailParaTeste(dados: unknown): LeituraModeloEmail {
   if (!texto) return { ok: false, motivo: 'O modelo não tem texto.' };
   return { ok: true, modelo: { nome: nome || 'Modelo de e-mail', titulo, texto } };
 }
+
+/** Troca as variáveis pelos valores recebidos da fila. Nome sem valor vira vazio. */
+export function renderizarComValores(texto: string, valores: Record<string, string>): string {
+  return texto.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/g, (_, nome: string) => valores[nome] ?? '');
+}
+
+/** Nomes das variáveis usadas em um texto, sem repetição. */
+export function variaveisUsadas(texto: string): string[] {
+  return [...new Set([...texto.matchAll(/\{\{\s*([a-z0-9_]+)\s*\}\}/g)].map((m) => m[1] as string))];
+}
+
+/**
+ * Confere o modelo local antes do envio pela fila das automações: canal e-mail,
+ * ativo e com assunto e texto. Os valores das variáveis vêm da fila.
+ */
+export function lerModeloEmailDaFila(dados: unknown): LeituraModeloEmail {
+  if (!dados || typeof dados !== 'object' || Array.isArray(dados)) return { ok: false, motivo: 'O modelo de mensagem não foi encontrado.' };
+  if ((dados as { canal?: unknown }).canal !== 'email') return { ok: false, motivo: 'A fila de e-mail só usa modelos desse canal.' };
+  if ((dados as { status?: unknown }).status !== 'ativo') return { ok: false, motivo: 'O modelo de e-mail não está ativo.' };
+  return lerModeloEmailParaTeste(dados);
+}

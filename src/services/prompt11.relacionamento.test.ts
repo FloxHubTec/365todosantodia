@@ -81,11 +81,13 @@ describe('fila e execução (seções 12, 13 e 20)', () => {
     expect(aviso?.corpo).not.toMatch(/\{\{|—/);
   });
 
-  it('e-mail termina em simulação, sem aviso no aplicativo', async () => {
+  it('e-mail fica aguardando o envio pelo servidor, com os valores das variáveis', async () => {
     await processarFilaAgora(MASTER, AGORA);
-    const email = (await listarFila(MASTER)).find((i) => i.canal === 'email' && i.status === 'executado_simulacao');
-    expect(email?.resultado).toMatch(/Nenhum e-mail foi enviado/);
+    const email = (await listarFila(MASTER)).find((i) => i.canal === 'email' && i.status === 'pendente');
+    expect(email?.resultado).toMatch(/Aguardando envio pelo servidor/);
     expect(email?.notificacaoId).toBeNull();
+    expect(email?.evento.email?.parametros.length).toBeGreaterThan(0);
+    for (const p of email?.evento.email?.parametros ?? []) expect(p.texto).not.toMatch(/\{\{|—/);
   });
 
   it('a fila guarda só referências, nunca o texto montado ou dados íntimos', async () => {

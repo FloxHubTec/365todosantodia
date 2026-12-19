@@ -182,6 +182,11 @@ export interface EventoAutomacao {
     formato: FormatoParametrosMeta;
     parametros: Array<{ nome: string; texto: string }>;
   };
+  /** Envio por e-mail: modelo local e valor de cada variável. */
+  email?: {
+    modelo: string;
+    parametros: Array<{ nome: string; texto: string }>;
+  };
 }
 
 /** Item da fila (seção 20). Guarda o modelo e a versão, nunca o texto montado. */

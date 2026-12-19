@@ -44,6 +44,8 @@ Depois do deploy, abra `https://<servidor>.vercel.app/api/saude`. A resposta esp
 
 Nunca cadastre essas variáveis no projeto do frontend. A chave de serviço não pode chegar ao navegador.
 
+`SERVICO_AGENDADOR_TOKEN` e `CRON_SECRET` são segredos longos e diferentes entre si: gere cada um com `openssl rand -hex 32` (ou outro gerador aleatório) e cadastre-os no projeto do servidor. Com `CRON_SECRET` presente, a Vercel autentica a rodada do cron (`/api/agendador/rodada`, diária às 03:00 UTC pelo `servidor/vercel.json`); `SERVICO_AGENDADOR_TOKEN` permite disparar a mesma rodada ou os processamentos da fila manualmente, com o cabeçalho `x-servico-token`.
+
 ## 2. Projeto do frontend
 
 Importe o mesmo repositório de novo e configure:

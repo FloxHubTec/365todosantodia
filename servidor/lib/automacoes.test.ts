@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lerPedidoWhatsapp, telefoneParaWhatsapp } from './automacoes';
+import { lerPedidoEmail, lerPedidoWhatsapp, telefoneParaWhatsapp } from './automacoes';
 
 describe('envio pelo WhatsApp', () => {
   it('normaliza o telefone do cadastro para o formato da Meta', () => {
@@ -19,5 +19,18 @@ describe('envio pelo WhatsApp', () => {
         whatsapp: { modelo: 'aviso_vencimento', idioma: 'pt_BR', formato: 'nomeado', parametros: [{ nome: 'primeiro_nome', texto: 'Ana' }] },
       }),
     ).toEqual({ modelo: 'aviso_vencimento', idioma: 'pt_BR', formato: 'nomeado', parametros: [{ nome: 'primeiro_nome', texto: 'Ana' }] });
+  });
+});
+
+describe('envio por e-mail', () => {
+  it('só aceita o pedido com modelo e parâmetros válidos', () => {
+    expect(lerPedidoEmail({})).toBeNull();
+    expect(lerPedidoEmail({ email: { modelo: '', parametros: [] } })).toBeNull();
+    expect(lerPedidoEmail({ email: { modelo: 'Boas-vindas', parametros: [{ nome: 'Primeiro Nome', texto: 'Ana' }] } })).toBeNull();
+    expect(lerPedidoEmail({ email: { modelo: 'Boas-vindas', parametros: [{ nome: 'primeiro_nome', texto: 1 }] } })).toBeNull();
+    expect(lerPedidoEmail({ email: { modelo: 'Boas-vindas', parametros: [{ nome: 'primeiro_nome', texto: 'Ana' }] } })).toEqual({
+      modelo: 'Boas-vindas',
+      parametros: [{ nome: 'primeiro_nome', texto: 'Ana' }],
+    });
   });
 });
