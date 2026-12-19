@@ -10,6 +10,7 @@ import type {
   DestinatarioTesteWhatsapp,
   EntradaCredencial,
   EntradaSalvarCredencial,
+  EntradaTesteEmail,
   EntradaTesteWhatsapp,
   GrupoGatilho,
   Id,
@@ -18,6 +19,7 @@ import type {
   ModeloWhatsAppNaMeta,
   ResumoSincronizacaoWhatsapp,
   ResultadoCriacaoModeloWhatsapp,
+  ResultadoTesteEmail,
   ResultadoTesteIntegracao,
   ResultadoTesteWhatsapp,
 } from '@/types';
@@ -246,4 +248,14 @@ export async function listarDestinatariosDeTeste(op: Operador | null): Promise<D
 export async function enviarTesteWhatsapp(op: Operador | null, entrada: EntradaTesteWhatsapp): Promise<ResultadoTesteWhatsapp> {
   exigir(op, 'integracoes', 'gerenciar');
   return repositorios.integracoes.enviarTesteWhatsapp(entrada);
+}
+
+/**
+ * Envia um modelo de e-mail para um endereço, fora da fila das automações.
+ * O servidor lê o modelo guardado e monta o texto com valores de exemplo:
+ * nenhum texto digitado aqui é enviado.
+ */
+export async function enviarTesteEmail(op: Operador | null, entrada: EntradaTesteEmail): Promise<ResultadoTesteEmail> {
+  exigir(op, 'integracoes', 'gerenciar');
+  return repositorios.integracoes.enviarTesteEmail(entrada);
 }

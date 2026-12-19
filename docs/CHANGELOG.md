@@ -2,6 +2,14 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 19/12/2026 · Envio de e-mail de teste em Canais de comunicação
+
+- Na aba E-mail de Canais de comunicação (`/master/integracoes/comunicacao`), a seção Modelos de e-mail lista os modelos do canal e cada um tem a ação "Enviar teste". O formulário mostra assunto, grupo e prévia com valores de exemplo, pede o e-mail de destino (já preenchido com o de quem está logado) e envia pelo Resend.
+- Nova rota `POST /api/integracoes/email/teste`, com autorização de ADM Master, permissão `integracoes/gerenciar`, limite de taxa e auditoria sem o endereço de destino. O servidor lê o modelo guardado e renderiza as variáveis com valores de exemplo próprios: nada digitado no navegador entra na mensagem.
+- `servidor/lib/emailModelos.ts` concentra a validação do destino, a renderização dos exemplos e a leitura do modelo, com testes em `emailModelos.test.ts`. Os exemplos das variáveis passaram para `servidor/lib/exemplosVariaveis.ts`, compartilhados com os modelos do WhatsApp.
+- O envio pelo Resend passou a usar o assunto do pedido (antes usava sempre o assunto padrão) e mantém as quebras de linha no HTML.
+- No aplicativo, o contrato `IntegracoesRepository` ganhou `enviarTesteEmail`; a demonstração devolve o aviso de que nenhum e-mail é enviado.
+
 ## 19/12/2026 · Canais de comunicação separados por aba
 
 - Em Canais de comunicação (`/master/integracoes/comunicacao`), cada aba passou a reunir só o conteúdo do seu canal. WhatsApp: credenciais, webhook da Meta com eventos, modelos do WhatsApp e requisitos do canal, incluindo a nota da janela de 24 horas. E-mail: credenciais e requisitos do canal. Antes, webhook, modelos e requisitos dos dois canais apareciam juntos abaixo das abas, em qualquer uma delas.

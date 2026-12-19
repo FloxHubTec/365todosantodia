@@ -4,7 +4,7 @@
  * A chave privilegiada e a chave mestra do cofre ficam só no servidor. Aqui o
  * navegador envia a intenção com o token da sessão e recebe só metadados.
  */
-import type { IntegracaoCredenciais, ResultadoCriacaoModeloWhatsapp, ResultadoSincronizacaoWhatsapp, ResultadoTesteIntegracao, ResultadoTesteWhatsapp, ResultadoVerificacaoModeloWhatsapp } from '@/types';
+import type { IntegracaoCredenciais, ResultadoCriacaoModeloWhatsapp, ResultadoSincronizacaoWhatsapp, ResultadoTesteEmail, ResultadoTesteIntegracao, ResultadoTesteWhatsapp, ResultadoVerificacaoModeloWhatsapp } from '@/types';
 import type { IntegracoesRepository } from '../contratos';
 import { clienteSupabase } from './cliente';
 import { chamarServidor } from './servidor';
@@ -34,5 +34,8 @@ export const integracoesSupabase: IntegracoesRepository = {
   },
   enviarTesteWhatsapp(entrada) {
     return chamarServidor<ResultadoTesteWhatsapp>(clienteSupabase, '/api/integracoes/whatsapp/teste', entrada);
+  },
+  enviarTesteEmail(entrada) {
+    return chamarServidor<ResultadoTesteEmail>(clienteSupabase, '/api/integracoes/email/teste', entrada);
   },
 };

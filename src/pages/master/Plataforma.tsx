@@ -26,16 +26,17 @@ import { useOperador } from '@/features/administracao/comum';
 import { EditorCredenciais, SecaoWebhook } from '@/features/integracoes/Credenciais';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
-import { enviarTesteWhatsapp, importarModeloWhatsApp, listarDestinatariosDeTeste, obterIntegracoes, sincronizarModelosWhatsapp } from '@/services/integracoes';
+import { enviarTesteEmail, enviarTesteWhatsapp, importarModeloWhatsApp, listarDestinatariosDeTeste, obterIntegracoes, sincronizarModelosWhatsapp } from '@/services/integracoes';
 import { listarModelos } from '@/services/relacionamento';
 import { estadoAplicacaoInstalavel } from '@/pwa/registrar';
 import { obterConfiguracoes, obterMonitoramento, obterPrivacidade, PARAMETROS_PLATAFORMA, salvarConfiguracoes } from '@/services/plataforma';
 import { executarManutencao, obterManutencao } from '@/services/manutencao';
 
-import type { GrupoGatilho, ModeloMensagem, ModeloWhatsAppNaMeta, ResumoSincronizacaoWhatsapp, ResultadoTesteWhatsapp } from '@/types';
+import type { GrupoGatilho, ModeloMensagem, ModeloWhatsAppNaMeta, ResumoSincronizacaoWhatsapp, ResultadoTesteEmail, ResultadoTesteWhatsapp } from '@/types';
 import { ErroEditorial, mensagemDeErro } from '@/types/erros';
 import { formatarDataHora, formatarNumero } from '@/utils/formatacao';
 import { EXEMPLO_VARIAVEIS, metaDoModelo, renderizar, textoComParametrosMapeados } from '@/utils/relacionamento';
+import { validarEmail } from '@/utils/validacao';
 
 const link = 'font-semibold text-link underline underline-offset-4 foco-visivel rounded-pequeno';
 const errosDoCampo = (e: unknown): Record<string, string> => (e instanceof ErroEditorial ? Object.fromEntries(e.faltas.map((f) => [f.campo, f.texto])) : {});
@@ -259,7 +260,12 @@ export function CanaisComunicacao() {
         <RequisitosDoCanal chave="whatsapp" />
       </>
     ),
-    email: <RequisitosDoCanal chave="email" />,
+    email: (
+      <>
+        {podeVerModelos && <ModelosEmail operador={operador} />}
+        <RequisitosDoCanal chave="email" />
+      </>
+    ),
   };
 
   return (
@@ -570,8 +576,112 @@ function ModelosWhatsApp({ operador }: { operador: ReturnType<typeof useOperador
   );
 }
 
-/* ---------- C27 · Monitoramento e infraestrutura ---------- */
+/** Envio de teste de um modelo de e-mail para um endereço. */
+function TesteEmail({ modelo, operador, aoFechar }: { modelo: ModeloMensagem; operador: ReturnType<typeof useOperador>; aoFechar: () => void }) {
+  const { sessao } = useSessao();
+  const { mostrar } = useAvisos();
+  const [destino, setDestino] = useState(sessao?.usuario.email ?? '');
+  const [enviando, setEnviando] = useState(false);
+  const [resultado, setResultado] = useState<ResultadoTesteEmail | null>(null);
+  const [erroDestino, setErroDestino] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const previa = renderizar(modelo.texto, EXEMPLO_VARIAVEIS);
 
+  const enviar = async () => {
+    const problema = validarEmail(destino);
+    setErroDestino(problema);
+    if (problema) return;
+    setEnviando(true);
+    setErro(null);
+    setResultado(null);
+    try {
+      const r = await enviarTesteEmail(operador, { modeloId: modelo.id, email: destino.trim() });
+      setResultado(r);
+      mostrar({ tom: r.ok ? 'sucesso' : 'informacao', mensagem: r.mensagem });
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="teste-email" className="flex flex-col gap-4 rounded-grande border border-borda bg-superficie p-5">
+      <CabecalhoSecao variante="admin" nivel={3} id="teste-email" titulo={`Enviar teste: ${modelo.nome}`} descricao="O e-mail sai com os valores de exemplo das variáveis. Não entra na fila das automações." />
+      <dl className="grid gap-3 tablet:grid-cols-2">
+        <div className="min-w-0">
+          <dt className="text-admin-legenda text-texto-secundario">Assunto</dt>
+          <dd className="text-admin-corpo font-semibold wrap-anywhere">{modelo.titulo}</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-admin-legenda text-texto-secundario">Grupo</dt>
+          <dd className="text-admin-corpo font-semibold">{ROTULO_GRUPO[modelo.categoria]}</dd>
+        </div>
+      </dl>
+      <div className="flex flex-col gap-1">
+        <p className="text-admin-rotulo font-semibold">Prévia com valores de exemplo</p>
+        <p className="whitespace-pre-wrap rounded-medio bg-fundo-secundario p-3 text-admin-corpo">{previa.texto}</p>
+        {previa.faltando.length > 0 && <p className="text-admin-legenda text-texto-secundario">Sem exemplo para: {previa.faltando.join(', ')}.</p>}
+      </div>
+      <Campo
+        tamanho="admin"
+        rotulo="E-mail de destino"
+        name="destino-email"
+        type="email"
+        value={destino}
+        onChange={(e) => setDestino(e.target.value)}
+        erro={erroDestino ?? undefined}
+        ajuda="Endereço que recebe o teste. Nada é enviado para assinantes."
+        obrigatorio
+      />
+      {erro && <Alerta tom="erro" titulo="Não foi possível enviar">{erro}</Alerta>}
+      {resultado && <Alerta tom={resultado.ok ? 'sucesso' : 'atencao'} titulo={resultado.mensagem} />}
+      <div className="flex flex-wrap gap-3">
+        <Botao tamanho="admin" carregando={enviando} textoCarregando="Enviando" onClick={() => void enviar()}>
+          Enviar e-mail de teste
+        </Botao>
+        <Botao tamanho="admin" variante="terciario" onClick={aoFechar}>
+          Fechar
+        </Botao>
+      </div>
+    </section>
+  );
+}
+
+/** Modelos de e-mail com o envio de teste para um endereço. */
+function ModelosEmail({ operador }: { operador: ReturnType<typeof useOperador> }) {
+  const consulta = useConsulta(() => listarModelos(operador), [operador]);
+  const permitido = usePermissao();
+  const [teste, setTeste] = useState<ModeloMensagem | null>(null);
+  const modelos = (consulta.dados ?? []).filter((l) => l.modelo.canal === 'email');
+  const podeTestar = permitido('integracoes', 'gerenciar');
+
+  return (
+    <section aria-labelledby="c13-modelos-email" className="flex flex-col gap-3 border-t border-borda pt-5">
+      <CabecalhoSecao variante="admin" nivel={3} id="c13-modelos-email" titulo="Modelos de e-mail" descricao="Escolha um modelo para enviar um e-mail de teste com valores de exemplo." />
+      {consulta.situacao === 'erro' ? (
+        <EstadoErro tamanho="admin" titulo="Não foi possível carregar os modelos" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
+      ) : (
+        <Tabela
+          legenda="Modelos de e-mail"
+          carregando={consulta.situacao === 'carregando'}
+          colunas={[
+            { chave: 'nome', titulo: 'Modelo', cabecalhoLinha: true, render: (l) => <Link className={link} to={`/admin/automacoes/modelos/${l.modelo.id}`}>{l.modelo.nome}</Link> },
+            { chave: 'grupo', titulo: 'Grupo', render: (l) => ROTULO_GRUPO[l.modelo.categoria] },
+            { chave: 'assunto', titulo: 'Assunto', render: (l) => l.modelo.titulo },
+            ...(podeTestar ? [{ chave: 'teste', titulo: 'Ação', render: (l: { modelo: ModeloMensagem }) => <Botao tamanho="adminPequeno" variante="secundario" onClick={() => setTeste(l.modelo)}>Enviar teste</Botao> }] : []),
+          ]}
+          itens={modelos}
+          chaveItem={(l) => l.modelo.id}
+          vazio={<EstadoVazio titulo="Nenhum modelo de e-mail" descricao="Crie um modelo no canal E-mail em Modelos de mensagem." acao={<Link to="/admin/automacoes/modelos/novo" className={link}>Novo modelo</Link>} />}
+        />
+      )}
+      {teste && <TesteEmail modelo={teste} operador={operador} aoFechar={() => setTeste(null)} />}
+    </section>
+  );
+}
+
+/* ---------- C27 · Monitoramento e infraestrutura ---------- */
 export function MonitoramentoMaster() {
   const operador = useOperador();
   const consulta = useConsulta(() => obterMonitoramento(operador), [operador]);

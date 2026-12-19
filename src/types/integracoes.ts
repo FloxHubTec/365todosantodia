@@ -130,6 +130,19 @@ export interface DestinatarioTesteWhatsapp {
   numero: string;
 }
 
+/** Envio de teste de um modelo de e-mail para um endereço. */
+export interface EntradaTesteEmail {
+  modeloId: Id;
+  /** Endereço de destino digitado na tela. */
+  email: string;
+}
+
+export interface ResultadoTesteEmail {
+  ok: boolean;
+  mensagem: string;
+  idMensagem?: string;
+}
+
 /** O que aconteceu depois de comparar a Meta com os modelos locais. */
 export interface ResumoSincronizacaoWhatsapp {
   aviso: string | null;

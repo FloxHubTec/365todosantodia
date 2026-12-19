@@ -143,4 +143,8 @@ export const integracoesMock: IntegracoesRepository = {
   async enviarTesteWhatsapp() {
     return esperar({ ok: false, mensagem: 'Na demonstração não há conexão com a Meta: nenhuma mensagem é enviada.' });
   },
+
+  async enviarTesteEmail() {
+    return esperar({ ok: false, mensagem: 'Na demonstração não há conexão com o Resend: nenhum e-mail é enviado.' });
+  },
 };

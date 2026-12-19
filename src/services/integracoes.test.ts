@@ -9,7 +9,7 @@ import { fecharBanco } from '@/storage/bancoLocal';
 import { ErroEditorial } from '@/types/erros';
 import type { Operador } from './gestao';
 import type { ModeloWhatsAppNaMeta } from '@/types';
-import { enviarModeloParaMeta, enviarTesteWhatsapp, importarModeloWhatsApp, listarDestinatariosDeTeste, obterIntegracoes, removerCredencial, salvarCredencial, sincronizarModelosWhatsapp, testarIntegracao, verificarModeloWhatsapp } from './integracoes';
+import { enviarModeloParaMeta, enviarTesteEmail, enviarTesteWhatsapp, importarModeloWhatsApp, listarDestinatariosDeTeste, obterIntegracoes, removerCredencial, salvarCredencial, sincronizarModelosWhatsapp, testarIntegracao, verificarModeloWhatsapp } from './integracoes';
 
 const MASTER: Operador = { ctx: { perfil: 'master', administrador: null, funcoes }, autor: { id: IDS.usuarioMasterDemo, nome: 'Operação FloxHub' }, perfil: 'master' };
 const CARLA: Operador = {
@@ -84,6 +84,13 @@ describe('credenciais das integrações', () => {
     expect(resultado.ok).toBe(false);
     expect(resultado.mensagem).toMatch(/demonstração/);
     await expect(enviarTesteWhatsapp(CARLA, { modeloId: 'mod-vencimento-whatsapp', usuarioId: 'usuario-1' })).rejects.toMatchObject({ motivo: 'sem_permissao' });
+  });
+
+  it('o envio de teste de e-mail na demonstração não chama o Resend', async () => {
+    const resultado = await enviarTesteEmail(MASTER, { modeloId: 'mod-boas-vindas-email', email: 'teste@exemplo.test' });
+    expect(resultado.ok).toBe(false);
+    expect(resultado.mensagem).toMatch(/demonstração/);
+    await expect(enviarTesteEmail(CARLA, { modeloId: 'mod-boas-vindas-email', email: 'teste@exemplo.test' })).rejects.toMatchObject({ motivo: 'sem_permissao' });
   });
 
   it('o envio do modelo para a Meta na demonstração não sai do aparelho', async () => {

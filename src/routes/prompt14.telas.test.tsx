@@ -154,6 +154,18 @@ describe('canais de comunicação (C13)', () => {
     expect(screen.queryByRole('heading', { name: 'Modelos do WhatsApp' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Webhook do WhatsApp' })).not.toBeInTheDocument();
     expect(screen.getByText('Provedor de envio')).toBeInTheDocument();
+
+    // Um modelo de e-mail escolhido pode ser enviado como teste.
+    expect(await screen.findByRole('heading', { name: 'Modelos de e-mail' })).toBeInTheDocument();
+    const enviarTesteEmail = await screen.findAllByRole('button', { name: 'Enviar teste' });
+    const primeiroEmail = enviarTesteEmail[0];
+    expect(primeiroEmail).toBeTruthy();
+    if (primeiroEmail) {
+      await usuario.click(primeiroEmail);
+      expect(await screen.findByLabelText(/E-mail de destino/)).toBeInTheDocument();
+      await usuario.click(screen.getByRole('button', { name: 'Enviar e-mail de teste' }));
+      expect((await screen.findAllByText(/nenhum e-mail é enviado/)).length).toBeGreaterThan(0);
+    }
   });
 });
 

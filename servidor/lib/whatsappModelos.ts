@@ -12,6 +12,7 @@
  */
 import { valoresEfetivos } from './cofre';
 import { ErroApi } from './erros';
+import { EXEMPLOS_VARIAVEIS, exemploDaVariavel } from './exemplosVariaveis';
 
 export type SituacaoNaMeta = 'nao_enviado' | 'em_analise' | 'aprovado' | 'recusado' | 'pausado' | 'desativado';
 export type QualidadeNaMeta = 'pendente' | 'alta' | 'media' | 'baixa';
@@ -272,22 +273,6 @@ export async function consultarModeloNaMeta(nome: string, idioma: string): Promi
 
 /* Envio de teste de um modelo do WhatsApp */
 
-/** Valores de exemplo das variáveis autorizadas. Nenhum dado de pessoa é usado. */
-export const EXEMPLOS_VARIAVEIS: Record<string, string> = {
-  primeiro_nome: 'Maria',
-  plano: 'Plano Anual',
-  vencimento: '05/12/2027',
-  conteudo: 'Preparar o coração no Advento',
-  numero_assinante: '365-12345678',
-  link: 'https://365todosantodia.com.br/app/hoje',
-  instituicao: '365 Todo Santo Dia',
-};
-
-/** Valor de exemplo de uma variável, só para nomes realmente conhecidos. */
-function exemploDa(nome: string): string {
-  return Object.hasOwn(EXEMPLOS_VARIAVEIS, nome) ? (EXEMPLOS_VARIAVEIS[nome] as string) : `Exemplo de ${nome}`;
-}
-
 /** Parâmetros do corpo na ordem em que aparecem, com um valor de exemplo para cada. */
 export function parametrosDeExemplo(textoDoModelo: string): Array<{ nome: string; texto: string }> {
   const nomes = [
@@ -297,7 +282,7 @@ export function parametrosDeExemplo(textoDoModelo: string): Array<{ nome: string
         .filter((nome) => /^[a-z0-9_]{1,64}$/.test(nome)),
     ),
   ];
-  return nomes.map((nome) => ({ nome, texto: exemploDa(nome) }));
+  return nomes.map((nome) => ({ nome, texto: exemploDaVariavel(nome) }));
 }
 
 export interface ModeloParaTeste {
@@ -474,10 +459,10 @@ export function lerModeloParaCriar(dados: unknown): LeituraModeloParaCriar {
 /** Exemplos de um componente: nomeados com o nome do parâmetro, posicionais em lista. */
 function exemploDe(componente: 'header' | 'body', nomes: string[], formato: FormatoParametrosNaMeta): Record<string, unknown> {
   if (formato === 'posicional') {
-    const valores = nomes.map(exemploDa);
+    const valores = nomes.map(exemploDaVariavel);
     return componente === 'header' ? { header_text: valores } : { body_text: [valores] };
   }
-  const valores = nomes.map((nome) => ({ param_name: nome, example: exemploDa(nome) }));
+  const valores = nomes.map((nome) => ({ param_name: nome, example: exemploDaVariavel(nome) }));
   return componente === 'header' ? { header_text_named_params: valores } : { body_text_named_params: valores };
 }
 

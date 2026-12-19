@@ -50,9 +50,9 @@ export async function enviarEmail(pedido: PedidoEmail): Promise<string | null> {
     body: JSON.stringify({
       from: de,
       to: [pedido.para],
-      subject: ASSUNTO_PADRAO.slice(0, 90),
+      subject: (pedido.assunto || ASSUNTO_PADRAO).slice(0, 90),
       text: pedido.texto.slice(0, 4000),
-      html: `<p>${escaparHtml(pedido.texto.slice(0, 4000))}</p>`,
+      html: `<p>${escaparHtml(pedido.texto.slice(0, 4000)).replace(/\n/g, '<br />')}</p>`,
     }),
   });
 

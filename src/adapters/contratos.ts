@@ -114,11 +114,13 @@ import type {
   EntradaCriarModeloWhatsapp,
   EntradaCredencial,
   EntradaSalvarCredencial,
+  EntradaTesteEmail,
   EntradaTesteWhatsapp,
   EntradaVerificarModeloWhatsapp,
   IntegracaoCredenciais,
   ResultadoCriacaoModeloWhatsapp,
   ResultadoSincronizacaoWhatsapp,
+  ResultadoTesteEmail,
   ResultadoTesteIntegracao,
   ResultadoTesteWhatsapp,
   ResultadoVerificacaoModeloWhatsapp,
@@ -679,6 +681,8 @@ export interface IntegracoesRepository {
   verificarModeloWhatsapp(entrada: EntradaVerificarModeloWhatsapp): Promise<ResultadoVerificacaoModeloWhatsapp>;
   /** Envia um modelo para uma assinante, com valores de exemplo, fora da fila das automações. */
   enviarTesteWhatsapp(entrada: EntradaTesteWhatsapp): Promise<ResultadoTesteWhatsapp>;
+  /** Envia um modelo de e-mail para um endereço, com valores de exemplo, fora da fila. */
+  enviarTesteEmail(entrada: EntradaTesteEmail): Promise<ResultadoTesteEmail>;
 }
 
 export interface Repositorios {
