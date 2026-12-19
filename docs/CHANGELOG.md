@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 19/12/2026 · Links das mensagens pela origem do aplicativo
+
+- Os exemplos da variável `{{link}}` e o link real montado nas automações deixaram de usar o domínio fixo `365todosantodia.com.br`. No navegador, a base passou a ser `window.location.origin` (`origemAplicativo` em `src/config/ambiente.ts`); no servidor, `ORIGEM_PERMITIDA`, lida por `origemPermitida()` em `servidor/lib/cors.ts` e usada em `servidor/lib/exemplosVariaveis.ts`.
+- `DOMINIO_LINKS` foi removido de `src/config/gatilhos.ts`. Sem navegador (testes em Node), o link de exemplo cai no domínio público de produção.
+- Novo teste em `servidor/lib/exemplosVariaveis.test.ts` confere que o link de exemplo acompanha a origem configurada.
+
 ## 19/12/2026 · Envio de e-mail de teste em Canais de comunicação
 
 - Na aba E-mail de Canais de comunicação (`/master/integracoes/comunicacao`), a seção Modelos de e-mail lista os modelos do canal e cada um tem a ação "Enviar teste". O formulário mostra assunto, grupo e prévia com valores de exemplo, pede o e-mail de destino (já preenchido com o de quem está logado) e envia pelo Resend.

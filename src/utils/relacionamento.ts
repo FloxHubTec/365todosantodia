@@ -3,7 +3,8 @@
  * planejam a fila com idempotência e decidem cada item: preferências, canal, horário, limite
  * diário, variáveis e tentativas. Nada aqui envia mensagem: a Fase 1 só simula.
  */
-import { DOMINIO_LINKS, GATILHO, IDIOMAS_META, LIMITES_META, NOME_INSTITUCIONAL, VARIAVEIS } from '@/config/gatilhos';
+import { origemAplicativo } from '@/config/ambiente';
+import { GATILHO, IDIOMAS_META, LIMITES_META, NOME_INSTITUCIONAL, VARIAVEIS } from '@/config/gatilhos';
 import type {
   Automacao,
   BaseAdministrativa,
@@ -559,7 +560,7 @@ export function valoresPara(r: RegistroCRM, evento: EventoAutomacao, ctx: Pick<C
     vencimento: r.assinatura ? formatarData(r.assinatura.vencimento) : null,
     conteudo,
     numero_assinante: r.assinante.numeroPublico,
-    link: `${DOMINIO_LINKS}${destinoDa(automacao, evento)}`,
+    link: `${origemAplicativo()}${destinoDa(automacao, evento)}`,
     instituicao: NOME_INSTITUCIONAL,
   };
 }

@@ -21,3 +21,12 @@ export const servidorUrl = (import.meta.env.VITE_SERVIDOR_URL ?? '').trim().repl
 export const LOCALIDADE = 'pt-BR';
 export const FUSO_HORARIO = 'America/Recife';
 export const MOEDA = 'BRL';
+
+/** Domínio público de produção, usado quando não há navegador para informar a origem. */
+export const ORIGEM_PUBLICA_PADRAO = 'https://365todosantodia.com.br';
+
+/**
+ * Origem pública do aplicativo em uso, base dos links das mensagens.
+ * No navegador é a origem aberta; sem `window` (testes em Node, SSR), o domínio de produção.
+ */
+export const origemAplicativo = (): string => (typeof window === 'undefined' ? ORIGEM_PUBLICA_PADRAO : window.location.origin);

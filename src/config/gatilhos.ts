@@ -19,6 +19,7 @@ import type {
   StatusModelo,
   TipoBotaoMeta,
 } from '@/types';
+import { origemAplicativo } from './ambiente';
 
 export interface DefinicaoGatilho {
   id: GatilhoAutomacao;
@@ -101,11 +102,10 @@ export const VARIAVEIS: VariavelModelo[] = [
   { chave: 'vencimento', nome: 'Data de vencimento', exemplo: '05/12/2027' },
   { chave: 'conteudo', nome: 'Nome do conteúdo', exemplo: 'Preparar o coração no Advento' },
   { chave: 'numero_assinante', nome: 'Número do assinante', exemplo: '12345678' },
-  { chave: 'link', nome: 'Link autorizado', exemplo: 'https://365todosantodia.com.br/app/hoje' },
+  { chave: 'link', nome: 'Link autorizado', exemplo: `${origemAplicativo()}/app/hoje` },
   { chave: 'instituicao', nome: 'Identificação institucional', exemplo: '365 Todo Santo Dia' },
 ];
 
-export const DOMINIO_LINKS = 'https://365todosantodia.com.br';
 export const NOME_INSTITUCIONAL = '365 Todo Santo Dia';
 
 export const ROTULO_STATUS_AUTOMACAO: Record<StatusAutomacao, string> = { rascunho: 'Rascunho', ativa: 'Ativa', pausada: 'Pausada', desativada: 'Desativada', arquivada: 'Arquivada' };
