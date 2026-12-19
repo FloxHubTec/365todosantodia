@@ -127,6 +127,25 @@ describe('canais de comunicação (C13)', () => {
     expect(await screen.findByRole('heading', { name: 'Modelos do WhatsApp' })).toBeInTheDocument();
     expect(await screen.findByText('Vencimento pelo WhatsApp')).toBeInTheDocument();
 
+    await usuario.click(await screen.findByRole('button', { name: 'Sincronizar com a Meta' }));
+    expect((await screen.findAllByText(/não há conexão com a Meta/)).length).toBeGreaterThan(0);
+
+    const enviarTeste = await screen.findAllByRole('button', { name: 'Enviar teste' });
+    const primeiro = enviarTeste[0];
+    expect(primeiro).toBeTruthy();
+    if (primeiro) {
+      await usuario.click(primeiro);
+      const seletor = await screen.findByRole('combobox', { name: 'Assinante' });
+      await waitFor(() => expect(within(seletor).getAllByRole('option').length).toBeGreaterThan(1));
+      const opcao = within(seletor)
+        .getAllByRole('option')
+        .map((o) => o as HTMLOptionElement)
+        .find((o) => o.value);
+      if (opcao) await usuario.selectOptions(seletor, opcao.value);
+      await usuario.click(screen.getByRole('button', { name: 'Enviar mensagem de teste' }));
+      expect((await screen.findAllByText(/nenhuma mensagem é enviada/)).length).toBeGreaterThan(0);
+    }
+
     await usuario.click(screen.getByRole('tab', { name: 'E-mail' }));
     expect(await screen.findByLabelText(/Chave de API do Resend/)).toBeInTheDocument();
   });

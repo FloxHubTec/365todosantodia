@@ -122,4 +122,17 @@ export const integracoesMock: IntegracoesRepository = {
   async testar() {
     return esperar({ ok: false, mensagem: 'Na demonstração não há conexão com serviços externos.' });
   },
+
+  async sincronizarModelosWhatsapp() {
+    return esperar({
+      modelos: [],
+      total: 0,
+      truncado: false,
+      aviso: 'Na demonstração não há conexão com a Meta: nenhum modelo do WhatsApp é consultado.',
+    });
+  },
+
+  async enviarTesteWhatsapp() {
+    return esperar({ ok: false, mensagem: 'Na demonstração não há conexão com a Meta: nenhuma mensagem é enviada.' });
+  },
 };

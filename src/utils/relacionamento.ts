@@ -18,6 +18,7 @@ import type {
   Jornada,
   ModeloMensagem,
   ModeloWhatsAppMeta,
+  ModeloWhatsAppNaMeta,
   NaturezaComunicacao,
   RegistroCRM,
   StatusExecucao,
@@ -140,6 +141,81 @@ export function validarModeloMeta(m: Pick<ModeloMensagem, 'nome' | 'texto' | 'me
 
 /** Botão vazio da Meta, para o editor. */
 export const botaoMetaEmBranco = (): BotaoModeloMeta => ({ tipo: 'resposta_rapida', texto: '', valor: '' });
+
+export interface CasamentoModeloMeta {
+  local: ModeloMensagem;
+  remoto: ModeloWhatsAppNaMeta;
+  /** Só os campos controlados pela Meta que mudaram. Vazio: nada a salvar. */
+  mudancas: Partial<ModeloWhatsAppMeta>;
+}
+
+/**
+ * Casa os modelos locais do WhatsApp com os da WABA pelo nome e idioma, que a
+ * Meta trata como únicos. Um mesmo modelo local pode casar com mais de um
+ * remoto. O que existe só na Meta volta em `semModeloLocal`, sem ser criado
+ * automaticamente.
+ */
+export function casarModelosComMeta(
+  locais: ModeloMensagem[],
+  remotos: ModeloWhatsAppNaMeta[],
+): { casados: CasamentoModeloMeta[]; semModeloLocal: ModeloWhatsAppNaMeta[] } {
+  const porChave = new Map<string, ModeloMensagem[]>();
+  for (const local of locais.filter((m) => m.canal === 'whatsapp')) {
+    const meta = metaDoModelo(local);
+    const chave = `${meta.nome}:${meta.idioma}`;
+    porChave.set(chave, [...(porChave.get(chave) ?? []), local]);
+  }
+
+  const casados: CasamentoModeloMeta[] = [];
+  const semModeloLocal: ModeloWhatsAppNaMeta[] = [];
+  const vistos = new Set<string>();
+  for (const remoto of remotos) {
+    const chave = `${remoto.nome}:${remoto.idioma}`;
+    const encontrados = porChave.get(chave) ?? [];
+    if (!encontrados.length) {
+      if (!vistos.has(chave)) {
+        vistos.add(chave);
+        semModeloLocal.push(remoto);
+      }
+      continue;
+    }
+    for (const local of encontrados) {
+      const meta = metaDoModelo(local);
+      const mudancas: Partial<ModeloWhatsAppMeta> = {};
+      if (meta.idMeta !== remoto.idMeta) mudancas.idMeta = remoto.idMeta;
+      if (meta.situacao !== remoto.situacao) mudancas.situacao = remoto.situacao;
+      if (meta.qualidade !== remoto.qualidade) mudancas.qualidade = remoto.qualidade;
+      if ((meta.motivoRecusa ?? null) !== (remoto.motivoRecusa ?? null)) mudancas.motivoRecusa = remoto.motivoRecusa;
+      if (remoto.atualizadoEm && meta.atualizadoEm !== remoto.atualizadoEm) mudancas.atualizadoEm = remoto.atualizadoEm;
+      casados.push({ local, remoto, mudancas });
+    }
+  }
+  return { casados, semModeloLocal };
+}
+
+/** Compara o corpo local com o aprovado na Meta ignorando o formato de cada variável. */
+export function corpoDivergeDaMeta(local: ModeloMensagem, remoto: ModeloWhatsAppNaMeta): boolean {
+  const normalizar = (texto: string) => texto.replace(/\{\{[^{}]*\}\}/g, '{{}}').replace(/\s+/g, ' ').trim();
+  const remotoLimpo = normalizar(remoto.corpo);
+  return remotoLimpo.length > 0 && normalizar(local.texto) !== remotoLimpo;
+}
+
+/** Um parâmetro do template da Meta ligado a uma variável autorizada do aplicativo. */
+export interface MapeamentoParametro {
+  /** Como vem da Meta: "1", "2" ou um nome. */
+  origem: string;
+  /** Variável autorizada do aplicativo. Vazio: ainda não escolhida. */
+  destino: string;
+}
+
+/** Troca cada parâmetro da Meta pela variável escolhida, mantendo a ordem e o que não foi ligado. */
+export function textoComParametrosMapeados(texto: string, mapeamento: MapeamentoParametro[]): string {
+  const mapa = new Map(mapeamento.filter((m) => m.destino).map((m) => [m.origem, m.destino]));
+  return texto.replace(/\{\{([^{}]+)\}\}/g, (inteiro, chave: string) => {
+    const destino = mapa.get(chave.trim());
+    return destino ? `{{${destino}}}` : inteiro;
+  });
+}
 
 /** Parâmetros na ordem em que as variáveis aparecem no texto, com o valor de cada uma. */
 export function parametrosMeta(texto: string, valores: Partial<Record<string, string | null>>): Array<{ nome: string; texto: string }> {

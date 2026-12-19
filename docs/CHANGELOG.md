@@ -2,6 +2,15 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 19/12/2026 · Sincronização dos modelos do WhatsApp com a WABA
+
+- Em Canais de comunicação (`/master/integracoes/comunicacao`), a seção Modelos do WhatsApp ganhou o botão "Sincronizar com a Meta". Com as credenciais do cofre, o servidor consulta `GET /{api_version}/{waba_id}/message_templates` (até 5 páginas de 100) e devolve nome, idioma, categoria, situação, qualidade, componentes e parâmetros. O token nunca sai do servidor.
+- A sincronização atualiza nos modelos locais só o que a Meta controla: situação, qualidade, identificador do modelo, motivo da recusa e data. O texto local não é sobrescrito; quando difere do aprovado na Meta, a tela avisa para revisão. Templates que existem só na WABA são listados, nunca criados automaticamente.
+- Nova rota `POST /api/integracoes/whatsapp/modelos`, com autorização de ADM Master, permissão `integracoes/gerenciar`, limite de taxa e evento de auditoria com contagens. Nenhuma migração nova: a Meta é consultada a cada clique.
+- Regras puras de casamento e comparação em `src/utils/relacionamento.ts`, leitura da Meta em `servidor/lib/whatsappModelos.ts`. Testes em `servidor/lib/whatsappModelos.test.ts` e `src/utils/sincronizacaoModelosMeta.test.ts`, com o fluxo da tela coberto em `src/services/integracoes.test.ts` e `src/routes/prompt14.telas.test.tsx`.
+- A lista de modelos do WhatsApp ganhou a ação "Enviar teste": escolhe-se uma assinante, o modelo aparece com valores de exemplo e a mensagem sai na hora pelo telefone do cadastro, sem entrar na fila das automações. A rota `POST /api/integracoes/whatsapp/teste` (ADM Master, permissão `integracoes/gerenciar`, limite de taxa e auditoria) lê o modelo guardado e só envia se ele estiver ativo e aprovado na Meta; os parâmetros são montados no servidor com valores de exemplo, nunca com texto digitado no navegador. Sem telefone válido, a resposta explica o motivo; a recusa da Meta volta como mensagem segura, sem detalhe do provedor.
+- Cada template listado sem modelo local ganhou a ação "Trazer para o aplicativo": escolhe nome e grupo, liga cada parâmetro (`{{1}}` ou nomeado) a uma variável autorizada, confere a prévia e cria o modelo local em rascunho, com situação, qualidade, identificador, motivo da recusa e data vindos da Meta. O mesmo template atualiza o mesmo modelo (sem duplicar) e, depois de ativado em Modelos de mensagem, ele aparece no seletor do editor de automação. No formato nomeado da Meta, a variável precisa ter o mesmo nome do parâmetro, porque é esse nome que o envio manda de volta; sem isso, a importação é recusada com explicação.
+
 ## 18/12/2026 · Desempenho das telas administrativas e do aplicativo
 
 - As leituras da interface passaram a usar cache (TanStack Query, DT-132) dentro do mesmo `useConsulta`: voltar a uma tela reaproveita o que já veio, duas leituras iguais viram uma requisição só, e ao trocar um filtro a lista anterior fica visível até a nova chegar. Depois de cada gravação o cache é invalidado, então a tela reflete a mudança sem recarregar tudo.

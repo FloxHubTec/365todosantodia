@@ -5,12 +5,12 @@
  * credencial ou mostra métrica que não existe.
  */
 import { useState, type FormEvent } from 'react';
-import { LogOut } from 'lucide-react';
+import { LogOut, RefreshCw } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
 import { Botao } from '@/components/ui/Botao';
 import { CabecalhoPagina, CabecalhoSecao } from '@/components/ui/Cabecalhos';
-import { AreaTexto, Campo } from '@/components/ui/Campo';
+import { AreaTexto, Campo, Seletor } from '@/components/ui/Campo';
 import { Carregando } from '@/components/ui/Carregando';
 import { CartaoMetrica } from '@/components/ui/CartaoMetrica';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
@@ -18,7 +18,7 @@ import { SeloStatus } from '@/components/ui/SeloStatus';
 
 import { Tabela } from '@/components/ui/Tabela';
 import { useAvisos } from '@/components/feedback/Avisos';
-import { ROTULO_GRUPO, ROTULO_QUALIDADE_META, ROTULO_SITUACAO_META, TOM_SITUACAO_META } from '@/config/gatilhos';
+import { ROTULO_CATEGORIA_META, ROTULO_GRUPO, ROTULO_QUALIDADE_META, ROTULO_SITUACAO_META, TOM_SITUACAO_META, VARIAVEIS } from '@/config/gatilhos';
 import { CANAIS_PREVISTOS, WEBHOOKS_COMUNICACAO } from '@/config/integracoes';
 import { POLITICA_RETENCAO } from '@/config/retencao';
 import { useSessao } from '@/contexts/SessaoContext';
@@ -26,15 +26,16 @@ import { useOperador } from '@/features/administracao/comum';
 import { EditorCredenciais, SecaoWebhook } from '@/features/integracoes/Credenciais';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
-import { obterIntegracoes } from '@/services/integracoes';
+import { enviarTesteWhatsapp, importarModeloWhatsApp, listarDestinatariosDeTeste, obterIntegracoes, sincronizarModelosWhatsapp } from '@/services/integracoes';
 import { listarModelos } from '@/services/relacionamento';
 import { estadoAplicacaoInstalavel } from '@/pwa/registrar';
 import { obterConfiguracoes, obterMonitoramento, obterPrivacidade, PARAMETROS_PLATAFORMA, salvarConfiguracoes } from '@/services/plataforma';
 import { executarManutencao, obterManutencao } from '@/services/manutencao';
 
+import type { GrupoGatilho, ModeloMensagem, ModeloWhatsAppNaMeta, ResumoSincronizacaoWhatsapp, ResultadoTesteWhatsapp } from '@/types';
 import { ErroEditorial, mensagemDeErro } from '@/types/erros';
 import { formatarDataHora, formatarNumero } from '@/utils/formatacao';
-import { metaDoModelo } from '@/utils/relacionamento';
+import { EXEMPLO_VARIAVEIS, metaDoModelo, renderizar, textoComParametrosMapeados } from '@/utils/relacionamento';
 
 const link = 'font-semibold text-link underline underline-offset-4 foco-visivel rounded-pequeno';
 const errosDoCampo = (e: unknown): Record<string, string> => (e instanceof ErroEditorial ? Object.fromEntries(e.faltas.map((f) => [f.campo, f.texto])) : {});
@@ -262,17 +263,276 @@ export function CanaisComunicacao() {
   );
 }
 
+const contar = (n: number, um: string, muitos: string) => `${n} ${n === 1 ? um : muitos}`;
+
+/** Nome local sugerido a partir do nome do template: sem sublinhado e com a primeira letra maiúscula. */
+const nomeLocalSugerido = (nome: string) => {
+  const limpo = nome.replace(/_+/g, ' ').trim();
+  return limpo ? limpo.charAt(0).toUpperCase() + limpo.slice(1) : 'Modelo do WhatsApp';
+};
+
+/** Resultado da sincronização com a WABA: o que mudou, o que só existe na Meta e a importação. */
+function ResumoSincronizacao({ resumo, operador, aoImportar }: { resumo: ResumoSincronizacaoWhatsapp; operador: ReturnType<typeof useOperador>; aoImportar: (importado: ModeloWhatsAppNaMeta) => void }) {
+  const permitido = usePermissao();
+  const { mostrar } = useAvisos();
+  const podeImportar = permitido('automacoes', 'criar');
+  const [selecionado, setSelecionado] = useState<ModeloWhatsAppNaMeta | null>(null);
+  const [nome, setNome] = useState('');
+  const [grupo, setGrupo] = useState<GrupoGatilho>('boas_vindas');
+  const [mapeamento, setMapeamento] = useState<Record<string, string>>({});
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [faltas, setFaltas] = useState<Record<string, string>>({});
+  const tom = resumo.aviso ? 'informacao' : resumo.falhas.length ? 'atencao' : 'sucesso';
+
+  const abrir = (remoto: ModeloWhatsAppNaMeta) => {
+    setSelecionado(remoto);
+    setNome(nomeLocalSugerido(remoto.nome));
+    setGrupo('boas_vindas');
+    setMapeamento(Object.fromEntries(remoto.parametros.map((p) => [p, VARIAVEIS.some((v) => v.chave === p) ? p : ''])));
+    setErro(null);
+    setFaltas({});
+  };
+
+  const importar = async () => {
+    if (!selecionado) return;
+    setSalvando(true);
+    setErro(null);
+    setFaltas({});
+    try {
+      const salvo = await importarModeloWhatsApp(operador, {
+        remoto: selecionado,
+        nome,
+        grupo,
+        parametros: selecionado.parametros.map((origem) => ({ origem, destino: mapeamento[origem] ?? '' })),
+      });
+      mostrar({ tom: 'sucesso', mensagem: `${salvo.nome} entrou como rascunho. Ative em Modelos de mensagem para escolhê-lo nas automações.` });
+      aoImportar(selecionado);
+      setSelecionado(null);
+    } catch (e) {
+      setFaltas(errosDoCampo(e));
+      if (!(e instanceof ErroEditorial)) setErro(mensagemDeErro(e));
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Alerta tom={tom} titulo={resumo.aviso ? 'Demonstração' : 'Sincronização concluída'}>
+        {resumo.aviso ?? (
+          <ul className="flex list-disc flex-col gap-1 pl-5">
+            <li>{contar(resumo.naMeta, 'modelo na conta comercial da Meta', 'modelos na conta comercial da Meta')}{resumo.truncado ? ', com a lista limitada às primeiras páginas' : ''}.</li>
+            <li>{contar(resumo.atualizados.length, 'atualizado no aplicativo', 'atualizados no aplicativo')}.</li>
+            <li>{contar(resumo.semModeloLocal.length, 'existe só na Meta', 'existem só na Meta')}, sem modelo local.</li>
+            {resumo.divergentes.length > 0 && <li>{contar(resumo.divergentes.length, 'tem texto diferente do aprovado na Meta', 'têm texto diferente do aprovado na Meta')}: {resumo.divergentes.map((d) => d.nome).join(', ')}.</li>}
+            {resumo.falhas.map((f) => <li key={f.nome}>{f.nome}: {f.mensagem}</li>)}
+          </ul>
+        )}
+      </Alerta>
+      {resumo.semModeloLocal.length > 0 && (
+        <Tabela
+          legenda="Modelos na Meta sem modelo local"
+          colunas={[
+            { chave: 'nome', titulo: 'Nome na Meta', cabecalhoLinha: true, render: (m) => <code className="rounded-pequeno bg-fundo-secundario px-2 py-0.5 text-admin-legenda">{m.nome}</code> },
+            { chave: 'idioma', titulo: 'Idioma', render: (m) => m.idioma },
+            { chave: 'categoria', titulo: 'Categoria', render: (m) => ROTULO_CATEGORIA_META[m.categoria] },
+            { chave: 'situacao', titulo: 'Situação na Meta', render: (m) => <SeloStatus tom={TOM_SITUACAO_META[m.situacao]} tamanho="admin">{ROTULO_SITUACAO_META[m.situacao]}</SeloStatus> },
+            { chave: 'qualidade', titulo: 'Qualidade', render: (m) => ROTULO_QUALIDADE_META[m.qualidade] },
+            ...(podeImportar
+              ? [{ chave: 'acao', titulo: 'Ação', render: (m: ModeloWhatsAppNaMeta) => <Botao tamanho="adminPequeno" variante="secundario" onClick={() => abrir(m)}>Trazer para o aplicativo</Botao> }]
+              : []),
+          ]}
+          itens={resumo.semModeloLocal}
+          chaveItem={(m) => `${m.idMeta}:${m.idioma}`}
+          vazio={null}
+        />
+      )}
+      {selecionado && (
+        <section aria-labelledby="importar-modelo-meta" className="flex flex-col gap-4 rounded-grande border border-borda bg-superficie p-5">
+          <CabecalhoSecao variante="admin" nivel={3} id="importar-modelo-meta" titulo={`Trazer ${selecionado.nome} para o aplicativo`} descricao="O modelo entra como rascunho. Depois de ativado em Modelos de mensagem, ele aparece no seletor das automações." />
+          <Campo tamanho="admin" rotulo="Nome no aplicativo" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} erro={faltas.nome} obrigatorio />
+          <Seletor
+            tamanho="admin"
+            rotulo="Grupo"
+            value={grupo}
+            onChange={(e) => setGrupo(e.target.value as GrupoGatilho)}
+            opcoes={(Object.keys(ROTULO_GRUPO) as GrupoGatilho[]).filter((g) => g !== 'avulso').map((g) => ({ valor: g, texto: ROTULO_GRUPO[g] }))}
+            erro={faltas.grupo}
+            ajuda="Organiza o modelo na lista. A categoria da Meta é guardada separada."
+          />
+          {selecionado.parametros.length > 0 && (
+            <div className="flex flex-col gap-3 border-t border-borda pt-4">
+              <p className="text-admin-rotulo font-semibold">Parâmetros do template</p>
+              <p className="text-admin-corpo text-texto-secundario">Cada parâmetro precisa de uma variável autorizada do aplicativo. A ordem é mantida.</p>
+              {selecionado.parametros.map((parametro) => (
+                <Seletor
+                  key={parametro}
+                  tamanho="admin"
+                  rotulo={`{{${parametro}}}`}
+                  value={mapeamento[parametro] ?? ''}
+                  onChange={(e) => setMapeamento((m) => ({ ...m, [parametro]: e.target.value }))}
+                  opcoes={VARIAVEIS.map((v) => ({ valor: v.chave, texto: `${v.nome} ({{${v.chave}}})` }))}
+                  opcaoVazia="Escolha a variável"
+                  erro={faltas.parametros}
+                />
+              ))}
+              {faltas.parametros && <p className="text-erro text-admin-legenda font-semibold">{faltas.parametros}</p>}
+            </div>
+          )}
+          <div className="flex flex-col gap-1 border-t border-borda pt-4">
+            <p className="text-admin-rotulo font-semibold">Prévia do texto</p>
+            <p className="whitespace-pre-wrap text-admin-corpo">
+              {textoComParametrosMapeados(selecionado.corpo, Object.entries(mapeamento).map(([origem, destino]) => ({ origem, destino })))}
+            </p>
+          </div>
+          {erro && <Alerta tom="erro" titulo="Não foi possível trazer o modelo">{erro}</Alerta>}
+          <div className="flex flex-wrap gap-3">
+            <Botao tamanho="admin" carregando={salvando} textoCarregando="Criando" onClick={() => void importar()}>
+              Criar modelo em rascunho
+            </Botao>
+            <Botao tamanho="admin" variante="terciario" onClick={() => setSelecionado(null)}>
+              Cancelar
+            </Botao>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Envio de teste de um modelo para uma assinante, fora da fila das automações. */
+function TesteWhatsApp({ modelo, operador, aoFechar }: { modelo: ModeloMensagem; operador: ReturnType<typeof useOperador>; aoFechar: () => void }) {
+  const consulta = useConsulta(() => listarDestinatariosDeTeste(operador), [operador]);
+  const { mostrar } = useAvisos();
+  const [usuarioId, setUsuarioId] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [resultado, setResultado] = useState<ResultadoTesteWhatsapp | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const meta = metaDoModelo(modelo);
+  const previa = renderizar(modelo.texto, EXEMPLO_VARIAVEIS);
+
+  const enviar = async () => {
+    if (!usuarioId) {
+      setErro('Escolha a assinante que vai receber o teste.');
+      return;
+    }
+    setEnviando(true);
+    setErro(null);
+    setResultado(null);
+    try {
+      const r = await enviarTesteWhatsapp(operador, { modeloId: modelo.id, usuarioId });
+      setResultado(r);
+      mostrar({ tom: r.ok ? 'sucesso' : 'informacao', mensagem: r.mensagem });
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="teste-whatsapp" className="flex flex-col gap-4 rounded-grande border border-borda bg-superficie p-5">
+      <CabecalhoSecao variante="admin" nivel={3} id="teste-whatsapp" titulo={`Enviar teste: ${modelo.nome}`} descricao="A mensagem sai para o telefone do cadastro da assinante escolhida, com valores de exemplo. Não entra na fila das automações." />
+      <dl className="grid gap-3 tablet:grid-cols-2">
+        <div className="min-w-0">
+          <dt className="text-admin-legenda text-texto-secundario">Modelo na Meta</dt>
+          <dd className="text-admin-corpo font-semibold wrap-anywhere">{meta.nome} ({meta.idioma})</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="text-admin-legenda text-texto-secundario">Situação na Meta</dt>
+          <dd>
+            <SeloStatus tom={TOM_SITUACAO_META[meta.situacao]} tamanho="admin">{ROTULO_SITUACAO_META[meta.situacao]}</SeloStatus>
+          </dd>
+        </div>
+      </dl>
+      <div className="flex flex-col gap-1">
+        <p className="text-admin-rotulo font-semibold">Prévia com valores de exemplo</p>
+        <p className="whitespace-pre-wrap rounded-medio bg-fundo-secundario p-3 text-admin-corpo">{previa.texto}</p>
+        {previa.faltando.length > 0 && <p className="text-admin-legenda text-texto-secundario">Sem exemplo para: {previa.faltando.join(', ')}.</p>}
+      </div>
+      {consulta.situacao === 'erro' ? (
+        <EstadoErro tamanho="admin" titulo="Não foi possível carregar as assinantes" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
+      ) : (
+        <Seletor
+          tamanho="admin"
+          rotulo="Assinante"
+          value={usuarioId}
+          onChange={(e) => setUsuarioId(e.target.value)}
+          opcaoVazia={consulta.situacao === 'carregando' ? 'Carregando' : 'Escolha'}
+          opcoes={(consulta.dados ?? []).map((d) => ({ valor: d.usuarioId, texto: `${d.nome} (${d.numero})` }))}
+          ajuda="O número vem do cadastro. Sem telefone válido, o envio é recusado."
+        />
+      )}
+      {erro && <Alerta tom="erro" titulo="Não foi possível enviar">{erro}</Alerta>}
+      {resultado && <Alerta tom={resultado.ok ? 'sucesso' : 'atencao'} titulo={resultado.mensagem} />}
+      <div className="flex flex-wrap gap-3">
+        <Botao tamanho="admin" carregando={enviando} textoCarregando="Enviando" onClick={() => void enviar()}>
+          Enviar mensagem de teste
+        </Botao>
+        <Botao tamanho="admin" variante="terciario" onClick={aoFechar}>
+          Fechar
+        </Botao>
+      </div>
+    </section>
+  );
+}
+
 /** Modelos do WhatsApp com a situação na Meta. O envio real exige modelo aprovado. */
 function ModelosWhatsApp({ operador }: { operador: ReturnType<typeof useOperador> }) {
   const consulta = useConsulta(() => listarModelos(operador), [operador]);
+  const permitido = usePermissao();
+  const { mostrar } = useAvisos();
+  const [sincronizando, setSincronizando] = useState(false);
+  const [resumo, setResumo] = useState<ResumoSincronizacaoWhatsapp | null>(null);
+  const [teste, setTeste] = useState<ModeloMensagem | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
   const modelos = (consulta.dados ?? []).filter((l) => l.modelo.canal === 'whatsapp' && l.modelo.categoria !== 'avulso');
+  const podeSincronizar = permitido('integracoes', 'gerenciar') && permitido('automacoes', 'editar');
+  const podeTestar = permitido('integracoes', 'gerenciar');
+
+  const aoImportar = (importado: ModeloWhatsAppNaMeta) => {
+    setResumo((r) => (r ? { ...r, semModeloLocal: r.semModeloLocal.filter((m) => m.idMeta !== importado.idMeta) } : r));
+    consulta.recarregar();
+  };
+
+  const sincronizar = async () => {
+    setSincronizando(true);
+    setErro(null);
+    try {
+      const resultado = await sincronizarModelosWhatsapp(operador);
+      setResumo(resultado);
+      if (resultado.aviso) mostrar({ tom: 'informacao', mensagem: resultado.aviso });
+      else if (resultado.atualizados.length) mostrar({ tom: 'sucesso', mensagem: `${contar(resultado.atualizados.length, 'modelo atualizado', 'modelos atualizados')} com a Meta.` });
+      else mostrar({ tom: 'informacao', mensagem: 'Nenhum modelo local precisou de atualização.' });
+      consulta.recarregar();
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    } finally {
+      setSincronizando(false);
+    }
+  };
 
   return (
     <section aria-labelledby="c13-modelos" className="flex flex-col gap-3">
-      <CabecalhoSecao variante="admin" id="c13-modelos" titulo="Modelos do WhatsApp" descricao="Cada modelo precisa ser aprovado pela Meta antes de sair. A situação abaixo é a registrada no modelo." />
+      <CabecalhoSecao
+        variante="admin"
+        id="c13-modelos"
+        titulo="Modelos do WhatsApp"
+        descricao="Cada modelo precisa ser aprovado pela Meta antes de sair. A situação abaixo é a registrada no modelo."
+        acao={
+          podeSincronizar ? (
+            <Botao tamanho="admin" variante="secundario" icone={RefreshCw} carregando={sincronizando} textoCarregando="Sincronizando" onClick={() => void sincronizar()}>
+              Sincronizar com a Meta
+            </Botao>
+          ) : undefined
+        }
+      />
       <Alerta tom="informacao" titulo="Aprovação e qualidade são da Meta">
         Criar e acompanhar o modelo no WhatsApp Manager. O envio também exige consentimento da pessoa e, fora da janela de 24 horas, um modelo aprovado.
       </Alerta>
+      {erro && <Alerta tom="erro" titulo="Não foi possível sincronizar">{erro}</Alerta>}
+      {resumo && <ResumoSincronizacao resumo={resumo} operador={operador} aoImportar={aoImportar} />}
       {consulta.situacao === 'erro' ? (
         <EstadoErro tamanho="admin" titulo="Não foi possível carregar os modelos" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
       ) : (
@@ -285,12 +545,14 @@ function ModelosWhatsApp({ operador }: { operador: ReturnType<typeof useOperador
             { chave: 'meta', titulo: 'Nome na Meta', render: (l) => <code className="rounded-pequeno bg-fundo-secundario px-2 py-0.5 text-admin-legenda">{metaDoModelo(l.modelo).nome}</code> },
             { chave: 'situacao', titulo: 'Situação na Meta', render: (l) => { const m = metaDoModelo(l.modelo); return <SeloStatus tom={TOM_SITUACAO_META[m.situacao]} tamanho="admin">{ROTULO_SITUACAO_META[m.situacao]}</SeloStatus>; } },
             { chave: 'qualidade', titulo: 'Qualidade', render: (l) => ROTULO_QUALIDADE_META[metaDoModelo(l.modelo).qualidade] },
+            ...(podeTestar ? [{ chave: 'teste', titulo: 'Ação', render: (l: { modelo: ModeloMensagem }) => <Botao tamanho="adminPequeno" variante="secundario" onClick={() => setTeste(l.modelo)}>Enviar teste</Botao> }] : []),
           ]}
           itens={modelos}
           chaveItem={(l) => l.modelo.id}
           vazio={<EstadoVazio titulo="Nenhum modelo do WhatsApp" descricao="Crie um modelo no canal WhatsApp em Modelos de mensagem." acao={<Link to="/admin/automacoes/modelos/novo" className={link}>Novo modelo</Link>} />}
         />
       )}
+      {teste && <TesteWhatsApp modelo={teste} operador={operador} aoFechar={() => setTeste(null)} />}
     </section>
   );
 }

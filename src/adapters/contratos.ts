@@ -113,8 +113,11 @@ import type {
   Usuario,
   EntradaCredencial,
   EntradaSalvarCredencial,
+  EntradaTesteWhatsapp,
   IntegracaoCredenciais,
+  ResultadoSincronizacaoWhatsapp,
   ResultadoTesteIntegracao,
+  ResultadoTesteWhatsapp,
 } from '@/types';
 
 /**
@@ -664,6 +667,10 @@ export interface IntegracoesRepository {
   salvar(entrada: EntradaSalvarCredencial): Promise<void>;
   remover(entrada: EntradaCredencial): Promise<void>;
   testar(servico: string): Promise<ResultadoTesteIntegracao>;
+  /** Lê os modelos da WABA pela Meta. Só o servidor tem o token do cofre. */
+  sincronizarModelosWhatsapp(): Promise<ResultadoSincronizacaoWhatsapp>;
+  /** Envia um modelo para uma assinante, com valores de exemplo, fora da fila das automações. */
+  enviarTesteWhatsapp(entrada: EntradaTesteWhatsapp): Promise<ResultadoTesteWhatsapp>;
 }
 
 export interface Repositorios {

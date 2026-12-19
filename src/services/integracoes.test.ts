@@ -8,7 +8,8 @@ import { funcoes, IDS } from '@/mocks/dados';
 import { fecharBanco } from '@/storage/bancoLocal';
 import { ErroEditorial } from '@/types/erros';
 import type { Operador } from './gestao';
-import { obterIntegracoes, removerCredencial, salvarCredencial, testarIntegracao } from './integracoes';
+import type { ModeloWhatsAppNaMeta } from '@/types';
+import { enviarTesteWhatsapp, importarModeloWhatsApp, listarDestinatariosDeTeste, obterIntegracoes, removerCredencial, salvarCredencial, sincronizarModelosWhatsapp, testarIntegracao } from './integracoes';
 
 const MASTER: Operador = { ctx: { perfil: 'master', administrador: null, funcoes }, autor: { id: IDS.usuarioMasterDemo, nome: 'Operação FloxHub' }, perfil: 'master' };
 const CARLA: Operador = {
@@ -56,5 +57,113 @@ describe('credenciais das integrações', () => {
     const resultado = await testarIntegracao(MASTER, 'asaas');
     expect(resultado.ok).toBe(false);
     expect(resultado.mensagem).toMatch(/demonstração/);
+  });
+
+  it('a sincronização dos modelos do WhatsApp na demonstração não consulta a Meta', async () => {
+    const resultado = await sincronizarModelosWhatsapp(MASTER);
+    expect(resultado.aviso).toMatch(/demonstração/);
+    expect(resultado.naMeta).toBe(0);
+    expect(resultado.atualizados).toEqual([]);
+    expect(resultado.semModeloLocal).toEqual([]);
+  });
+
+  it('nega a sincronização a quem não é ADM Master', async () => {
+    await expect(sincronizarModelosWhatsapp(CARLA)).rejects.toMatchObject({ motivo: 'sem_permissao' });
+  });
+
+  it('lista destinatários do teste com o número público e sem o telefone', async () => {
+    const destinatarios = await listarDestinatariosDeTeste(MASTER);
+    expect(destinatarios.length).toBeGreaterThan(0);
+    expect(destinatarios[0]).toMatchObject({ usuarioId: expect.any(String), nome: expect.any(String), numero: expect.stringMatching(/^365-/) });
+    expect(JSON.stringify(destinatarios)).not.toMatch(/telefone/);
+    await expect(listarDestinatariosDeTeste(CARLA)).rejects.toMatchObject({ motivo: 'sem_permissao' });
+  });
+
+  it('o envio de teste na demonstração não chama a Meta', async () => {
+    const resultado = await enviarTesteWhatsapp(MASTER, { modeloId: 'mod-vencimento-whatsapp', usuarioId: 'usuario-1' });
+    expect(resultado.ok).toBe(false);
+    expect(resultado.mensagem).toMatch(/demonstração/);
+    await expect(enviarTesteWhatsapp(CARLA, { modeloId: 'mod-vencimento-whatsapp', usuarioId: 'usuario-1' })).rejects.toMatchObject({ motivo: 'sem_permissao' });
+  });
+});
+
+const template = (parcial: Partial<ModeloWhatsAppNaMeta> = {}): ModeloWhatsAppNaMeta => ({
+  idMeta: 'meta-tpl-1',
+  nome: 'aviso_teste',
+  idioma: 'pt_BR',
+  categoria: 'utilidade',
+  situacao: 'aprovado',
+  qualidade: 'alta',
+  motivoRecusa: null,
+  formatoParametros: 'posicional',
+  cabecalho: '',
+  corpo: 'Olá, {{1}}. Sua assinatura vence em {{2}}.',
+  rodape: '',
+  parametros: ['1', '2'],
+  atualizadoEm: null,
+  ...parcial,
+});
+
+describe('trazer um template da WABA para o aplicativo', () => {
+  it('cria o modelo em rascunho com o texto mapeado e os dados da Meta', async () => {
+    const salvo = await importarModeloWhatsApp(MASTER, {
+      remoto: template(),
+      nome: 'Aviso de vencimento trazido',
+      grupo: 'renovacao',
+      parametros: [
+        { origem: '1', destino: 'primeiro_nome' },
+        { origem: '2', destino: 'vencimento' },
+      ],
+    });
+    expect(salvo.status).toBe('rascunho');
+    expect(salvo.canal).toBe('whatsapp');
+    expect(salvo.categoria).toBe('renovacao');
+    expect(salvo.texto).toBe('Olá, {{primeiro_nome}}. Sua assinatura vence em {{vencimento}}.');
+    expect(salvo.meta).toMatchObject({ nome: 'aviso_teste', idioma: 'pt_BR', situacao: 'aprovado', qualidade: 'alta', idMeta: 'meta-tpl-1', formatoParametros: 'posicional' });
+
+    const segunda = await importarModeloWhatsApp(MASTER, {
+      remoto: template(),
+      nome: 'Aviso de vencimento trazido',
+      grupo: 'renovacao',
+      parametros: [
+        { origem: '1', destino: 'primeiro_nome' },
+        { origem: '2', destino: 'vencimento' },
+      ],
+    });
+    expect(segunda.id).toBe(salvo.id);
+    expect(segunda.versao).toBeGreaterThan(salvo.versao);
+  });
+
+  it('recusa parâmetro sem variável e variável repetida', async () => {
+    await expect(
+      importarModeloWhatsApp(MASTER, { remoto: template(), nome: 'Sem o segundo', grupo: 'renovacao', parametros: [{ origem: '1', destino: 'primeiro_nome' }] }),
+    ).rejects.toBeInstanceOf(ErroEditorial);
+
+    await expect(
+      importarModeloWhatsApp(MASTER, {
+        remoto: template(),
+        nome: 'Repetida',
+        grupo: 'renovacao',
+        parametros: [
+          { origem: '1', destino: 'primeiro_nome' },
+          { origem: '2', destino: 'primeiro_nome' },
+        ],
+      }),
+    ).rejects.toBeInstanceOf(ErroEditorial);
+  });
+
+  it('no formato nomeado da Meta exige o mesmo nome do parâmetro', async () => {
+    const nomeado = template({ formatoParametros: 'nomeado', corpo: 'Pedido {{order_id}} confirmado.', parametros: ['order_id'] });
+    await expect(
+      importarModeloWhatsApp(MASTER, { remoto: nomeado, nome: 'Pedido', grupo: 'financeiro', parametros: [{ origem: 'order_id', destino: 'numero_assinante' }] }),
+    ).rejects.toBeInstanceOf(ErroEditorial);
+
+    const salvo = await importarModeloWhatsApp(MASTER, {
+      remoto: template({ idMeta: 'meta-tpl-2', formatoParametros: 'nomeado', corpo: 'Olá, {{primeiro_nome}}.', parametros: ['primeiro_nome'] }),
+      nome: 'Saudação trazida',
+      grupo: 'boas_vindas',
+      parametros: [{ origem: 'primeiro_nome', destino: 'primeiro_nome' }],
+    });
+    expect(salvo.texto).toBe('Olá, {{primeiro_nome}}.');
   });
 });

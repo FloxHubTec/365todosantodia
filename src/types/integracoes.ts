@@ -4,6 +4,8 @@
  * O valor do segredo nunca chega ao navegador: a tela mostra só a origem, a
  * dica dos últimos caracteres e quem alterou por último.
  */
+import type { Id } from './comum';
+import type { CategoriaModeloMeta, FormatoParametrosMeta, QualidadeModeloMeta, SituacaoModeloMeta } from './relacionamento';
 
 export type OrigemCredencial = 'banco' | 'ambiente' | 'nao_configurada';
 
@@ -52,4 +54,64 @@ export interface EntradaCredencial {
 
 export interface EntradaSalvarCredencial extends EntradaCredencial {
   valor: string;
+}
+
+/* Modelos do WhatsApp na conta comercial (WABA) */
+
+/** O modelo como ele existe na Meta, lido pelo servidor com o token do cofre. */
+export interface ModeloWhatsAppNaMeta {
+  idMeta: string;
+  nome: string;
+  idioma: string;
+  categoria: CategoriaModeloMeta;
+  situacao: SituacaoModeloMeta;
+  qualidade: QualidadeModeloMeta;
+  motivoRecusa: string | null;
+  formatoParametros: FormatoParametrosMeta;
+  cabecalho: string;
+  corpo: string;
+  rodape: string;
+  /** Parâmetros do corpo, na ordem em que aparecem. */
+  parametros: string[];
+  atualizadoEm: string | null;
+}
+
+export interface ResultadoSincronizacaoWhatsapp {
+  modelos: ModeloWhatsAppNaMeta[];
+  total: number;
+  truncado: boolean;
+  /** Aviso do provedor. Na demonstração, explica que não há conexão com a Meta. */
+  aviso?: string | null;
+}
+
+/** Envio de teste de um modelo do WhatsApp para uma assinante. */
+export interface EntradaTesteWhatsapp {
+  modeloId: Id;
+  /** Usuário da assinante: o servidor lê o telefone do cadastro. */
+  usuarioId: Id;
+}
+
+export interface ResultadoTesteWhatsapp {
+  ok: boolean;
+  mensagem: string;
+  idMensagem?: string;
+}
+
+/** Pessoa que pode receber o teste, com o número público (nunca o telefone completo). */
+export interface DestinatarioTesteWhatsapp {
+  usuarioId: Id;
+  nome: string;
+  numero: string;
+}
+
+/** O que aconteceu depois de comparar a Meta com os modelos locais. */
+export interface ResumoSincronizacaoWhatsapp {
+  aviso: string | null;
+  truncado: boolean;
+  naMeta: number;
+  atualizados: Array<{ id: Id; nome: string }>;
+  semModeloLocal: ModeloWhatsAppNaMeta[];
+  /** Modelos cujo texto local difere do corpo aprovado na Meta. */
+  divergentes: Array<{ id: Id; nome: string }>;
+  falhas: Array<{ nome: string; mensagem: string }>;
 }
