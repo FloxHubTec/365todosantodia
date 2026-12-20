@@ -165,6 +165,13 @@ async function gerar(roteiros, { simular, confirmar }) {
   }
 }
 
+/** Descrição curta para o painel: a primeira frase do roteiro, sem marcações de pausa. */
+export function descricaoDoRoteiro(texto) {
+  const limpo = texto.replace(/\[pausa( longa)?\]/g, ' ').replace(/\s+/g, ' ').trim();
+  const frase = limpo.match(/^.{10,}?[.?!](\s|$)/)?.[0] ?? limpo;
+  return frase.length > 160 ? `${frase.slice(0, 157).trimEnd()}...` : frase.trim();
+}
+
 async function publicar(roteiros) {
   const m = lerManifesto();
   const supabase = exigir('SUPABASE_URL').replace(/\/$/, '');
@@ -219,7 +226,7 @@ async function publicar(roteiros) {
       direitos: 'Voz autorizada; trilha com licença comercial', autor: 'Padre Alex', versao, status: 'ativo',
     });
     await escrever('conteudo', {
-      id: conteudoId, titulo: r.titulo, descricao: '', autorId: process.env.AUDIOS_AUTOR_ID ?? null, categoriaId: categoria.id, tipoMidia: 'audio', midiaId,
+      id: conteudoId, titulo: r.titulo, descricao: descricaoDoRoteiro(r.texto), autorId: process.env.AUDIOS_AUTOR_ID ?? null, categoriaId: categoria.id, tipoMidia: 'audio', midiaId,
       duracaoSegundos: final.duracao, bibliotecas: destino.bibliotecas, espacos: destino.espacos ?? [],
       somenteEmColecao: destino.somenteEmColecao ?? false, classificacaoTemporal: destino.classificacaoTemporal ?? 'atemporal',
       dataEspecifica: destino.dataEspecifica ?? null, statusEditorial: 'rascunho', palavrasChave: [r.id],
