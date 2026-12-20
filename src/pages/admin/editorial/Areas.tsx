@@ -1,6 +1,6 @@
 /**
  * Áreas do aplicativo (PROMPT 10, seções 4, 5, 7 a 9 e 14): Hoje, áudios diários, Evangelho do
- * dia, Minha Espiritualidade, Minha Mente, Preciso de uma Pausa e a vitrine do Explorar. Cada
+ * dia, Meu minuto com Deus, Bem estar, Preciso de uma Pausa e a vitrine do Explorar. Cada
  * tela altera a mesma base que o aplicativo lê.
  */
 import { useMemo, useState } from 'react';
@@ -259,7 +259,7 @@ export function Evangelhos() {
   };
   return (
     <>
-      <CabecalhoPagina variante="admin" titulo="Evangelho do dia" descricao="Cada Evangelho pertence a uma data. Conteúdo atemporal nunca é apresentado como Evangelho do dia." acoes={<Previa caminho="/app/espiritualidade" nome="Minha Espiritualidade" />} />
+      <CabecalhoPagina variante="admin" titulo="Evangelho do dia" descricao="Cada Evangelho pertence a uma data. Conteúdo atemporal nunca é apresentado como Evangelho do dia." acoes={<Previa caminho="/app/espiritualidade" nome="Meu minuto com Deus" />} />
       <Alerta tom="informacao" titulo="Texto bíblico aguardando fonte autorizada" className="mb-6">
         O texto só deve ser cadastrado com a tradução e os direitos de uso definidos. Até lá, cadastre a referência e a reflexão.
       </Alerta>

@@ -15,7 +15,7 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-008 | Métricas de "Minha Jornada 365": a referência mostra "73%", "267 dias de caminhada" e "12 sequências de constância" sem definição. Definir quais métricas existem e evitar pressão por sequência | PROMPT 08 | Aberta |
 | PD-009 | Texto de privacidade do Diário. A referência diz "100% privado. Só você tem acesso ao que escreve."; o Design System usa provisoriamente "Só você vê o que escreve aqui." Validar com a responsável e com assessoria jurídica | PROMPT 07 | Aberta |
 | PD-006 | Confirmar se `Consultoria Venda 365.pdf` e a planilha de calendário de 365 dias em Downloads devem ser usados como referência | PROMPT 10 | Aberta |
-| PD-099 | Ícone de Minha Mente: `flower-2` no lugar de `brain`, pela diretriz contra estética de IA (DESIGN_SYSTEM 12.1). Confirmar ou indicar outro | Nenhum | Aberta |
+| PD-099 | Ícone de Bem estar: `flower-2` no lugar de `brain`, pela diretriz contra estética de IA (DESIGN_SYSTEM 12.1). Confirmar ou indicar outro | Nenhum | Aberta |
 | PD-100 | Rótulos do humor do PROMPT 05 (Muito triste, Triste, Regular, Bem, Muito bem) substituem os do DESIGN_SYSTEM 18.1 anterior (Muito mal, Mal, Mais ou menos). Confirmar | Nenhum | Aberta |
 
 ## Produto e acesso

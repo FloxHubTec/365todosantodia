@@ -4,8 +4,8 @@ import { ICONE_DIARIO, ICONE_MODULO, ICONE_PLANNER } from '@/features/conteudos/
 
 /** Nomes oficiais (DESIGN_SYSTEM 17.2) e descrições do PROMPT 05. */
 export const MODULOS_HOJE: Array<{ titulo: string; descricao: string; para: string; icone: LucideIcon }> = [
-  { titulo: 'Minha Espiritualidade', descricao: 'Rezar e fortalecer minha fé.', para: '/app/espiritualidade', icone: ICONE_MODULO.espiritualidade },
-  { titulo: 'Minha Mente', descricao: 'Cuidar das minhas emoções.', para: '/app/mente', icone: ICONE_MODULO.mente },
+  { titulo: 'Meu minuto com Deus', descricao: 'Rezar e fortalecer minha fé.', para: '/app/espiritualidade', icone: ICONE_MODULO.espiritualidade },
+  { titulo: 'Bem estar', descricao: 'Cuidar das minhas emoções.', para: '/app/mente', icone: ICONE_MODULO.mente },
   { titulo: 'Meu Diário', descricao: 'Escrever meus pensamentos.', para: '/app/diario', icone: ICONE_DIARIO },
   { titulo: 'Meu Planner', descricao: 'Organizar minha rotina.', para: '/app/planner', icone: ICONE_PLANNER },
   { titulo: 'Preciso de uma Pausa', descricao: 'Ouvir uma reflexão.', para: '/app/pausa', icone: ICONE_MODULO.pausa },

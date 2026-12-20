@@ -81,7 +81,7 @@ export const conteudos: Conteudo[] = [
   conteudo({ id: 'cont-atemp-6', titulo: 'Uma oração pela família', descricao: 'Conteúdo sem permissão de reutilização: não entra no áudio do dia.', categoriaId: LEITURAS, midia: 'midia-noite', reutilizavel: false, espacos: DIA, dataProducao: '2024-02-02' }),
   conteudo({ id: 'cont-exclusivo', titulo: 'Reflexão para o plano anual', descricao: 'Exemplo de conteúdo exclusivo de um plano.', categoriaId: LEITURAS, midia: 'midia-entardecer', classificacaoTemporal: 'exclusivo', planosAutorizados: [PLANO_ANUAL], espacos: DIA, dataProducao: '2025-06-01' }),
 
-  // Minha Espiritualidade
+  // Meu minuto com Deus
   conteudo({
     id: 'cont-oracao-manha', bibliotecas: ['leituras'],
     titulo: 'Oração da manhã',
@@ -139,7 +139,7 @@ export const conteudos: Conteudo[] = [
   }),
   conteudo({ id: 'cont-esp-1', bibliotecas: ['audios'], titulo: 'Fé nos dias comuns', descricao: 'A fé também mora na rotina: na fila, na cozinha, no trânsito.', categoriaId: idCategoria('espiritualidade', 'conteudos-espirituais'), midia: 'midia-entardecer', autorId: 'autor-convidada' }),
 
-  // Minha Mente
+  // Bem estar
   conteudo({ id: 'cont-mente-autoestima-1', bibliotecas: ['audios'], titulo: 'Olhar para si com mais gentileza', descricao: 'Como falar consigo mesmo com o respeito que você oferece aos outros.', categoriaId: idCategoria('mente', 'autoestima'), midia: 'midia-entardecer' }),
   conteudo({
     id: 'cont-mente-ansiedade-1', bibliotecas: ['ferramentas'], palavrasChave: ['respiração', 'tensão', 'exercício'],

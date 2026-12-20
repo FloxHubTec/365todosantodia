@@ -511,8 +511,8 @@ Mapa de ícones dos módulos:
 | Explorar | `compass` |
 | Diário / Meu Diário | `book-open` |
 | Perfil | `user` |
-| Minha Espiritualidade | `sunrise` |
-| Minha Mente | `flower-2` (substituiu `brain` pela seção 12.1; aguarda aprovação, PD-099) |
+| Meu minuto com Deus | `sunrise` |
+| Bem estar | `flower-2` (substituiu `brain` pela seção 12.1; aguarda aprovação, PD-099) |
 | Meu Planner | `calendar-days` |
 | Preciso de uma Pausa | `headphones` |
 | Escola da Vida | `graduation-cap` |
@@ -550,7 +550,7 @@ Não usar:
 
 A linguagem visual é premium, humana, sóbria, acolhedora, espiritual, editorial, elegante, natural e profissional. Ícones discretos e coerentes com a função de cada área. Na dúvida entre um ícone moderno e chamativo e um sóbrio, claro e humano, escolher o segundo.
 
-Revisão de 06/12/2026: `sparkles` saiu de "Conteúdos espirituais" (agora `book-heart`) e do botão final do tutorial (agora `check`); `brain` (Minha Mente) virou `flower-2`; `fingerprint` (Identidade) virou `user-round`; `scan-heart` (Exame) virou `clipboard-check`; `battery-low` (Cansaço emocional) virou `bed`.
+Revisão de 06/12/2026: `sparkles` saiu de "Conteúdos espirituais" (agora `book-heart`) e do botão final do tutorial (agora `check`); `brain` (Bem estar) virou `flower-2`; `fingerprint` (Identidade) virou `user-round`; `scan-heart` (Exame) virou `clipboard-check`; `battery-low` (Cansaço emocional) virou `bed`.
 
 ### 12.2 Sem efeitos decorativos
 
@@ -682,7 +682,7 @@ Requisito permanente de qualidade.
 | Contexto | Nome |
 |---|---|
 | Navegação inferior | Hoje, Explorar, Diário, Perfil |
-| Módulos | Minha Espiritualidade, Minha Mente, Meu Diário, Meu Planner, Preciso de uma Pausa, Escola da Vida |
+| Módulos | Meu minuto com Deus, Bem estar, Meu Diário, Meu Planner, Preciso de uma Pausa, Escola da Vida |
 | Subtítulos de módulo | Meu Diário: "Diário da Vida Real". Meu Planner: "Planner 365" |
 | Áreas do Explorar | Travessias, Séries e Aulas, Biblioteca de Áudios, Biblioteca de Vídeos, Leituras e Reflexões, Ferramentas Práticas, E-books (cadastráveis na vitrine; PROMPT 06, PD-111) |
 | Diário | Pergunta de hoje, Minhas anotações, Como me sinto, Minhas reflexões, Favoritos |

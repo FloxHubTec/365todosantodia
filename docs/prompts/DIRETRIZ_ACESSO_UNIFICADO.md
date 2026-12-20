@@ -52,8 +52,8 @@ O administrador autorizado deverá possuir acesso ao aplicativo normal, incluind
 
 - Hoje.
 - Explorar.
-- Minha Espiritualidade.
-- Minha Mente.
+- Meu minuto com Deus.
+- Bem estar.
 - Diário.
 - Planner.
 - Escola da Vida.

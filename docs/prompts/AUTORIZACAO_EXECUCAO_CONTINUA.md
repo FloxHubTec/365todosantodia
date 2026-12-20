@@ -263,7 +263,7 @@ Revisar e remover:
 
 Revisar especificamente as ocorrências anteriormente identificadas:
 
-- Ícone de Conteúdos espirituais em Minha Espiritualidade.
+- Ícone de Conteúdos espirituais em Meu minuto com Deus.
 - Capa de Perdoar no seu tempo.
 - Capa de Ouvir de verdade.
 

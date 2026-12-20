@@ -40,8 +40,8 @@ const TELAS: Array<[string, string | RegExp]> = [
   ['/admin/previa', 'Pré-visualização'],
   ['/admin/hoje', 'Tela Hoje'],
   ['/admin/evangelho', 'Evangelho do dia'],
-  ['/admin/modulos/espiritualidade', 'Minha Espiritualidade'],
-  ['/admin/modulos/mente', 'Minha Mente'],
+  ['/admin/modulos/espiritualidade', 'Meu minuto com Deus'],
+  ['/admin/modulos/mente', 'Bem estar'],
   ['/admin/modulos/pausa', 'Preciso de uma Pausa'],
   ['/admin/modulos/escola', 'Escola da Vida'],
   ['/admin/explorar', 'Explorar'],
@@ -97,7 +97,7 @@ describe('central editorial', () => {
     renderizarApp('/admin/conteudos/alimentacao', 'master');
     await titulo('Alimentação do aplicativo');
     const tabela = await screen.findByRole('table', {}, { timeout: 4000 });
-    for (const area of ['Hoje', 'Minha Espiritualidade', 'Minha Mente', 'Preciso de uma Pausa', 'Escola da Vida', 'Travessias e retiros', 'Explorar', 'Meu Diário', 'Meu Planner', 'Ajuda com o aplicativo']) expect(within(tabela).getByRole('rowheader', { name: area })).toBeInTheDocument();
+    for (const area of ['Hoje', 'Meu minuto com Deus', 'Bem estar', 'Preciso de uma Pausa', 'Escola da Vida', 'Travessias e retiros', 'Explorar', 'Meu Diário', 'Meu Planner', 'Ajuda com o aplicativo']) expect(within(tabela).getByRole('rowheader', { name: area })).toBeInTheDocument();
     expect(within(tabela).getAllByRole('link', { name: /Gerenciar/ }).length).toBe(10);
   });
 });
