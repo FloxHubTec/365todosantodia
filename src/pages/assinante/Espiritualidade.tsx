@@ -66,7 +66,7 @@ export function Espiritualidade() {
   const sugestao = ENTRADAS[periodo === 'manha' ? 1 : periodo === 'noite' ? 2 : 0];
   return (
     <div className="flex flex-col gap-8">
-      <CabecalhoPagina titulo="Minha Espiritualidade" descricao="Rezar e fortalecer minha fé." />
+      <CabecalhoPagina titulo="Meu minuto com Deus" descricao="Rezar e fortalecer minha fé." />
       {sugestao && (
         <section aria-labelledby="titulo-agora">
           <CabecalhoSecao id="titulo-agora" titulo="Para este momento" />
@@ -170,7 +170,7 @@ function PaginaPratica({ tipo }: { tipo: TipoPratica }) {
       ) : consulta.situacao === 'erro' ? (
         <EstadoErro titulo="Não conseguimos abrir esta oração agora" aoTentarNovamente={consulta.recarregar} />
       ) : consulta.dados ? (
-        <DetalheConteudo conteudo={consulta.dados} sobretitulo="Minha Espiritualidade" />
+        <DetalheConteudo conteudo={consulta.dados} sobretitulo="Meu minuto com Deus" />
       ) : (
         <EstadoVazio nivelTitulo={1} icone={BookOpenText} titulo={`${PRATICA[tipo].titulo} em preparação`} descricao="Este conteúdo ainda não foi publicado." />
       )}

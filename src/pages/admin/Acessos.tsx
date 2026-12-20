@@ -171,7 +171,7 @@ export function AcessoAssinante() {
           <p className="text-admin-corpo">
             {comAcesso
               ? 'Todos os módulos de conteúdo do aplicativo estão liberados, respeitando os conteúdos do plano.'
-              : 'Hoje, Explorar, Escola da Vida, Minha Espiritualidade, Minha Mente, Travessias e Preciso de uma Pausa ficam bloqueados. Meu Diário, Meu Planner, Perfil, Avisos e Planos continuam abertos.'}
+              : 'Hoje, Explorar, Escola da Vida, Meu minuto com Deus, Bem estar, Travessias e Preciso de uma Pausa ficam bloqueados. Meu Diário, Meu Planner, Perfil, Avisos e Planos continuam abertos.'}
           </p>
           {r.plano && (
             <ul className="list-disc pl-6 text-admin-corpo">

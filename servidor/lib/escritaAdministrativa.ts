@@ -274,6 +274,21 @@ async function removerColecao(modulo: string, colecao: string, id: string): Prom
   conferir(error);
 }
 
+/**
+ * Mensagens do dia: a lista do painel fica guardada como as demais e também
+ * substitui a tabela que o aplicativo lê (mensagens_acolhimento), na mesma ordem.
+ */
+async function salvarMensagens(dados: Dados | unknown[]): Promise<void> {
+  const textos = (Array.isArray(dados) ? dados : [])
+    .map((t) => (typeof t === 'string' ? t.trim() : ''))
+    .filter(Boolean);
+  if (textos.some((t) => t.length > 280)) throw new ErroApi('DADOS_INVALIDOS', 'Cada mensagem pode ter até 280 caracteres.');
+  await salvarColecao('editorial', 'mensagens', textos);
+  const { error } = await clienteServidor().from('mensagens_acolhimento').delete().gte('ordem', 0);
+  conferir(error);
+  await gravarLinhas('mensagens_acolhimento', textos.map((texto, i) => ({ ordem: i + 1, texto })));
+}
+
 /* -------------------------------------------------------------------------
  * Entidades
  * ---------------------------------------------------------------------- */
@@ -303,7 +318,7 @@ const SALVAR: Record<EntidadeEditorial, (d: Dados) => Promise<void>> = {
   autor: salvarAutor,
   evangelho: salvarEvangelho,
   vitrine: salvarVitrine,
-  mensagens: (d) => salvarColecao('editorial', 'mensagens', d),
+  mensagens: salvarMensagens,
   canais: (d) => salvarColecao('editorial', 'canais', d),
   calendario_audio: (d) => salvarColecao('editorial', 'calendario_audio', d),
   pergunta: (d) => salvarColecao('editorial', 'pergunta', d),

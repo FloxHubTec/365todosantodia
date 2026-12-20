@@ -43,10 +43,10 @@ Situação de cada requisito ao fim da Fase 1 (implementado e testado, parcial, 
 | RF-024 | Áudio de reflexão do Padre Alex com título, duração e botão "Ouvir áudio de hoje" | F1 | C |
 | RF-025 | Player com acompanhamento da reprodução (posição, pausar, retomar, avançar e voltar) | F1 | C |
 | RF-026 | Registro de humor do dia | F1 | C |
-| RF-027 | Acesso rápido a seis módulos: Minha Espiritualidade, Minha Mente, Meu Diário, Meu Planner, Preciso de uma Pausa, Escola da Vida. Cada um com ícone, título e descrição | F1 | C |
+| RF-027 | Acesso rápido a seis módulos: Meu minuto com Deus, Bem estar, Meu Diário, Meu Planner, Preciso de uma Pausa, Escola da Vida. Cada um com ícone, título e descrição | F1 | C |
 | RF-028 | O áudio do dia é definido pelo Motor de Distribuição 365 | F1/F2 | C |
 
-### 1.3 Minha Espiritualidade
+### 1.3 Meu minuto com Deus
 
 | ID | Requisito | Fase | Origem |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Situação de cada requisito ao fim da Fase 1 (implementado e testado, parcial, 
 | RF-046 | Histórico de práticas, favoritos e downloads autorizados | F1/F2 | C |
 | RF-047 | Conteúdos cadastráveis pela administração | F1/F2 | C |
 
-### 1.4 Minha Mente
+### 1.4 Bem estar
 
 | ID | Requisito | Fase | Origem |
 |---|---|---|---|
@@ -168,7 +168,7 @@ Situação de cada requisito ao fim da Fase 1 (implementado e testado, parcial, 
 | RF-302 | Planos e assinaturas | F1 | C |
 | RF-303 | Gestão de acessos (liberação manual, cortesia, bloqueio) | F1/F2 | C |
 | RF-304 | Gestão de áudios diários | F1 | C |
-| RF-305 | Gestão de conteúdos de Minha Espiritualidade, Minha Mente e Escola da Vida | F1 | C |
+| RF-305 | Gestão de conteúdos de Meu minuto com Deus, Bem estar e Escola da Vida | F1 | C |
 | RF-306 | Séries e aulas, Travessias, Jornadas e retiros | F1 | C |
 | RF-307 | Bibliotecas de áudios, vídeos, leituras e reflexões, e-books e materiais, ferramentas práticas | F1 | C |
 | RF-308 | Categorias e subcategorias | F1 | C |

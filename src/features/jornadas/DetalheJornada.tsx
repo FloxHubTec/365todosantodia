@@ -35,7 +35,7 @@ function useDuracaoEstimada(j: Jornada) {
 
 /**
  * Página comum de séries, cursos, treinamentos, Travessias e retiros (A25, A29, A51, A58).
- * Uma estrutura, um componente: o Fortemente aparece em Minha Mente e na Escola da Vida
+ * Uma estrutura, um componente: o Fortemente aparece em Bem estar e na Escola da Vida
  * sem cópia (DT-044, DT-049).
  */
 export function DetalheJornada({ jornada: j }: { jornada: Jornada }) {

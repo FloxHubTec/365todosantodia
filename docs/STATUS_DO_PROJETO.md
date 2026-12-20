@@ -242,7 +242,7 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 - Decisões de acesso e assinatura a validar: momento do número (PD-087), política de acesso (PD-020, PD-021, PD-023, PD-092). Canais de suporte (PD-088) e narração do tutorial (PD-089) dependem da responsável.
 - Diretriz de suporte do Master: delegação (PD-090) e transparência ao titular (PD-091) antes do PROMPT 14.
 - Decisões financeiras abertas (PD-050 a PD-054) afetam os PROMPTS 12 e 13.
-- Prompt 05: Fortemente sem classificação definitiva (PD-098); limiar de conclusão (PD-094); contatos de apoio não verificados, por isso a tela não mostra números (PD-095); ícone de Minha Mente aguarda confirmação (PD-099).
+- Prompt 05: Fortemente sem classificação definitiva (PD-098); limiar de conclusão (PD-094); contatos de apoio não verificados, por isso a tela não mostra números (PD-095); ícone de Bem estar aguarda confirmação (PD-099).
 - Prompt 06: vídeos e legendas oficiais (PD-101, PD-102), vídeo no iPhone (PD-103), PDF no Android (PD-104), calendário dos retiros (PD-105), edições anteriores (PD-106), coleções de exemplo (PD-107), critério de conclusão (PD-108), nomes das áreas do Explorar (PD-111).
 - Logotipo com dourado metálico em degradê, mantido por ser identidade (PD-112).
 - Prompt 08: validade do PIX (PD-122), política de vigência e troca de plano (PD-022, PD-123), reembolso (PD-124), envio real de notificações (PD-125), dados da assinatura sem internet (PD-126), exclusão da conta (PD-127), confirmação de e-mail e celular (PD-128), pacote principal acima de 500 kB (PD-129).

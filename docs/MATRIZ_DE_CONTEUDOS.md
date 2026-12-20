@@ -10,7 +10,7 @@ Um item é cadastrado **uma vez** e aparece em vários lugares por referência, 
 - o **conteúdo** tem uma categoria principal e categorias secundárias, e pode estar em várias bibliotecas do Explorar;
 - a **coleção** (série, curso, treinamento, Travessia, retiro) aponta para conteúdos nas etapas.
 
-Exemplo da demonstração: o áudio "O perdão como caminho" (`cont-perdao`) aparece em Minha Espiritualidade (categoria principal), em Minha Mente (categoria secundária Perdão), na Biblioteca de Áudios, na série "Fé no meio da rotina" (aula 3) e na "Travessia do perdão" (etapa 1). É um registro só, e o arquivo `midia-amanhecer` também serve a outros conteúdos.
+Exemplo da demonstração: o áudio "O perdão como caminho" (`cont-perdao`) aparece em Meu minuto com Deus (categoria principal), em Bem estar (categoria secundária Perdão), na Biblioteca de Áudios, na série "Fé no meio da rotina" (aula 3) e na "Travessia do perdão" (etapa 1). É um registro só, e o arquivo `midia-amanhecer` também serve a outros conteúdos.
 
 ## 2. Formatos
 
@@ -33,9 +33,9 @@ Todas usam a mesma estrutura `Jornada` e a mesma página (`DetalheJornada`, `Pag
 |---|---|---|---|---|
 | Série | Escola da Vida, Explorar, busca | Aula | `/app/escola/series/:slug` | `/app/escola/aulas/:etapaId` |
 | Curso | Escola da Vida, busca | Aula | `/app/escola/series/:slug` | `/app/escola/aulas/:etapaId` |
-| Treinamento | Minha Mente e Escola da Vida (o mesmo registro) | Aula | `/app/mente/treinamentos/:slug` ou `/app/escola/series/:slug` | `/app/escola/aulas/:etapaId` |
+| Treinamento | Bem estar e Escola da Vida (o mesmo registro) | Aula | `/app/mente/treinamentos/:slug` ou `/app/escola/series/:slug` | `/app/escola/aulas/:etapaId` |
 | Travessia | Travessias, Explorar, busca | Etapa | `/app/travessias/:slug` | `/app/travessias/:slug/etapa/:numero` |
-| Retiro | Minha Espiritualidade, Travessias (atalho), busca | Etapa | `/app/espiritualidade/retiros/:slug` | `/app/espiritualidade/retiros/:slug/etapa/:numero` |
+| Retiro | Meu minuto com Deus, Travessias (atalho), busca | Etapa | `/app/espiritualidade/retiros/:slug` | `/app/espiritualidade/retiros/:slug/etapa/:numero` |
 
 Uma coleção pode ter módulos (agrupamento de aulas), materiais complementares, plano próprio, período (`janela`) e edição.
 

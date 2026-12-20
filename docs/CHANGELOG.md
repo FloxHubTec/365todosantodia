@@ -624,7 +624,7 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 ## 06/12/2026 · PROMPT 06
 
 - Explorar (A54) com busca, continuar de onde parei, 7 áreas, destaques, recomendados, novidades e temas, tudo vindo da vitrine cadastrável. Busca (A55) sem acento, com filtros por tipo e ordenação no endereço. Bibliotecas (A56) de áudios, vídeos, leituras, e-books e ferramentas, com filtros e os áudios do dia já recebidos.
-- Escola da Vida (A50), série (A51), aula (A52) e progresso (A53). Travessias (A57 a A59) e etapas de retiro, na mesma estrutura de coleção com cinco modos de liberação. Fortemente aparece em Minha Mente e na Escola sem cópia.
+- Escola da Vida (A50), série (A51), aula (A52) e progresso (A53). Travessias (A57 a A59) e etapas de retiro, na mesma estrutura de coleção com cinco modos de liberação. Fortemente aparece em Bem estar e na Escola sem cópia.
 - Player de vídeo com legendas e coordenação com o áudio; leitor de texto com letra ajustável e de PDF (A31); checklist interativo; materiais complementares; anotação privada por aula.
 - Acesso por plano, período, edição e indisponibilidade; estados editoriais de RN-03.3 com pré-visualização preparada; biblioteca de mídias sem duplicação; ocorrências técnicas e diagnóstico para o ADM Master, sem dados pessoais.
 - Mídias novas de demonstração: um vídeo sem narração com legenda e dois PDFs, gerados por `scripts/gerar-video-demo.mjs` e `scripts/gerar-materiais-demo.mjs`. Nenhuma dependência nova.
@@ -634,7 +634,7 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 ## 06/12/2026 · PROMPT 05
 
 - Hoje (A16): data, saudação com nome e "!", mensagem do dia, "Sua pausa diária" com um toque para ouvir, humor opcional, seis módulos, continuar de onde parou, avatar do próprio assinante no cabeçalho.
-- Avisos (A17), player completo (A18), mini player contínuo acima da navegação, Minha Espiritualidade (A20 a A26), Minha Mente (A27 a A29), Preciso de uma Pausa (A48, A49), detalhe de conteúdo (A30), orientação "Quando procurar ajuda" (`/app/apoio`), categorias vindas do serviço.
+- Avisos (A17), player completo (A18), mini player contínuo acima da navegação, Meu minuto com Deus (A20 a A26), Bem estar (A27 a A29), Preciso de uma Pausa (A48, A49), detalhe de conteúdo (A30), orientação "Quando procurar ajuda" (`/app/apoio`), categorias vindas do serviço.
 - Motor de distribuição simulado (RN-04), uso pessoal numa fonte única, downloads reais com estados, histórico de práticas, favoritos e progresso.
 - Mídia de demonstração gerada sem voz: `scripts/gerar-midias-demo.mjs` e três arquivos em `public/midias-demo/`.
 - Diretriz de 06/12/2026 contra estética de IA: ícones trocados e regra em DESIGN_SYSTEM 12.1 e CLAUDE.md.

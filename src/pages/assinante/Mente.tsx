@@ -22,10 +22,10 @@ export function Mente() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
-        <CabecalhoPagina titulo="Minha Mente" descricao="Cuidar das minhas emoções." />
+        <CabecalhoPagina titulo="Bem estar" descricao="Cuidar das minhas emoções." />
         <AvisoCuidado />
       </div>
-      <CampoBusca rotulo="Buscar em Minha Mente" placeholder="Por exemplo: ansiedade" aoBuscar={setTermo} />
+      <CampoBusca rotulo="Buscar em Bem estar" placeholder="Por exemplo: ansiedade" aoBuscar={setTermo} />
       {termo && (
         <section aria-labelledby="titulo-busca">
           <CabecalhoSecao id="titulo-busca" titulo={`Resultados para "${termo}"`} />

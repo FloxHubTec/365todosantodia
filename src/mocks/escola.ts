@@ -48,7 +48,7 @@ export const conteudosEscola: Conteudo[] = [
     dataPublicacao: '2026-10-05',
   }),
   conteudo({ id: 'cont-fe-aula-3', titulo: 'Terminar o dia em paz', descricao: 'Fechar o dia entregando o que ficou pendente.', categoriaId: 'cat-escola-2', midia: 'midia-noite', somenteEmColecao: true, dataPublicacao: '2026-10-05' }),
-  // Um áudio, cinco lugares: Espiritualidade, Minha Mente, Biblioteca de Áudios, uma série e uma Travessia.
+  // Um áudio, cinco lugares: Espiritualidade, Bem estar, Biblioteca de Áudios, uma série e uma Travessia.
   conteudo({ id: 'cont-perdao', titulo: 'O perdão como caminho', descricao: 'Perdoar é um processo, com passos pequenos e tempo próprio.', categoriaId: 'cat-esp-4', categoriasSecundarias: ['cat-mente-8'], midia: 'midia-amanhecer', bibliotecas: ['audios'], palavrasChave: ['perdão', 'mágoa', 'reconciliação'], dataPublicacao: '2026-09-15' }),
   conteudo({ id: 'cont-meditacao-indisponivel', titulo: 'Meditação para começar a manhã', descricao: 'Uma meditação curta para o início do dia.', categoriaId: 'cat-exp-1', midia: 'midia-amanhecer', bibliotecas: ['audios'], indisponivel: true, dataPublicacao: '2026-08-01' }),
 

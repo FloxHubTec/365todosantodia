@@ -31,7 +31,7 @@ import { normalizar } from '@/utils/texto';
 
 export const ROTULO_JORNADA: Record<TipoJornada, string> = { serie: 'Série', curso: 'Curso', treinamento: 'Treinamento', travessia: 'Travessia', retiro: 'Retiro' };
 const GRUPOS = {
-  escola: { titulo: 'Séries e aulas', descricao: 'Cursos, séries e treinamentos da Escola da Vida e de Minha Mente, com módulos e aulas.', tipos: ['serie', 'curso', 'treinamento'] as TipoJornada[] },
+  escola: { titulo: 'Séries e aulas', descricao: 'Cursos, séries e treinamentos da Escola da Vida e de Bem estar, com módulos e aulas.', tipos: ['serie', 'curso', 'treinamento'] as TipoJornada[] },
   travessias: { titulo: 'Travessias e retiros', descricao: 'Jornadas em etapas, individuais ou coletivas, incluindo retiros e o Retiro Quaresmal.', tipos: ['travessia', 'retiro'] as TipoJornada[] },
 };
 const MODOS: Array<{ valor: ModoLiberacao; texto: string; descricao: string }> = [
@@ -190,7 +190,7 @@ function FormularioJornada({ base, inicial, novo, etapaAberta, aoMudar }: { base
   const informacoes = (
     <Grupo titulo="Informações" desabilitado={!podeEditar}>
       {novo && <Seletor tamanho="admin" rotulo="Tipo" value={j.tipo} onChange={(e) => mudar({ tipo: e.target.value as TipoJornada })} opcoes={TIPOS.map((t) => ({ valor: t, texto: ROTULO_JORNADA[t] }))} />}
-      {j.tipo === 'treinamento' && <Seletor tamanho="admin" rotulo="Onde aparece" value={j.modulo} onChange={(e) => mudar({ modulo: e.target.value as Jornada['modulo'], categoriaId: null })} opcoes={[{ valor: 'escola', texto: 'Escola da Vida' }, { valor: 'mente', texto: 'Minha Mente' }]} />}
+      {j.tipo === 'treinamento' && <Seletor tamanho="admin" rotulo="Onde aparece" value={j.modulo} onChange={(e) => mudar({ modulo: e.target.value as Jornada['modulo'], categoriaId: null })} opcoes={[{ valor: 'escola', texto: 'Escola da Vida' }, { valor: 'mente', texto: 'Bem estar' }]} />}
       <Campo tamanho="admin" rotulo="Nome" value={j.titulo} onChange={(e) => mudar({ titulo: e.target.value })} maxLength={120} erro={erroDe('titulo')} obrigatorio />
       <Campo tamanho="admin" rotulo="Subtítulo" value={j.subtitulo ?? ''} onChange={(e) => mudar({ subtitulo: e.target.value || null })} maxLength={160} />
       <AreaTexto tamanho="admin" rotulo="Descrição" value={j.descricao} onChange={(e) => mudar({ descricao: e.target.value })} rows={3} maxLength={600} erro={erroDe('descricao')} obrigatorio />

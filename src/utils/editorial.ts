@@ -631,8 +631,8 @@ interface DefinicaoArea {
 
 export const AREAS_APP: Record<AreaApp, DefinicaoArea> = {
   hoje: { nome: 'Hoje', conteudos: 'Áudio do dia, mensagens de acolhimento e pausa diária', gerenciar: '/admin/hoje', previa: '/app/hoje' },
-  espiritualidade: { nome: 'Minha Espiritualidade', conteudos: 'Evangelho do dia, orações, leituras, exame de consciência e retiros', gerenciar: '/admin/modulos/espiritualidade', previa: '/app/espiritualidade' },
-  mente: { nome: 'Minha Mente', conteudos: 'Categorias, áudios, reflexões, exercícios e treinamentos', gerenciar: '/admin/modulos/mente', previa: '/app/mente' },
+  espiritualidade: { nome: 'Meu minuto com Deus', conteudos: 'Evangelho do dia, orações, leituras, exame de consciência e retiros', gerenciar: '/admin/modulos/espiritualidade', previa: '/app/espiritualidade' },
+  mente: { nome: 'Bem estar', conteudos: 'Categorias, áudios, reflexões, exercícios e treinamentos', gerenciar: '/admin/modulos/mente', previa: '/app/mente' },
   pausa: { nome: 'Preciso de uma Pausa', conteudos: 'Categorias de acolhimento, áudios e reflexões', gerenciar: '/admin/modulos/pausa', previa: '/app/pausa' },
   escola: { nome: 'Escola da Vida', conteudos: 'Categorias, cursos, séries, treinamentos, módulos e aulas', gerenciar: '/admin/modulos/escola', previa: '/app/escola' },
   travessias: { nome: 'Travessias e retiros', conteudos: 'Travessias, retiros e Retiro Quaresmal, com etapas e calendário', gerenciar: '/admin/travessias', previa: '/app/travessias' },
@@ -849,7 +849,7 @@ export function filtrarConteudos(base: BaseEditorial, c: CriteriosConteudos, ago
   );
 }
 
-export const NOME_MODULO: Record<ModuloConteudo, string> = { espiritualidade: 'Minha Espiritualidade', mente: 'Minha Mente', pausa: 'Preciso de uma Pausa', escola: 'Escola da Vida', explorar: 'Explorar' };
+export const NOME_MODULO: Record<ModuloConteudo, string> = { espiritualidade: 'Meu minuto com Deus', mente: 'Bem estar', pausa: 'Preciso de uma Pausa', escola: 'Escola da Vida', explorar: 'Explorar' };
 
 /** Opções de categoria com módulo e categoria mãe, para escolher sem ambiguidade. */
 export function opcoesDeCategoria(categorias: Categoria[], incluirId?: Id | null): Array<{ valor: string; texto: string }> {
