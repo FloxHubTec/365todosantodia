@@ -1,4 +1,4 @@
-import { BookOpenText, CalendarCheck, ChevronRight, ClipboardCheck, Feather, History, Moon, Share2, Sun, type LucideIcon } from 'lucide-react';
+import { BookOpenText, CalendarCheck, Church, ChevronRight, ClipboardCheck, Feather, History, Moon, Share2, Sun, type LucideIcon } from 'lucide-react';
 import { useParams } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
 import { Botao } from '@/components/ui/Botao';
@@ -20,7 +20,7 @@ import { FavoritosDoModulo, HistoricoDoModulo } from '@/features/conteudos/Secoe
 import { useAutores } from '@/features/conteudos/useAcervo';
 import { ControlesPlayer } from '@/features/player/ControlesPlayer';
 import { useConsulta } from '@/hooks/useConsulta';
-import { listarConteudos, listarJornadas, obterConteudo, obterEvangelho } from '@/services/conteudos';
+import { listarConteudos, listarHomilias, listarJornadas, obterConteudo, obterEvangelho } from '@/services/conteudos';
 import type { TipoPratica } from '@/types';
 import { dataCivil, deDataCivil, formatarDataExtenso, periodoDoDia } from '@/utils/formatacao';
 
@@ -34,6 +34,7 @@ interface Entrada {
 }
 const ENTRADAS: Entrada[] = [
   { para: '/app/espiritualidade/evangelho', titulo: 'Evangelho do dia', descricao: 'A leitura de hoje e uma reflexão.', icone: BookOpenText },
+  { para: '/app/espiritualidade/homilia', titulo: 'Homilia dominical', descricao: 'A palavra do Padre Alex para o domingo.', icone: Church },
   { para: PRATICA.oracao_manha.rota, titulo: 'Oração da manhã', descricao: 'Entregar o dia antes que ele comece.', icone: Sun },
   { para: PRATICA.oracao_noite.rota, titulo: 'Oração da noite', descricao: 'Descansar o coração antes de dormir.', icone: Moon },
   { para: PRATICA.exame_consciencia.rota, titulo: 'Exame de consciência', descricao: 'Rever o dia em etapas, sem pressa.', icone: ClipboardCheck },
@@ -132,7 +133,8 @@ export function Evangelho() {
           {e.texto.map((p) => (
             <p key={p} className="text-leitura">{p}</p>
           ))}
-          {(e.fonte || e.traducao) && <p className="text-legenda text-texto-secundario">{[e.traducao, e.fonte].filter(Boolean).join(' · ')}</p>}
+          {e.autorId && <AutorConteudo autor={autores.get(e.autorId)} />}
+          {(e.fonte || e.traducao) && <p className="text-legenda text-texto-secundario">Referência: {[e.fonte, e.traducao].filter(Boolean).join(' · ')}</p>}
           <div className="flex flex-wrap gap-3">
             <BotaoFavorito conteudoId={`evangelho:${e.data}`} titulo="Evangelho do dia" />
             <Botao variante="secundario" tamanho="compacto" icone={Share2} onClick={() => void compartilhar()}>
@@ -148,7 +150,7 @@ export function Evangelho() {
       {audio && <ControlesPlayer conteudo={audio} />}
       {e.reflexao && (
         <section aria-labelledby="titulo-reflexao" className="flex flex-col gap-4">
-          <CabecalhoSecao id="titulo-reflexao" titulo="Reflexão" />
+          <CabecalhoSecao id="titulo-reflexao" titulo={ehDomingo(e.data) ? 'Homilia dominical' : 'Reflexão'} />
           {e.reflexao.texto.map((p) => (
             <p key={p} className="text-leitura">{p}</p>
           ))}
@@ -156,6 +158,68 @@ export function Evangelho() {
         </section>
       )}
       {e.demonstrativo && <AvisoDemonstracao titulo="Conteúdo de demonstração">A reflexão é um exemplo escrito pela equipe do aplicativo.</AvisoDemonstracao>}
+    </div>
+  );
+}
+
+const ehDomingo = (data: string) => deDataCivil(data).getDay() === 0;
+
+/** Homilia dominical: a reflexão do Evangelho de domingo, com histórico dos domingos anteriores. */
+export function Homilia() {
+  const { data: escolhida } = useParams();
+  const hoje = dataCivil();
+  const autores = useAutores();
+  const consulta = useConsulta(async () => {
+    const lista = await listarHomilias(hoje);
+    const atual = (escolhida ? lista.find((h) => h.data === escolhida) : lista[0]) ?? null;
+    const audio = atual?.audioConteudoId ? await obterConteudo(atual.audioConteudoId) : null;
+    return { lista, atual, audio };
+  }, [hoje, escolhida]);
+  const voltarHomilia = escolhida ? <BotaoVoltar destinoPadrao="/app/espiritualidade/homilia" /> : voltar;
+  const atual = consulta.dados?.atual ?? null;
+  const cabecalho = <CabecalhoPagina titulo="Homilia dominical" sobretitulo={atual ? formatarDataExtenso(deDataCivil(atual.data)) : undefined} antes={voltarHomilia} />;
+  if (consulta.situacao === 'carregando' && !consulta.dados) return <>{cabecalho}<Carregando /></>;
+  if (consulta.situacao === 'erro') return <>{cabecalho}<EstadoErro titulo="Não conseguimos abrir a homilia agora" aoTentarNovamente={consulta.recarregar} /></>;
+  const { lista, audio } = consulta.dados ?? { lista: [], audio: null };
+  if (!atual?.reflexao)
+    return (
+      <>
+        {cabecalho}
+        <EstadoVazio icone={Church} titulo="A homilia deste domingo ainda não foi publicada" descricao="Toda semana, no domingo, uma nova palavra sobre o Evangelho chega aqui." />
+      </>
+    );
+  const anteriores = lista.filter((h) => h.data !== atual.data);
+  return (
+    <div className="flex flex-col gap-6">
+      {cabecalho}
+      {atual.tempoLiturgico && <p className="sobretitulo text-sobretitulo text-destaque">{atual.tempoLiturgico}</p>}
+      <section aria-labelledby="titulo-homilia" className="flex flex-col gap-4">
+        {atual.referencia && <h2 id="titulo-homilia" className="font-titulo text-titulo-secao font-semibold">Evangelho: {atual.referencia}</h2>}
+        {audio && <ControlesPlayer conteudo={audio} />}
+        {atual.reflexao.texto.map((p) => (
+          <p key={p} className="text-leitura">{p}</p>
+        ))}
+        <AutorConteudo autor={autores.get(atual.reflexao.autorId)} />
+        {atual.fonte && <p className="text-legenda text-texto-secundario">Referência: {atual.fonte}</p>}
+      </section>
+      {anteriores.length > 0 && (
+        <section aria-labelledby="titulo-anteriores" className="flex flex-col gap-3">
+          <CabecalhoSecao id="titulo-anteriores" titulo="Domingos anteriores" />
+          <ul className="flex flex-col gap-3">
+            {anteriores.map((h) => (
+              <li key={h.data}>
+                <CardLink to={`/app/espiritualidade/homilia/${h.data}`} className="flex items-center gap-4">
+                  <span className="flex flex-1 flex-col gap-1">
+                    <span className="text-titulo-item font-semibold">{formatarDataExtenso(deDataCivil(h.data))}</span>
+                    {(h.tempoLiturgico || h.referencia) && <span className="text-apoio text-texto-secundario">{[h.tempoLiturgico, h.referencia].filter(Boolean).join(' · ')}</span>}
+                  </span>
+                  <ChevronRight aria-hidden size={22} className="shrink-0 text-destaque" />
+                </CardLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

@@ -238,7 +238,7 @@ export function AudiosDiarios() {
 
 /* ---------- Evangelho do dia ---------- */
 
-const evangelhoVazio = (data: string): EvangelhoDoDia => ({ data, tempoLiturgico: null, referencia: null, texto: null, fonte: null, traducao: null, reflexao: null, audioConteudoId: null, demonstrativo: provedorDados === 'mock' });
+const evangelhoVazio = (data: string): EvangelhoDoDia => ({ data, tempoLiturgico: null, referencia: null, texto: null, fonte: 'Liturgia diária Canção Nova', traducao: null, reflexao: null, audioConteudoId: null, autorId: null, demonstrativo: provedorDados === 'mock' });
 
 export function Evangelhos() {
   const consulta = useBaseEditorial();
@@ -344,13 +344,14 @@ function DialogoEvangelho({ base, inicial, aoFechar, aoSalvar }: { base: BaseEdi
           <Campo tamanho="admin" rotulo="Referência" value={e.referencia ?? ''} onChange={(x) => setE({ ...e, referencia: x.target.value || null })} maxLength={60} obrigatorio ajuda="Exemplo: Mt 5,1-12" />
           <Campo tamanho="admin" rotulo="Tempo litúrgico" value={e.tempoLiturgico ?? ''} onChange={(x) => setE({ ...e, tempoLiturgico: x.target.value || null })} maxLength={60} ajuda="Exemplo: Advento" />
         </div>
-        <AreaTexto tamanho="admin" rotulo="Texto bíblico" value={texto} onChange={(x) => setTexto(x.target.value)} rows={5} maxLength={8000} ajuda="Só com fonte e tradução autorizadas. Um parágrafo por linha." />
+        <AreaTexto tamanho="admin" rotulo="Texto bíblico" value={texto} onChange={(x) => setTexto(x.target.value)} rows={5} maxLength={8000} ajuda="Cole o Evangelho da liturgia diária da Canção Nova. Um parágrafo por linha. Mantenha a fonte e a tradução preenchidas." />
         <div className="grid gap-4 tablet:grid-cols-2">
           <Campo tamanho="admin" rotulo="Fonte" value={e.fonte ?? ''} onChange={(x) => setE({ ...e, fonte: x.target.value || null })} maxLength={120} />
           <Campo tamanho="admin" rotulo="Tradução" value={e.traducao ?? ''} onChange={(x) => setE({ ...e, traducao: x.target.value || null })} maxLength={120} />
         </div>
-        <AreaTexto tamanho="admin" rotulo="Reflexão" value={reflexao} onChange={(x) => setReflexao(x.target.value)} rows={4} maxLength={6000} />
-        <Seletor tamanho="admin" rotulo="Autor da reflexão" value={autorReflexao} onChange={(x) => setAutorReflexao(x.target.value)} opcaoVazia="Escolha o autor" opcoes={base.autores.filter((a) => a.ativo !== false || a.id === autorReflexao).map((a) => ({ valor: a.id, texto: a.nome }))} />
+        <Seletor tamanho="admin" rotulo="Assinatura do Evangelho" value={e.autorId ?? ''} onChange={(x) => setE({ ...e, autorId: x.target.value || null })} opcaoVazia="Sem assinatura" opcoes={base.autores.filter((a) => a.ativo !== false || a.id === e.autorId).map((a) => ({ valor: a.id, texto: a.nome }))} ajuda="Autor que assina o Evangelho no app. A fonte aparece como referência." />
+        <AreaTexto tamanho="admin" rotulo={new Date(`${e.data}T12:00:00Z`).getUTCDay() === 0 ? 'Homilia dominical' : 'Reflexão'} value={reflexao} onChange={(x) => setReflexao(x.target.value)} rows={4} maxLength={6000} />
+        <Seletor tamanho="admin" rotulo="Autor da reflexão ou homilia" value={autorReflexao} onChange={(x) => setAutorReflexao(x.target.value)} opcaoVazia="Escolha o autor" opcoes={base.autores.filter((a) => a.ativo !== false || a.id === autorReflexao).map((a) => ({ valor: a.id, texto: a.nome }))} />
         <Seletor tamanho="admin" rotulo="Áudio do Evangelho" value={e.audioConteudoId ?? ''} onChange={(x) => setE({ ...e, audioConteudoId: x.target.value || null })} opcaoVazia={audios.length ? 'Sem áudio' : 'Nenhum áudio desta data cadastrado'} opcoes={audios.map((c) => ({ valor: c.id, texto: c.titulo }))} ajuda="Só aparecem áudios marcados com esta data específica." />
         <ListaFaltas faltas={faltas} titulo="Confira antes de salvar" />
       </div>

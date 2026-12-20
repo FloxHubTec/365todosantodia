@@ -226,6 +226,7 @@ async function salvarEvangelho(e: Dados): Promise<void> {
     traducao: texto(e.traducao),
     reflexao: e.reflexao && typeof e.reflexao === 'object' ? e.reflexao : null,
     audio_conteudo_id: texto(e.audioConteudoId),
+    autor_id: texto(e.autorId),
     demonstrativo: booleano(e.demonstrativo),
   });
 }

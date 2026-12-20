@@ -33,6 +33,7 @@ async function carregarEvangelhos(): Promise<EvangelhoDoDia[]> {
     traducao: (r.traducao as string | null) ?? null,
     reflexao: (r.reflexao as EvangelhoDoDia['reflexao']) ?? null,
     audioConteudoId: (r.audio_conteudo_id as string | null) ?? null,
+    autorId: (r.autor_id as string | null) ?? null,
     demonstrativo: Boolean(r.demonstrativo),
   }));
 }

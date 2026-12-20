@@ -50,6 +50,8 @@ export const CATALOGO_ROTAS: EntradaCatalogo[] = [
   { id: 'A18', titulo: 'Player', caminho: '/app/ouvir/:conteudoId', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
   { id: 'A20', titulo: 'Meu minuto com Deus', caminho: '/app/espiritualidade', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
   { id: 'A21', titulo: 'Evangelho do dia', caminho: '/app/espiritualidade/evangelho', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A21H', titulo: 'Homilia dominical', caminho: '/app/espiritualidade/homilia', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
+  { id: 'A21HD', titulo: 'Homilia de um domingo', caminho: '/app/espiritualidade/homilia/:data', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
   { id: 'A22', titulo: 'Oração', caminho: '/app/espiritualidade/oracao/:momento', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
   { id: 'A23', titulo: 'Exame de consciência', caminho: '/app/espiritualidade/exame', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },
   { id: 'A24', titulo: 'Retiros digitais', caminho: '/app/espiritualidade/retiros', ambiente: 'assinante', situacao: 'implementada', prompt: '05' },

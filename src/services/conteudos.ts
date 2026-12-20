@@ -18,6 +18,7 @@ export const obterVitrine = () => repositorios.conteudos.obterVitrine();
 export const buscarConteudos = (consulta: ConsultaBusca) => repositorios.conteudos.buscar(consulta);
 export const listarMidias = () => repositorios.conteudos.listarMidias();
 export const obterEvangelho = (data: DataCivil) => repositorios.conteudos.obterEvangelho(data);
+export const listarHomilias = (ate: DataCivil) => repositorios.conteudos.listarHomilias(ate);
 export const obterMensagemDoDia = (data: DataCivil) => repositorios.conteudos.obterMensagemDoDia(data);
 
 /** Endereço já utilizável: link da web, arquivo do próprio site, cópia baixada no aparelho. */

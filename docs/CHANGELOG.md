@@ -2,6 +2,14 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 20/12/2026 · Evangelho do dia alimentado pela liturgia da Canção Nova
+
+- Decisão da responsável: o Evangelho do dia é importado da liturgia diária da Canção Nova (liturgia.cancaonova.com) e exibido no próprio app, com o crédito "Liturgia diária Canção Nova".
+- `servidor/lib/liturgia.ts`: lê o calendário da página, abre o dia, extrai título litúrgico, referência e texto do Evangelho (sem números de versículo e sem travessões) e grava em `evangelhos`, preservando reflexão e áudio cadastrados. Nova etapa `liturgia` na rodada diária do agendador, para hoje e os próximos 6 dias. Teste em `servidor/lib/liturgia.test.ts`.
+- Admin Editorial: novo Evangelho já vem com a fonte preenchida.
+- Assinatura: nova coluna `evangelhos.autor_id` (migração `20261220220000_evangelho_assinatura.sql`). O app mostra o Evangelho assinado pelo autor escolhido e a fonte como "Referência". A importação assina com `EVANGELHO_AUTOR_ID` ou, sem ele, com o autor "Padre Alex". Campo "Assinatura do Evangelho" no Admin.
+- Homilia dominical (A21H): nova entrada em Minha Espiritualidade e rota `/app/espiritualidade/homilia` (e `/:data`). A homilia é a reflexão do Evangelho de domingo, assinada pelo autor (Padre Alex), com o histórico dos domingos anteriores. Novo `listarHomilias` no contrato de conteúdos (mock e Supabase). No Admin, o campo de reflexão de um domingo se chama "Homilia dominical". Notificação de domingo fica pendente.
+
 ## 20/12/2026 · Arquivos protegidos passam a tocar e abrir
 
 - Correção: arquivos enviados pelo painel ficam na pasta protegida e o app usava o caminho interno como endereço, então nenhum áudio, vídeo ou PDF enviado tocava ou abria. Agora o app pede o link temporário em `/api/midias/url-assinada` (que confere conta, publicação e plano) antes de tocar ou abrir, no player de áudio, no vídeo, no leitor de PDF e nas prévias do painel. Arquivos com endereço público (demonstração) seguem como estão. Novo `urlDoArquivo` no contrato de conteúdos, serviço `origemDoArquivo` e hook `useOrigemArquivo`. Teste em `src/services/origemArquivo.test.ts`.

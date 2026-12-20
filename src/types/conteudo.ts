@@ -258,6 +258,8 @@ export interface EvangelhoDoDia {
   traducao: string | null;
   reflexao: { autorId: Id; texto: string[] } | null;
   audioConteudoId: Id | null;
+  /** Assinatura do Evangelho (autor cadastrado). A fonte aparece como referência. */
+  autorId: Id | null;
   demonstrativo: boolean;
 }
 

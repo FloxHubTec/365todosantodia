@@ -197,7 +197,7 @@ describe('permissões, categorias e calendário', () => {
     await semPermissao(salvarCategoria(CARLA, { ...((await obterBaseEditorial(MASTER)).categorias[0] as Categoria), nome: 'Outro nome' }));
     await semPermissao(excluirItem(CARLA, 'conteudo', qualquer.id));
     await semPermissao(obterBaseEditorial(null));
-    await semPermissao(salvarEvangelho(CARLA, { data: HOJE, tempoLiturgico: null, referencia: 'Lc 1,26-38', texto: null, fonte: null, traducao: null, reflexao: null, audioConteudoId: null, demonstrativo: true }));
+    await semPermissao(salvarEvangelho(CARLA, { data: HOJE, tempoLiturgico: null, referencia: 'Lc 1,26-38', texto: null, fonte: null, traducao: null, reflexao: null, audioConteudoId: null, autorId: null, demonstrativo: true }));
   });
 
   it('reordenar categorias muda a ordem no aplicativo', async () => {
@@ -209,7 +209,7 @@ describe('permissões, categorias e calendário', () => {
 
   it('o Evangelho não aceita áudio atemporal e o áudio do dia só aceita item publicado na data', async () => {
     const atemporal = (await obterBaseEditorial(MASTER)).conteudos.find((c) => c.tipoMidia === 'audio' && c.classificacaoTemporal === 'atemporal') as Conteudo;
-    await expect(salvarEvangelho(MASTER, { data: HOJE, tempoLiturgico: 'Advento', referencia: 'Mt 3,1-12', texto: null, fonte: null, traducao: null, reflexao: null, audioConteudoId: atemporal.id, demonstrativo: true })).rejects.toMatchObject({ faltas: [expect.objectContaining({ campo: 'audioConteudoId' })] });
+    await expect(salvarEvangelho(MASTER, { data: HOJE, tempoLiturgico: 'Advento', referencia: 'Mt 3,1-12', texto: null, fonte: null, traducao: null, reflexao: null, audioConteudoId: atemporal.id, autorId: null, demonstrativo: true })).rejects.toMatchObject({ faltas: [expect.objectContaining({ campo: 'audioConteudoId' })] });
     const { conteudo } = await salvarConteudo(MASTER, conteudoEmBranco('audio', { ...(await dadosBasicos('espiritualidade', 'oracoes')), midiaId: 'midia-noite', espacos: ['audio_do_dia'] }, HOJE));
     await expect(programarAudioDoDia(MASTER, somarDias(HOJE, 2), conteudo.id)).rejects.toThrow(/não estará publicado/);
     await executarAcao(MASTER, 'conteudo', conteudo.id, 'publicar');
