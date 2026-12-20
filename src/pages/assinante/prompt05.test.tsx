@@ -36,7 +36,7 @@ describe('Hoje (A16)', () => {
     expect(await titulo('Perdoar no seu tempo')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: nomeBotao('Ouvir áudio de hoje') })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Como você está hoje?' })).toBeInTheDocument();
-    for (const modulo of ['Minha Espiritualidade', 'Minha Mente', 'Meu Diário', 'Meu Planner', 'Preciso de uma Pausa', 'Escola da Vida']) {
+    for (const modulo of ['Meu minuto com Deus', 'Bem estar', 'Meu Diário', 'Meu Planner', 'Preciso de uma Pausa', 'Escola da Vida']) {
       expect(screen.getByRole('link', { name: new RegExp(modulo) })).toBeInTheDocument();
     }
     // O avatar do cabeçalho leva ao perfil da própria assinante.
@@ -48,7 +48,7 @@ describe('Hoje (A16)', () => {
     await userEvent.click(await botao('Ouvir áudio de hoje'));
     expect(await botao('Pausar')).toBeInTheDocument();
     await act(() => roteador.navigate('/app/mente'));
-    await titulo('Minha Mente');
+    await titulo('Bem estar');
     const mini = screen.getByRole('region', { name: 'Áudio em reprodução' });
     expect(within(mini).getByText('Perdoar no seu tempo')).toBeInTheDocument();
     await userEvent.click(within(mini).getByRole('button', { name: nomeBotao('Pausar') }));
@@ -162,7 +162,7 @@ describe('conteúdo, favoritos e downloads (A30)', () => {
   });
 });
 
-describe('Minha Espiritualidade (A20 a A26)', () => {
+describe('Meu minuto com Deus (A20 a A26)', () => {
   it('oração da manhã: marcar como realizada entra no histórico', async () => {
     const { roteador } = renderizarApp('/app/espiritualidade/oracao/manha', 'assinante');
     await titulo('Oração da manhã');
@@ -231,16 +231,16 @@ describe('Minha Espiritualidade (A20 a A26)', () => {
   });
 });
 
-describe('Minha Mente e Preciso de uma Pausa', () => {
-  it('Minha Mente mostra as 11 categorias, o aviso de cuidado e busca', async () => {
+describe('Bem estar e Preciso de uma Pausa', () => {
+  it('Bem estar mostra as 11 categorias, o aviso de cuidado e busca', async () => {
     renderizarApp('/app/mente', 'assinante');
-    await titulo('Minha Mente');
+    await titulo('Bem estar');
     expect(screen.getByRole('link', { name: 'Quando procurar ajuda' })).toBeInTheDocument();
     for (const nome of ['Autoestima', 'Identidade', 'Autoconhecimento', 'Relacionamentos', 'Ansiedade', 'Limites saudáveis', 'Culpa', 'Perdão', 'Solidão', 'Cansaço emocional', 'Recomeços']) {
       expect(await screen.findByRole('link', { name: new RegExp(`^${nome}`) })).toBeInTheDocument();
     }
     expect(await screen.findByRole('link', { name: /Fortemente/ })).toBeInTheDocument();
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar em Minha Mente' }), 'respirar');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar em Bem estar' }), 'respirar');
     expect(await screen.findByRole('link', { name: /Respirar antes de responder/ })).toBeInTheDocument();
   });
 

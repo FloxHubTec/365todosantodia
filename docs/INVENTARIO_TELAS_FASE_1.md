@@ -39,7 +39,7 @@ Rotas sem teste automático: nenhuma.
 | A16 | Assinante | `/app/hoje` | Hoje | sessão do ambiente | 05 | implementada | tela (14), visual, axe, PWA | Abre sem internet; conteúdo só se baixado |
 | A17 | Assinante | `/app/avisos` | Avisos | sessão do ambiente | 05 | implementada | tela (2), visual, axe | Abre sem internet; conteúdo só se baixado |
 | A18 | Assinante | `/app/ouvir/:conteudoId` | Player | sessão do ambiente | 05 | implementada | tela (3), visual, axe, PWA | Abre sem internet; conteúdo só se baixado |
-| A20 | Assinante | `/app/espiritualidade` | Minha Espiritualidade | sessão do ambiente | 05 | implementada | tela (1), visual, axe | Abre sem internet; conteúdo só se baixado |
+| A20 | Assinante | `/app/espiritualidade` | Meu minuto com Deus | sessão do ambiente | 05 | implementada | tela (1), visual, axe | Abre sem internet; conteúdo só se baixado |
 | A21 | Assinante | `/app/espiritualidade/evangelho` | Evangelho do dia | sessão do ambiente | 05 | implementada | tela (2), visual, axe | Abre sem internet; conteúdo só se baixado |
 | A22 | Assinante | `/app/espiritualidade/oracao/:momento` | Oração | sessão do ambiente | 05 | implementada | tela (2), visual, axe | Abre sem internet; conteúdo só se baixado |
 | A23 | Assinante | `/app/espiritualidade/exame` | Exame de consciência | sessão do ambiente | 05 | implementada | tela (2), visual, axe | Abre sem internet; conteúdo só se baixado |
@@ -47,8 +47,8 @@ Rotas sem teste automático: nenhuma.
 | A25 | Assinante | `/app/espiritualidade/retiros/:slug` | Retiro | sessão do ambiente | 05 | implementada | tela (2), visual, axe | Abre sem internet; conteúdo só se baixado |
 | A26 | Assinante | `/app/espiritualidade/historico` | Minhas práticas | sessão do ambiente | 05 | implementada | tela (2), visual, axe | Abre sem internet; conteúdo só se baixado |
 | A20C | Assinante | `/app/espiritualidade/categoria/:slug` | Categoria de espiritualidade | sessão do ambiente | 05 | implementada | tela (1) | Abre sem internet; conteúdo só se baixado |
-| A27 | Assinante | `/app/mente` | Minha Mente | sessão do ambiente | 05 | implementada | tela (2), visual, axe | Abre sem internet; conteúdo só se baixado |
-| A28 | Assinante | `/app/mente/:slug` | Categoria de Minha Mente | sessão do ambiente | 05 | implementada | tela (1), visual, axe | Abre sem internet; conteúdo só se baixado |
+| A27 | Assinante | `/app/mente` | Bem estar | sessão do ambiente | 05 | implementada | tela (2), visual, axe | Abre sem internet; conteúdo só se baixado |
+| A28 | Assinante | `/app/mente/:slug` | Categoria de Bem estar | sessão do ambiente | 05 | implementada | tela (1), visual, axe | Abre sem internet; conteúdo só se baixado |
 | A29 | Assinante | `/app/mente/treinamentos/:slug` | Treinamento | sessão do ambiente | 05 | implementada | tela (1), visual, axe | Abre sem internet; conteúdo só se baixado |
 | A30 | Assinante | `/app/conteudo/:id` | Conteúdo | sessão do ambiente | 05 | implementada | tela (4), visual, axe | Abre sem internet; conteúdo só se baixado |
 | A48 | Assinante | `/app/pausa` | Preciso de uma Pausa | sessão do ambiente | 05 | implementada | tela (4), visual, axe | Abre sem internet; conteúdo só se baixado |
@@ -152,8 +152,8 @@ Rotas sem teste automático: nenhuma.
 | B13H | Administração 365 | `/admin/hoje` | Tela Hoje | areas_app:implementada | 10 | implementada | tela (2), visual, axe | Abre com aviso de dados deste aparelho |
 | B13 | Administração 365 | `/admin/conteudos/audios-diarios` | Áudios diários | audios_diarios:implementada | 10 | implementada | tela (2), visual, axe | Abre com aviso de dados deste aparelho |
 | B16E | Administração 365 | `/admin/evangelho` | Evangelho do dia | areas_app:implementada | 10 | implementada | tela (3), visual, axe | Abre com aviso de dados deste aparelho |
-| B16 | Administração 365 | `/admin/modulos/espiritualidade` | Minha Espiritualidade | areas_app:implementada | 10 | implementada | tela (1) | Abre com aviso de dados deste aparelho |
-| B17 | Administração 365 | `/admin/modulos/mente` | Minha Mente | areas_app:implementada | 10 | implementada | tela (2), visual, axe | Abre com aviso de dados deste aparelho |
+| B16 | Administração 365 | `/admin/modulos/espiritualidade` | Meu minuto com Deus | areas_app:implementada | 10 | implementada | tela (1) | Abre com aviso de dados deste aparelho |
+| B17 | Administração 365 | `/admin/modulos/mente` | Bem estar | areas_app:implementada | 10 | implementada | tela (2), visual, axe | Abre com aviso de dados deste aparelho |
 | B17P | Administração 365 | `/admin/modulos/pausa` | Preciso de uma Pausa | areas_app:implementada | 10 | implementada | tela (1) | Abre com aviso de dados deste aparelho |
 | B18 | Administração 365 | `/admin/modulos/escola` | Escola da Vida | areas_app:implementada | 10 | implementada | tela (1) | Abre com aviso de dados deste aparelho |
 | B18X | Administração 365 | `/admin/explorar` | Explorar | areas_app:implementada | 10 | implementada | tela (2), visual, axe | Abre com aviso de dados deste aparelho |

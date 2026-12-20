@@ -149,8 +149,8 @@ Prever os seguintes grupos:
 
 - Central editorial.
 - Áudios diários.
-- Minha Espiritualidade.
-- Minha Mente.
+- Meu minuto com Deus.
+- Bem estar.
 - Escola da Vida.
 - Travessias e retiros.
 - Bibliotecas.

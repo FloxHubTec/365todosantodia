@@ -93,11 +93,11 @@ Verificar integralmente:
 - Áudio diário.
 - Player.
 - Registro emocional.
-- Minha Espiritualidade.
+- Meu minuto com Deus.
 - Evangelho do dia.
 - Orações.
 - Exame de consciência.
-- Minha Mente.
+- Bem estar.
 - Preciso de uma Pausa.
 - Escola da Vida.
 - Fortemente.
@@ -193,7 +193,7 @@ Identificar e corrigir:
 
 Revisar especificamente as ocorrências anteriormente identificadas:
 
-- Ícone de Conteúdos espirituais em Minha Espiritualidade.
+- Ícone de Conteúdos espirituais em Meu minuto com Deus.
 - Capa do conteúdo Perdoar no seu tempo.
 - Capa do conteúdo Ouvir de verdade.
 
@@ -355,7 +355,7 @@ Validar:
 - Orações.
 - Reflexões.
 - Categorias.
-- Minha Mente.
+- Bem estar.
 - Preciso de uma Pausa.
 - Escola da Vida.
 - Aulas.

@@ -12,7 +12,7 @@ Toda tela listada deve ter, quando aplicável: estado de carregamento, estado va
 
 Totais: **Ambiente 01: 89 telas. Ambiente 02: 96 telas. Ambiente 03: 36 telas. Total: 221.** (C31 e C32 incluídas pela diretriz de 06/12/2026; A61F, A62P, A62H, A65R e A73R desdobradas no PROMPT 08; A82 a A84, B04E, B10N, B11V, B11R, B11C, B12D, B36S, B46D, B47S, B47H e B51 desdobradas no PROMPT 09; no PROMPT 10, B14A, B14N, B14L, B15N, B15P, B16M, B16D, B20N, B25A, B13H, B16E, B17P, B18X, B26N, B26E, B27N, B27E e B27I desdobradas e B22 e B24 unificadas em B20; no PROMPT 11, B33N, B33M, B33MN, B33ME e B34F desdobradas; no PROMPT 12, B39T, B39P, B39C, B39R, B39A, B39E, B39O, B39K, B39F e B39U desdobradas; no PROMPT 13, B40V, B40S, B40C e B44D desdobradas; no PROMPT 14, C06M, C06S, C07N e C10S desdobradas.)
 
-Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Minha Espiritualidade em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
+Implementadas no PROMPT 05 (prefixo `/app`, PD-084): A16 a A30, exceto A19 como tela própria (o humor fica dentro de Hoje), e A48, A49. Variações da mesma tela: categoria de Meu minuto com Deus em `/espiritualidade/categoria/:slug` (mesmo componente de A28; no catálogo interno, A20C) e orientação "Quando procurar ajuda" em `/apoio` (complemento de A48; no catálogo, A48A). `/planner` (A38) e `/escola` (A50) mostram "Este espaço está em preparação" até os PROMPTS 07 e 06. A31 e A32 ficam para o PROMPT 06; o exercício guiado de A32 já funciona dentro de A30.
 
 Implementadas no PROMPT 06: A31 (`/conteudo/:id/ler`), A50 a A59. Rotas reais com prefixo `/app`: série em `/escola/series/:slug` e aula em `/escola/aulas/:etapaId` (identificador da etapa); Travessia em `/travessias/:slug` e etapa em `/travessias/:slug/etapa/:numero`. Variações: etapa de retiro em `/espiritualidade/retiros/:slug/etapa/:numero` (catálogo A25E, mesmo componente de A59), temas em `/explorar/tema/:slug` e `/escola/tema/:slug` (A54T e A50T, mesmo componente de A28). Escola da Vida deixou de mostrar "em preparação". Formatos, coleções e gestão correspondente em [MATRIZ_DE_CONTEUDOS.md](MATRIZ_DE_CONTEUDOS.md).
 
@@ -68,11 +68,11 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 | A18 | Player | `/ouvir/:conteudoId` | Player em tela cheia: progresso, pausar, voltar e avançar 15 s, velocidade, favoritar, baixar se autorizado, autor | Conteúdo, Progresso, Download | 05 |
 | A19 | Como você está hoje | dentro de `/hoje` | Registro de humor no próprio Hoje (PROMPT 05), sem painel separado, com emojis permitidos aqui | Humor (privado) | 05 |
 
-### Minha Espiritualidade (7)
+### Meu minuto com Deus (7)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| A20 | Minha Espiritualidade | `/espiritualidade` | Entrada do módulo: Evangelho, orações, exame, retiros, conteúdos | Conteúdo, Categoria | 05 |
+| A20 | Meu minuto com Deus | `/espiritualidade` | Entrada do módulo: Evangelho, orações, exame, retiros, conteúdos | Conteúdo, Categoria | 05 |
 | A21 | Evangelho do dia | `/espiritualidade/evangelho` | Leitura do dia e reflexão, áudio quando houver | Conteúdo | 05 |
 | A21H | Homilia dominical | `/espiritualidade/homilia` | Homilia do domingo (reflexão do Evangelho dominical), assinatura e domingos anteriores | Conteúdo | 05 |
 | A22 | Oração | `/espiritualidade/oracao/:momento` | Oração da manhã ou da noite, texto e áudio | Conteúdo | 05 |
@@ -81,11 +81,11 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 | A25 | Retiro | `/espiritualidade/retiros/:slug` | Etapas, progresso, continuar | Jornada, Progresso | 05 |
 | A26 | Minhas práticas | `/espiritualidade/historico` | Histórico de práticas realizadas | Progresso | 05 |
 
-### Minha Mente (3)
+### Bem estar (3)
 
 | ID | Tela | Rota proposta | Finalidade e funcionalidades | Dependências | Prompt |
 |---|---|---|---|---|---|
-| A27 | Minha Mente | `/mente` | Categorias dinâmicas, aviso de finalidade educativa | Categoria, Conteúdo | 05 |
+| A27 | Bem estar | `/mente` | Categorias dinâmicas, aviso de finalidade educativa | Categoria, Conteúdo | 05 |
 | A28 | Categoria | `/mente/:slug` | Subcategorias e conteúdos | Categoria, Conteúdo | 05 |
 | A29 | Treinamento | `/mente/treinamentos/:slug` | Treinamentos como Fortemente: módulos, progresso | Série, Progresso | 05 |
 
@@ -258,8 +258,8 @@ Implementadas no PROMPT 10. B14 passou a ser a Central editorial; a biblioteca �
 | B13H | Tela Hoje | `/admin/hoje` | Mensagens de acolhimento e atalhos para áudio do dia, Evangelho, pergunta e vitrine | BaseEditorial | 10 |
 | B13 | Áudios diários | `/admin/conteudos/audios-diarios` | Áudios marcados para o áudio do dia, ouvir, reserva mínima e programação dos próximos 14 dias | Conteúdo, ProgramacaoAudio | 10 |
 | B16E | Evangelho do dia | `/admin/evangelho` | 45 dias por data: referência, tempo litúrgico, texto com fonte e tradução, reflexão e áudio da mesma data | EvangelhoDoDia | 10 |
-| B16 | Minha Espiritualidade | `/admin/modulos/espiritualidade` | Categorias na ordem do app, conteúdos e retiros | Categoria, Conteúdo | 10 |
-| B17 | Minha Mente | `/admin/modulos/mente` | Categorias, conteúdos e treinamentos | Categoria, Conteúdo | 10 |
+| B16 | Meu minuto com Deus | `/admin/modulos/espiritualidade` | Categorias na ordem do app, conteúdos e retiros | Categoria, Conteúdo | 10 |
+| B17 | Bem estar | `/admin/modulos/mente` | Categorias, conteúdos e treinamentos | Categoria, Conteúdo | 10 |
 | B17P | Preciso de uma Pausa | `/admin/modulos/pausa` | Categorias de acolhimento e conteúdos | Categoria, Conteúdo | 10 |
 | B18 | Escola da Vida | `/admin/modulos/escola` | Categorias, conteúdos e séries | Categoria, Jornada | 10 |
 | B18X | Explorar | `/admin/explorar` | Áreas (texto, ícone, ordem, ativa), destaques, recomendados pela equipe e novidades | VitrineExplorar | 10 |
@@ -392,8 +392,8 @@ Diretriz permanente de 06/12/2026 (RF-321). Toda área alimentada editorialmente
 | Telas do assinante | Conteúdo dinâmico | Módulo administrativo | Prompt da gestão |
 |---|---|---|---|
 | A16 a A19 Hoje | Áudio do dia, mensagens de acolhimento, pergunta do dia, avisos | `audios_diarios` (B13), `areas_app` (B13H), `distribuicao`, `notificacoes` | 10, 11 |
-| A20 a A26 Minha Espiritualidade | Evangelho do dia, orações, exame de consciência, retiros | `areas_app` (B16, B16E), `conteudos`, `jornadas`, `categorias` | 10 |
-| A27 a A29 Minha Mente | Áudios, exercícios, leituras, treinamentos | `areas_app` (B17), `conteudos`, `jornadas`, `categorias` | 10 |
+| A20 a A26 Meu minuto com Deus | Evangelho do dia, orações, exame de consciência, retiros | `areas_app` (B16, B16E), `conteudos`, `jornadas`, `categorias` | 10 |
+| A27 a A29 Bem estar | Áudios, exercícios, leituras, treinamentos | `areas_app` (B17), `conteudos`, `jornadas`, `categorias` | 10 |
 | A30 a A32 Conteúdo comum | Player, leitura, materiais, legendas | `conteudos` (B15), `midias` (B16M) | 10 |
 | A33 a A37 Meu Diário | Perguntas sugeridas e sua programação (nunca as respostas) | `perguntas_diario` (B26) | 10 |
 | A38 a A47 Meu Planner | Modelos e categorias de metas | `modelos_planner` (B27) | 10 |

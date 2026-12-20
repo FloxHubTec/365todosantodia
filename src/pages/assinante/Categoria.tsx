@@ -45,7 +45,7 @@ export function Categoria({ modulo }: { modulo: ModuloConteudo }) {
       <ConteudosDaCategoria categoria={categoria} modulo={modulo} />
       {relacionada && (
         <section aria-labelledby="titulo-continuar-cuidando">
-          <CabecalhoSecao id="titulo-continuar-cuidando" titulo="Para continuar cuidando" descricao={`Em Minha Mente: ${relacionada.nome}`} />
+          <CabecalhoSecao id="titulo-continuar-cuidando" titulo="Para continuar cuidando" descricao={`Em Bem estar: ${relacionada.nome}`} />
           <ConteudosDaCategoria categoria={relacionada} modulo="mente" lista />
         </section>
       )}

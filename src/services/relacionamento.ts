@@ -399,7 +399,7 @@ export interface PedidoEnvioAvulso {
 export const DESTINOS_AVULSO = [
   { valor: '/app/hoje', texto: 'Hoje' },
   { valor: '/app/explorar', texto: 'Explorar' },
-  { valor: '/app/espiritualidade', texto: 'Minha Espiritualidade' },
+  { valor: '/app/espiritualidade', texto: 'Meu minuto com Deus' },
   { valor: '/app/escola', texto: 'Escola da Vida' },
   { valor: '/app/planos', texto: 'Planos' },
   { valor: '/ajuda', texto: 'Ajuda com o aplicativo' },
