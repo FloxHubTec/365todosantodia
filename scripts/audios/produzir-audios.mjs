@@ -219,7 +219,7 @@ async function publicar(roteiros) {
       direitos: 'Voz autorizada; trilha com licença comercial', autor: 'Padre Alex', versao, status: 'ativo',
     });
     await escrever('conteudo', {
-      id: conteudoId, titulo: r.titulo, descricao: '', categoriaId: categoria.id, tipoMidia: 'audio', midiaId,
+      id: conteudoId, titulo: r.titulo, descricao: '', autorId: process.env.AUDIOS_AUTOR_ID ?? null, categoriaId: categoria.id, tipoMidia: 'audio', midiaId,
       duracaoSegundos: final.duracao, bibliotecas: destino.bibliotecas, espacos: destino.espacos ?? [],
       somenteEmColecao: destino.somenteEmColecao ?? false, classificacaoTemporal: destino.classificacaoTemporal ?? 'atemporal',
       dataEspecifica: destino.dataEspecifica ?? null, statusEditorial: 'rascunho', palavrasChave: [r.id],

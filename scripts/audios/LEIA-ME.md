@@ -13,6 +13,7 @@ Nunca no código nem no Git. Defina no terminal ou num `.env` local (ignorado):
 | `AUDIOS_TRILHA` | Caminho do arquivo da trilha instrumental, sem voz, com licença comercial |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Projeto Supabase (as mesmas do app) |
 | `SERVIDOR_URL` | Endereço do servidor Next.js |
+| `AUDIOS_AUTOR_ID` | ID do autor (Padre Alex) gravado em cada conteúdo |
 | `EDITOR_EMAIL`, `EDITOR_SENHA` | Conta da equipe com permissão em Mídias e Conteúdos |
 
 ## Passos

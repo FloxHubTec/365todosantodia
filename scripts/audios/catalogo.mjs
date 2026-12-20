@@ -20,6 +20,8 @@ export function destinoDoRoteiro(id) {
   if (prefixo === 'BE' && BEM_ESTAR[tema]) return { modulo: 'mente', slug: BEM_ESTAR[tema], bibliotecas: ['audios'] };
   if (prefixo === 'PA' && PAUSA[tema]) return { modulo: 'pausa', slug: PAUSA[tema], bibliotecas: [] };
   if (prefixo === 'OR' || id === 'FM-ORA') return { modulo: 'espiritualidade', slug: 'oracoes', bibliotecas: ['audios'] };
+  // Jornada dos primeiros 30 dias: etapas de uma coleção com liberação diária a partir do início da pessoa.
+  if (prefixo === 'JD') return { modulo: 'espiritualidade', slug: 'leituras-e-reflexoes', bibliotecas: [], somenteEmColecao: true, classificacaoTemporal: 'sequencial' };
   if (prefixo === 'FM') return { modulo: 'mente', slug: 'autoconhecimento', bibliotecas: [], somenteEmColecao: true, classificacaoTemporal: 'sequencial' };
   if (prefixo === 'AD') {
     const mes = sufixo.slice(0, 2);
