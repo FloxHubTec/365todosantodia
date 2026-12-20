@@ -95,11 +95,19 @@ export function enderecosDoCalendario(html: string): Map<string, string> {
   return mapa;
 }
 
+/** Assinatura do Evangelho: EVANGELHO_AUTOR_ID ou, sem ele, o autor ativo chamado Padre Alex (ou Allex). */
+async function autorDaAssinatura(banco: ReturnType<typeof clienteServidor>): Promise<string | null> {
+  if (process.env.EVANGELHO_AUTOR_ID) return process.env.EVANGELHO_AUTOR_ID;
+  const { data } = await banco.from('autores').select('id, nome').ilike('nome', 'Padre Al%x%').limit(1);
+  return (data?.[0]?.id as string | undefined) ?? null;
+}
+
 /** Importa o Evangelho de hoje e dos próximos dias. Devolve as datas importadas e as que falharam. */
 export async function importarLiturgia(dias = 7): Promise<{ importadas: string[]; falhas: string[] }> {
   const banco = clienteServidor();
   const importadas: string[] = [];
   const falhas: string[] = [];
+  const autorId = await autorDaAssinatura(banco);
   const inicial = await baixar(URL_LITURGIA);
   const enderecos = enderecosDoCalendario(inicial);
   for (let i = 0; i < dias; i++) {
@@ -116,6 +124,8 @@ export async function importarLiturgia(dias = 7): Promise<{ importadas: string[]
           referencia: evangelho.referencia,
           texto: evangelho.texto,
           fonte: FONTE_LITURGIA,
+          // Assinatura do Padre Alex (id do autor no ambiente do servidor), com a Canção Nova como referência.
+          ...(autorId ? { autor_id: autorId } : {}),
           demonstrativo: false,
           atualizado_em: new Date().toISOString(),
         },

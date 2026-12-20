@@ -7,6 +7,7 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 - Decisão da responsável: o Evangelho do dia é importado da liturgia diária da Canção Nova (liturgia.cancaonova.com) e exibido no próprio app, com o crédito "Liturgia diária Canção Nova".
 - `servidor/lib/liturgia.ts`: lê o calendário da página, abre o dia, extrai título litúrgico, referência e texto do Evangelho (sem números de versículo e sem travessões) e grava em `evangelhos`, preservando reflexão e áudio cadastrados. Nova etapa `liturgia` na rodada diária do agendador, para hoje e os próximos 6 dias. Teste em `servidor/lib/liturgia.test.ts`.
 - Admin Editorial: novo Evangelho já vem com a fonte preenchida.
+- Assinatura: nova coluna `evangelhos.autor_id` (migração `20261220220000_evangelho_assinatura.sql`). O app mostra o Evangelho assinado pelo autor escolhido e a fonte como "Referência". A importação assina com `EVANGELHO_AUTOR_ID` ou, sem ele, com o autor "Padre Alex". Campo "Assinatura do Evangelho" no Admin.
 
 ## 20/12/2026 · Arquivos protegidos passam a tocar e abrir
 

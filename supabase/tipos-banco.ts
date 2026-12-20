@@ -1071,6 +1071,7 @@ export type Database = {
         Row: {
           atualizado_em: string
           audio_conteudo_id: string | null
+          autor_id: string | null
           data: string
           demonstrativo: boolean
           fonte: string | null
@@ -1084,6 +1085,7 @@ export type Database = {
         Insert: {
           atualizado_em?: string
           audio_conteudo_id?: string | null
+          autor_id?: string | null
           data: string
           demonstrativo?: boolean
           fonte?: string | null
@@ -1096,6 +1098,7 @@ export type Database = {
         Update: {
           atualizado_em?: string
           audio_conteudo_id?: string | null
+          autor_id?: string | null
           data?: string
           demonstrativo?: boolean
           fonte?: string | null

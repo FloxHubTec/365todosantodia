@@ -301,6 +301,7 @@ function evangelho(data: DataCivil): EvangelhoDoDia {
       texto: ['Antes de ler, faça um instante de silêncio.', 'Depois da leitura, pergunte: o que esta palavra diz para a minha vida hoje?'],
     },
     audioConteudoId: null,
+    autorId: null,
     demonstrativo: true,
   };
 }

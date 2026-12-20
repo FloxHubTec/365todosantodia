@@ -132,7 +132,8 @@ export function Evangelho() {
           {e.texto.map((p) => (
             <p key={p} className="text-leitura">{p}</p>
           ))}
-          {(e.fonte || e.traducao) && <p className="text-legenda text-texto-secundario">{[e.traducao, e.fonte].filter(Boolean).join(' · ')}</p>}
+          {e.autorId && <AutorConteudo autor={autores.get(e.autorId)} />}
+          {(e.fonte || e.traducao) && <p className="text-legenda text-texto-secundario">Referência: {[e.fonte, e.traducao].filter(Boolean).join(' · ')}</p>}
           <div className="flex flex-wrap gap-3">
             <BotaoFavorito conteudoId={`evangelho:${e.data}`} titulo="Evangelho do dia" />
             <Botao variante="secundario" tamanho="compacto" icone={Share2} onClick={() => void compartilhar()}>

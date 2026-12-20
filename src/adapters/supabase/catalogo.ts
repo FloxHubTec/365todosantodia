@@ -388,6 +388,7 @@ export const conteudosSupabase: ConteudosRepository = {
       traducao: (linha.traducao as string | null) ?? null,
       reflexao: (linha.reflexao as EvangelhoDoDia['reflexao']) ?? null,
       audioConteudoId: (linha.audio_conteudo_id as string | null) ?? null,
+      autorId: (linha.autor_id as string | null) ?? null,
       demonstrativo: Boolean(linha.demonstrativo),
     };
   },
