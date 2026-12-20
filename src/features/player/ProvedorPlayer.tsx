@@ -8,6 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
 import { useConexao } from '@/contexts/ConexaoContext';
 import { useSessao } from '@/contexts/SessaoContext';
+import { origemDoArquivo } from '@/services/conteudos';
 import { registrarOcorrencia } from '@/services/diagnostico';
 import { atingiuConclusao } from '@/services/uso';
 import { lerPreferencia, salvarPreferencia } from '@/storage/preferenciasLocais';
@@ -173,13 +174,20 @@ export function ProvedorPlayer({ children }: { children: ReactNode }) {
       }
       const salvo = bibliotecaRef.current.progresso.get(conteudo.id);
       const inicio = !doInicio && salvo && !salvo.concluidoEm && salvo.posicaoSegundos < salvo.duracaoSegundos - 3 ? salvo.posicaoSegundos : 0;
-      el.src = origem;
-      el.playbackRate = velocidade;
-      el.currentTime = inicio;
       setPosicao(inicio);
       setSituacao('carregando');
       ultimoSalvo.current = Date.now();
-      void el.play().catch((e: unknown) => {
+      // Arquivo da pasta protegida: pede o link temporário antes de tocar.
+      void (local ? Promise.resolve(local) : origemDoArquivo(conteudo.id, origem))
+        .then((endereco) => {
+          if (atualRef.current?.id !== conteudo.id) return;
+          if (!endereco) throw new Error('sem_arquivo');
+          el.src = endereco;
+          el.playbackRate = velocidade;
+          el.currentTime = inicio;
+          return el.play();
+        })
+        .catch((e: unknown) => {
         // Navegador recusou tocar (política de reprodução) ou arquivo com defeito.
         if (e instanceof DOMException && e.name === 'NotAllowedError') setSituacao('pausado');
         else {

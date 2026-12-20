@@ -102,6 +102,12 @@ export const conteudosMock: ConteudosRepository = {
     const dia = Math.floor(Date.parse(`${data}T00:00:00Z`) / 86_400_000);
     return esperar(lista.length ? (lista[dia % lista.length] ?? null) : null);
   },
+  // Na demonstração os arquivos ficam em pasta pública: o endereço é o próprio cadastro.
+  urlDoArquivo: async (conteudoId) => {
+    const c = (await baseEditorial()).conteudos.find((x) => x.id === conteudoId);
+    if (!c?.arquivoUrl) throw new Error('Conteúdo sem arquivo.');
+    return esperar({ url: c.arquivoUrl, expiraEmSegundos: 86_400 });
+  },
 };
 
 const configuracoes = criarRepositorioLocal<ConfiguracaoDistribuicao>('distribuicao_configuracoes');

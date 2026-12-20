@@ -17,7 +17,9 @@ import { Dialogo, DialogoConfirmacao } from '@/components/ui/Sobreposicao';
 import { Tabela } from '@/components/ui/Tabela';
 import { useOperador } from '@/features/administracao/comum';
 import { useConsulta } from '@/hooks/useConsulta';
+import { useOrigemArquivo } from '@/hooks/useOrigemArquivo';
 import { usePermissao } from '@/hooks/usePermissao';
+import { enderecoDireto } from '@/services/conteudos';
 import { acoesDoItem, executarAcao, obterBaseEditorial, obterHistorico, type ArquivoEscolhido } from '@/services/editorial';
 import type { ModuloChave, StatusEditorial, TipoItemEditorial } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
@@ -375,7 +377,24 @@ export function Grupo({ titulo, children, desabilitado }: { titulo: string; chil
  * incompleto e não pode ser publicado. Áudio não tem faixa de legenda: o texto alternativo é
  * cadastrado no próprio conteúdo.
  */
-export function PreviaMidia({ tipo, url, rotulo, legenda, className }: { tipo: 'audio' | 'video'; url: string; rotulo: string; legenda?: string | null; className?: string }) {
+/** Link para abrir um arquivo; o da pasta protegida usa o link temporário do conteúdo a que pertence. */
+export function AbrirArquivo({ url, conteudoId, children }: { url: string; conteudoId?: string | null; children: ReactNode }) {
+  const arquivo = useOrigemArquivo(conteudoId, url);
+  if (arquivo.situacao === 'carregando') return <span className="text-admin-legenda text-texto-secundario">Carregando...</span>;
+  if (!arquivo.url || (!conteudoId && !enderecoDireto(url))) return <span className="text-admin-legenda text-texto-secundario">O arquivo abre pelo conteúdo que o usa.</span>;
+  return (
+    <a href={arquivo.url} target="_blank" rel="noreferrer" className={LINK}>
+      {children}
+    </a>
+  );
+}
+
+export function PreviaMidia({ tipo, url: cadastrada, conteudoId, rotulo, legenda, className }: { tipo: 'audio' | 'video'; url: string; conteudoId?: string | null; rotulo: string; legenda?: string | null; className?: string }) {
+  // Arquivo da pasta protegida: a prévia usa o link temporário do conteúdo a que pertence.
+  const arquivo = useOrigemArquivo(conteudoId, cadastrada);
+  if (arquivo.situacao === 'carregando') return <span className="text-admin-legenda text-texto-secundario">Carregando...</span>;
+  if (!arquivo.url || (!conteudoId && !enderecoDireto(cadastrada))) return <span className="text-admin-legenda text-texto-secundario">Prévia disponível no conteúdo que usa este arquivo.</span>;
+  const url = arquivo.url;
   if (tipo === 'audio')
     // eslint-disable-next-line jsx-a11y/media-has-caption
     return <audio controls preload="none" src={url} aria-label={rotulo} className={className} />;

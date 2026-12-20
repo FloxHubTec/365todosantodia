@@ -2,9 +2,11 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Captions, CaptionsOff, Maximize, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { Alerta } from '@/components/ui/Alerta';
 import { Botao } from '@/components/ui/Botao';
+import { Carregando } from '@/components/ui/Carregando';
 import { useBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
 import { useConexao } from '@/contexts/ConexaoContext';
 import { useSessao } from '@/contexts/SessaoContext';
+import { useOrigemArquivo } from '@/hooks/useOrigemArquivo';
 import { registrarOcorrencia } from '@/services/diagnostico';
 import { atingiuConclusao } from '@/services/uso';
 import type { Conteudo } from '@/types';
@@ -43,7 +45,8 @@ export function PlayerVideo({ conteudo: c }: { conteudo: Conteudo }) {
   const [terminou, setTerminou] = useState(false);
   const [telaCheiaPossivel, setTelaCheiaPossivel] = useState(false);
   const local = biblioteca.arquivoLocal(c.id);
-  const origem = local ?? c.arquivoUrl;
+  const arquivo = useOrigemArquivo(local ? null : c.id, local ?? c.arquivoUrl);
+  const origem = arquivo.url;
   const semInternet = !local && conexao === 'offline';
 
   // Referências lidas pelos ouvintes do elemento de vídeo.
@@ -172,6 +175,7 @@ export function PlayerVideo({ conteudo: c }: { conteudo: Conteudo }) {
     else el?.webkitEnterFullscreen?.();
   };
 
+  if (arquivo.situacao === 'carregando') return <Carregando />;
   if (!origem)
     return (
       <Alerta tom="informacao" titulo="Vídeo indisponível no momento">

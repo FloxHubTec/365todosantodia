@@ -21,7 +21,7 @@ import { Dialogo, DialogoConfirmacao } from '@/components/ui/Sobreposicao';
 import { Tabela } from '@/components/ui/Tabela';
 import { useOperador } from '@/features/administracao/comum';
 import { DialogoExportacao } from '@/features/administracao/DialogoExportacao';
-import { EscolhaDeItens, Grupo, HistoricoEditorial, LINK, ListaFaltas, ListaVinculos, PainelPublicacao, PreviaMidia, SeloEditorial, tamanhoLegivel, useBaseEditorial } from '@/features/editorial/comum';
+import { AbrirArquivo, EscolhaDeItens, Grupo, HistoricoEditorial, LINK, ListaFaltas, ListaVinculos, PainelPublicacao, PreviaMidia, SeloEditorial, tamanhoLegivel, useBaseEditorial } from '@/features/editorial/comum';
 import { DialogoNovaMidia } from '@/features/editorial/DialogoMidia';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
@@ -310,6 +310,8 @@ function FormularioConteudo({ base, inicial, novo, aoMudar }: { base: BaseEditor
   const midias = base.midias.filter((m) => m.status !== 'removido');
   const tipoArquivo = MIDIA_DO_TIPO[c.tipoMidia];
   const midiaAtual = c.midiaId ? base.midias.find((m) => m.id === c.midiaId) : undefined;
+  // O link protegido é emitido para o arquivo já salvo no conteúdo; um arquivo recém-escolhido abre depois de salvar.
+  const salvoMidiaId = novo ? null : inicial.midiaId;
   const capa = base.midias.find((m) => m.tipo === 'imagem' && (m.id === c.capaMidiaId || (!!m.url && m.url === c.capaUrl)));
   const legenda = c.legendas[0];
   const autoresAtivos = base.autores.filter((a) => a.ativo !== false || a.id === c.autorId);
@@ -386,12 +388,12 @@ function FormularioConteudo({ base, inicial, novo, aoMudar }: { base: BaseEditor
                   Ver na biblioteca
                 </Link>
               </p>
-              {midiaAtual.url && c.tipoMidia === 'audio' && <PreviaMidia tipo="audio" url={midiaAtual.url} rotulo={`Prévia de ${midiaAtual.nome}`} className="w-full" />}
-              {midiaAtual.url && c.tipoMidia === 'video' && <PreviaMidia tipo="video" url={midiaAtual.url} rotulo={`Prévia de ${midiaAtual.nome}`} legenda={legenda?.url} className="w-full max-w-md" />}
+              {midiaAtual.url && c.tipoMidia === 'audio' && <PreviaMidia tipo="audio" url={midiaAtual.url} conteudoId={midiaAtual.id === salvoMidiaId ? c.id : null} rotulo={`Prévia de ${midiaAtual.nome}`} className="w-full" />}
+              {midiaAtual.url && c.tipoMidia === 'video' && <PreviaMidia tipo="video" url={midiaAtual.url} conteudoId={midiaAtual.id === salvoMidiaId ? c.id : null} rotulo={`Prévia de ${midiaAtual.nome}`} legenda={legenda?.url} className="w-full max-w-md" />}
               {midiaAtual.url && c.tipoMidia === 'pdf' && (
-                <a href={midiaAtual.url} target="_blank" rel="noreferrer" className={LINK}>
+                <AbrirArquivo url={midiaAtual.url} conteudoId={midiaAtual.id === salvoMidiaId ? c.id : null}>
                   Abrir o PDF numa nova aba
-                </a>
+                </AbrirArquivo>
               )}
             </div>
           )}

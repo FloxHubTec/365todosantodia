@@ -16,3 +16,6 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 .vite/
+
+# Produção de áudios (narrações e arquivos finais, fora do Git)
+producao-audios/
