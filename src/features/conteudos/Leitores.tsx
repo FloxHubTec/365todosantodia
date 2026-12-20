@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CircleCheck, ExternalLink, Maximize, Minus, Plus, Undo2 } from 'lucide-react';
 import { Alerta } from '@/components/ui/Alerta';
 import { Botao, classesBotao } from '@/components/ui/Botao';
+import { Carregando } from '@/components/ui/Carregando';
 import { useBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
 import { useConexao } from '@/contexts/ConexaoContext';
+import { useOrigemArquivo } from '@/hooks/useOrigemArquivo';
 import { lerPreferencia, salvarPreferencia } from '@/storage/preferenciasLocais';
 import type { Conteudo, ProgressoConteudo } from '@/types';
 import { cx } from '@/utils/classes';
@@ -140,10 +142,12 @@ export function LeitorPdf({ conteudo: c }: { conteudo: Conteudo }) {
   const total = c.paginas;
   const [pagina, setPagina] = useState(() => Math.min(Math.max(1, salvo?.paginaAtual ?? 1), total ?? Number.MAX_SAFE_INTEGER));
   const local = arquivoLocal(c.id);
-  const origem = local ?? c.arquivoUrl;
+  const arquivo = useOrigemArquivo(local ? null : c.id, local ?? c.arquivoUrl);
+  const origem = arquivo.url;
   const naPagina = typeof navigator !== 'undefined' && navigator.pdfViewerEnabled === true;
   const detalhes = [total ? `${total} páginas` : null, c.tamanhoBytes ? formatarTamanho(c.tamanhoBytes) : null].filter(Boolean).join(' · ');
 
+  if (arquivo.situacao === 'carregando') return <Carregando />;
   if (!origem) return <Alerta tom="informacao" titulo="Material indisponível no momento">Este material ainda não está disponível. Tente de novo mais tarde.</Alerta>;
   if (!local && conexao === 'offline')
     return (

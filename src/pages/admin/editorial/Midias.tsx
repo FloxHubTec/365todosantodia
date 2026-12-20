@@ -19,7 +19,7 @@ import { SeloStatus } from '@/components/ui/SeloStatus';
 import { DialogoConfirmacao } from '@/components/ui/Sobreposicao';
 import { Tabela } from '@/components/ui/Tabela';
 import { useOperador } from '@/features/administracao/comum';
-import { HistoricoEditorial, LINK, ListaVinculos, PreviaMidia, tamanhoLegivel, useBaseEditorial } from '@/features/editorial/comum';
+import { AbrirArquivo, HistoricoEditorial, LINK, ListaVinculos, PreviaMidia, tamanhoLegivel, useBaseEditorial } from '@/features/editorial/comum';
 import { DialogoNovaMidia, DialogoTrocarArquivo, OPCOES_TIPO_ARQUIVO } from '@/features/editorial/DialogoMidia';
 import { usePermissao } from '@/hooks/usePermissao';
 import { editarMidia, removerMidia } from '@/services/editorial';
@@ -124,6 +124,8 @@ function FichaMidia({ base, midia, aoMudar }: { base: BaseEditorial; midia: Arqu
   const [removendo, setRemovendo] = useState(false);
   const vinculos = vinculosDaMidia(midia.id, base);
   const emUso = vinculos.filter((v) => v.ativo);
+  // Arquivo protegido: a prévia usa o link temporário de um conteúdo que usa esta mídia.
+  const conteudoDaMidia = vinculos.find((v) => v.tipo === 'conteudo')?.id ?? null;
   const removida = midia.status === 'removido';
   const podeEditar = permitido('midias', 'editar') && !removida;
 
@@ -203,13 +205,13 @@ function FichaMidia({ base, midia, aoMudar }: { base: BaseEditorial; midia: Arqu
             <h2 id="previa-midia" className="text-admin-subtitulo font-semibold">
               Prévia
             </h2>
-            {midia.tipo === 'audio' && <PreviaMidia tipo="audio" url={midia.url} rotulo={`Ouvir ${midia.nome}`} className="w-full max-w-md" />}
-            {midia.tipo === 'video' && <PreviaMidia tipo="video" url={midia.url} rotulo={`Assistir ${midia.nome}`} className="w-full max-w-md" />}
+            {midia.tipo === 'audio' && <PreviaMidia tipo="audio" url={midia.url} conteudoId={conteudoDaMidia} rotulo={`Ouvir ${midia.nome}`} className="w-full max-w-md" />}
+            {midia.tipo === 'video' && <PreviaMidia tipo="video" url={midia.url} conteudoId={conteudoDaMidia} rotulo={`Assistir ${midia.nome}`} className="w-full max-w-md" />}
             {midia.tipo === 'imagem' && <img src={midia.url} alt={`Prévia de ${midia.nome}`} className="max-h-64 w-auto rounded-medio border border-borda" />}
             {(midia.tipo === 'pdf' || midia.tipo === 'legenda') && (
-              <a href={midia.url} target="_blank" rel="noreferrer" className={LINK}>
+              <AbrirArquivo url={midia.url} conteudoId={conteudoDaMidia}>
                 Abrir o arquivo numa nova aba
-              </a>
+              </AbrirArquivo>
             )}
           </section>
         )}

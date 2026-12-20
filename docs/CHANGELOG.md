@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 20/12/2026 · Arquivos protegidos passam a tocar e abrir
+
+- Correção: arquivos enviados pelo painel ficam na pasta protegida e o app usava o caminho interno como endereço, então nenhum áudio, vídeo ou PDF enviado tocava ou abria. Agora o app pede o link temporário em `/api/midias/url-assinada` (que confere conta, publicação e plano) antes de tocar ou abrir, no player de áudio, no vídeo, no leitor de PDF e nas prévias do painel. Arquivos com endereço público (demonstração) seguem como estão. Novo `urlDoArquivo` no contrato de conteúdos, serviço `origemDoArquivo` e hook `useOrigemArquivo`. Teste em `src/services/origemArquivo.test.ts`.
+- Automação dos áudios: autor gravado em cada conteúdo (`AUDIOS_AUTOR_ID`), descrição curta tirada do roteiro e jornada dos primeiros 30 dias (prefixo `JD`) como etapas de coleção.
+
 ## 20/12/2026 · Automação de produção dos áudios
 
 - Novo `scripts/audios/produzir-audios.mjs` com os comandos `estimar`, `gerar` e `publicar`: lê os roteiros em Markdown, gera a narração na ElevenLabs, aplica a trilha (entra 3 s antes, sai 4 s depois, a -24 dB e abaixando durante a fala), padroniza em -16 LUFS e cadastra mídia e conteúdo como rascunho pelas rotas do servidor. Modo `--simular` para testar sem crédito. Instruções em `scripts/audios/LEIA-ME.md` (DT-137).

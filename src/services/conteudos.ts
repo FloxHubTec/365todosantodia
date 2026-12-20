@@ -20,6 +20,26 @@ export const listarMidias = () => repositorios.conteudos.listarMidias();
 export const obterEvangelho = (data: DataCivil) => repositorios.conteudos.obterEvangelho(data);
 export const obterMensagemDoDia = (data: DataCivil) => repositorios.conteudos.obterMensagemDoDia(data);
 
+/** Endereço já utilizável: link da web, arquivo do próprio site, cópia baixada no aparelho. */
+export const enderecoDireto = (url: string) => /^(https?:|blob:|data:|\/)/.test(url);
+
+const linksTemporarios = new Map<string, { url: string; expiraEm: number }>();
+
+/**
+ * Endereço para tocar ou abrir o arquivo de um conteúdo. Arquivos enviados pelo painel ficam
+ * numa pasta protegida e só abrem por um link temporário, pedido ao servidor e guardado até
+ * pouco antes de vencer.
+ */
+export async function origemDoArquivo(conteudoId: string, url: string | null | undefined): Promise<string | null> {
+  if (!url) return null;
+  if (enderecoDireto(url)) return url;
+  const guardado = linksTemporarios.get(conteudoId);
+  if (guardado && guardado.expiraEm > Date.now()) return guardado.url;
+  const { url: link, expiraEmSegundos } = await repositorios.conteudos.urlDoArquivo(conteudoId);
+  linksTemporarios.set(conteudoId, { url: link, expiraEm: Date.now() + Math.max(0, expiraEmSegundos - 30) * 1000 });
+  return link;
+}
+
 /** Sugestões pelo que a pessoa salvou ou acompanhou (PROMPT 11, seção 11). Nada de diário ou humor. */
 export async function recomendarParaVoce(entrada: Omit<EntradaRecomendacao, 'conteudos' | 'categorias'>) {
   const [conteudos, categorias] = await Promise.all([listarConteudos({}), listarCategorias()]);

@@ -36,6 +36,7 @@ import type {
 } from '../contratos';
 import { buscarNoAcervo } from '../mock/motorBusca';
 import { clienteSupabase } from './cliente';
+import { chamarServidor } from './servidor';
 
 function agrupar(linhas: unknown[], chave: string, valor: string): Map<string, string[]> {
   const mapa = new Map<string, string[]>();
@@ -398,6 +399,9 @@ export const conteudosSupabase: ConteudosRepository = {
     const dia = Math.floor(Date.parse(`${data}T00:00:00Z`) / 86_400_000);
     return (linhas[dia % linhas.length]?.texto as string | undefined) ?? null;
   },
+
+  urlDoArquivo: (conteudoId) =>
+    chamarServidor<{ url: string; expiraEmSegundos: number }>(clienteSupabase, '/api/midias/url-assinada', { conteudoId }),
 };
 
 export const categoriasSupabase: CategoriasRepository = {

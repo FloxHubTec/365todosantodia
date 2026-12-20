@@ -206,7 +206,7 @@ export function AudiosDiarios() {
                 { chave: 'titulo', titulo: 'Título', cabecalhoLinha: true, render: (c) => <Link to={`/admin/conteudos/${c.id}`} className={`${LINK} break-words`}>{c.titulo}</Link> },
                 { chave: 'tempo', titulo: 'Quando vale', render: (c) => (c.classificacaoTemporal === 'sazonal' && c.janela ? `${c.janela.nome}, ${formatarDataCivil(c.janela.inicio)} a ${formatarDataCivil(c.janela.fim)}` : c.classificacaoTemporal === 'data_especifica' && c.dataEspecifica ? formatarDataCivil(c.dataEspecifica) : 'Qualquer dia') },
                 { chave: 'duracao', titulo: 'Duração', render: (c) => (c.duracaoSegundos ? formatarDuracaoCurta(c.duracaoSegundos) : 'Sem informação') },
-                { chave: 'ouvir', titulo: 'Ouvir', render: (c) => (c.arquivoUrl ? <PreviaMidia tipo="audio" url={c.arquivoUrl} rotulo={`Ouvir ${c.titulo}`} className="w-56" /> : 'Sem arquivo') },
+                { chave: 'ouvir', titulo: 'Ouvir', render: (c) => (c.arquivoUrl ? <PreviaMidia tipo="audio" url={c.arquivoUrl} conteudoId={c.id} rotulo={`Ouvir ${c.titulo}`} className="w-56" /> : 'Sem arquivo') },
                 { chave: 'situacao', titulo: 'Situação', render: (c) => <SeloEditorial item={c} /> },
               ]}
             />

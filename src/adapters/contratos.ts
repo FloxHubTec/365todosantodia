@@ -497,6 +497,11 @@ export interface ConteudosRepository {
   /** Somente o Evangelho daquela data. Sem registro, null: nunca outro dia no lugar. */
   obterEvangelho(data: DataCivil): Promise<EvangelhoDoDia | null>;
   obterMensagemDoDia(data: DataCivil): Promise<string | null>;
+  /**
+   * Endereço para tocar ou abrir o arquivo de um conteúdo. Arquivos da pasta protegida
+   * recebem um link temporário do servidor, que confere conta, publicação e plano.
+   */
+  urlDoArquivo(conteudoId: string): Promise<{ url: string; expiraEmSegundos: number }>;
 }
 
 /**
