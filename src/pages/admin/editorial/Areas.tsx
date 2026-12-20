@@ -238,7 +238,7 @@ export function AudiosDiarios() {
 
 /* ---------- Evangelho do dia ---------- */
 
-const evangelhoVazio = (data: string): EvangelhoDoDia => ({ data, tempoLiturgico: null, referencia: null, texto: null, fonte: null, traducao: null, reflexao: null, audioConteudoId: null, demonstrativo: provedorDados === 'mock' });
+const evangelhoVazio = (data: string): EvangelhoDoDia => ({ data, tempoLiturgico: null, referencia: null, texto: null, fonte: 'Liturgia diária Canção Nova', traducao: null, reflexao: null, audioConteudoId: null, demonstrativo: provedorDados === 'mock' });
 
 export function Evangelhos() {
   const consulta = useBaseEditorial();
@@ -344,7 +344,7 @@ function DialogoEvangelho({ base, inicial, aoFechar, aoSalvar }: { base: BaseEdi
           <Campo tamanho="admin" rotulo="Referência" value={e.referencia ?? ''} onChange={(x) => setE({ ...e, referencia: x.target.value || null })} maxLength={60} obrigatorio ajuda="Exemplo: Mt 5,1-12" />
           <Campo tamanho="admin" rotulo="Tempo litúrgico" value={e.tempoLiturgico ?? ''} onChange={(x) => setE({ ...e, tempoLiturgico: x.target.value || null })} maxLength={60} ajuda="Exemplo: Advento" />
         </div>
-        <AreaTexto tamanho="admin" rotulo="Texto bíblico" value={texto} onChange={(x) => setTexto(x.target.value)} rows={5} maxLength={8000} ajuda="Só com fonte e tradução autorizadas. Um parágrafo por linha." />
+        <AreaTexto tamanho="admin" rotulo="Texto bíblico" value={texto} onChange={(x) => setTexto(x.target.value)} rows={5} maxLength={8000} ajuda="Cole o Evangelho da liturgia diária da Canção Nova. Um parágrafo por linha. Mantenha a fonte e a tradução preenchidas." />
         <div className="grid gap-4 tablet:grid-cols-2">
           <Campo tamanho="admin" rotulo="Fonte" value={e.fonte ?? ''} onChange={(x) => setE({ ...e, fonte: x.target.value || null })} maxLength={120} />
           <Campo tamanho="admin" rotulo="Tradução" value={e.traducao ?? ''} onChange={(x) => setE({ ...e, traducao: x.target.value || null })} maxLength={120} />
