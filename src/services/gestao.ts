@@ -197,7 +197,7 @@ export interface EventoLinhaDoTempo {
   em: string;
   tipo: string;
   descricao: string;
-  origem: 'Aplicativo' | 'Equipe 365' | 'FloxHub' | 'Sistema';
+  origem: 'Aplicativo' | 'Atendimento 365' | 'FloxHub' | 'Sistema';
   responsavel: string | null;
   resultado: string | null;
 }
@@ -252,11 +252,11 @@ export function montarLinhaDoTempo(r: RegistroCRM, eventos: EventoAssinatura[], 
   }
   if (r.assinatura?.situacao === 'expirada' && Date.parse(r.assinatura.vencimento) <= agora.getTime())
     itens.push({ id: 'expiracao', em: r.assinatura.vencimento, tipo: 'Expiração', descricao: 'A assinatura venceu sem renovação.', origem: 'Sistema', responsavel: null, resultado: null });
-  for (const a of acoes) itens.push({ id: a.id, em: a.em, tipo: TEXTO_ACAO[a.tipo], descricao: a.justificativa, origem: 'Equipe 365', responsavel: a.autor.nome, resultado: null });
+  for (const a of acoes) itens.push({ id: a.id, em: a.em, tipo: TEXTO_ACAO[a.tipo], descricao: a.justificativa, origem: 'Atendimento 365', responsavel: a.autor.nome, resultado: null });
   for (const n of comunicacoes) itens.push({ id: n.id, em: n.criadaEm, tipo: 'Comunicação institucional', descricao: n.titulo, origem: 'Sistema', responsavel: null, resultado: n.lidaEm ? 'Lida' : 'Não lida' });
   for (const c of chamados) {
-    itens.push({ id: `ch-${c.id}`, em: c.abertoEm, tipo: 'Pedido de ajuda aberto', descricao: `${c.numero}: ${c.assunto}`, origem: c.canal === 'aplicativo' ? 'Aplicativo' : 'Equipe 365', responsavel: c.responsavel?.nome ?? null, resultado: null });
-    if (c.resolvidoEm) itens.push({ id: `chr-${c.id}`, em: c.resolvidoEm, tipo: 'Pedido de ajuda resolvido', descricao: `${c.numero}: ${c.assunto}`, origem: c.nivel === 'floxhub' ? 'FloxHub' : 'Equipe 365', responsavel: c.responsavel?.nome ?? null, resultado: 'Resolvido' });
+    itens.push({ id: `ch-${c.id}`, em: c.abertoEm, tipo: 'Pedido de ajuda aberto', descricao: `${c.numero}: ${c.assunto}`, origem: c.canal === 'aplicativo' ? 'Aplicativo' : 'Atendimento 365', responsavel: c.responsavel?.nome ?? null, resultado: null });
+    if (c.resolvidoEm) itens.push({ id: `chr-${c.id}`, em: c.resolvidoEm, tipo: 'Pedido de ajuda resolvido', descricao: `${c.numero}: ${c.assunto}`, origem: c.nivel === 'floxhub' ? 'FloxHub' : 'Atendimento 365', responsavel: c.responsavel?.nome ?? null, resultado: 'Resolvido' });
   }
   return itens.sort((a, b) => b.em.localeCompare(a.em));
 }

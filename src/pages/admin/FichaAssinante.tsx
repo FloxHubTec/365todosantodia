@@ -368,7 +368,7 @@ function Observacoes({ assinanteId }: { assinanteId: string }) {
             <AreaTexto tamanho="admin" rotulo="Observação" value={editando.texto} onChange={(e) => setEditando({ ...editando, texto: e.target.value })} maxLength={1000} rows={4} obrigatorio />
             <Seletor tamanho="admin" rotulo="Categoria" opcoes={Object.entries(CATEGORIA_OBSERVACAO).map(([valor, texto]) => ({ valor, texto }))} value={editando.categoria} onChange={(e) => setEditando({ ...editando, categoria: e.target.value as CategoriaObservacao })} />
             {operador?.perfil === 'master' && (
-              <Seletor tamanho="admin" rotulo="Quem pode ver" opcoes={[{ valor: 'equipe', texto: 'Equipe 365 e FloxHub' }, { valor: 'floxhub', texto: 'Só a FloxHub' }]} value={editando.visibilidade} onChange={(e) => setEditando({ ...editando, visibilidade: e.target.value as 'equipe' | 'floxhub' })} />
+              <Seletor tamanho="admin" rotulo="Quem pode ver" opcoes={[{ valor: 'equipe', texto: 'Atendimento 365 e FloxHub' }, { valor: 'floxhub', texto: 'Só a FloxHub' }]} value={editando.visibilidade} onChange={(e) => setEditando({ ...editando, visibilidade: e.target.value as 'equipe' | 'floxhub' })} />
             )}
             {erro && (
               <Alerta tom="erro" titulo="Não foi possível salvar" urgente>

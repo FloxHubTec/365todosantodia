@@ -203,7 +203,7 @@ export interface ObservacaoAdministrativa {
   assinanteId: Id;
   texto: string;
   categoria: CategoriaObservacao;
-  /** Equipe 365 e FloxHub, ou só FloxHub (suporte tecnológico). */
+  /** Atendimento 365 e FloxHub, ou só FloxHub (suporte tecnológico). */
   visibilidade: 'equipe' | 'floxhub';
   autor: AutorAdministrativo;
   criadaEm: DataISO;

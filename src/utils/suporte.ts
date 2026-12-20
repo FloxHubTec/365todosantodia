@@ -63,7 +63,7 @@ export const TIPO_OCORRENCIA: Record<TipoOcorrenciaTecnica, string> = {
   armazenamento_indisponivel: 'Armazenamento do aparelho indisponível',
 };
 
-export const NIVEL_SUPORTE: Record<NivelSuporte, string> = { primeiro_nivel: 'Equipe 365', floxhub: 'Suporte tecnológico FloxHub' };
+export const NIVEL_SUPORTE: Record<NivelSuporte, string> = { primeiro_nivel: 'Atendimento 365', floxhub: 'Suporte tecnológico FloxHub' };
 
 /**
  * Próximos estados permitidos. Encaminhar à FloxHub é uma ação própria (permissão

@@ -173,7 +173,7 @@ export function MeusPedidosAjuda() {
 
 function autorVisivel(i: InteracaoChamado): string {
   if (i.autor.papel === 'assinante') return 'Você';
-  return i.autor.papel === 'floxhub' ? 'Equipe técnica' : 'Equipe 365';
+  return i.autor.papel === 'floxhub' ? 'Equipe técnica' : 'Atendimento 365';
 }
 
 function textoInteracao(i: InteracaoChamado): string | null {
