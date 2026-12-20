@@ -13,6 +13,8 @@
     "test:watch": "vitest",
     "test:visual": "playwright test",
     "verificar:ambiente": "node scripts/verificar-ambiente.mjs",
+    "audios": "node scripts/audios/produzir-audios.mjs",
+    "test:audios": "node --test scripts/audios/roteiros.test.mjs",
     "verificar": "npm run verificar:ambiente && npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {

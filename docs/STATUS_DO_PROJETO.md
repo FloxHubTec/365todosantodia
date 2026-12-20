@@ -11,6 +11,7 @@
 | Prompts concluídos | 01 a 16, com 01-A (05 a 16 aguardando validação da responsável) |
 | Diretrizes permanentes | Comunicação e UX writing (01); eficiência de tokens (01-A); gestão integral, visão global e suporte do ADM Master (06/12/2026, ROADMAP); proibição de estética associada à IA (06/12/2026, DESIGN_SYSTEM 12.1); sem efeitos decorativos (06/12/2026, DESIGN_SYSTEM 12.2); acesso unificado (07/12/2026, PERMISSOES seção 7); gestão integral e compartilhada dos conteúdos (07/12/2026, PROMPTS 10, 14 e 16) |
 | Última entrega validada pela responsável | Nenhuma ainda |
+| Produção de conteúdo (20/12/2026) | Automação dos áudios pronta em `scripts/audios/` (DT-137), testada em modo simulado. Aguarda chave da ElevenLabs, ID da voz clonada, trilha licenciada e aprovação da amostra FM-01 |
 | Próxima etapa | Etapa 4 do TASK.md: catálogo real no adaptador do Supabase. O deploy e a homologação da Fase 1 continuam pendentes em paralelo |
 
 ## 2. Implementação

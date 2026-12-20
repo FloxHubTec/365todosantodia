@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 20/12/2026 · Automação de produção dos áudios
+
+- Novo `scripts/audios/produzir-audios.mjs` com os comandos `estimar`, `gerar` e `publicar`: lê os roteiros em Markdown, gera a narração na ElevenLabs, aplica a trilha (entra 3 s antes, sai 4 s depois, a -24 dB e abaixando durante a fala), padroniza em -16 LUFS e cadastra mídia e conteúdo como rascunho pelas rotas do servidor. Modo `--simular` para testar sem crédito. Instruções em `scripts/audios/LEIA-ME.md` (DT-137).
+- Testes em `scripts/audios/roteiros.test.mjs` (`npm run test:audios`). `producao-audios/` no `.gitignore`.
+
 ## 19/12/2026 · E-mail na fila das automações e segredos do agendador
 
 - O canal de e-mail passou a ser processado na fila das automações. No aplicativo, um item de e-mail agora fica pendente com os valores das variáveis do modelo (`evento.email`) em vez de terminar em simulação; o servidor (`servidor/lib/automacoes.ts`) lê o modelo guardado em `dados_administrativos`, renderiza assunto e texto com esses valores e envia pelo Resend. Sem credenciais, o item continua pendente; com modelo inativo ou destinatário sem e-mail válido, falha com motivo.
