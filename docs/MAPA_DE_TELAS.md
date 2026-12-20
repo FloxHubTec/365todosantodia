@@ -74,6 +74,7 @@ Layout `AppLayout`, mobile-first. Navegação inferior fixa com 4 áreas: **Hoje
 |---|---|---|---|---|---|
 | A20 | Minha Espiritualidade | `/espiritualidade` | Entrada do módulo: Evangelho, orações, exame, retiros, conteúdos | Conteúdo, Categoria | 05 |
 | A21 | Evangelho do dia | `/espiritualidade/evangelho` | Leitura do dia e reflexão, áudio quando houver | Conteúdo | 05 |
+| A21H | Homilia dominical | `/espiritualidade/homilia` | Homilia do domingo (reflexão do Evangelho dominical), assinatura e domingos anteriores | Conteúdo | 05 |
 | A22 | Oração | `/espiritualidade/oracao/:momento` | Oração da manhã ou da noite, texto e áudio | Conteúdo | 05 |
 | A23 | Exame de consciência | `/espiritualidade/exame` | Roteiro guiado em etapas, sem gravar respostas fora do dispositivo | Conteúdo | 05 |
 | A24 | Retiros digitais | `/espiritualidade/retiros` | Lista de retiros, incluindo Retiro Quaresmal, com elegibilidade | Jornada | 05 |
