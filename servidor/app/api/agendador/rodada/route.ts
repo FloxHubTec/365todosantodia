@@ -11,6 +11,7 @@ import { registrarEvento } from '@/lib/auditoria';
 import { processarFila } from '@/lib/automacoes';
 import { conciliar } from '@/lib/conciliacao';
 import { ErroApi, respostaDeErro } from '@/lib/erros';
+import { importarLiturgia } from '@/lib/liturgia';
 import { processarEventos } from '@/lib/webhooks';
 
 export async function GET(requisicao: Request): Promise<Response> {
@@ -33,6 +34,7 @@ export async function GET(requisicao: Request): Promise<Response> {
     await executar('webhooks', () => processarEventos());
     await executar('automacoes', () => processarFila());
     await executar('conciliacao', () => conciliar());
+    await executar('liturgia', () => importarLiturgia());
 
     await registrarEvento({
       categoria: 'infraestrutura',

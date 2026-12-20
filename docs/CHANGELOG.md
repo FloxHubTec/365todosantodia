@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 20/12/2026 · Evangelho do dia alimentado pela liturgia da Canção Nova
+
+- Decisão da responsável: o Evangelho do dia é importado da liturgia diária da Canção Nova (liturgia.cancaonova.com) e exibido no próprio app, com o crédito "Liturgia diária Canção Nova".
+- `servidor/lib/liturgia.ts`: lê o calendário da página, abre o dia, extrai título litúrgico, referência e texto do Evangelho (sem números de versículo e sem travessões) e grava em `evangelhos`, preservando reflexão e áudio cadastrados. Nova etapa `liturgia` na rodada diária do agendador, para hoje e os próximos 6 dias. Teste em `servidor/lib/liturgia.test.ts`.
+- Admin Editorial: novo Evangelho já vem com a fonte preenchida.
+
 ## 20/12/2026 · Arquivos protegidos passam a tocar e abrir
 
 - Correção: arquivos enviados pelo painel ficam na pasta protegida e o app usava o caminho interno como endereço, então nenhum áudio, vídeo ou PDF enviado tocava ou abria. Agora o app pede o link temporário em `/api/midias/url-assinada` (que confere conta, publicação e plano) antes de tocar ou abrir, no player de áudio, no vídeo, no leitor de PDF e nas prévias do painel. Arquivos com endereço público (demonstração) seguem como estão. Novo `urlDoArquivo` no contrato de conteúdos, serviço `origemDoArquivo` e hook `useOrigemArquivo`. Teste em `src/services/origemArquivo.test.ts`.

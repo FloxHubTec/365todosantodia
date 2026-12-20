@@ -48,7 +48,7 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 |---|---|---|
 | PD-030 | Mensagem ao assinante quando não houver áudio inédito elegível | Aberta |
 | PD-031 | Indicadores agregados de uso do diário são permitidos? | Aberta |
-| PD-032 | Calendário litúrgico: fonte das datas móveis e leituras do Evangelho do dia (direitos de uso do texto bíblico). PROMPT 05: a tela mostra a estrutura (data, tempo litúrgico, reflexão) e "Leitura em preparação"; favoritar e compartilhar aparecem quando houver texto autorizado | Aberta |
+| PD-032 | Calendário litúrgico: fonte das datas móveis e leituras do Evangelho do dia (direitos de uso do texto bíblico). PROMPT 05: a tela mostra a estrutura (data, tempo litúrgico, reflexão) e "Leitura em preparação"; favoritar e compartilhar aparecem quando houver texto autorizado. 20/12: a responsável decidiu usar a liturgia diária da Canção Nova; importação automática na rodada do agendador | Resolvida |
 | PD-093 | Gravações oficiais (voz humana autorizada) para substituir os sons ambientes de demonstração de `public/midias-demo/` | Aberta |
 | PD-094 | Limiar de conclusão de áudio: 90% proposto (DT-043) | Aberta |
 | PD-095 | Contatos de emergência e apoio a exibir em "Quando procurar ajuda" (sugestão para verificar: CVV 188 e SAMU 192). Até a validação, a tela só orienta, sem números | Aberta |
