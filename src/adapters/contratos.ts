@@ -496,6 +496,8 @@ export interface ConteudosRepository {
   listarMidias(): Promise<ArquivoMidia[]>;
   /** Somente o Evangelho daquela data. Sem registro, null: nunca outro dia no lugar. */
   obterEvangelho(data: DataCivil): Promise<EvangelhoDoDia | null>;
+  /** Homilias dominicais: Evangelhos de domingo com reflexão, até a data dada, do mais recente ao mais antigo. */
+  listarHomilias(ate: DataCivil): Promise<EvangelhoDoDia[]>;
   obterMensagemDoDia(data: DataCivil): Promise<string | null>;
   /**
    * Endereço para tocar ou abrir o arquivo de um conteúdo. Arquivos da pasta protegida

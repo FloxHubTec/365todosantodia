@@ -204,6 +204,13 @@ describe('Minha Espiritualidade (A20 a A26)', () => {
     expect(screen.queryByRole('button', { name: 'Compartilhar' })).not.toBeInTheDocument();
   });
 
+  it('Homilia dominical mostra a reflexão do domingo e os domingos anteriores', async () => {
+    renderizarApp('/app/espiritualidade/homilia', 'assinante');
+    await titulo('Homilia dominical');
+    expect(await screen.findByText('Antes de ler, faça um instante de silêncio.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Domingos anteriores' })).toBeInTheDocument();
+  });
+
   it('Evangelho sem registro para a data mostra estado vazio', async () => {
     vi.setSystemTime(new Date('2027-03-01T09:00:00-03:00'));
     renderizarApp('/app/espiritualidade/evangelho', 'assinante');

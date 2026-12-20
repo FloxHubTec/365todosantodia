@@ -53,6 +53,8 @@ const sem = <T extends { assinanteId: string }>(registro: T): Omit<T, 'assinante
   return resto;
 };
 
+
+const ehDomingo = (data: string) => new Date(`${data}T12:00:00Z`).getUTCDay() === 0;
 export const conteudosMock: ConteudosRepository = {
   listar: async ({ modulo, categoriaId, ids, biblioteca, incluirNaoPublicados }) => {
     const categoriasDoModulo = modulo ? new Set((await baseEditorial()).categorias.filter((c) => c.modulo === modulo).map((c) => c.id)) : null;
@@ -97,6 +99,12 @@ export const conteudosMock: ConteudosRepository = {
   },
   listarMidias: async () => esperar((await baseEditorial()).midias),
   obterEvangelho: async (data) => esperar((await baseEditorial()).evangelhos.find((e) => e.data === data) ?? null),
+  listarHomilias: async (ate) =>
+    esperar(
+      (await baseEditorial()).evangelhos
+        .filter((e) => e.data <= ate && e.reflexao && ehDomingo(e.data))
+        .sort((a, b) => b.data.localeCompare(a.data)),
+    ),
   obterMensagemDoDia: async (data) => {
     const lista = (await baseEditorial()).mensagens;
     const dia = Math.floor(Date.parse(`${data}T00:00:00Z`) / 86_400_000);

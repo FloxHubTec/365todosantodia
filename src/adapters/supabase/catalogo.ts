@@ -58,6 +58,21 @@ function conferir(resultados: Array<{ error: unknown }>): void {
 const visivel = <T extends { statusEditorial: Conteudo['statusEditorial']; publicarEm: string | null }>(item: T, opcoes?: OpcoesVisibilidade): boolean =>
   opcoes?.incluirNaoPublicados ? item.statusEditorial !== 'arquivado' : visivelAoAssinante(item);
 
+
+function evangelhoDeLinha(linha: Record<string, unknown>): EvangelhoDoDia {
+  return {
+    data: linha.data as string,
+    tempoLiturgico: (linha.tempo_liturgico as string | null) ?? null,
+    referencia: (linha.referencia as string | null) ?? null,
+    texto: (linha.texto as string[] | null) ?? null,
+    fonte: (linha.fonte as string | null) ?? null,
+    traducao: (linha.traducao as string | null) ?? null,
+    reflexao: (linha.reflexao as EvangelhoDoDia['reflexao']) ?? null,
+    audioConteudoId: (linha.audio_conteudo_id as string | null) ?? null,
+    autorId: (linha.autor_id as string | null) ?? null,
+    demonstrativo: Boolean(linha.demonstrativo),
+  };
+}
 export async function carregarCategorias(): Promise<Categoria[]> {
   const { data, error } = await clienteSupabase.from('categorias').select('*').order('ordem');
   if (error) throw new ErroAcesso('conexao', { cause: error });
@@ -378,19 +393,13 @@ export const conteudosSupabase: ConteudosRepository = {
   async obterEvangelho(data) {
     const { data: linha, error } = await clienteSupabase.from('evangelhos').select('*').eq('data', data).maybeSingle();
     if (error) throw new ErroAcesso('conexao', { cause: error });
-    if (!linha) return null;
-    return {
-      data: linha.data as string,
-      tempoLiturgico: (linha.tempo_liturgico as string | null) ?? null,
-      referencia: (linha.referencia as string | null) ?? null,
-      texto: (linha.texto as string[] | null) ?? null,
-      fonte: (linha.fonte as string | null) ?? null,
-      traducao: (linha.traducao as string | null) ?? null,
-      reflexao: (linha.reflexao as EvangelhoDoDia['reflexao']) ?? null,
-      audioConteudoId: (linha.audio_conteudo_id as string | null) ?? null,
-      autorId: (linha.autor_id as string | null) ?? null,
-      demonstrativo: Boolean(linha.demonstrativo),
-    };
+    return linha ? evangelhoDeLinha(linha) : null;
+  },
+
+  async listarHomilias(ate) {
+    const { data: linhas, error } = await clienteSupabase.from('evangelhos').select('*').lte('data', ate).not('reflexao', 'is', null).order('data', { ascending: false }).limit(120);
+    if (error) throw new ErroAcesso('conexao', { cause: error });
+    return (linhas ?? []).filter((l) => new Date(`${l.data as string}T12:00:00Z`).getUTCDay() === 0).map(evangelhoDeLinha);
   },
 
   async obterMensagemDoDia(data) {

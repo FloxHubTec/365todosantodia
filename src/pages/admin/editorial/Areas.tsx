@@ -350,8 +350,8 @@ function DialogoEvangelho({ base, inicial, aoFechar, aoSalvar }: { base: BaseEdi
           <Campo tamanho="admin" rotulo="Tradução" value={e.traducao ?? ''} onChange={(x) => setE({ ...e, traducao: x.target.value || null })} maxLength={120} />
         </div>
         <Seletor tamanho="admin" rotulo="Assinatura do Evangelho" value={e.autorId ?? ''} onChange={(x) => setE({ ...e, autorId: x.target.value || null })} opcaoVazia="Sem assinatura" opcoes={base.autores.filter((a) => a.ativo !== false || a.id === e.autorId).map((a) => ({ valor: a.id, texto: a.nome }))} ajuda="Autor que assina o Evangelho no app. A fonte aparece como referência." />
-        <AreaTexto tamanho="admin" rotulo="Reflexão" value={reflexao} onChange={(x) => setReflexao(x.target.value)} rows={4} maxLength={6000} />
-        <Seletor tamanho="admin" rotulo="Autor da reflexão" value={autorReflexao} onChange={(x) => setAutorReflexao(x.target.value)} opcaoVazia="Escolha o autor" opcoes={base.autores.filter((a) => a.ativo !== false || a.id === autorReflexao).map((a) => ({ valor: a.id, texto: a.nome }))} />
+        <AreaTexto tamanho="admin" rotulo={new Date(`${e.data}T12:00:00Z`).getUTCDay() === 0 ? 'Homilia dominical' : 'Reflexão'} value={reflexao} onChange={(x) => setReflexao(x.target.value)} rows={4} maxLength={6000} />
+        <Seletor tamanho="admin" rotulo="Autor da reflexão ou homilia" value={autorReflexao} onChange={(x) => setAutorReflexao(x.target.value)} opcaoVazia="Escolha o autor" opcoes={base.autores.filter((a) => a.ativo !== false || a.id === autorReflexao).map((a) => ({ valor: a.id, texto: a.nome }))} />
         <Seletor tamanho="admin" rotulo="Áudio do Evangelho" value={e.audioConteudoId ?? ''} onChange={(x) => setE({ ...e, audioConteudoId: x.target.value || null })} opcaoVazia={audios.length ? 'Sem áudio' : 'Nenhum áudio desta data cadastrado'} opcoes={audios.map((c) => ({ valor: c.id, texto: c.titulo }))} ajuda="Só aparecem áudios marcados com esta data específica." />
         <ListaFaltas faltas={faltas} titulo="Confira antes de salvar" />
       </div>

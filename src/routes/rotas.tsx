@@ -88,6 +88,7 @@ const Ouvir = sobDemanda(() => import('@/pages/assinante/Conteudo'), 'Ouvir');
 const Espiritualidade = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Espiritualidade');
 const Evangelho = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Evangelho');
 const Oracao = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Oracao');
+const Homilia = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Homilia');
 const Exame = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Exame');
 const Retiros = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Retiros');
 const Praticas = sobDemanda(() => import('@/pages/assinante/Espiritualidade'), 'Praticas');
@@ -303,6 +304,8 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'travessias/:slug/etapa/:numero', element: <ExigirAcessoConteudo><EtapaJornada voltarPara="/app/travessias" /></ExigirAcessoConteudo> },
           { path: 'espiritualidade', element: <ExigirAcessoConteudo><Espiritualidade /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/evangelho', element: <ExigirAcessoConteudo><Evangelho /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade/homilia', element: <ExigirAcessoConteudo><Homilia /></ExigirAcessoConteudo> },
+          { path: 'espiritualidade/homilia/:data', element: <ExigirAcessoConteudo><Homilia /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/oracao/:momento', element: <ExigirAcessoConteudo><Oracao /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/exame', element: <ExigirAcessoConteudo><Exame /></ExigirAcessoConteudo> },
           { path: 'espiritualidade/retiros', element: <ExigirAcessoConteudo><Retiros /></ExigirAcessoConteudo> },
