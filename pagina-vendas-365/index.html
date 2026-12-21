@@ -23,12 +23,8 @@
    ainda não está disponível (nada quebra).
    ===================================================================== */
 window.CHECKOUT = {
-  mensal:            "",   // Assinatura mensal R$ 120 (recorrente, cartão)
-  trimestral:        "",   // R$ 329,70 em até 3x (parcelado, cartão + Pix)
-  trimestralCupom:   "",   // R$ 300 em até 3x, cupom 365AGORA (10 primeiras)
-  anualCartao:       "",   // R$ 1.188 em até 12x de R$ 99 (parcelado, cartão)
-  anualPix:          "",   // R$ 1.097 à vista no Pix
-  anualPixPromo:     "",   // R$ 1.000 à vista no Pix (10 primeiras)
+  // O pagamento do plano acontece dentro do app: os botões levam ao cadastro.
+  cadastro: "https://app.365todosantodia.com.br/cadastro",
 
   cupom: "365AGORA",
   // Mude para false para desligar uma oferta de lançamento:
@@ -572,12 +568,6 @@ footer p+p{margin-top:8px}
 </a>
 
 <!-- MODAL DE CHECKOUT -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
-  <div class="modal-box">
-    <button class="fechar" aria-label="Fechar" data-fechar>×</button>
-    <div id="modal-conteudo"></div>
-  </div>
-</div>
 
 <script>
 (function(){
@@ -626,69 +616,25 @@ footer p+p{margin-top:8px}
   }
   tique(); setInterval(tique,1000);
 
-  // Repassa UTMs da página para o link do Asaas (ajuda a medir campanhas)
+  // Repassa UTMs da página para o cadastro (ajuda a medir campanhas)
   function comUtm(url){
     var q = location.search.replace(/^\?/,'');
     if(!q) return url;
     return url + (url.indexOf('?')>-1 ? '&' : '?') + q;
   }
 
-  var modal = document.getElementById('modal'), box = document.getElementById('modal-conteudo');
-  function abrir(html){ box.innerHTML = html; modal.classList.add('aberto'); }
-  function fechar(){ modal.classList.remove('aberto'); }
-  modal.addEventListener('click', function(e){ if(e.target===modal || e.target.hasAttribute('data-fechar')) fechar(); });
-  document.addEventListener('keydown', function(e){ if(e.key==='Escape') fechar(); });
-
-  function ir(chave){
-    var url = C[chave];
-    if(!url){
-      abrir('<h3 id="modal-titulo">Quase lá!</h3><p class="muted" style="font-size:14px">O pagamento deste plano abre em breve. Volte daqui a pouco'
-        + (linkZap ? ' ou <a href="' + linkZap + '" target="_blank" rel="noopener" class="gold">fale com a gente no WhatsApp</a>.' : '.') + '</p>');
-      return;
-    }
-    rastrear('checkout', VALORES[chave]);
-    setTimeout(function(){ location.href = comUtm(url); }, 250);
-  }
-
+  // O pagamento acontece dentro do app: cada botão de plano leva ao cadastro.
   var VALORES = {
     mensal:{plano:'mensal',valor:120}, trimestral:{plano:'trimestral',valor:329.7},
-    trimestralCupom:{plano:'trimestral',valor:300}, anualCartao:{plano:'anual',valor:1188},
-    anualPix:{plano:'anual',valor:1097}, anualPixPromo:{plano:'anual',valor:1000}
+    anual:{plano:'anual',valor:1188}
   };
-
-  var telas = {
-    mensal: function(){ ir('mensal'); },
-    anual: function(){
-      var pix = C.promoPixAtiva && C.anualPixPromo
-        ? '<b>Pix à vista: <em>R$ 1.000</em></b><span>Oferta das 10 primeiras pessoas · de R$ 1.097</span>'
-        : '<b>Pix à vista: <em>R$ 1.097</em></b><span>Pagamento único, acesso liberado na hora</span>';
-      abrir('<h3 id="modal-titulo">Plano Anual</h3><p class="muted" style="font-size:13px">Como você prefere pagar?</p>'
-        +'<button class="opcao" data-ir="anualCartao"><b>Cartão: <em>12x R$ 99</em></b><span>Parcelado no cartão de crédito</span></button>'
-        +'<button class="opcao" data-ir="'+(C.promoPixAtiva && C.anualPixPromo ? 'anualPixPromo' : 'anualPix')+'">'+pix+'</button>');
-    },
-    trimestral: function(){
-      var cupom = C.cupomAtivo
-        ? '<p class="muted" style="font-size:12px;margin-top:18px">Tem um cupom?</p><div class="cupom"><input id="cupom" placeholder="Digite o cupom" autocomplete="off"><button class="btn btn-ouro" data-cupom>Aplicar</button></div><div class="msg" id="msg"></div>'
-        : '';
-      abrir('<h3 id="modal-titulo">Plano Trimestral</h3><p class="muted" style="font-size:13px">3x R$ 109,90 no cartão, ou R$ 329,70 no Pix.</p>'
-        +'<button class="opcao" data-ir="trimestral"><b>Continuar para o pagamento</b><span>Pix ou cartão em até 3x</span></button>'+cupom);
-    }
-  };
-
-  box.addEventListener('click', function(e){
-    var b = e.target.closest('[data-ir]');
-    if(b){ ir(b.getAttribute('data-ir')); return; }
-    if(e.target.closest('[data-cupom]')){
-      var v = (document.getElementById('cupom').value||'').trim().toUpperCase(), m = document.getElementById('msg');
-      if(v === C.cupom.toUpperCase() && C.trimestralCupom){
-        m.className='msg ok'; m.textContent='Cupom aplicado! Você vai pagar 3x R$ 100.';
-        setTimeout(function(){ ir('trimestralCupom'); }, 900);
-      } else { m.className='msg erro'; m.textContent='Cupom inválido ou esgotado.'; }
-    }
-  });
 
   document.querySelectorAll('[data-plano]').forEach(function(b){
-    b.addEventListener('click', function(){ telas[b.getAttribute('data-plano')](); });
+    b.addEventListener('click', function(){
+      var chave = b.getAttribute('data-plano');
+      rastrear('checkout', VALORES[chave] || {plano: chave});
+      location.href = comUtm(C.cadastro);
+    });
   });
 })();
 </script>
