@@ -341,6 +341,17 @@ export function detectarEventos(a: Automacao, ctx: ContextoRelacionamento, agora
         for (const r of base.registros) if (planoLibera(j.planosAutorizados, r.plano?.id ?? null)) add(r, `retiro:${j.id}:${j.janela?.inicio}`, instanteRecife(j.janela?.inicio as string, '08:00'), { conteudoId: j.id });
       }
       break;
+    case 'homilia_dominical': {
+      // Todo domingo às 08:00 (Recife), de hoje até o fim da janela, para quem tem acesso nesse dia.
+      const inicio = new Date(`${dataCivil(agora)}T12:00:00Z`);
+      inicio.setUTCDate(inicio.getUTCDate() + ((7 - inicio.getUTCDay()) % 7));
+      for (let d = inicio; d.getTime() <= ate; d = new Date(d.getTime() + 7 * DIA_MS)) {
+        const domingo = d.toISOString().slice(0, 10);
+        const em = instanteRecife(domingo, '08:00');
+        for (const r of base.registros) if (comAcesso(r, new Date(em))) add(r, `homilia:${domingo}`, em);
+      }
+      break;
+    }
     case 'conteudo_programado':
       for (const c of ctx.conteudos.filter((x) => x.statusEditorial === 'programado' && x.publicarEm && !x.somenteEmColecao)) {
         for (const r of base.registros) if (planoLibera(c.planosAutorizados, r.plano?.id ?? null)) add(r, `programado:${c.id}:${c.publicarEm}`, c.publicarEm as string, { conteudoId: c.id });
@@ -512,6 +523,11 @@ export function motivoDeCancelamento(item: ExecucaoAutomacao, ctx: ContextoRelac
       if (!c || !visivelAoAssinante(c, quando) || c.indisponivel || !planoLibera(c.planosAutorizados, r.plano?.id ?? null)) return 'O conteúdo não está disponível para a pessoa; o aviso não sai.';
       return null;
     }
+    case 'homilia_dominical':
+      // Aviso de domingo só no próprio domingo, e só para quem continua com acesso.
+      if (dataCivil(agora) > e.referencia.slice('homilia:'.length)) return 'O domingo desta homilia já passou; o aviso não sai.';
+      if (!comAcesso(r, agora)) return 'A pessoa está sem acesso aos conteúdos; o aviso não sai.';
+      return null;
     case 'nova_aula':
     case 'retiro_aberto': {
       const j = ctx.jornadas.find((x) => x.id === e.conteudoId);

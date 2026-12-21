@@ -19,6 +19,7 @@ export const CATEGORIAS_NOTIFICACAO: CategoriaNotificacao[] = [
   { id: 'novos_conteudos', titulo: 'Novos conteúdos', finalidade: 'Novas reflexões, orações e materiais.', operacional: false, comercial: false },
   { id: 'novas_aulas', titulo: 'Novas aulas', finalidade: 'Aulas novas nas séries que você acompanha.', operacional: false, comercial: false },
   { id: 'jornadas', titulo: 'Travessias e jornadas', finalidade: 'Lembra da próxima etapa das jornadas que você começou.', operacional: false, comercial: false },
+  { id: 'homilia', titulo: 'Homilia dominical', finalidade: 'Avisa todo domingo que a homilia do Padre Alex está disponível.', operacional: false, comercial: false },
   { id: 'retiros', titulo: 'Retiros', finalidade: 'Abertura de retiros e de novas edições.', operacional: false, comercial: false },
   { id: 'lembretes', titulo: 'Meus lembretes', finalidade: 'Os lembretes que você criou no planner.', operacional: false, comercial: false },
   { id: 'assinatura', titulo: 'Avisos da assinatura', finalidade: 'Pagamento, vencimento e mudanças na sua assinatura.', operacional: true, comercial: false },

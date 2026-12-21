@@ -62,6 +62,14 @@ describe('fila e execução (seções 12, 13 e 20)', () => {
     expect(new Set(fila.map((i) => i.chave)).size).toBe(fila.length);
   });
 
+  it('homilia dominical: aviso todo domingo às 8h de Recife, só para quem tem acesso', async () => {
+    await processarFilaAgora(MASTER, AGORA);
+    const homilias = await listarFila(MASTER, { automacaoId: 'aut-homilia' });
+    expect(homilias.length).toBeGreaterThan(0);
+    expect(homilias.some((i) => i.evento.referencia === 'homilia:2026-12-06' && i.evento.em === '2026-12-06T11:00:00.000Z')).toBe(true);
+    for (const i of homilias) expect(new Date(i.evento.em).getUTCDay()).toBe(0);
+  });
+
   it('a mesma mensagem por dois gatilhos da mesma contratação sai uma vez só', async () => {
     await processarFilaAgora(MASTER, AGORA);
     const daMaria = (await listarFila(MASTER)).filter((i) => i.destinatarioId === MARIA);
