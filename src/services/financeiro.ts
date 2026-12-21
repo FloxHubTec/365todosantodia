@@ -691,7 +691,7 @@ export async function listarCupons(op: Operador | null) {
     planos,
     cupons: cupons
       .sort((a, b) => a.codigo.localeCompare(b.codigo))
-      .map((c) => ({ cupom: c, avaliacoes: c.planosElegiveis.map((id) => planos.find((p) => p.id === id)).filter((p): p is Plano => Boolean(p)).map((p) => avaliarCupom(c, p)), usos: 0 })),
+      .map((c) => ({ cupom: c, avaliacoes: c.planosElegiveis.map((id) => planos.find((p) => p.id === id)).filter((p): p is Plano => Boolean(p)).map((p) => avaliarCupom(c, p)), usos: base.pagamentos.filter((p) => p.condicoes?.cupomCodigo === c.codigo).length })),
   };
 }
 

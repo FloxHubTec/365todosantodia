@@ -256,6 +256,16 @@ export interface NovoPagamento {
   parcelas: number;
   /** A mesma chave devolve o mesmo pagamento: toques repetidos não duplicam. */
   chaveIdempotencia: string;
+  /** Código do cupom, quando a pessoa aplicou um. O servidor revalida e decide o desconto. */
+  cupomCodigo?: string;
+}
+
+/** Prévia do cupom antes de confirmar o pagamento. O valor final é decidido no servidor. */
+export interface PreviaCupom {
+  valido: boolean;
+  motivo: string | null;
+  descontoCentavos: number;
+  finalCentavos: number;
 }
 
 export type ResultadoCartao = 'aprovado' | 'recusado' | 'falha';
@@ -283,6 +293,8 @@ export interface PagamentosRepository {
   listar(assinanteId: string): Promise<Pagamento[]>;
   obter(assinanteId: string, id: string): Promise<Pagamento | null>;
   iniciar(pedido: NovoPagamento): Promise<Pagamento>;
+  /** Confere o cupom para o plano e devolve o desconto previsto (o servidor revalida ao cobrar). */
+  preverCupom(planoId: string, codigo: string): Promise<PreviaCupom>;
   /** Código PIX real do servidor; null na demonstração. */
   obterCobrancaPix(assinanteId: string, id: string): Promise<CobrancaPix | null>;
   /** Pergunta ao provedor e aplica a confirmação se já foi pago. */

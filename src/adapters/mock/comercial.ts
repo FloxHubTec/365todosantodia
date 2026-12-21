@@ -7,12 +7,13 @@ import { VALIDADE_PIX_MINUTOS } from '@/config/comercial';
 import { PARAMETROS_DEMONSTRATIVOS } from '@/config/financeiro';
 import * as dados from '@/mocks/dados';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
-import type { Assinatura, EventoAssinatura, Pagamento } from '@/types';
+import type { Assinatura, EventoAssinatura, Pagamento, Plano } from '@/types';
 import { ErroAcesso } from '@/types/erros';
 import { montarCondicoes, novaVigencia, operacaoPara } from '@/utils/comercial';
 import { dataCivil } from '@/utils/formatacao';
-import type { CartaoDemonstracao, PagamentosRepository, PrivacidadeRepository, SolicitacaoExclusao } from '../contratos';
+import type { CartaoDemonstracao, PagamentosRepository, PreviaCupom, PrivacidadeRepository, SolicitacaoExclusao } from '../contratos';
 import { assinaturasSimuladas, carregarBase } from './baseLocal';
+import { financeiroMock } from './financeiro';
 import { planoAtual } from './catalogo';
 import { registrarHistoricoFinanceiro } from './historicoFinanceiro';
 import { esperar } from './latencia';
@@ -81,6 +82,28 @@ function vendaDaTentativa(existentes: Pagamento[], planoId: string, operacao: Pa
 /** Regras do split carregadas só quando há cobrança (fora do pacote principal do aplicativo). */
 const regrasFinanceiras = () => Promise.all([import('@/utils/financeiro'), import('@/utils/split'), import('./split')]);
 
+/**
+ * Cupom na demonstração: mesmas regras do servidor para a tela ficar igual. O limite por
+ * pessoa não é conferido aqui (a sessão não chega ao adaptador); o servidor confere.
+ */
+async function avaliarCupomDemonstracao(plano: Plano, codigo: string, usosTotais: number): Promise<PreviaCupom> {
+  const [{ avaliarCupom }] = await regrasFinanceiras();
+  const limpo = codigo.trim().toUpperCase();
+  const cupom = (await financeiroMock.listarCupons()).find((c) => c.codigo === limpo);
+  if (!cupom) return { valido: false, motivo: 'Este cupom não existe.', descontoCentavos: 0, finalCentavos: plano.precoCentavos };
+  const hoje = new Date().toISOString().slice(0, 10);
+  const motivo =
+    cupom.status !== 'ativo' ? 'Este cupom não está ativo.'
+    : hoje < cupom.vigenciaInicio ? 'Este cupom ainda não está valendo.'
+    : hoje > cupom.vigenciaFim ? 'Este cupom expirou.'
+    : !cupom.planosElegiveis.includes(plano.id) ? 'Este cupom não vale para este plano.'
+    : cupom.limiteUsos !== null && usosTotais >= cupom.limiteUsos ? 'Este cupom já foi todo usado.'
+    : null;
+  const avaliacao = avaliarCupom(cupom, plano);
+  if (!motivo && !avaliacao.compativel) return { valido: false, motivo: 'Com este desconto o valor não cobre a regra financeira.', descontoCentavos: 0, finalCentavos: plano.precoCentavos };
+  return { valido: !motivo, motivo, descontoCentavos: motivo ? 0 : avaliacao.descontoCentavos, finalCentavos: motivo ? plano.precoCentavos : avaliacao.finalCentavos };
+}
+
 const cobreRegraFinanceira = async (p: Pick<Pagamento, 'valorCentavos' | 'condicoes'>) => {
   const [{ distribuicaoDaVenda }, , { regrasSplit }] = await regrasFinanceiras();
   return distribuicaoDaVenda(p.valorCentavos, p.condicoes.meses, p.condicoes.regraFinanceiraVersao, await regrasSplit()).valida;
@@ -138,12 +161,12 @@ export const pagamentosMock: PagamentosRepository = {
 
   obter: async (assinanteId, id) => esperar((await todosPagamentos(assinanteId)).find((p) => p.id === id) ?? null),
 
-  async iniciar({ assinanteId, planoId, operacao, metodo, parcelas, chaveIdempotencia }) {
+  async iniciar({ assinanteId, planoId, operacao, metodo, parcelas, chaveIdempotencia, cupomCodigo }) {
     const existentes = await todosPagamentos(assinanteId);
     const repetido = existentes.find((p) => p.chaveIdempotencia === chaveIdempotencia);
     if (repetido) return esperar(repetido);
     // Cobrança igual ainda em aberto é reaproveitada: voltar e confirmar de novo não cria outra (seção 23).
-    const emAberto = existentes.find((p) => p.situacao === 'aguardando' && p.condicoes.planoId === planoId && p.operacao === operacao && p.metodo === metodo && p.parcelas === parcelas);
+    const emAberto = existentes.find((p) => p.situacao === 'aguardando' && p.condicoes.planoId === planoId && p.operacao === operacao && p.metodo === metodo && p.parcelas === parcelas && p.condicoes.cupomCodigo === cupomCodigo?.toUpperCase());
     if (emAberto) return esperar(emAberto);
     const plano = await planoAtual(planoId);
     if (!plano || plano.arquivadoEm) throw new ErroAcesso('dados_invalidos');
@@ -160,6 +183,12 @@ export const pagamentosMock: PagamentosRepository = {
     // A venda guarda a versão da regra de split vigente hoje (PROMPT 13, seção 3).
     const [, { regraVigenteEm }, { regrasSplit }] = await regrasFinanceiras();
     condicoes = { ...condicoes, regraFinanceiraVersao: regraVigenteEm(await regrasSplit(), dataCivil(agora)).versao };
+    if (cupomCodigo) {
+      const usos = existentes.filter((p) => p.condicoes.cupomCodigo === cupomCodigo.trim().toUpperCase()).length;
+      const previa = await avaliarCupomDemonstracao(plano, cupomCodigo, usos);
+      if (!previa.valido) throw new ErroAcesso('dados_invalidos');
+      condicoes = { ...condicoes, valorCentavos: previa.finalCentavos, cupomCodigo: cupomCodigo.trim().toUpperCase(), cupomDescontoCentavos: previa.descontoCentavos };
+    }
     const id = crypto.randomUUID();
     if (!(await cobreRegraFinanceira({ valorCentavos: condicoes.valorCentavos, condicoes }))) throw new ErroAcesso('dados_invalidos');
     const novo: Pagamento = {
@@ -193,6 +222,13 @@ export const pagamentosMock: PagamentosRepository = {
 
   // Na demonstração o código é montado na tela a partir do código do pedido.
   obterCobrancaPix: async () => esperar(null),
+
+  async preverCupom(planoId, codigo) {
+    const plano = await planoAtual(planoId);
+    if (!plano) throw new ErroAcesso('dados_invalidos');
+    const usos = (await todosOsPagamentos()).filter((p) => p.condicoes.cupomCodigo === codigo.trim().toUpperCase()).length;
+    return esperar(await avaliarCupomDemonstracao(plano, codigo, usos));
+  },
 
   verificarPagamento: async (assinanteId, id) => esperar(await obterDoTitular(assinanteId, id)),
 

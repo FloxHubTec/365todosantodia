@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 21/12/2026 · Cupom de desconto no checkout
+
+- O checkout do app passou a aceitar cupom em `/app/checkout/:planoId`: a prévia vem de `POST /api/pagamentos/cupom` (autenticado) e o navegador envia só o código. Desconto, valor final e limites (ativo, vigência, plano elegível, usos totais e por pessoa) são decididos no servidor em `servidor/lib/cupom.ts` e revalidados por `pagamento_iniciar`, que também recusa desconto abaixo da regra do split. O pagamento guarda `cupomCodigo` e `cupomDescontoCentavos` nas condições e a cobrança usa o valor com desconto. Teste em `servidor/lib/cupom.test.ts`.
+- A tela de Cupons do ADM passou a mostrar os usos reais de cada cupom.
+
 ## 21/12/2026 · Página de vendas integrada ao repositório
 
 - `pagina-vendas-365/` absorvida neste repositório (o clone do repositório `nova-pagina-365-todo-santo-dia` perdeu o `.git` interno). A publicação continua na Cloudflare Pages, em lancamento.365todosantodia.com.br, agora conectada a este repositório com root `pagina-vendas-365`.

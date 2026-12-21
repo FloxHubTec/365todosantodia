@@ -50,6 +50,9 @@ export interface CondicoesContratadas {
   /** Versão da regra financeira vigente na contratação (RN-11.3). Nunca exibida ao assinante. */
   regraFinanceiraVersao: string;
   contratadaEm: DataISO;
+  /** Cupom usado na contratação, quando houve. O desconto fica congelado no pagamento. */
+  cupomCodigo?: string;
+  cupomDescontoCentavos?: Centavos;
 }
 
 /** Estados propostos (RN-02.2). */

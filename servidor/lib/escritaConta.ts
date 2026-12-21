@@ -8,10 +8,10 @@ import { clienteServidor } from './clienteServidor';
 import { exigirPermissaoNoServidor, MODULOS_EXCLUSIVOS_DO_MASTER, MODULOS_SEMPRE_ATIVOS } from './autorizacaoAdministrativa';
 import { montarCondicoesDoCheckout, operacaoDoCheckout, type MetodoCheckout, type PlanoParaCheckout } from './checkout';
 import { assinanteDaConta, type ContaAutenticada } from './conta';
+import { preverCupom, regraSplitVigente } from './cupom';
 import { somenteDigitos, validarCpfCnpj } from './documento';
 import { ErroApi } from './erros';
 import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
-import { regraVigente, type RegraSplit } from './split';
 
 type Dados = Record<string, unknown>;
 
@@ -194,15 +194,7 @@ function planoDoCheckout(r: Dados): PlanoParaCheckout {
 
 /** Versão da regra de split válida hoje; o pagamento guarda a versão da venda. */
 async function versaoRegraVigente(agora: Date): Promise<number> {
-  const { data, error } = await clienteServidor().from('regras_split_versoes').select('versao, valor_fixo_centavos, vigente_desde, vigente_ate');
-  conferir(error);
-  const regras: RegraSplit[] = ((data ?? []) as Dados[]).map((r) => ({
-    versao: Number(r.versao),
-    valorFixoCentavos: Number(r.valor_fixo_centavos),
-    vigenteDesde: txt(r.vigente_desde),
-    vigenteAte: (r.vigente_ate as string | null) ?? null,
-  }));
-  return regraVigente(regras, agora.toISOString().slice(0, 10))?.versao ?? 0;
+  return (await regraSplitVigente(agora.toISOString().slice(0, 10)))?.versao ?? 0;
 }
 
 export async function executarOperacaoConta(operacao: string, dados: Dados): Promise<unknown> {
@@ -329,6 +321,7 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
       const metodo = txt(dados.metodo) as MetodoCheckout;
       const parcelas = num(dados.parcelas) ?? 1;
       const chave = txt(dados.chaveIdempotencia);
+      const cupomCodigo = txt(dados.cupomCodigo).trim().toUpperCase();
       if (!assinanteId || !planoId || !['pix', 'cartao'].includes(metodo) || !Number.isInteger(parcelas) || parcelas < 1 || chave.length < 16) {
         throw new ErroApi('DADOS_INVALIDOS', 'Confira o plano, a forma de pagamento e as parcelas.');
       }
@@ -353,7 +346,20 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
         plano.id,
         agora,
       );
-      const condicoes = montarCondicoesDoCheckout(plano, metodo, parcelas, await versaoRegraVigente(agora), agora);
+
+      // Cupom: a tela manda só o código; desconto, valor final e limites são conferidos aqui.
+      let descontoCentavos = 0;
+      if (cupomCodigo) {
+        const previa = await preverCupom(cupomCodigo, plano, assinanteId, agora.toISOString().slice(0, 10));
+        if (!previa.valido) throw new ErroApi('DADOS_INVALIDOS', previa.motivo ?? 'Este cupom não pode ser usado.');
+        descontoCentavos = previa.descontoCentavos;
+      }
+
+      const condicoes = {
+        ...montarCondicoesDoCheckout(plano, metodo, parcelas, await versaoRegraVigente(agora), agora),
+        ...(descontoCentavos > 0 ? { cupomCodigo, cupomDescontoCentavos: descontoCentavos } : {}),
+        valorCentavos: plano.precoCentavos - descontoCentavos,
+      };
 
       // Primeira contratação: a assinatura fica pendente do pagamento, sem dar acesso.
       if (!atual && operacao === 'contratacao') {
@@ -381,7 +387,7 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
           condicoes,
           metodo,
           parcelas,
-          valor_centavos: plano.precoCentavos,
+          valor_centavos: plano.precoCentavos - descontoCentavos,
           situacao: 'aguardando',
           expira_em: metodo === 'pix' ? new Date(agora.getTime() + 30 * 60_000).toISOString() : null,
           chave_idempotencia: chave,

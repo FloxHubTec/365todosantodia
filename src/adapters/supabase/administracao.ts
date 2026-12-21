@@ -36,6 +36,7 @@ import type {
   NotificacoesRepository,
   PagamentosRepository,
   PlanosRepository,
+  PreviaCupom,
   PrivacidadeRepository,
   RelacionamentoRepository,
   SplitRepository,
@@ -447,6 +448,9 @@ export const pagamentosSupabase: PagamentosRepository = {
     const linha = await escreverConta('pagamento_iniciar', { ...pedido });
     if (!linha || typeof linha !== 'object') return falha('desconhecido');
     return pagamentoDe(linha as Record<string, unknown>);
+  },
+  async preverCupom(planoId, codigo) {
+    return chamarServidor<PreviaCupom>(clienteSupabase, '/api/pagamentos/cupom', { planoId, codigo });
   },
   async obterCobrancaPix(_assinanteId, id) {
     return chamarServidor<CobrancaPix>(clienteSupabase, '/api/pagamentos/cobranca', { pagamentoId: id });

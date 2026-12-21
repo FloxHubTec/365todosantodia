@@ -7,7 +7,7 @@ import { BotaoVoltar } from '@/components/ui/BotaoVoltar';
 import { CabecalhoPagina, CabecalhoSecao } from '@/components/ui/Cabecalhos';
 import { Card } from '@/components/ui/Card';
 import { Esqueleto, EsqueletoLista } from '@/components/ui/Carregando';
-import { Seletor } from '@/components/ui/Campo';
+import { Campo, Seletor } from '@/components/ui/Campo';
 import { GrupoOpcoes } from '@/components/ui/Escolhas';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { SeloStatus } from '@/components/ui/SeloStatus';
@@ -33,10 +33,12 @@ import {
   operacaoPara,
   pagarComCartao,
   parcelasPermitidas,
+  preverCupom,
   simularPagamentoSandbox,
   simularRetornoPix,
   textoDuracao,
   verificarPagamento,
+  type PreviaCupom,
   type ResultadoCartao,
 } from '@/services/comercial';
 import type { Assinatura, MetodoPagamento, OperacaoAssinatura, Pagamento, Plano } from '@/types';
@@ -79,6 +81,9 @@ export function Checkout() {
   const [chave] = useState(() => crypto.randomUUID());
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [codigoCupom, setCodigoCupom] = useState('');
+  const [cupom, setCupom] = useState<{ codigo: string; previa: PreviaCupom } | null>(null);
+  const [conferindoCupom, setConferindoCupom] = useState(false);
 
   if (sessao && !sessao.assinante)
     return (
@@ -123,6 +128,21 @@ export function Checkout() {
   const opcoesParcelas = parcelasPermitidas(plano, metodoEscolhido);
   const parcelasEscolhidas = opcoesParcelas.includes(parcelas) ? parcelas : 1;
   const offline = estado === 'offline';
+  // A prévia é só para a tela: o servidor revalida o cupom e decide o valor ao criar o pagamento.
+  const cupomAplicado = cupom?.previa.valido ? cupom : null;
+  const valorFinal = cupomAplicado?.previa.finalCentavos ?? plano.precoCentavos;
+
+  const aplicarCupom = async () => {
+    const codigo = codigoCupom.trim().toUpperCase();
+    if (!codigo || conferindoCupom || offline) return;
+    setConferindoCupom(true);
+    try {
+      setCupom({ codigo, previa: await preverCupom(plano.id, codigo) });
+    } catch {
+      setCupom({ codigo, previa: { valido: false, motivo: 'Não foi possível conferir o cupom agora. Tente de novo.', descontoCentavos: 0, finalCentavos: plano.precoCentavos } });
+    }
+    setConferindoCupom(false);
+  };
 
   const confirmar = async () => {
     if (enviando || offline) return;
@@ -133,7 +153,7 @@ export function Checkout() {
     setEnviando(true);
     setErro(null);
     try {
-      const p = await iniciarPagamento({ assinanteId, planoId: plano.id, operacao, metodo: metodoEscolhido, parcelas: parcelasEscolhidas, chaveIdempotencia: `${chave}:${metodoEscolhido}:${parcelasEscolhidas}` });
+      const p = await iniciarPagamento({ assinanteId, planoId: plano.id, operacao, metodo: metodoEscolhido, parcelas: parcelasEscolhidas, chaveIdempotencia: `${chave}:${metodoEscolhido}:${parcelasEscolhidas}:${cupomAplicado?.codigo ?? 'sem-cupom'}`, cupomCodigo: cupomAplicado?.codigo });
       if (operacao === 'contratacao') await recarregar();
       void navegar(`/app/checkout/${p.id}/${p.metodo === 'pix' ? 'pix' : 'cartao'}`);
     } catch {
@@ -190,6 +210,30 @@ export function Checkout() {
           )}
         </section>
 
+        <section aria-labelledby="sec-cupom" className="flex flex-col gap-3">
+          <CabecalhoSecao id="sec-cupom" titulo="Cupom de desconto" descricao="Se você recebeu um código, aplique aqui antes de confirmar." />
+          <div className="flex items-end gap-3">
+            <Campo
+              rotulo="Código do cupom"
+              value={codigoCupom}
+              onChange={(e) => setCodigoCupom(e.target.value.toUpperCase())}
+              autoComplete="off"
+              className="flex-1"
+            />
+            <Botao variante="secundario" onClick={() => void aplicarCupom()} carregando={conferindoCupom} textoCarregando="Conferindo..." disabled={!codigoCupom.trim() || offline}>
+              Aplicar
+            </Botao>
+          </div>
+          {cupom &&
+            (cupom.previa.valido ? (
+              <p className="text-apoio font-semibold text-sucesso" role="status">
+                Cupom {cupom.codigo} aplicado: {formatarMoeda(cupom.previa.descontoCentavos)} de desconto.
+              </p>
+            ) : (
+              <p className="text-apoio text-erro">{cupom.previa.motivo}</p>
+            ))}
+        </section>
+
         <section aria-labelledby="sec-resumo" className="flex flex-col gap-3">
           <CabecalhoSecao id="sec-resumo" titulo="Resumo" />
           <ListaDados
@@ -197,8 +241,9 @@ export function Checkout() {
             itens={[
               { rotulo: 'Plano', valor: plano.nome },
               { rotulo: 'Duração', valor: textoDuracao(plano.meses) },
-              { rotulo: 'Valor total', valor: formatarMoeda(plano.precoCentavos) },
-              { rotulo: 'Forma de pagamento', valor: textoFormaPagamento(metodoEscolhido, parcelasEscolhidas, plano.precoCentavos) },
+              ...(cupomAplicado ? [{ rotulo: 'Cupom', valor: `${cupomAplicado.codigo} (−${formatarMoeda(cupomAplicado.previa.descontoCentavos)})` }] : []),
+              { rotulo: 'Valor total', valor: formatarMoeda(valorFinal) },
+              { rotulo: 'Forma de pagamento', valor: textoFormaPagamento(metodoEscolhido, parcelasEscolhidas, valorFinal) },
               { rotulo: 'Renovação', valor: plano.cobranca === 'recorrente' ? 'Automática só se você ligar depois' : 'Não renova sozinha' },
             ]}
           />
