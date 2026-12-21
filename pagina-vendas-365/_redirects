@@ -1,0 +1,4 @@
+# Regras de redirecionamento da Cloudflare Pages.
+# Este site é feito de páginas HTML simples, então não precisa de regra "/* /index.html 200":
+# na Cloudflare essa regra vale até para arquivos que existem e quebraria as imagens.
+# Formato de uma regra:  /caminho-antigo  /caminho-novo  301

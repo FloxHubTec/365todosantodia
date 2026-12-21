@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 21/12/2026 · Página de vendas integrada ao repositório
+
+- `pagina-vendas-365/` absorvida neste repositório (o clone do repositório `nova-pagina-365-todo-santo-dia` perdeu o `.git` interno). A publicação continua na Cloudflare Pages, em lancamento.365todosantodia.com.br, agora conectada a este repositório com root `pagina-vendas-365`.
+- `criar-senha.html` removida, junto da regra `/senha` do `_redirects`: o e-mail de compra já leva ao `/redefinir-senha` do app, pela `ORIGEM_PERMITIDA`.
+- Rodapé da página de vendas com links para Termos de uso e Política de privacidade do app.
+
 ## 21/12/2026 · Histórico de migrações reconciliado e fila processada pelo Supabase Cron
 
 - Reconciliado o histórico de migrações: as 8 migrações locais sem registro (`documento_pagador`, `clientes_gateway`, `gateway_link`, `regra_parametros`, `desempenho_consultas`, `manutencao_base`, `manutencao_contas_teste` e `evangelho_assinatura`) já estavam aplicadas na produção. Cada efeito foi conferido no esquema real e só o registro foi completado em `supabase_migrations.schema_migrations` (38 versões), sem reaplicar SQL.
