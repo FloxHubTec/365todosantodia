@@ -23,6 +23,7 @@ export type GatilhoAutomacao =
   | 'novo_ebook'
   | 'jornada_etapa'
   | 'retiro_aberto'
+  | 'homilia_dominical'
   | 'conteudo_programado'
   | 'lembrete_autorizado'
   | 'vencimento_proximo'

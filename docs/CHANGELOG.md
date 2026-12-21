@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+
+## 21/12/2026 · Aviso da Homilia dominical
+
+- Novo gatilho `homilia_dominical`: todo domingo às 08:00 (Recife), para quem tem acesso aos conteúdos, abre `/app/espiritualidade/homilia`. O aviso não sai depois do domingo nem para quem perdeu o acesso. Nova categoria "Homilia dominical" em Preferências de notificações. Modelo e automação de exemplo na demonstração; em produção a automação é criada e ativada no painel de Comunicações. Teste em `prompt11.relacionamento.test.ts`.
 ## 20/12/2026 · Evangelho do dia alimentado pela liturgia da Canção Nova
 
 - Decisão da responsável: o Evangelho do dia é importado da liturgia diária da Canção Nova (liturgia.cancaonova.com) e exibido no próprio app, com o crédito "Liturgia diária Canção Nova".
