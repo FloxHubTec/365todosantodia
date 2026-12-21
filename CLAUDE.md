@@ -27,6 +27,8 @@ O modo de dados é escolhido por `VITE_PROVEDOR_DADOS`:
 
 Autorizado na Fase 2: backend real, banco Supabase, gateway em Sandbox, envio de mensagens com provedor autorizado, deploy e homologação. Continuam proibidos: usar dados pessoais reais de terceiros, commitar segredos, expor a chave de serviço ao navegador, processar pagamento real sem Sandbox e ambiente aprovados, e publicar sem autorização da responsável.
 
+Em 21/12/2026, o histórico de migrações foi reconciliado (38 versões) e a fila de automações passou a ser processada a cada 15 minutos pelo Supabase Cron (`pg_cron` + `pg_net`, segredos no Vault); a rodada diária completa continua na Vercel.
+
 ## Metodologia obrigatória de cada prompt
 
 1. Ler este arquivo e os documentos relacionados ao prompt.

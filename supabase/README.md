@@ -29,6 +29,8 @@ npx supabase link --project-ref <referencia>
 npx supabase migration list
 ```
 
+Em 21/12/2026, as 8 versões locais que faltavam no histórico (`documento_pagador` a `evangelho_assinatura`) foram conferidas no esquema real e só registradas em `schema_migrations`, porque já estavam aplicadas (38 versões). No mesmo dia, `pg_cron` e `pg_net` foram habilitados: o job `365-processar-fila` (`*/15 * * * *`) chama `POST /api/automacoes/processar` a cada 15 minutos, com a URL e o token guardados no Vault (`servidor_url`, `servico_agendador_token`).
+
 ## Teste de RLS
 
 O teste cria identidades, assinantes, pagamentos e conteúdos dentro de uma transação, troca de papel (`anon`, `authenticated`) e verifica o que cada um vê. Termina com rollback: nada fica no banco.

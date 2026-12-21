@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 21/12/2026 · Histórico de migrações reconciliado e fila processada pelo Supabase Cron
+
+- Reconciliado o histórico de migrações: as 8 migrações locais sem registro (`documento_pagador`, `clientes_gateway`, `gateway_link`, `regra_parametros`, `desempenho_consultas`, `manutencao_base`, `manutencao_contas_teste` e `evangelho_assinatura`) já estavam aplicadas na produção. Cada efeito foi conferido no esquema real e só o registro foi completado em `supabase_migrations.schema_migrations` (38 versões), sem reaplicar SQL.
+- Extensões `pg_cron` (1.6.4) e `pg_net` (0.20.4) habilitadas no projeto Supabase. A URL do servidor e o `SERVICO_AGENDADOR_TOKEN` ficaram no Vault (`servidor_url`, `servico_agendador_token`).
+- Job `365-processar-fila` (`*/15 * * * *`) chama `POST /api/automacoes/processar` a cada 15 minutos, esvaziando a fila de mensagens fora da rodada diária da Vercel. Chamada de teste: HTTP 200.
+
 ## 21/12/2026 · Pergunta do Diário automática todos os dias
 
 - A pergunta do dia no modo real lia uma coleção que o painel não grava e sempre escolhia a primeira. Agora o servidor entrega as perguntas publicadas (`/api/editorial/diario`, só publicado, com a chave de serviço) e o app escolhe pela mesma regra da demonstração (`escolherPergunta`): data específica, programação, jornada, temática e rodízio das atemporais, voltando à mais antiga quando todas já saíram. Modelos e categorias de meta do Planner vêm pelo mesmo caminho.
