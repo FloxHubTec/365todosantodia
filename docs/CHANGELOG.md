@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 21/12/2026 · Liberação automática de compras da página de vendas
+
+- `servidor/lib/liberacaoCompra.ts`: pagamento confirmado no Asaas sem cobrança do app (links da página de vendas) cria a conta pelo e-mail do cliente (ou reaproveita a existente), escolhe o plano pelo total pago (Mensal, Trimestral ou Anual, aceitando cupom e Pix), grava o pagamento com o id do Asaas como chave única, ativa ou renova a assinatura pela regra do checkout e envia o e-mail "Seu acesso está liberado" com link para criar a senha (Resend; sem Resend, e-mail padrão do Supabase). Parcelas seguintes não estendem o acesso. Ligado em `servidor/lib/webhooks.ts`. Teste em `liberacaoCompra.test.ts`.
+- Dados (sem código): Oração da manhã e da noite marcadas com a prática correspondente; 22 áudios de Bem estar marcados para o áudio do dia da tela Hoje.
+
 
 ## 21/12/2026 · Aviso da Homilia dominical
 

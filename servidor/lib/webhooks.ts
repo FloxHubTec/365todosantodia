@@ -10,6 +10,7 @@ import { clienteServidor } from './clienteServidor';
 import { obterSegredo } from './cofre';
 import { ErroApi } from './erros';
 import { verificarLimite } from './limitacao';
+import { liberarCompraExterna } from './liberacaoCompra';
 import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
 
 export const EVENTOS_ACEITOS = [
@@ -54,6 +55,12 @@ export interface PayloadWebhook {
     refundedValue?: number;
     /** Estornos registrados na cobrança (cada um em reais). */
     refunds?: Array<{ value?: number; status?: string }>;
+    /** Cliente no Asaas (compras pelos links da página de vendas). */
+    customer?: string;
+    billingType?: string;
+    subscription?: string | null;
+    installment?: string | null;
+    installmentNumber?: number | null;
   };
   subscription?: { id?: string; status?: string };
   checkout?: { id?: string; status?: string };
@@ -214,6 +221,12 @@ export async function aplicarEvento(evento: {
       );
       tratado = true;
     }
+  }
+
+  // Compra pelos links da página de vendas: não há cobrança do app, então cria a
+  // conta, ativa a assinatura e envia o acesso.
+  if (!tratado && !cobranca && situacao === 'confirmado' && evento.evento.startsWith('PAYMENT_') && pagamentoExterno) {
+    tratado = await liberarCompraExterna(pagamentoExterno);
   }
 
   if (tratado) {
