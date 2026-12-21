@@ -9,6 +9,8 @@ import type { DataCivil, Humor, Id, RascunhoDiario, RegistroDiario, RegistroHumo
 import { normalizar, palavras } from '@/utils/texto';
 
 export async function obterPerguntaDoDia(assinanteId: Id, data: DataCivil, planoId: Id | null) {
+  // Conta institucional sem titular: mostra a pergunta do dia sem gravar nada.
+  if (!assinanteId) return repositorios.diario.obterPerguntaDoDia('', data, { jornadasAtivas: [], planoId, simular: true });
   const participacoes = await repositorios.uso.listarParticipacoes(assinanteId);
   const jornadasAtivas = participacoes.filter((p) => !p.concluidaEm).map((p) => p.jornadaId);
   return repositorios.diario.obterPerguntaDoDia(assinanteId, data, { jornadasAtivas, planoId });

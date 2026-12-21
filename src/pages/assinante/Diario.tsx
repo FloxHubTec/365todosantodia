@@ -45,7 +45,7 @@ export function Diario() {
   const hoje = dataCivil();
   const registros = useRegistrosDiario();
   const pergunta = useConsulta(async () => {
-    const a = assinanteId ? await obterPerguntaDoDia(assinanteId, hoje, planoAcesso) : null;
+    const a = await obterPerguntaDoDia(assinanteId, hoje, planoAcesso);
     return { atribuicao: a, detalhe: a ? await obterPergunta(a.perguntaId) : null };
   }, [assinanteId, hoje]);
   const lista = registros.dados ?? [];
