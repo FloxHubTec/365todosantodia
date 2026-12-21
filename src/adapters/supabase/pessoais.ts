@@ -15,6 +15,7 @@ import type {
   ParticipacaoJornada,
   PerguntaDiario,
   PraticaRealizada,
+  ProgramacaoPergunta,
   ProgressoConteudo,
   RegistroDiario,
   RegistroHumor,
@@ -38,6 +39,32 @@ import {
   salvarPessoal,
   titularDe,
 } from './auxiliares';
+import { chamarServidor } from './servidor';
+import { escolherPergunta } from '@/adapters/mock/motorPerguntas';
+import { planoLibera } from '@/utils/acessoInstitucional';
+
+/**
+ * Perguntas do Diário e modelos do Planner publicados no painel. Ficam em dados
+ * administrativos, sem leitura direta do assinante: o servidor entrega só o que
+ * está publicado. Guardado por alguns minutos para não repetir a chamada.
+ */
+interface MaterialEditorial {
+  perguntas: PerguntaDiario[];
+  categoriasPergunta: CategoriaPergunta[];
+  programacao: ProgramacaoPergunta[];
+  modelos: ModeloPlanner[];
+  categoriasMeta: string[];
+}
+let materialGuardado: { valor: Promise<MaterialEditorial>; ate: number } | null = null;
+function materialEditorial(): Promise<MaterialEditorial> {
+  if (materialGuardado && materialGuardado.ate > Date.now()) return materialGuardado.valor;
+  const valor = chamarServidor<MaterialEditorial>(clienteSupabase, '/api/editorial/diario');
+  materialGuardado = { valor, ate: Date.now() + 5 * 60_000 };
+  valor.catch(() => {
+    materialGuardado = null;
+  });
+  return valor;
+}
 
 const arquivos = criarRepositorioLocal<{ tipo: string; conteudo: ArrayBuffer }>('midias_baixadas', { sincronizar: false });
 const chaveArquivo = (titular: Id, conteudoId: Id) => `${titular}:${conteudoId}`;
@@ -75,28 +102,30 @@ export const usoSupabase: UsoRepository = {
 };
 
 export const diarioSupabase: DiarioRepository = {
-  listarCategoriasPergunta: () => listarAdmin<CategoriaPergunta>('conteudos', 'categorias_pergunta'),
-  async obterPerguntaDoDia(assinanteId, data, contexto) {
+  listarCategoriasPergunta: async () => (await materialEditorial()).categoriasPergunta,
+  async obterPerguntaDoDia(assinanteId, data, { jornadasAtivas, planoId, simular = false }) {
     const chave = `${assinanteId}:${data}`;
-    const atribuida = await obterPessoal<AtribuicaoPergunta>('diario_atribuicoes', assinanteId, chave);
-    if (atribuida) return atribuida;
-    if (contexto.simular) return null;
-    const perguntas = await listarAdmin<PerguntaDiario>('conteudos', 'perguntas');
-    const primeira = perguntas[0];
-    if (!primeira) return null;
+    if (!simular && assinanteId) {
+      const atribuida = await obterPessoal<AtribuicaoPergunta>('diario_atribuicoes', assinanteId, chave);
+      if (atribuida) return atribuida;
+    }
+    const material = await materialEditorial();
+    const perguntas = material.perguntas.filter((p) => planoLibera(p.planosAutorizados ?? [], planoId));
+    const anteriores = simular || !assinanteId ? [] : await listarPessoais<AtribuicaoPergunta>('diario_atribuicoes', assinanteId);
+    const escolha = escolherPergunta({ perguntas, programacao: material.programacao, data, jornadasAtivas, anteriores });
+    if (!escolha) return null;
     const atribuicao: AtribuicaoPergunta = {
       data,
-      perguntaId: primeira.id,
-      texto: primeira.texto,
-      regra: primeira.modo,
+      perguntaId: escolha.pergunta.id,
+      texto: escolha.pergunta.texto,
+      regra: escolha.regra,
       atribuidaEm: new Date().toISOString(),
     };
-    await salvarPessoal('diario_atribuicoes', assinanteId, atribuicao, chave);
+    if (!simular && assinanteId) await salvarPessoal('diario_atribuicoes', assinanteId, atribuicao, chave);
     return atribuicao;
   },
   async obterPergunta(id) {
-    const perguntas = await listarAdmin<PerguntaDiario>('conteudos', 'perguntas');
-    return perguntas.find((p) => p.id === id) ?? null;
+    return (await materialEditorial()).perguntas.find((p) => p.id === id) ?? null;
   },
   registros: colecaoPessoal<RegistroDiario>('diario_registros'),
   obterRascunho: (assinanteId, chave) => obterPessoal<RascunhoDiario>('diario_rascunhos', assinanteId, chave),
@@ -110,10 +139,9 @@ export const plannerSupabase: PlannerRepository = {
   habitos: colecaoPessoal<Habito>('planner_habitos'),
   lembretes: colecaoPessoal<Lembrete>('planner_lembretes'),
   observacoes: colecaoPessoal<ObservacaoDia>('planner_observacoes'),
-  listarModelos: () => listarAdmin<ModeloPlanner>('conteudos', 'modelos_planner'),
+  listarModelos: async () => (await materialEditorial()).modelos,
   async listarCategoriasMeta() {
-    const linhas = await listarAdmin<{ nome: string }>('conteudos', 'categorias_meta');
-    return linhas.map((l) => l.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    return [...(await materialEditorial()).categoriasMeta].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   },
 };
 

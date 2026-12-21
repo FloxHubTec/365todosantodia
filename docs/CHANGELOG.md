@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 21/12/2026 · Pergunta do Diário automática todos os dias
+
+- A pergunta do dia no modo real lia uma coleção que o painel não grava e sempre escolhia a primeira. Agora o servidor entrega as perguntas publicadas (`/api/editorial/diario`, só publicado, com a chave de serviço) e o app escolhe pela mesma regra da demonstração (`escolherPergunta`): data específica, programação, jornada, temática e rodízio das atemporais, voltando à mais antiga quando todas já saíram. Modelos e categorias de meta do Planner vêm pelo mesmo caminho.
+- Conta institucional sem titular (Master) passa a ver a pergunta do dia, sem gravar nada.
+- 60 perguntas atemporais do Padre Alex em 6 categorias cadastradas (fonte em `conteudos/perguntas-do-diario.md` nos arquivos do projeto).
+
 ## 21/12/2026 · Liberação automática de compras da página de vendas
 
 - `servidor/lib/liberacaoCompra.ts`: pagamento confirmado no Asaas sem cobrança do app (links da página de vendas) cria a conta pelo e-mail do cliente (ou reaproveita a existente), escolhe o plano pelo total pago (Mensal, Trimestral ou Anual, aceitando cupom e Pix), grava o pagamento com o id do Asaas como chave única, ativa ou renova a assinatura pela regra do checkout e envia o e-mail "Seu acesso está liberado" com link para criar a senha (Resend; sem Resend, e-mail padrão do Supabase). Parcelas seguintes não estendem o acesso. Ligado em `servidor/lib/webhooks.ts`. Teste em `liberacaoCompra.test.ts`.
