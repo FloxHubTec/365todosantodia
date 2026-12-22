@@ -1,11 +1,11 @@
 import { registrarEvento } from '@/lib/auditoria';
 import { ambienteAsaas, criarCobrancaPix, obterQrCodePix } from '@/lib/asaas';
-import { clienteAsaasDoAssinante, carteiraDaFloxhub } from '@/lib/clienteGateway';
+import { clienteAsaasDoAssinante } from '@/lib/clienteGateway';
 import { clienteServidor } from '@/lib/clienteServidor';
-import { valoresEfetivos } from '@/lib/cofre';
 import { assinanteDaConta, exigirConta } from '@/lib/conta';
 import { comCors, respostaPreflight } from '@/lib/cors';
 import { ErroApi, respostaDeErro } from '@/lib/erros';
+import { repasseDaVenda } from '@/lib/repasse';
 import { lerCorpo, textoObrigatorio } from '@/lib/requisicao';
 
 function dataFutura(dias: number): string {
@@ -27,7 +27,7 @@ export async function POST(requisicao: Request): Promise<Response> {
     const pagamentoId = textoObrigatorio(corpo, 'pagamentoId', { minimo: 36, maximo: 36 });
     const { data: pagamento, error: erroPagamento } = await clienteServidor()
       .from('pagamentos')
-      .select('id, assinante_id, metodo, valor_centavos, situacao, chave_idempotencia, id_externo')
+      .select('id, assinante_id, metodo, condicoes, valor_centavos, situacao, chave_idempotencia, id_externo')
       .eq('id', pagamentoId)
       .eq('assinante_id', assinante.id)
       .maybeSingle();
@@ -49,9 +49,11 @@ export async function POST(requisicao: Request): Promise<Response> {
       }
       // Cliente, carteira e split vêm do servidor, nunca do navegador.
       const clienteProvedor = await clienteAsaasDoAssinante(assinante.id);
-      const valores = await valoresEfetivos('asaas', ['split_fixo_centavos']);
-      const splitCentavos = Number(valores.split_fixo_centavos ?? 0);
-      const walletId = await carteiraDaFloxhub();
+      const repasse = await repasseDaVenda({
+        id: pagamentoId,
+        valorCentavos: Number(pagamento.valor_centavos),
+        meses: (pagamento.condicoes as Record<string, unknown> | null)?.meses,
+      });
 
       const cobranca = await criarCobrancaPix({
         chaveIdempotencia: pagamento.chave_idempotencia as string,
@@ -59,8 +61,7 @@ export async function POST(requisicao: Request): Promise<Response> {
         vencimento: dataFutura(1),
         descricao: '365 Todo Santo Dia',
         clienteProvedor,
-        splitValorFixoCentavos: splitCentavos > 0 ? splitCentavos : null,
-        walletId,
+        ...repasse,
       });
       idExterno = cobranca.idExterno;
 

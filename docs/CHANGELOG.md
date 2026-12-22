@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Repasse da FloxHub por mês contratado
+
+- O repasse da FloxHub passou a ser o valor por mês da regra vigente vezes os meses contratados (`servidor/lib/repasse.ts`). Antes ia só o valor fixo salvo, sem os meses. No Checkout, o parcelado usa `totalFixedValue` e o à vista `fixedValue`, e a página do Asaas oferece só a forma escolhida no app.
+- O servidor não envia repasse para a própria conta emissora, que faria o Asaas recusar a venda: a venda segue e o registro técnico `venda_sem_repasse` traz o motivo.
+
 ## 22/12/2026 · Sessão e link depois de criar a senha
 
 - Criar ou trocar a senha pelo link encerrava a sessão no Supabase, mas a tela continuava como conectada: áudio, pausa diária, humor e dados da conta eram recusados até a pessoa entrar de novo. Agora a tela também sai da conta e leva para Entrar.

@@ -77,6 +77,16 @@ export async function chamar<T>(metodo: string, caminho: string, corpo?: unknown
   return dados as T;
 }
 
+/** Carteira da própria conta que emite as cobranças. Null quando a chave não permite consultar. */
+export async function carteiraEmissora(): Promise<string | null> {
+  try {
+    const r = await chamar<{ data?: Array<{ id?: string }> }>('GET', '/wallets/');
+    return r.data?.[0]?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** PIX usando a chave do assinante. Nenhum dado de cartão é guardado. */
 export async function criarCobrancaPix(pedido: {
   chaveIdempotencia: string;
@@ -172,7 +182,7 @@ export interface PedidoCheckout {
   canceladoUrl: string;
   expiradoUrl: string;
   chaveIdempotencia?: string;
-  /** Parte fixa da FloxHub, em centavos, liquidada junto com a cobrança. */
+  /** Parte total da FloxHub na venda, em centavos, liquidada junto com a cobrança. */
   splitValorFixoCentavos?: number | null;
   /** Carteira Asaas que recebe a parte fixa (Wallet ID da beneficiária). */
   walletId?: string | null;
@@ -189,14 +199,16 @@ const IMAGEM_ITEM_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lE
 export function corpoDoCheckout(pedido: PedidoCheckout): Record<string, unknown> {
   const parcelado = pedido.maxParcelas > 1;
   // O Checkout usa `splits` (no plural). A diferença líquida não destinada fica na
-  // conta que criou a cobrança, que é a do 365.
+  // conta que criou a cobrança, que é a do 365. No parcelado, `totalFixedValue` divide o
+  // total entre as parcelas; `fixedValue` repetiria o valor inteiro em cada uma.
   const splits =
     pedido.splitValorFixoCentavos !== null && pedido.splitValorFixoCentavos !== undefined && pedido.splitValorFixoCentavos > 0 && pedido.walletId
-      ? [{ walletId: pedido.walletId, fixedValue: reais(pedido.splitValorFixoCentavos) }]
+      ? [{ walletId: pedido.walletId, [parcelado ? 'totalFixedValue' : 'fixedValue']: reais(pedido.splitValorFixoCentavos) }]
       : undefined;
   return {
     billingTypes: ['CREDIT_CARD'],
-    chargeTypes: parcelado ? ['DETACHED', 'INSTALLMENT'] : ['DETACHED'],
+    // Um tipo só, o que a pessoa escolheu no app: o campo do split depende dele.
+    chargeTypes: parcelado ? ['INSTALLMENT'] : ['DETACHED'],
     ...(parcelado ? { installment: { maxInstallmentCount: Math.min(21, pedido.maxParcelas) } } : {}),
     minutesToExpire: 60,
     ...(splits ? { splits } : {}),

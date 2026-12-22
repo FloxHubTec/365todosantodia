@@ -1,11 +1,10 @@
 import { registrarEvento } from '@/lib/auditoria';
 import { criarCheckout } from '@/lib/asaas';
-import { carteiraDaFloxhub } from '@/lib/clienteGateway';
 import { clienteServidor } from '@/lib/clienteServidor';
-import { valoresEfetivos } from '@/lib/cofre';
 import { assinanteDaConta, exigirConta } from '@/lib/conta';
 import { comCors, origemPermitida, respostaPreflight } from '@/lib/cors';
 import { ErroApi, respostaDeErro } from '@/lib/erros';
+import { repasseDaVenda } from '@/lib/repasse';
 import { lerCorpo, textoObrigatorio } from '@/lib/requisicao';
 
 /**
@@ -42,7 +41,6 @@ export async function POST(requisicao: Request): Promise<Response> {
 
     const condicoes = (pagamento.condicoes ?? {}) as Record<string, unknown>;
     const planoNome = typeof condicoes.planoNome === 'string' ? condicoes.planoNome : '365 Todo Santo Dia';
-    const planoId = typeof condicoes.planoId === 'string' ? condicoes.planoId : '';
     const app = origemPermitida();
     // O Asaas recusa endereços de retorno que não sejam públicos e HTTPS.
     if (!app.startsWith('https://')) {
@@ -55,24 +53,22 @@ export async function POST(requisicao: Request): Promise<Response> {
       // Checkout já criado: o mesmo link é reaproveitado, sem duplicar.
       url = urlSalva;
     } else {
-      const { data: plano } = planoId
-        ? await clienteServidor().from('planos').select('parcelas_maximas').eq('id', planoId).maybeSingle()
-        : { data: null };
       // Carteira e parte fixa vêm do servidor, nunca do navegador. A cobrança é
       // criada pela conta do 365 e o split vai para a carteira da FloxHub.
-      const valores = await valoresEfetivos('asaas', ['split_fixo_centavos']);
-      const splitCentavos = Number(valores.split_fixo_centavos ?? 0);
-      const walletId = await carteiraDaFloxhub();
+      const repasse = await repasseDaVenda({
+        id: pagamentoId,
+        valorCentavos: Number(pagamento.valor_centavos),
+        meses: (pagamento.condicoes as Record<string, unknown> | null)?.meses,
+      });
       const criado = await criarCheckout({
         valorCentavos: Number(pagamento.valor_centavos),
-        maxParcelas: Math.max(1, Number(plano?.parcelas_maximas ?? pagamento.parcelas ?? 1)),
+        maxParcelas: Math.max(1, Number(pagamento.parcelas ?? 1)),
         descricao: planoNome,
         chaveIdempotencia: `${pagamentoId}:checkout`,
         sucessoUrl: `${app}/app/checkout/${pagamentoId}/resultado`,
         canceladoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
         expiradoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
-        splitValorFixoCentavos: splitCentavos > 0 ? splitCentavos : null,
-        walletId,
+        ...repasse,
       });
       url = criado.url;
 
