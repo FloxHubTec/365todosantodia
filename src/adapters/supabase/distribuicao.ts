@@ -8,6 +8,8 @@ import type {
 import type { DistribuicaoRepository, OpcoesSimulacao } from '../contratos';
 import { chaveDistribuicao, decidirDistribuicao, type EntradaMotor } from '@/utils/distribuicao';
 import { ACESSO_INSTITUCIONAL } from '@/utils/acessoInstitucional';
+import { clienteSupabase } from './cliente';
+import { chamarServidor } from './servidor';
 import { listarAdmin, listarPessoais, obterAdmin, obterPessoal, salvarAdmin, salvarPessoal, titularDe } from './auxiliares';
 import { conteudosSupabase } from './catalogo';
 
@@ -129,7 +131,7 @@ export const distribuicaoSupabase: DistribuicaoRepository = {
     await salvarAdmin('config_distribuicao', 'configuracao', { ...configuracao, id: 'principal' });
   },
   listarExecucoes: () => listarAdmin<ExecucaoDistribuicao>('distribuicao', 'execucoes'),
-  registrarExecucao: (execucao) => salvarAdmin('distribuicao', 'execucoes', execucao),
+  registrarExecucao: (execucao) => chamarServidor<unknown>(clienteSupabase, '/api/escrita/conta', { operacao: 'colecao_salvar', dados: { modulo: 'distribuicao', colecao: 'execucoes', registro: execucao } }).then(() => undefined),
 };
 
 /** Resolve o titular quando precisarmos gravar no nome do assinante. */

@@ -4,6 +4,7 @@
  * saem por aqui sem a pessoa pedir.
  */
 import { repositorios } from '@/adapters';
+import { provedorDados } from '@/config/ambiente';
 import type { DadosPessoais } from '@/adapters/contratos';
 import type { CanalComunicacao, RegistroConsentimento, Sessao } from '@/types';
 import { VERSAO_TEXTO_PREFERENCIAS } from '@/utils/preferenciasNotificacao';
@@ -11,6 +12,8 @@ import { VERSAO_TEXTO_PREFERENCIAS } from '@/utils/preferenciasNotificacao';
 export type { DadosPessoais, SolicitacaoExclusao } from '@/adapters/contratos';
 
 export const atualizarDadosPessoais = (usuarioId: string, dados: DadosPessoais) => repositorios.assinantes.atualizarDados(usuarioId, dados);
+/** Nas contas reais, o e-mail é também a entrada no aplicativo: trocar pede a senha atual. */
+export const trocaDeEmailPedeSenha = () => provedorDados === 'supabase';
 export const alterarSenha = (usuarioId: string, atual: string, nova: string) => repositorios.autenticacao.alterarSenha(usuarioId, atual, nova);
 export const obterSolicitacaoExclusao = (usuarioId: string) => repositorios.privacidade.obterSolicitacaoExclusao(usuarioId);
 export const solicitarExclusao = (usuarioId: string) => repositorios.privacidade.solicitarExclusao(usuarioId);

@@ -301,7 +301,13 @@ export async function executarAcao(op: Operador | null, tipo: TipoPublicavel, id
   return dados;
 }
 
-/** Excluir só o que nunca foi ao ar e não é usado em lugar nenhum. O resto se arquiva. */
+/** Só o ADM Master apaga o que já foi ao ar, e só conteúdos e jornadas. */
+export const podeExcluirPublicado = (op: Operador | null, tipo: string) => op?.perfil === 'master' && (tipo === 'conteudo' || tipo === 'jornada');
+
+/**
+ * Excluir o que não é usado em lugar nenhum. O que já foi ao ar se arquiva, salvo quando o
+ * ADM Master decide apagar de vez.
+ */
 export async function excluirItem(op: Operador | null, tipo: 'conteudo' | 'jornada' | 'pergunta' | 'modelo', id: Id) {
   const base = await obterBaseEditorial(op);
   exigir(op, MODULO_DO_TIPO[tipo], 'excluir');
@@ -310,12 +316,14 @@ export async function excluirItem(op: Operador | null, tipo: 'conteudo' | 'jorna
   const { item } = encontrado;
   const versoes = await repositorios.editorial.listarVersoes(tipo, id);
   const jaFoiAoAr = ['publicado', 'programado', 'despublicado'].includes(item.statusEditorial) || versoes.some((v) => ['publicado', 'programado'].includes((v.dados as { statusEditorial?: string }).statusEditorial ?? ''));
-  if (jaFoiAoAr) throw new ErroEditorial('Este item já foi publicado. Para preservar o histórico de quem o recebeu, arquive em vez de excluir.');
+  if (jaFoiAoAr && !podeExcluirPublicado(op, tipo)) throw new ErroEditorial('Este item já foi publicado. Para preservar o histórico de quem o recebeu, arquive em vez de excluir.');
   if (tipo === 'conteudo') {
-    const vinculos = vinculosDoConteudo(id, base);
+    // Datas do áudio diário que já passaram são histórico e não prendem o conteúdo.
+    const hoje = dataCivil();
+    const vinculos = vinculosDoConteudo(id, base).filter((v) => !(v.tipo === 'calendario' && v.id < hoje));
     if (vinculos.length) throw new ErroEditorial(`Este conteúdo é usado em: ${vinculos.map((v) => v.titulo).join('; ')}. Retire os vínculos antes de excluir.`);
   }
-  await repositorios.editorial.remover(tipo, id, { resumo: 'Excluído antes de ser publicado', autor: autorDe(op) });
+  await repositorios.editorial.remover(tipo, id, { resumo: jaFoiAoAr ? 'Excluído depois de publicado, pelo ADM Master' : 'Excluído antes de ser publicado', autor: autorDe(op) });
 }
 
 /* ---------- Jornadas, séries, cursos, treinamentos e retiros ---------- */

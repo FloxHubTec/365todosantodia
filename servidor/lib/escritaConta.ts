@@ -3,13 +3,15 @@
  * notificações e fila. Hoje essas tabelas só dão leitura ao navegador: a operação
  * legítima passa pelo servidor, que confere a permissão e usa a chave de serviço.
  */
+import { aplicarAcaoAcesso } from './acessoExcepcional';
 import { ambienteAsaas, confirmarEstornoSandbox, consultarCobranca, estornarPagamento, localizarCobrancaPorCheckout } from './asaas';
 import { clienteServidor } from './clienteServidor';
 import { exigirPermissaoNoServidor, MODULOS_EXCLUSIVOS_DO_MASTER, MODULOS_SEMPRE_ATIVOS } from './autorizacaoAdministrativa';
 import { montarCondicoesDoCheckout, operacaoDoCheckout, type MetodoCheckout, type PlanoParaCheckout } from './checkout';
 import { assinanteDaConta, type ContaAutenticada } from './conta';
 import { ofertaAutomaticaDoPix, preverCupom, regraSplitVigente } from './cupom';
-import { somenteDigitos, validarCpfCnpj } from './documento';
+import { salvarDadosDaConta } from './dadosDaConta';
+import { removerDaColecao, salvarColecao } from './escritaColecoes';
 import { ErroApi } from './erros';
 import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
 
@@ -30,6 +32,7 @@ export interface OperacaoConta {
 
 /** Operações aceitas e a permissão que cada uma exige, igual ao serviço da SPA. */
 export const OPERACOES_CONTA: Record<string, OperacaoConta> = {
+  acesso_aplicar: { modulo: 'acessos', acoes: ['autorizar'] },
   perfil_dados: { modulo: 'assinantes', acoes: ['editar'] },
   perfil_foto: { modulo: 'assinantes', acoes: ['editar'] },
   plano_salvar: { modulo: 'planos', acoes: ['visualizar'] },
@@ -146,6 +149,8 @@ export async function exigirPermissaoDaOperacaoConta(conta: ContaAutenticada, op
   }
 
   // A própria pessoa edita os próprios dados, sem permissão administrativa.
+  // As coleções de gestão conferem a permissão por registro, em escritaColecoes.
+  if (operacao === 'colecao_salvar' || operacao === 'colecao_remover') return;
   if (operacao === 'perfil_dados' && txt(dados.usuarioId) === conta.usuario.id) return;
   if (operacao === 'perfil_foto') {
     const assinante = await assinanteDaConta(conta);
@@ -198,25 +203,20 @@ async function versaoRegraVigente(agora: Date): Promise<number> {
   return (await regraSplitVigente(agora.toISOString().slice(0, 10)))?.versao ?? 0;
 }
 
-export async function executarOperacaoConta(operacao: string, dados: Dados): Promise<unknown> {
+export async function executarOperacaoConta(conta: ContaAutenticada, operacao: string, dados: Dados): Promise<unknown> {
   const cliente = clienteServidor();
   switch (operacao) {
-    case 'perfil_dados': {
-      const usuarioId = txt(dados.usuarioId);
-      if (!usuarioId) throw new ErroApi('DADOS_INVALIDOS', 'Informe a conta.');
-      const { error } = await cliente.from('usuarios').update({ email: txt(dados.email), telefone: txt(dados.telefone) || null }).eq('id', usuarioId);
-      conferir(error);
-      const mudanca: Dados = { nome: txt(dados.nome) };
-      // Documento é opcional no perfil, mas, quando enviado, precisa ser válido.
-      if ('cpfCnpj' in dados) {
-        const documento = somenteDigitos(txt(dados.cpfCnpj));
-        if (documento && !validarCpfCnpj(documento)) throw new ErroApi('DADOS_INVALIDOS', 'Este CPF ou CNPJ não é válido.');
-        mudanca.cpf_cnpj = documento || null;
-      }
-      const { error: erroNome } = await cliente.from('assinantes').update(mudanca).eq('usuario_id', usuarioId);
-      conferir(erroNome);
+    case 'perfil_dados':
+      await salvarDadosDaConta(conta, dados);
       return null;
-    }
+    case 'colecao_salvar':
+      await salvarColecao(conta, dados);
+      return null;
+    case 'colecao_remover':
+      await removerDaColecao(conta, dados);
+      return null;
+    case 'acesso_aplicar':
+      return aplicarAcaoAcesso(conta, dados);
     case 'perfil_foto': {
       const { error } = await cliente.from('assinantes').update({ foto_url: txt(dados.fotoUrl) || null }).eq('id', txt(dados.assinanteId));
       conferir(error);
