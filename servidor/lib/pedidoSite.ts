@@ -19,10 +19,9 @@ import { ofertaAutomaticaDoPix, preverCupom, regraSplitVigente } from './cupom';
 import { somenteDigitos, validarCpfCnpj } from './documento';
 import { ErroApi } from './erros';
 import { planoDoCheckout } from './escritaConta';
-import { assinanteDoUsuario, contaPeloEmail, emailExato, enviarAcesso, type MensagemDeAcesso } from './liberacaoCompra';
+import { assinanteDoUsuario, contaPeloEmail, emailExato } from './liberacaoCompra';
 import { verificarLimite } from './limitacao';
 import { registrar } from './log';
-import { escaparHtml } from './mensageria';
 import { aplicarPagamentoConfirmado } from './pagamentoConfirmacao';
 import { repasseDaVenda } from './repasse';
 
@@ -31,7 +30,6 @@ type Dados = Record<string, unknown>;
 export const PLANOS_DO_SITE = { mensal: 1, trimestral: 3, anual: 12 } as const;
 export type ChavePlano = keyof typeof PLANOS_DO_SITE;
 
-const GRUPO_WHATSAPP = 'https://chat.whatsapp.com/C7ZPYCPVhtU6A06SZMeCO4';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Muita gente no celular divide o mesmo endereço de internet: o limite é folgado. */
 const PEDIDOS_POR_ORIGEM = 20;
@@ -282,51 +280,23 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
   }
 }
 
-const BRL = (centavos: number): string => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00a0/g, ' ');
-
-export function emailAcesseSuaCompra(nome: string, planoNome: string, valorCentavos: number, link: string): MensagemDeAcesso {
-  const primeiro = nome.trim().split(/\s+/)[0] ?? '';
-  const entrar = `${origemPermitida()}/entrar`;
-  const texto = [
-    `${primeiro}, seu pagamento foi confirmado.`,
-    '',
-    `Plano ${planoNome}, ${BRL(valorCentavos)}. O seu acesso ao 365 Todo Santo Dia já está liberado.`,
-    '',
-    'Acesse sua compra e crie a sua senha:',
-    link,
-    '',
-    `Já tem senha? Entre direto em ${entrar} com este e-mail.`,
-    'Se o link não abrir mais, a própria página envia um novo.',
-    '',
-    `Entre também no grupo do WhatsApp: ${GRUPO_WHATSAPP}`,
-    '',
-    'Com carinho,',
-    'Padre Alex',
-  ].join('\n');
-  const p = 'margin:0 0 16px;font-size:16px;line-height:1.6;color:#2a2a22';
-  const html = `<div style="background:#f5efe2;padding:24px 12px;font-family:Arial,sans-serif"><div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px 24px">
-<p style="margin:0 0 20px;font-family:Georgia,serif;font-size:20px;color:#1e4a32"><strong>365 Todo Santo Dia</strong></p>
-<h1 style="margin:0 0 16px;font-family:Georgia,serif;font-size:26px;line-height:1.3;color:#1e4a32">${escaparHtml(primeiro)}, seu acesso está liberado</h1>
-<p style="${p}">Seu pagamento foi confirmado: plano ${escaparHtml(planoNome)}, ${BRL(valorCentavos)}.</p>
-<p style="${p}">Toque no botão para criar a sua senha e entrar.</p>
-<p style="margin:24px 0"><a href="${escaparHtml(link)}" style="display:inline-block;background:#1e4a32;color:#ffffff;text-decoration:none;font-size:18px;font-weight:bold;padding:16px 28px;border-radius:8px">Acesse sua compra</a></p>
-<p style="${p}">Já tem senha? <a href="${entrar}" style="color:#1e4a32">Entre direto no app</a> com este e-mail. Se o botão não funcionar mais, a própria página envia um novo link.</p>
-<p style="${p}">Entre também no <a href="${GRUPO_WHATSAPP}" style="color:#1e4a32">grupo do WhatsApp</a>.</p>
-<p style="${p}">Com carinho,<br>Padre Alex</p>
-</div></div>`;
-  return { assunto: 'Acesse sua compra: 365 Todo Santo Dia', texto, html };
-}
-
 /**
- * E-mail "Acesse sua compra" pelo envio do Supabase, que já sai como contato@ e não depende
- * de chave no cofre. O texto é o modelo "Magic link" do painel, que o app não usa para mais
- * nada; o original fica em `supabase/modelos-email/acesse-sua-compra.html`.
+ * E-mail "Acesse sua compra" pelo envio do Supabase, que sai como contato@ e não depende de
+ * chave no cofre. O texto é o modelo "Magic link" do painel, que o app não usa para mais
+ * nada; a cópia fica em `supabase/modelos-email/acesse-sua-compra.html`.
+ *
+ * Conta criada no app e ainda sem confirmar o e-mail recebe o link de criar senha: nela, o
+ * outro envio apagaria a senha e mandaria só o texto de confirmação.
  */
-async function enviarPeloSupabase(email: string): Promise<boolean> {
-  const { error } = await clienteServidor().auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: false, emailRedirectTo: `${origemPermitida()}/redefinir-senha` },
-  });
+async function enviarAcessoDaCompra(email: string, usuarioId: string): Promise<boolean> {
+  const { auth } = clienteServidor();
+  const destino = `${origemPermitida()}/redefinir-senha`;
+  const { data } = await auth.admin.getUserById(usuarioId);
+  if (data.user?.email_confirmed_at) {
+    const { error } = await auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: destino } });
+    if (!error) return true;
+  }
+  const { error } = await auth.resetPasswordForEmail(email, { redirectTo: destino });
   return !error;
 }
 
@@ -414,10 +384,8 @@ async function liberarPedido(pedido: Dados): Promise<void> {
     .maybeSingle();
   conferir(erroEnvio);
   if (!envio) return;
-  const planoNome = typeof condicoes.planoNome === 'string' ? condicoes.planoNome : '365';
-  const enviado =
-    (await enviarPeloSupabase(email).catch(() => false)) ||
-    (await enviarAcesso(email, nome, true, `acesso:${id}`, (link) => emailAcesseSuaCompra(nome, planoNome, Number(pedido.valor_centavos), link)).catch(() => false));
+  const { usuarioId } = await contaPeloEmail(email, nome);
+  const enviado = await enviarAcessoDaCompra(email, usuarioId).catch(() => false);
   if (!enviado) {
     // Devolve para a próxima consulta tentar de novo. O acesso já está liberado.
     await cliente.from('pedidos_site').update({ acesso_enviado_em: null }).eq('id', id);

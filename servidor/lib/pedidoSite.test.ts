@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { origemPara, PAGINA_DE_VENDAS } from './cors';
 import { emailExato } from './liberacaoCompra';
-import { emailAcesseSuaCompra, validarPedido } from './pedidoSite';
+import { validarPedido } from './pedidoSite';
 
 const base = {
   chave: '3f0c9a52-6a0e-4a57-9d0e-0c1f5a6b7c8d',
@@ -36,15 +36,6 @@ describe('compra direta na página de vendas', () => {
 
   it('procura a conta pelo e-mail exato, sem curinga', () => {
     expect(emailExato('a_b%c@x.com')).toBe('a\\_b\\%c@x.com');
-  });
-
-  it('escreve o e-mail com o link, sem travessão e com o nome escapado', () => {
-    const { assunto, texto, html } = emailAcesseSuaCompra('<b>Maria Silva', 'Anual', 100000, 'https://exemplo.test/link');
-    expect(assunto).toContain('Acesse sua compra');
-    expect(texto).toContain('https://exemplo.test/link');
-    expect(texto).toContain('R$ 1.000,00');
-    expect(html).toContain('&lt;b&gt;Maria');
-    expect(`${assunto}${texto}${html}`).not.toContain('—');
   });
 
   it('a página de vendas só fala com as rotas de compra', () => {
