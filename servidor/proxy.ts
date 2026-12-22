@@ -5,6 +5,7 @@
  * fontes externas, HSTS apenas em produção, e proibição de enquadramento.
  */
 import { NextResponse, type NextRequest } from 'next/server';
+import { origemPara } from './lib/cors';
 
 const CSP = [
   "default-src 'self'",
@@ -19,9 +20,9 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
-export function proxy(_requisicao: NextRequest): NextResponse {
-  void _requisicao;
+export function proxy(requisicao: NextRequest): NextResponse {
   const resposta = NextResponse.next();
+  resposta.headers.set('Access-Control-Allow-Origin', origemPara(requisicao.headers.get('origin')));
   resposta.headers.set('Content-Security-Policy', CSP);
   resposta.headers.set('X-Content-Type-Options', 'nosniff');
   resposta.headers.set('X-Frame-Options', 'DENY');
