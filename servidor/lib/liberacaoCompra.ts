@@ -124,19 +124,7 @@ export async function assinanteDoUsuario(usuarioId: string, nome: string): Promi
   return (criado as Dados).id as string;
 }
 
-export interface MensagemDeAcesso {
-  assunto: string;
-  texto: string;
-  html?: string;
-}
-
-export async function enviarAcesso(
-  email: string,
-  nome: string,
-  nova: boolean,
-  chave: string,
-  montar?: (link: string) => MensagemDeAcesso,
-): Promise<boolean> {
+async function enviarAcesso(email: string, nome: string, nova: boolean, chave: string): Promise<boolean> {
   const cliente = clienteServidor();
   const destino = `${origemPermitida()}/redefinir-senha`;
   const { data, error } = await cliente.auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo: destino } });
@@ -148,7 +136,7 @@ export async function enviarAcesso(
       ? textoDoEmail(nome, link)
       : textoDoEmail(nome, link).replace('Para entrar pela primeira vez, crie a sua senha neste link:', 'Se ainda não tem senha ou esqueceu, crie uma nova neste link:');
     try {
-      const enviado = await enviarEmail({ para: email, chaveIdempotencia: chave, ...(montar?.(link) ?? { assunto: 'Seu acesso ao 365 Todo Santo Dia está liberado', texto }) });
+      const enviado = await enviarEmail({ para: email, assunto: 'Seu acesso ao 365 Todo Santo Dia está liberado', texto, chaveIdempotencia: chave });
       if (enviado) return true;
     } catch {
       // Sem o e-mail próprio, cai no e-mail padrão do Supabase abaixo.

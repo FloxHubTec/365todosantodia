@@ -30,8 +30,6 @@ export interface PedidoEmail {
   para: string;
   assunto: string;
   texto: string;
-  /** Versão formatada, montada só com textos nossos já escapados. Sem ela, vai o texto simples. */
-  html?: string;
   chaveIdempotencia: string;
 }
 
@@ -54,7 +52,7 @@ export async function enviarEmail(pedido: PedidoEmail): Promise<string | null> {
       to: [pedido.para],
       subject: (pedido.assunto || ASSUNTO_PADRAO).slice(0, 90),
       text: pedido.texto.slice(0, 4000),
-      html: pedido.html ?? `<p>${escaparHtml(pedido.texto.slice(0, 4000)).replace(/\n/g, '<br />')}</p>`,
+      html: `<p>${escaparHtml(pedido.texto.slice(0, 4000)).replace(/\n/g, '<br />')}</p>`,
     }),
   });
 
