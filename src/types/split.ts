@@ -43,6 +43,8 @@ export interface ParametrosRegraSplit {
   reservaReembolsoDias: number;
   /** Tabela de tarifas do provedor, sincronizada do Asaas (informativa no cálculo). */
   tarifasAsaas?: Record<string, unknown> | null;
+  /** Custo cobrado pelo provedor por nota fiscal emitida, uma por venda. Ausente vale zero. */
+  custoNotaFiscalCentavos?: Centavos;
   /** Emite nota fiscal automaticamente na confirmação; desligado, só a pedido. */
   emitirNfAutomaticamente?: boolean;
 }

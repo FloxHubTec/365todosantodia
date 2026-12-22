@@ -85,6 +85,12 @@ export function tarifaEstimada(metodo: MetodoPagamento, valorParcela: Centavos, 
   const t = parametros.tarifas;
   const regra = (r: { fixoCentavos: number; percentualBp: number; aplicada: boolean }) => (r.aplicada ? r.fixoCentavos + percentual(valorParcela, r.percentualBp) : 0);
   if (metodo === 'pix') return numero === 1 ? regra(t.pix) + regra(t.processamento) : 0;
+  // Provedor com faixas: o percentual segue o número de parcelas e a parte fixa é cobrada uma vez por venda.
+  const faixas = parametros.faixasParcelamentoCartao;
+  if (faixas && t.cartao.aplicada) {
+    const bp = faixas.find((f) => totalParcelas <= f.ateParcelas)?.percentualBp ?? t.cartao.percentualBp;
+    return (numero === 1 ? t.cartao.fixoCentavos : 0) + percentual(valorParcela, bp) + regra(t.processamento);
+  }
   return regra(t.cartao) + regra(t.processamento) + (totalParcelas > 1 ? regra(t.parcelamento) : 0);
 }
 

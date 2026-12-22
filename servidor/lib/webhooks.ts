@@ -8,7 +8,9 @@
 import { registrarEvento } from './auditoria';
 import { clienteServidor } from './clienteServidor';
 import { obterSegredo } from './cofre';
+import { registrarTaxaDoPagamento, taxaDoPagamento } from './conciliacao';
 import { ErroApi } from './erros';
+import { registrar } from './log';
 import { verificarLimite } from './limitacao';
 import { liberarCompraExterna } from './liberacaoCompra';
 import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
@@ -220,6 +222,11 @@ export async function aplicarEvento(evento: {
         situacao === 'reembolsado' ? { valorCentavos: valorEstornado, idExterno: pagamentoExterno?.id ?? null } : undefined,
       );
       tratado = true;
+    }
+    // A taxa é informativa: uma falha aqui nunca impede a liberação do acesso.
+    const taxa = situacao === 'confirmado' ? taxaDoPagamento(cobranca.id_externo, evento.evento, pagamentoExterno) : null;
+    if (taxa) {
+      await registrarTaxaDoPagamento(taxa).catch(() => registrar('aviso', 'taxa_nao_registrada', { evento_id: evento.asaas_event_id }));
     }
   }
 

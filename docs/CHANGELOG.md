@@ -2,6 +2,14 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Fechamento da Stella Domus
+
+- Distribuição financeira (B40) ganhou o fechamento, no total, por mês e por venda: valor da venda, parte da FloxHub, taxa do Asaas, imposto e o que sobra para a Stella Domus. É só consulta: nada é retido. Reembolso, estorno e contestação ficam fora da soma, com aviso.
+- Decisão da responsável: todas as taxas e o imposto (6% sobre o valor total da venda) são da Stella Domus; a FloxHub recebe os R$ 45,00 por mês sem desconto.
+- A regra de split ganhou o custo da nota fiscal por venda, editável pelo ADM Master ao lado do imposto, que só aparece no fechamento quando maior que zero. A emissão automática da nota ainda não existe: o interruptor da regra só guarda a preferência.
+- O webhook guarda em `conciliacao_registros` a taxa real de cada parcela (`value` menos `netValue`). Até ela chegar, a tela mostra a estimativa, identificada como estimada, pelas taxas da conta.
+- A estimativa do cartão usa a faixa do número de parcelas e cobra a parte fixa uma vez por venda. A conferência diária comparava centavos com reais e foi corrigida.
+
 ## 22/12/2026 · Gestão grava, e-mail de entrada e exclusão pelo ADM Master
 
 Decisões da responsável sobre a lista de ações por perfil.

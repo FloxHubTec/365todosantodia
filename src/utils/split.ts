@@ -89,6 +89,8 @@ export function validarNovaRegra(n: NovaRegra, regras: RegraSplit[], hoje: DataC
     const imposto = n.parametros.impostoPercentualBp;
     const reserva = n.parametros.reservaReembolsoDias;
     if (!Number.isInteger(imposto) || imposto < 0 || imposto > 10_000) faltas.push({ campo: 'parametros', texto: 'O imposto precisa ficar entre 0% e 100%.' });
+    const nota = n.parametros.custoNotaFiscalCentavos ?? 0;
+    if (!Number.isInteger(nota) || nota < 0 || nota > 10_000) faltas.push({ campo: 'parametros', texto: 'O custo da nota fiscal precisa ficar entre R$ 0,00 e R$ 100,00.' });
     if (!Number.isInteger(reserva) || reserva < 0 || reserva > 90) faltas.push({ campo: 'parametros', texto: 'A reserva para reembolso precisa ficar entre 0 e 90 dias.' });
   }
   if (n.observacao.trim().length < 10) faltas.push({ campo: 'observacao', texto: 'Explique o motivo da nova versão em pelo menos 10 caracteres.' });
@@ -137,9 +139,9 @@ export function tarifasPorTipo(metodo: MetodoPagamento, valorParcela: Centavos, 
     }
   } else {
     // Com faixas do provedor, o percentual do cartão depende do número de parcelas e o
-    // adicional de parcelamento não é somado de novo.
+    // adicional de parcelamento não é somado de novo. A parte fixa é cobrada uma vez por venda.
     const faixa = totalParcelas > 1 ? parametros.faixasParcelamentoCartao?.find((f) => totalParcelas <= f.ateParcelas) : undefined;
-    if (t.cartao.aplicada) tipos.cartao = t.cartao.fixoCentavos + percentual(valorParcela, faixa?.percentualBp ?? t.cartao.percentualBp);
+    if (t.cartao.aplicada) tipos.cartao = (parametros.faixasParcelamentoCartao && numero > 1 ? 0 : t.cartao.fixoCentavos) + percentual(valorParcela, faixa?.percentualBp ?? t.cartao.percentualBp);
     tipos.processamento = regra(t.processamento);
     if (totalParcelas > 1 && !parametros.faixasParcelamentoCartao) tipos.parcelamento = regra(t.parcelamento);
   }
@@ -263,6 +265,8 @@ export interface ParcelaSplit {
   situacao: SituacaoLiquidacao;
   externoBrutoCentavos: Centavos | null;
   externoTarifaCentavos: Centavos | null;
+  /** Taxa informada pelo provedor, mesmo antes da liquidação. Null: só existe a estimativa. */
+  taxaInformadaCentavos: Centavos | null;
 }
 
 export interface AjusteSplit {
@@ -349,6 +353,7 @@ export function distribuirVenda(v: VendaFinanceira, regras: RegraSplit[]): Distr
         situacao: p.situacao,
         externoBrutoCentavos: p.externo?.valorBrutoCentavos ?? null,
         externoTarifaCentavos: p.externo?.liquidadoEm ? p.externo.tarifaCentavos : null,
+        taxaInformadaCentavos: p.externo?.tarifaCentavos ?? null,
       });
     });
   }
@@ -406,6 +411,66 @@ export function distribuirVenda(v: VendaFinanceira, regras: RegraSplit[]): Distr
     referencia: dataCivil(new Date(v.confirmadaEm ?? v.criadaEm)),
     viabilidade,
   };
+}
+
+/* ---------- Fechamento do 365 (informativo) ---------- */
+
+export interface FechamentoVenda {
+  vendaCentavos: Centavos;
+  floxhubCentavos: Centavos;
+  taxaCentavos: Centavos;
+  /** Verdadeiro quando alguma parcela ainda usa a taxa estimada. */
+  taxaEstimada: boolean;
+  impostoCentavos: Centavos;
+  /** Custo previsto de uma nota fiscal por venda. */
+  notaFiscalCentavos: Centavos;
+  sobraCentavos: Centavos;
+}
+
+export interface FechamentoPeriodo extends FechamentoVenda {
+  vendas: number;
+}
+
+/**
+ * O que sobra para o 365 numa venda: valor menos a parte da FloxHub, as taxas do provedor, o
+ * imposto e a nota fiscal. Por decisão da responsável, todas as taxas são do 365. Só mostra: nada é retido.
+ */
+export function fechamentoDaVenda(d: DistribuicaoSplit): FechamentoVenda {
+  const parcelas = d.parcelasSplit.filter((p) => p.situacao !== 'cancelada');
+  const notaFiscal = Math.max(0, d.regra.parametros?.custoNotaFiscalCentavos ?? 0);
+  const taxa = somar(parcelas.map((p) => p.taxaInformadaCentavos ?? p.tarifa.total));
+  return {
+    vendaCentavos: d.valorBrutoCentavos,
+    floxhubCentavos: d.floxhubBrutoCentavos,
+    taxaCentavos: taxa,
+    taxaEstimada: parcelas.some((p) => p.taxaInformadaCentavos === null),
+    impostoCentavos: d.impostoCentavos,
+    notaFiscalCentavos: notaFiscal,
+    sobraCentavos: d.valorBrutoCentavos - d.floxhubBrutoCentavos - taxa - d.impostoCentavos - notaFiscal,
+  };
+}
+
+/** Só entra no fechamento a venda paga, sem reembolso, estorno, contestação ou pendência comercial. */
+export const entraNoFechamento = (d: Pick<DistribuicaoSplit, 'situacao'>): boolean => ['prevista', 'parcial', 'concluida'].includes(d.situacao);
+
+export function somarFechamentos(lista: DistribuicaoSplit[]): FechamentoPeriodo {
+  const itens = lista.filter(entraNoFechamento).map(fechamentoDaVenda);
+  return {
+    vendas: itens.length,
+    vendaCentavos: somar(itens.map((i) => i.vendaCentavos)),
+    floxhubCentavos: somar(itens.map((i) => i.floxhubCentavos)),
+    taxaCentavos: somar(itens.map((i) => i.taxaCentavos)),
+    taxaEstimada: itens.some((i) => i.taxaEstimada),
+    impostoCentavos: somar(itens.map((i) => i.impostoCentavos)),
+    notaFiscalCentavos: somar(itens.map((i) => i.notaFiscalCentavos)),
+    sobraCentavos: somar(itens.map((i) => i.sobraCentavos)),
+  };
+}
+
+/** Fechamento por mês da confirmação do pagamento (AAAA-MM), do mais recente ao mais antigo. */
+export function fechamentoPorMes(lista: DistribuicaoSplit[]): Array<FechamentoPeriodo & { mes: string }> {
+  const meses = [...new Set(lista.filter(entraNoFechamento).map((d) => d.referencia.slice(0, 7)))].sort().reverse();
+  return meses.map((mes) => ({ mes, ...somarFechamentos(lista.filter((d) => d.referencia.startsWith(mes))) }));
 }
 
 function ajustesDaVenda(v: VendaFinanceira): AjusteSplit[] {

@@ -380,6 +380,7 @@ export function NovaRegraSplit() {
         parametros: {
           impostoPercentualBp: Number.isFinite(imposto) ? Math.round(imposto * 100) : -1,
           reservaReembolsoDias: Number.isFinite(reserva) ? Math.round(reserva) : -1,
+          custoNotaFiscalCentavos: centavosDoTexto(texto('notaFiscal')) ?? -1,
           emitirNfAutomaticamente: emitirNf,
           tarifasAsaas: TARIFAS_ASAAS as unknown as Record<string, unknown>,
         },
@@ -423,6 +424,7 @@ export function NovaRegraSplit() {
             </>
           )}
           <Campo tamanho="admin" rotulo="Imposto da 365 sobre o bruto (%)" name="imposto" inputMode="decimal" defaultValue="6" erro={erros.parametros} ajuda="Descontado só da parte do 365, além dos tributos da nota fiscal." />
+          <Campo tamanho="admin" rotulo="Custo da nota fiscal por venda (R$)" name="notaFiscal" inputMode="decimal" defaultValue={textoDeCentavos(atual?.parametros?.custoNotaFiscalCentavos ?? 0)} ajuda="Valor que o Asaas cobra por nota emitida. Aparece no fechamento da Stella Domus." />
           <Campo tamanho="admin" rotulo="Reserva para reembolso (dias)" name="reserva" inputMode="numeric" defaultValue="7" ajuda="O repasse só fica sacável depois deste prazo, contado da compra." />
         </div>
         <Interruptor tamanho="admin" rotulo="Emitir nota fiscal automaticamente" descricao="Desligado, a nota só é emitida quando o assinante pedir." ligado={emitirNf} aoMudar={setEmitirNf} />
