@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Motivo da recusa do Asaas na auditoria
+
+- Quando o Asaas recusa uma operação de pagamento, a auditoria do ADM Master guarda o código e o motivo, sem e-mail, documento ou telefone. Antes o motivo se perdia. A mensagem ao assinante não muda.
+
 ## 22/12/2026 · Conferência da conta que emite as cobranças
 
 - O processamento da fila, a cada 15 minutos, informa só ao agendador os 4 últimos caracteres da carteira do Asaas que emite as cobranças. Serve para confirmar de quem é a conta antes de ligar o repasse. A chave e o identificador completo não saem do servidor.

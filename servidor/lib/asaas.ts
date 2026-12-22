@@ -6,8 +6,10 @@
  * Todo valor interno é centavos; a conversão para reais acontece aqui, uma vez.
  */
 import { exigirVariavel, variavelOpcional } from './ambiente';
+import { registrarEvento } from './auditoria';
 import { valoresEfetivos } from './cofre';
 import { ErroApi } from './erros';
+import { registrar } from './log';
 
 export interface CobrancaCriada {
   idExterno: string;
@@ -45,6 +47,34 @@ async function credenciais(): Promise<{ baseUrl: string; chave: string }> {
   return { baseUrl, chave };
 }
 
+/** Motivos da recusa do Asaas, sem e-mail, documento, telefone ou outro número longo. */
+export function motivosDaRecusa(dados: Record<string, unknown>): Array<{ codigo: string; motivo: string }> {
+  const erros = Array.isArray(dados.errors) ? (dados.errors as Array<{ code?: unknown; description?: unknown }>) : [];
+  return erros.slice(0, 5).map((e) => ({
+    codigo: String(e?.code ?? '').slice(0, 60),
+    motivo: String(e?.description ?? '')
+      .replace(/\S+@\S+/g, '[e-mail]')
+      .replace(/\d[\d.\-/() ]{6,}\d/g, '[número]')
+      .slice(0, 300),
+  }));
+}
+
+/** Guarda a recusa na auditoria, exclusiva do ADM Master. Falha aqui não esconde o erro original. */
+async function auditarRecusa(caminho: string, status: number, dados: Record<string, unknown>): Promise<void> {
+  try {
+    await registrarEvento({
+      categoria: 'pagamento',
+      acao: 'provedor_recusou',
+      ator: { id: '', nome: 'servidor', perfil: 'sistema' },
+      resultado: 'falha',
+      detalhe: 'O Asaas recusou uma operação de pagamento.',
+      dados: { operacao: caminho.split('/')[1]?.split('?')[0] ?? '', status, motivos: motivosDaRecusa(dados) },
+    });
+  } catch {
+    registrar('erro', 'recusa_sem_auditoria', { status });
+  }
+}
+
 export async function chamar<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
   const { baseUrl, chave } = await credenciais();
   let resposta: Response;
@@ -70,6 +100,7 @@ export async function chamar<T>(metodo: string, caminho: string, corpo?: unknown
   if (!resposta.ok) {
     // O detalhe fica só na causa (log do servidor). Nunca volta ao cliente.
     const detalhe = JSON.stringify(dados).slice(0, 800);
+    if (metodo === 'POST') await auditarRecusa(caminho, resposta.status, dados);
     return Promise.reject(
       new ErroApi('FALHA_PROVEDOR', 'O provedor de pagamento recusou a operação.', { causa: new Error(`Asaas ${resposta.status}: ${detalhe}`) }),
     );
