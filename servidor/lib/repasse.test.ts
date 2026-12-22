@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const simulado = vi.hoisted(() => ({
   pagamento: {} as Record<string, unknown>,
+  devido: [] as Array<{ acao: string }>,
   atualizarSplit: vi.fn(),
   registrarEvento: vi.fn(),
 }));
@@ -15,7 +16,13 @@ vi.mock('./clienteGateway', () => ({ carteiraDaFloxhub: async () => 'floxhub' })
 vi.mock('./cupom', () => ({ regraSplitVigente: async () => ({ valorFixoCentavos: 4500 }) }));
 vi.mock('./clienteServidor', () => ({
   clienteServidor: () => ({
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: simulado.pagamento, error: null }) }) }) }),
+    from: () => ({ select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: simulado.pagamento, error: null }),
+        }),
+        in: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: simulado.devido, error: null }) }) }) }),
+      }),
+    }),
   }),
 }));
 
@@ -49,6 +56,7 @@ describe('repasse da FloxHub', () => {
 describe('compra parcelada paga à vista', () => {
   beforeEach(() => {
     simulado.pagamento = { valor_centavos: 32970, metodo: 'cartao', parcelas: 3, condicoes: { meses: 3 } };
+    simulado.devido = [];
     simulado.atualizarSplit.mockReset().mockResolvedValue(undefined);
     simulado.registrarEvento.mockReset().mockResolvedValue(undefined);
   });
@@ -61,10 +69,18 @@ describe('compra parcelada paga à vista', () => {
     expect(simulado.registrarEvento).not.toHaveBeenCalled();
   });
 
-  it('corrige o repasse menor e registra', async () => {
+  it('corrige o repasse menor e registra, mesmo com anotação anulada', async () => {
+    simulado.devido = [{ acao: 'repasse_devido_anulado' }];
     await conferirRepasseAVista('p1', { id: 'pay_1', split: [{ walletId: 'floxhub', fixedValue: 45 }] });
     expect(simulado.atualizarSplit).toHaveBeenCalledWith('pay_1', 'floxhub', 13500);
     expect(simulado.registrarEvento.mock.calls[0]?.[0]).toMatchObject({ acao: 'repasse_corrigido' });
+  });
+
+  it('não mexe quando o repasse já foi anotado como devido', async () => {
+    simulado.devido = [{ acao: 'repasse_devido' }];
+    await conferirRepasseAVista('p1', { id: 'pay_1', split: null });
+    expect(simulado.atualizarSplit).not.toHaveBeenCalled();
+    expect(simulado.registrarEvento).not.toHaveBeenCalled();
   });
 
   it('registra a divergência quando o Asaas recusa a correção', async () => {

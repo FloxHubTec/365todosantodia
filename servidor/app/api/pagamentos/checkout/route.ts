@@ -68,6 +68,7 @@ export async function POST(requisicao: Request): Promise<Response> {
         sucessoUrl: `${app}/app/checkout/${pagamentoId}/resultado`,
         canceladoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
         expiradoUrl: `${app}/app/checkout/${pagamentoId}/cartao`,
+        pagamentoId,
         ...repasse,
       });
       url = criado.url;

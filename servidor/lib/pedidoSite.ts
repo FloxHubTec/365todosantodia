@@ -241,6 +241,8 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
         vencimento: new Date(agora.getTime() + 86_400_000).toISOString().slice(0, 10),
         descricao: '365 Todo Santo Dia',
         clienteProvedor,
+        // O pedido vira pagamento com este mesmo id quando o Asaas confirma.
+        pagamentoId: id,
         ...repasse,
       });
       idExterno = cobranca.idExterno;
@@ -253,6 +255,7 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
         sucessoUrl: `${PAGINA_DE_VENDAS}/obrigado.html?pedido=${id}`,
         canceladoUrl: `${PAGINA_DE_VENDAS}/?plano=${entrada.plano}#planos`,
         expiradoUrl: `${PAGINA_DE_VENDAS}/?plano=${entrada.plano}#planos`,
+        pagamentoId: id,
         ...repasse,
       });
       idExterno = checkout.idExterno;

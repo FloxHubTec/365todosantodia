@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Venda não trava quando o Asaas barra o split
+
+- O repasse da FloxHub continua sendo enviado em toda cobrança. Se o Asaas recusar somente por split bloqueado ou carteira não autorizada, a cobrança é criada sem ele e o valor devido fica na auditoria do ADM Master (`repasse_devido`), para acerto à parte; só é dívida se a venda for paga e o último evento do pagamento for esse (`repasse_devido_anulado` cancela a anotação). Qualquer outra recusa continua parando a cobrança. Quando o Asaas liberar, o repasse volta sozinho.
+
 ## 22/12/2026 · Compra direta na página de vendas
 
 - Nova via de compra sem cadastro prévio: a página de vendas chama `/api/pagamentos/site` (pedido), `/oferta` (valores) e `/situacao` (confirmação). Preço, cupom, parcelas e repasse são decididos no servidor, com as mesmas regras do checkout do app, que continua igual.
