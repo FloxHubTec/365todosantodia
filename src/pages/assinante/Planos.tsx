@@ -10,9 +10,10 @@ import { useSessao } from '@/contexts/SessaoContext';
 import { AvisoDemonstracao } from '@/features/acesso/AvisoDemonstracao';
 import { ListaBeneficios, SemContratacaoNaEquipe, ValoresPlano, textoCobranca } from '@/features/comercial/Comercial';
 import { useConsulta } from '@/hooks/useConsulta';
-import { inclusoNoPlano, listarPlanosAtivos, operacaoPara, type InclusoNoPlano } from '@/services/comercial';
+import { preverCupom, inclusoNoPlano, listarPlanosAtivos, operacaoPara, type InclusoNoPlano } from '@/services/comercial';
 import { listarConteudos, listarJornadas } from '@/services/conteudos';
 import type { Assinatura, OperacaoAssinatura, Plano } from '@/types';
+import { formatarMoeda } from '@/utils/formatacao';
 
 const ACAO: Record<OperacaoAssinatura, string> = {
   contratacao: 'Escolher este plano',
@@ -98,6 +99,7 @@ function ordenar(planos: Plano[], assinatura: Assinatura | null, renovar: boolea
 
 function CartaoPlano({ plano, assinatura, incluso }: { plano: Plano; assinatura: Assinatura | null; incluso: InclusoNoPlano }) {
   const operacao = operacaoPara(assinatura, plano.id);
+  const ofertaPix = useConsulta(async () => (plano.metodos.includes('pix') ? await preverCupom(plano.id, '', 'pix').catch(() => null) : null), [plano.id]);
   const atual = assinatura?.planoId === plano.id && operacao === 'renovacao';
   const grupos = GRUPOS.filter((g) => incluso[g.chave].length > 0);
   const tituloId = `plano-${plano.id}`;
@@ -111,6 +113,7 @@ function CartaoPlano({ plano, assinatura, incluso }: { plano: Plano; assinatura:
         <p className="text-texto-secundario">{plano.descricao}</p>
       </header>
       <ValoresPlano plano={plano} />
+      {ofertaPix.dados?.valido && <p className="font-semibold numeros-tabulares">À vista no PIX: {formatarMoeda(ofertaPix.dados.finalCentavos)}.</p>}
       <p className="text-apoio">{textoCobranca(plano)}</p>
       <section aria-label={`Benefícios do plano ${plano.nome}`} className="flex flex-col gap-2">
         <h3 className="font-semibold">O que está incluído</h3>
