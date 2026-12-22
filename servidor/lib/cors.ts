@@ -4,13 +4,25 @@
  */
 // A comparação do navegador é exata: "https://site/" não vale para a origem "https://site".
 // A barra no fim (comum ao copiar o endereço) é removida aqui, não na configuração.
-const ORIGEM_PERMITIDA = (process.env.ORIGEM_PERMITIDA ?? 'http://localhost:5173').trim().replace(/\/+$/, '');
+// Aceita mais de um endereço, separados por vírgula. O primeiro é o oficial.
+const ORIGENS_PERMITIDAS = (process.env.ORIGEM_PERMITIDA ?? '')
+  .split(',')
+  .map((origem) => origem.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+const ORIGEM_OFICIAL = ORIGENS_PERMITIDAS[0] ?? 'http://localhost:5173';
 
-/** Endereço público da SPA, usado também nos retornos do checkout do provedor. */
-export const origemPermitida = (): string => ORIGEM_PERMITIDA;
+/** Endereço oficial da SPA, usado também nos links de e-mail e nos retornos do checkout. */
+export const origemPermitida = (): string => ORIGEM_OFICIAL;
 
+/**
+ * Origem devolvida no CORS: a de quem chamou, se estiver na lista; senão, a oficial.
+ * Aplicada pelo proxy, o único ponto que conhece a requisição em todas as rotas.
+ */
+export const origemPara = (origem: string | null): string =>
+  origem && ORIGENS_PERMITIDAS.includes(origem) ? origem : ORIGEM_OFICIAL;
+
+/** Demais cabeçalhos de CORS. O `Access-Control-Allow-Origin` vem do proxy. */
 export function comCors(resposta: Response): Response {
-  resposta.headers.set('Access-Control-Allow-Origin', ORIGEM_PERMITIDA);
   resposta.headers.set('Vary', 'Origin');
   resposta.headers.set('Access-Control-Allow-Headers', 'authorization, content-type');
   resposta.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
