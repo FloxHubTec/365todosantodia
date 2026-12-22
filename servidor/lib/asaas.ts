@@ -90,7 +90,7 @@ export function recusaSoPeloSplit(erro: unknown): boolean {
   return (
     erro instanceof RecusaDoAsaas &&
     erro.motivos.length > 0 &&
-    erro.motivos.every((m) => /split/i.test(m.motivo) && /desabilitad|desativad|carteira|wallet|autoriza/i.test(m.motivo))
+    erro.motivos.every((m) => /split/i.test(m.motivo) && /desabilitad|desativad|não (está |foi )?autorizad/i.test(m.motivo))
   );
 }
 
@@ -105,15 +105,22 @@ async function criarComRepasse<T>(caminho: string, corpo: Record<string, unknown
     const temSplit = corpo.split !== undefined || corpo.splits !== undefined;
     if (!temSplit || !recusaSoPeloSplit(erro)) throw erro;
     // Registrar vem antes: sem a anotação, a venda não segue sem repasse.
+    const anotacao = { categoria: 'pagamento', ator: { id: '', nome: 'servidor', perfil: 'sistema' } };
+    const dados = { pagamento_id: repasse.pagamentoId, valor_centavos: repasse.valorCentavos ?? null };
     await registrarEvento({
-      categoria: 'pagamento',
+      ...anotacao,
       acao: 'repasse_devido',
-      ator: { id: '', nome: 'servidor', perfil: 'sistema' },
       resultado: 'falha',
       detalhe: 'O Asaas barrou o split. A cobrança foi criada sem o repasse da FloxHub, a acertar se for paga.',
-      dados: { pagamento_id: repasse.pagamentoId, valor_centavos: repasse.valorCentavos ?? null },
+      dados,
     });
-    return chamar<T>('POST', caminho, { ...corpo, split: undefined, splits: undefined });
+    try {
+      return await chamar<T>('POST', caminho, { ...corpo, split: undefined, splits: undefined });
+    } catch (falha) {
+      // Sem cobrança não há dívida: a próxima tentativa pode sair com o split e pagar em dobro.
+      await registrarEvento({ ...anotacao, acao: 'repasse_devido_anulado', detalhe: 'A cobrança sem repasse não foi criada.', dados });
+      throw falha;
+    }
   }
 }
 

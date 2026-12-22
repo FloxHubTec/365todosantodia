@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const simulado = vi.hoisted(() => ({
   pagamento: {} as Record<string, unknown>,
-  devido: [] as Array<{ id: string }>,
+  devido: [] as Array<{ acao: string }>,
   atualizarSplit: vi.fn(),
   registrarEvento: vi.fn(),
 }));
@@ -19,8 +19,8 @@ vi.mock('./clienteServidor', () => ({
     from: () => ({ select: () => ({
         eq: () => ({
           maybeSingle: async () => ({ data: simulado.pagamento, error: null }),
-          eq: () => ({ limit: async () => ({ data: simulado.devido, error: null }) }),
         }),
+        in: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: simulado.devido, error: null }) }) }) }),
       }),
     }),
   }),
@@ -69,14 +69,15 @@ describe('compra parcelada paga à vista', () => {
     expect(simulado.registrarEvento).not.toHaveBeenCalled();
   });
 
-  it('corrige o repasse menor e registra', async () => {
+  it('corrige o repasse menor e registra, mesmo com anotação anulada', async () => {
+    simulado.devido = [{ acao: 'repasse_devido_anulado' }];
     await conferirRepasseAVista('p1', { id: 'pay_1', split: [{ walletId: 'floxhub', fixedValue: 45 }] });
     expect(simulado.atualizarSplit).toHaveBeenCalledWith('pay_1', 'floxhub', 13500);
     expect(simulado.registrarEvento.mock.calls[0]?.[0]).toMatchObject({ acao: 'repasse_corrigido' });
   });
 
   it('não mexe quando o repasse já foi anotado como devido', async () => {
-    simulado.devido = [{ id: 'evento' }];
+    simulado.devido = [{ acao: 'repasse_devido' }];
     await conferirRepasseAVista('p1', { id: 'pay_1', split: null });
     expect(simulado.atualizarSplit).not.toHaveBeenCalled();
     expect(simulado.registrarEvento).not.toHaveBeenCalled();

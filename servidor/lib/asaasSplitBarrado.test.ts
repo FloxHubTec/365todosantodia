@@ -57,4 +57,18 @@ describe('split barrado pelo Asaas', () => {
     await expect(criarCheckout(checkout)).rejects.toMatchObject({ codigo: 'FALHA_PROVEDOR' });
     expect(f).toHaveBeenCalledTimes(1);
   });
+
+  it.each(['Wallet do split inválida.', 'Não é permitido split para a própria carteira.'])('erro de cadastro do repasse para a cobrança: %s', async (motivo) => {
+    const f = vi.fn().mockResolvedValueOnce(recusa(motivo));
+    vi.stubGlobal('fetch', f);
+    await expect(criarCheckout(checkout)).rejects.toMatchObject({ codigo: 'FALHA_PROVEDOR' });
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it('anula a anotação quando a cobrança sem split também falha', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(recusa(BLOQUEIO)).mockResolvedValueOnce(recusa('Outro erro.')));
+    await expect(criarCheckout(checkout)).rejects.toMatchObject({ codigo: 'FALHA_PROVEDOR' });
+    const acoes = m.registrarEvento.mock.calls.map((c) => c[0].acao).filter((a: string) => a.startsWith('repasse'));
+    expect(acoes).toEqual(['repasse_devido', 'repasse_devido_anulado']);
+  });
 });
