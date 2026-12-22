@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { converterReaisParaCentavos, corpoDoCheckout, ehSandbox, normalizarBase } from './asaas';
+import { converterReaisParaCentavos, corpoDoCheckout, ehSandbox, motivosDaRecusa, normalizarBase } from './asaas';
 import { reembolsoEstornado } from './pagamentoConfirmacao';
 import { situacaoDoEvento, validarPayload } from './webhooks';
 
@@ -9,6 +9,15 @@ describe('conversão de valores', () => {
     expect(converterReaisParaCentavos(0.3)).toBe(30);
     expect(converterReaisParaCentavos('10')).toBeNull();
     expect(converterReaisParaCentavos(Number.NaN)).toBeNull();
+  });
+});
+
+describe('motivo da recusa', () => {
+  it('guarda código e motivo, sem dados pessoais', () => {
+    expect(
+      motivosDaRecusa({ errors: [{ code: 'invalid_action', description: 'O documento 123.456.789-09 de ana@exemplo.invalid é inválido.' }] }),
+    ).toEqual([{ codigo: 'invalid_action', motivo: 'O documento [número] de [e-mail] é inválido.' }]);
+    expect(motivosDaRecusa({})).toEqual([]);
   });
 });
 
