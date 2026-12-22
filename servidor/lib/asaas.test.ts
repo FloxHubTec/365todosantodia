@@ -45,7 +45,7 @@ describe('checkout hospedado', () => {
     expect(corpo.items[0]).toMatchObject({ quantity: 1, value: 120 });
     expect(corpo.items[0].imageBase64).toBeTruthy();
     expect(corpo.installment).toEqual({ maxInstallmentCount: 3 });
-    expect(corpo.chargeTypes).toEqual(['DETACHED', 'INSTALLMENT']);
+    expect(corpo.chargeTypes).toEqual(['INSTALLMENT']);
   });
 
   it('à vista não envia installment', () => {
@@ -55,8 +55,10 @@ describe('checkout hospedado', () => {
   });
 
   it('envia o split da FloxHub no Checkout quando há carteira e valor', () => {
-    const corpo = JSON.parse(JSON.stringify(corpoDoCheckout({ ...pedido, splitValorFixoCentavos: 4500, walletId: 'wallet-floxhub' })));
-    expect(corpo.splits).toEqual([{ walletId: 'wallet-floxhub', fixedValue: 45 }]);
+    const corpo = JSON.parse(JSON.stringify(corpoDoCheckout({ ...pedido, maxParcelas: 1, splitValorFixoCentavos: 54000, walletId: 'wallet-floxhub' })));
+    expect(corpo.splits).toEqual([{ walletId: 'wallet-floxhub', fixedValue: 540 }]);
+    const parcelado = JSON.parse(JSON.stringify(corpoDoCheckout({ ...pedido, maxParcelas: 12, splitValorFixoCentavos: 54000, walletId: 'wallet-floxhub' })));
+    expect(parcelado.splits).toEqual([{ walletId: 'wallet-floxhub', totalFixedValue: 540 }]);
   });
 
   it('sem carteira ou sem valor não envia splits', () => {

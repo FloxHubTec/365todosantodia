@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Repasse da FloxHub por mês contratado
+
+- O repasse da FloxHub passou a ser o valor por mês da regra vigente vezes os meses contratados (`servidor/lib/repasse.ts`). Antes ia só o valor fixo salvo, sem os meses. No Checkout, o parcelado usa `totalFixedValue` e o à vista `fixedValue`, e a página do Asaas oferece só a forma escolhida no app.
+- O servidor não envia repasse para a própria conta emissora, que faria o Asaas recusar a venda: a venda segue e o registro técnico `venda_sem_repasse` traz o motivo.
+
 ## 22/12/2026 · Preços do app iguais aos da página de vendas
 
 - Autorizado pela responsável: Trimestral 3x R$ 109,90, Anual 12x R$ 99 ou R$ 1.097 à vista no PIX, cupom 365AGORA no Trimestral e R$ 1.000 no PIX do Anual para as 10 primeiras.
