@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Reembolso pela gestão e saque só do ADM Master
+
+- `/api/financeiro/dados` deixou de ser exclusivo do ADM Master: o administrador lê só as seções que as telas liberadas a ele usam (`servidor/lib/leituraFinanceira.ts`), com a permissão conferida no servidor. Leitura completa, gateway e histórico do split seguem só do Master, e a carteira da FloxHub nunca sai para outro perfil.
+- O histórico de reembolso passou a ser gravado pelo servidor (`reembolso_historico`), para a decisão de quem não é Master não terminar em erro.
+- Decisão da responsável: a função Gestão completa 365 aprova reembolso e não pede saque. As rotas de escrita de saque continuam exclusivas do ADM Master.
+
 ## 22/12/2026 · Endereço oficial do aplicativo
 
 - `ORIGEM_PERMITIDA` passou a aceitar vários endereços separados por vírgula, para app.365todosantodia.com.br e 365todosantodia.pages.dev funcionarem juntos. O primeiro é o oficial, usado nos links de e-mail e nos retornos do checkout.
