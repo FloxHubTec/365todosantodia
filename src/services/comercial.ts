@@ -4,7 +4,7 @@
  */
 import { repositorios } from '@/adapters';
 import type { NovoPagamento, ResultadoCartao } from '@/adapters/contratos';
-import type { Conteudo, Jornada, Pagamento, Plano, TipoJornada } from '@/types';
+import type { Conteudo, Jornada, MetodoPagamento, Pagamento, Plano, TipoJornada } from '@/types';
 import { planoLibera } from '@/utils/acessoInstitucional';
 
 export * from '@/utils/comercial';
@@ -17,7 +17,7 @@ export const listarPagamentos = (assinanteId: string) => repositorios.pagamentos
 export const obterPagamento = (assinanteId: string, id: string) => repositorios.pagamentos.obter(assinanteId, id);
 export const iniciarPagamento = (pedido: NovoPagamento) => repositorios.pagamentos.iniciar(pedido);
 /** Prévia do cupom; o desconto de verdade é aplicado pelo servidor ao criar o pagamento. */
-export const preverCupom = (planoId: string, codigo: string) => repositorios.pagamentos.preverCupom(planoId, codigo);
+export const preverCupom = (planoId: string, codigo: string, metodo: MetodoPagamento) => repositorios.pagamentos.preverCupom(planoId, codigo, metodo);
 export const obterCobrancaPix = (assinanteId: string, id: string) => repositorios.pagamentos.obterCobrancaPix(assinanteId, id);
 export const iniciarCobrancaCartao = (assinanteId: string, id: string) => repositorios.pagamentos.iniciarCobrancaCartao(assinanteId, id);
 export const simularPagamentoSandbox = (assinanteId: string, id: string) => repositorios.pagamentos.simularPagamentoSandbox(assinanteId, id);

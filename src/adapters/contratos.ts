@@ -266,6 +266,8 @@ export interface PreviaCupom {
   motivo: string | null;
   descontoCentavos: number;
   finalCentavos: number;
+  /** Código da oferta aplicada sozinha no PIX. */
+  codigo?: string;
 }
 
 export type ResultadoCartao = 'aprovado' | 'recusado' | 'falha';
@@ -294,7 +296,8 @@ export interface PagamentosRepository {
   obter(assinanteId: string, id: string): Promise<Pagamento | null>;
   iniciar(pedido: NovoPagamento): Promise<Pagamento>;
   /** Confere o cupom para o plano e devolve o desconto previsto (o servidor revalida ao cobrar). */
-  preverCupom(planoId: string, codigo: string): Promise<PreviaCupom>;
+  /** Sem código, devolve a oferta automática do PIX, se houver. */
+  preverCupom(planoId: string, codigo: string, metodo: MetodoPagamento): Promise<PreviaCupom>;
   /** Código PIX real do servidor; null na demonstração. */
   obterCobrancaPix(assinanteId: string, id: string): Promise<CobrancaPix | null>;
   /** Pergunta ao provedor e aplica a confirmação se já foi pago. */

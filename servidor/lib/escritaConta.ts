@@ -8,7 +8,7 @@ import { clienteServidor } from './clienteServidor';
 import { exigirPermissaoNoServidor, MODULOS_EXCLUSIVOS_DO_MASTER, MODULOS_SEMPRE_ATIVOS } from './autorizacaoAdministrativa';
 import { montarCondicoesDoCheckout, operacaoDoCheckout, type MetodoCheckout, type PlanoParaCheckout } from './checkout';
 import { assinanteDaConta, type ContaAutenticada } from './conta';
-import { preverCupom, regraSplitVigente } from './cupom';
+import { ofertaAutomaticaDoPix, preverCupom, regraSplitVigente } from './cupom';
 import { somenteDigitos, validarCpfCnpj } from './documento';
 import { ErroApi } from './erros';
 import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
@@ -322,7 +322,7 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
       const metodo = txt(dados.metodo) as MetodoCheckout;
       const parcelas = num(dados.parcelas) ?? 1;
       const chave = txt(dados.chaveIdempotencia);
-      const cupomCodigo = txt(dados.cupomCodigo).trim().toUpperCase();
+      let cupomCodigo = txt(dados.cupomCodigo).trim().toUpperCase();
       if (!assinanteId || !planoId || !['pix', 'cartao'].includes(metodo) || !Number.isInteger(parcelas) || parcelas < 1 || chave.length < 16) {
         throw new ErroApi('DADOS_INVALIDOS', 'Confira o plano, a forma de pagamento e as parcelas.');
       }
@@ -351,9 +351,15 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
       // Cupom: a tela manda só o código; desconto, valor final e limites são conferidos aqui.
       let descontoCentavos = 0;
       if (cupomCodigo) {
-        const previa = await preverCupom(cupomCodigo, plano, assinanteId, agora.toISOString().slice(0, 10));
+        const previa = await preverCupom(cupomCodigo, plano, assinanteId, agora.toISOString().slice(0, 10), metodo);
         if (!previa.valido) throw new ErroApi('DADOS_INVALIDOS', previa.motivo ?? 'Este cupom não pode ser usado.');
         descontoCentavos = previa.descontoCentavos;
+      } else if (metodo === 'pix') {
+        const oferta = await ofertaAutomaticaDoPix(plano, assinanteId, agora.toISOString().slice(0, 10));
+        if (oferta?.codigo) {
+          cupomCodigo = oferta.codigo;
+          descontoCentavos = oferta.descontoCentavos;
+        }
       }
 
       const condicoes = {
