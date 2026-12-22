@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Venda não trava quando o Asaas barra o split
+
+- O repasse da FloxHub continua sendo enviado em toda cobrança. Se o Asaas recusar somente por split bloqueado ou carteira não autorizada, a cobrança é criada sem ele e o valor devido fica na auditoria do ADM Master (`repasse_devido`), para acerto à parte; só é dívida se a venda for paga. Qualquer outra recusa continua parando a cobrança. Quando o Asaas liberar, o repasse volta sozinho.
+
 ## 22/12/2026 · Conferência do repasse em compra parcelada paga à vista
 
 - O Asaas exige que o checkout parcelado também aceite pagamento à vista. Quando isso acontece, o servidor confere se a FloxHub recebe os R$ 45,00 por mês inteiros, corrige a cobrança se faltar e registra na auditoria (`repasse_corrigido` ou `repasse_divergente`). A liberação do acesso não depende disso.

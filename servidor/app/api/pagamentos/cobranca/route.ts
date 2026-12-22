@@ -61,6 +61,7 @@ export async function POST(requisicao: Request): Promise<Response> {
         vencimento: dataFutura(1),
         descricao: '365 Todo Santo Dia',
         clienteProvedor,
+        pagamentoId,
         ...repasse,
       });
       idExterno = cobranca.idExterno;

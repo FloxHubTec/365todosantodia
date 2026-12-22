@@ -76,6 +76,15 @@ export async function conferirRepasseAVista(pagamentoId: string, cobranca: { id:
   const { data, error } = await clienteServidor().from('pagamentos').select('valor_centavos, metodo, parcelas, condicoes').eq('id', pagamentoId).maybeSingle();
   if (error) throw error;
   if (!data || data.metodo !== 'cartao' || Number(data.parcelas ?? 1) <= 1) return;
+  // Cobrança criada sem split porque o Asaas barrou: o valor já está anotado para acerto à parte.
+  const { data: devido, error: erroDevido } = await clienteServidor()
+    .from('eventos_auditoria')
+    .select('id')
+    .eq('acao', 'repasse_devido')
+    .eq('dados->>pagamento_id', pagamentoId)
+    .limit(1);
+  if (erroDevido) throw erroDevido;
+  if (devido?.length) return;
   const { splitValorFixoCentavos: esperado, walletId } = await repasseDaVenda({
     id: pagamentoId,
     valorCentavos: Number(data.valor_centavos),
