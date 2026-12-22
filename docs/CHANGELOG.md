@@ -11,6 +11,12 @@ Decisões da responsável sobre a lista de ações por perfil.
 - Trocar o e-mail em Editar meus dados troca também o e-mail de entrada, com a senha atual conferida no servidor. Só a própria pessoa troca. O nome da equipe passa a ser salvo.
 - Só o ADM Master exclui conteúdo ou jornada já publicados, com confirmação na tela. A regra é revalidada no servidor. Vínculos ativos continuam impedindo a exclusão.
 
+## 22/12/2026 · Preços do app iguais aos da página de vendas
+
+- Autorizado pela responsável: Trimestral 3x R$ 109,90, Anual 12x R$ 99 ou R$ 1.097 à vista no PIX, cupom 365AGORA no Trimestral e R$ 1.000 no PIX do Anual para as 10 primeiras.
+- Cupom ganhou a opção "Aplicar sozinho no PIX": o servidor escolhe a melhor oferta válida, a tela mostra o valor antes de confirmar e ela não vale no cartão. Vagas e vigência são geridas em Cupons.
+- O limite por pessoa conta só compras confirmadas, e pedido abandonado deixa de segurar a vaga do cupom (PIX ao expirar, cartão após 24 horas).
+
 ## 22/12/2026 · Convite para o grupo do WhatsApp após a compra
 
 - A tela de pagamento confirmado (`/app/checkout/:pedidoId/resultado`) mostra o cartão "Entre no grupo do 365" com o botão "Entrar no grupo do WhatsApp", que abre o grupo oficial de assinantes. O endereço fica em `src/config/comunidade.ts`. Teste em `src/pages/assinante/prompt08.test.tsx`.

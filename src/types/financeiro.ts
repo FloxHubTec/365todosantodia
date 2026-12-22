@@ -145,6 +145,8 @@ export interface Cupom {
   planosElegiveis: Id[];
   limiteUsos: number | null;
   limitePorPessoa: number;
+  /** Entra sozinho no PIX, sem código, e não vale no cartão. */
+  automaticoPix?: boolean;
   status: StatusCupom;
   versao: number;
   atualizadoEm: DataISO;

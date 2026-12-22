@@ -42,7 +42,7 @@ import {
   type PreviaCupom,
   type ResultadoCartao,
 } from '@/services/comercial';
-import type { Assinatura, MetodoPagamento, OperacaoAssinatura, Pagamento, Plano } from '@/types';
+import type { Assinatura, MetodoPagamento, OperacaoAssinatura, Pagamento } from '@/types';
 import { formatarData, formatarHora, formatarMoeda, formatarTelefone } from '@/utils/formatacao';
 
 const METODOS: Record<MetodoPagamento, { texto: string; descricao: string }> = {
@@ -77,6 +77,7 @@ export function Checkout() {
   const { estado } = useConexao();
   const navegar = useNavigate();
   const consulta = useConsulta(async () => (await listarPlanos()).find((p) => p.id === planoId) ?? null, [planoId]);
+  const ofertaPix = useConsulta(async () => (planoId ? await preverCupom(planoId, '', 'pix').catch(() => null) : null), [planoId]);
   const [metodo, setMetodo] = useState<MetodoPagamento | null>(null);
   const [parcelas, setParcelas] = useState(1);
   const [chave] = useState(() => crypto.randomUUID());
@@ -130,7 +131,10 @@ export function Checkout() {
   const parcelasEscolhidas = opcoesParcelas.includes(parcelas) ? parcelas : 1;
   const offline = estado === 'offline';
   // A prévia é só para a tela: o servidor revalida o cupom e decide o valor ao criar o pagamento.
-  const cupomAplicado = cupom?.previa.valido ? cupom : null;
+  const oferta = metodoEscolhido === 'pix' && ofertaPix.dados?.valido && ofertaPix.dados.codigo ? { codigo: ofertaPix.dados.codigo, previa: ofertaPix.dados } : null;
+  const digitado = cupom?.previa.valido ? cupom : null;
+  // Vale o maior desconto: o cupom digitado nunca deixa a compra mais cara que a oferta do PIX.
+  const cupomAplicado = oferta && oferta.previa.descontoCentavos >= (digitado?.previa.descontoCentavos ?? 0) ? oferta : digitado;
   const valorFinal = cupomAplicado?.previa.finalCentavos ?? plano.precoCentavos;
 
   const aplicarCupom = async () => {
@@ -138,7 +142,7 @@ export function Checkout() {
     if (!codigo || conferindoCupom || offline) return;
     setConferindoCupom(true);
     try {
-      setCupom({ codigo, previa: await preverCupom(plano.id, codigo) });
+      setCupom({ codigo, previa: await preverCupom(plano.id, codigo, metodoEscolhido) });
     } catch {
       setCupom({ codigo, previa: { valido: false, motivo: 'Não foi possível conferir o cupom agora. Tente de novo.', descontoCentavos: 0, finalCentavos: plano.precoCentavos } });
     }
@@ -158,6 +162,7 @@ export function Checkout() {
       if (operacao === 'contratacao') await recarregar();
       void navegar(`/app/checkout/${p.id}/${p.metodo === 'pix' ? 'pix' : 'cartao'}`);
     } catch {
+      ofertaPix.recarregar();
       setErro('Não foi possível iniciar o pagamento. Confira sua conexão e tente de novo. Nenhuma cobrança foi feita.');
       setEnviando(false);
     }
@@ -197,7 +202,10 @@ export function Checkout() {
             nome="metodo"
             variante="cartao"
             valor={metodoEscolhido}
-            aoMudar={(v) => setMetodo(v as MetodoPagamento)}
+            aoMudar={(v) => {
+              setMetodo(v as MetodoPagamento);
+              setCupom(null);
+            }}
             opcoes={plano.metodos.map((m) => ({ valor: m, ...METODOS[m] }))}
           />
           {metodoEscolhido === 'cartao' && opcoesParcelas.length > 1 && (
@@ -206,7 +214,7 @@ export function Checkout() {
               ajuda="Parcelar não é mensalidade: é o mesmo valor total dividido no cartão."
               value={String(parcelasEscolhidas)}
               onChange={(e) => setParcelas(Number(e.target.value))}
-              opcoes={opcoesParcelas.map((n) => ({ valor: String(n), texto: rotuloParcela(plano, n) }))}
+              opcoes={opcoesParcelas.map((n) => ({ valor: String(n), texto: rotuloParcela(valorFinal, n) }))}
             />
           )}
         </section>
@@ -242,7 +250,7 @@ export function Checkout() {
             itens={[
               { rotulo: 'Plano', valor: plano.nome },
               { rotulo: 'Duração', valor: textoDuracao(plano.meses) },
-              ...(cupomAplicado ? [{ rotulo: 'Cupom', valor: `${cupomAplicado.codigo} (−${formatarMoeda(cupomAplicado.previa.descontoCentavos)})` }] : []),
+              ...(cupomAplicado ? [{ rotulo: cupomAplicado === oferta ? 'Desconto no PIX' : 'Cupom', valor: `${cupomAplicado === oferta ? '' : `${cupomAplicado.codigo}, `}${formatarMoeda(cupomAplicado.previa.descontoCentavos)} a menos` }] : []),
               { rotulo: 'Valor total', valor: formatarMoeda(valorFinal) },
               { rotulo: 'Forma de pagamento', valor: textoFormaPagamento(metodoEscolhido, parcelasEscolhidas, valorFinal) },
               { rotulo: 'Renovação', valor: plano.cobranca === 'recorrente' ? 'Automática só se você ligar depois' : 'Não renova sozinha' },
@@ -279,9 +287,9 @@ export function Checkout() {
   );
 }
 
-function rotuloParcela(plano: Plano, n: number): string {
-  if (n === 1) return `À vista, ${formatarMoeda(plano.precoCentavos)}`;
-  const valores = dividirEmParcelas(plano.precoCentavos, n);
+function rotuloParcela(valorCentavos: number, n: number): string {
+  if (n === 1) return `À vista, ${formatarMoeda(valorCentavos)}`;
+  const valores = dividirEmParcelas(valorCentavos, n);
   const primeira = valores[0] ?? 0;
   const ultima = valores[n - 1] ?? 0;
   return primeira === ultima ? `${n} vezes de ${formatarMoeda(primeira)}` : `${n} vezes (${n - 1} de ${formatarMoeda(primeira)} e 1 de ${formatarMoeda(ultima)})`;

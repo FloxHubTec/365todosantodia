@@ -14,6 +14,7 @@ import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { Dialogo } from '@/components/ui/Sobreposicao';
 import { Tabela } from '@/components/ui/Tabela';
 import { useAvisos } from '@/components/feedback/Avisos';
+import { provedorDados } from '@/config/ambiente';
 import { ROTULO_STATUS_CUPOM, TOM_STATUS_CUPOM } from '@/config/financeiro';
 import { useOperador } from '@/features/administracao/comum';
 import { centavosDoTexto, NavegacaoFinanceira, Selo, textoDeCentavos, VoltarCentral } from '@/features/financeiro/comum';
@@ -99,9 +100,11 @@ export function CuponsAdmin() {
         }
       />
       <NavegacaoFinanceira />
-      <Alerta tom="informacao" titulo="Nenhum cupom vale no checkout desta demonstração" className="mb-5">
-        Os cupons abaixo são exemplos de estrutura, sem desconto comercial definitivo. O uso no checkout chega quando houver campanha aprovada.
-      </Alerta>
+      {provedorDados === 'mock' && (
+        <Alerta tom="informacao" titulo="Cupons de demonstração" className="mb-5">
+          Os cupons abaixo são exemplos de estrutura, sem desconto comercial definitivo.
+        </Alerta>
+      )}
       {erroStatus && (
         <Alerta tom="erro" titulo="Não foi possível mudar a situação" urgente className="mb-4">
           {erroStatus}
@@ -117,7 +120,7 @@ export function CuponsAdmin() {
           colunas={[
             { chave: 'codigo', titulo: 'Código', cabecalhoLinha: true, render: (l) => l.cupom.codigo },
             { chave: 'descricao', titulo: 'Descrição', render: (l) => l.cupom.descricao },
-            { chave: 'desconto', titulo: 'Desconto', render: (l) => descricaoDesconto(l.cupom) },
+            { chave: 'desconto', titulo: 'Desconto', render: (l) => `${descricaoDesconto(l.cupom)}${l.cupom.automaticoPix ? ', automático no PIX' : ''}` },
             { chave: 'vigencia', titulo: 'Vigência', render: (l) => `${formatarDataCivil(l.cupom.vigenciaInicio)} a ${formatarDataCivil(l.cupom.vigenciaFim)}` },
             { chave: 'planos', titulo: 'Planos e regra', render: (l) => (l.avaliacoes.length ? l.avaliacoes.map((a) => `${a.planoNome}: ${a.compativel ? 'compatível' : 'incompatível'}`).join('; ') : 'Nenhum plano') },
             { chave: 'limites', titulo: 'Limites', render: (l) => `${l.cupom.limiteUsos === null ? 'Sem limite total' : `${l.cupom.limiteUsos} usos`}; ${l.cupom.limitePorPessoa} por pessoa. Usados: ${l.usos}` },
@@ -228,6 +231,12 @@ function EditorCupom({ inicial, planos, aoFechar, aoSalvar }: { inicial: Cupom; 
           <Campo tamanho="admin" type="date" rotulo="Início da vigência" value={c.vigenciaInicio} onChange={(e) => setC({ ...c, vigenciaInicio: e.target.value })} obrigatorio erro={erros.vigencia} />
           <Campo tamanho="admin" type="date" rotulo="Fim da vigência" value={c.vigenciaFim} min={c.vigenciaInicio} onChange={(e) => setC({ ...c, vigenciaFim: e.target.value })} obrigatorio />
         </div>
+        <CaixaSelecao
+          tamanho="admin"
+          rotulo="Aplicar sozinho no PIX (não vale no cartão)"
+          checked={c.automaticoPix === true}
+          onChange={(e) => setC({ ...c, automaticoPix: e.target.checked })}
+        />
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-admin-rotulo font-semibold">Planos elegíveis</legend>
           {planos.map((p) => (
