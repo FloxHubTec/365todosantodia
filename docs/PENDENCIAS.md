@@ -193,6 +193,7 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-084 | Validar o prefixo `/app` nas rotas autenticadas do assinante (DT-024) | Aberta, validar com a responsável |
 | PD-085 | Pacote JavaScript principal com 444 kB (139 kB comprimido) após o PROMPT 05. Avaliar divisão adicional (ícones, roteador) | Aberta, PROMPT 15 ou 16 |
 | PD-086 | O e-mail configurado no git desta máquina parece provisório. Os commits locais saem com ele. Confirmar o e-mail correto do autor antes do primeiro envio ao GitHub | Aberta |
+| PD-189 | O endereço do grupo de assinantes no WhatsApp está em `src/config/comunidade.ts`. Criar o cadastro em Institucional, com leitura liberada ao assinante, para trocar sem alterar código | Aberta |
 
 ## Suporte do ADM Master
 

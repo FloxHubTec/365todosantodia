@@ -194,6 +194,7 @@ describe('Checkout demonstrativo (A67 a A70)', () => {
     await titulo('Resultado do pagamento');
     expect(await screen.findByRole('heading', { name: 'Sua assinatura está ativa' })).toBeInTheDocument();
     expect(await link('Começar minha jornada')).toHaveAttribute('href', '/app/hoje');
+    expect(await link('Entrar no grupo do WhatsApp')).toHaveAttribute('href', 'https://chat.whatsapp.com/C7ZPYCPVhtU6A06SZMeCO4');
     expect((await repo.assinaturas.obterAtual(MARIA))?.situacao).toBe('ativa');
     expect(screen.getByText(/Nenhuma cobrança real foi feita/)).toBeInTheDocument();
   });
