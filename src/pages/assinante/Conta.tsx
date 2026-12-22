@@ -19,14 +19,14 @@ import { segundoFatorDisponivel } from '@/services/autenticacao';
 import { ListaAtalhos, ListaDados } from '@/features/perfil/Blocos';
 import { CANAIS, CATEGORIAS_NOTIFICACAO, normalizarNotificacoes, usePreferenciasNotificacao, type Canal } from '@/features/perfil/preferencias';
 import { useConsulta } from '@/hooks/useConsulta';
-import { alterarSenha, atualizarDadosPessoais, desistirExclusao, montarExportacaoConta, obterSolicitacaoExclusao, registrarAlteracaoPreferencia, solicitarExclusao } from '@/services/conta';
+import { alterarSenha, atualizarDadosPessoais, desistirExclusao, montarExportacaoConta, obterSolicitacaoExclusao, registrarAlteracaoPreferencia, solicitarExclusao, trocaDeEmailPedeSenha } from '@/services/conta';
 import { ErroAcesso, mensagemDeErro } from '@/types/erros';
 import { salvarNoAparelho } from '@/utils/arquivo';
 import { mascararDocumento, somenteDigitos, validarCpfCnpj } from '@/utils/documento';
 import { dataCivil, formatarData, formatarDataHora, formatarTelefone } from '@/utils/formatacao';
 import { mascararCelular, normalizarEmail, validarCelular, validarEmail, validarNome, validarSenhaNova } from '@/utils/validacao';
 
-type Erros = Partial<Record<'nome' | 'email' | 'telefone' | 'cpfCnpj', string>>;
+type Erros = Partial<Record<'nome' | 'email' | 'telefone' | 'cpfCnpj' | 'senhaAtual', string>>;
 
 /**
  * A61 Editar meus dados (PROMPT 08, seção 7). Usa a mesma base de usuários da sessão. Troca
@@ -41,6 +41,7 @@ export function MeusDados() {
   const [email, setEmail] = useState(usuario?.email ?? '');
   const [telefone, setTelefone] = useState(usuario?.telefone ? mascararCelular(usuario.telefone) : '');
   const [cpfCnpj, setCpfCnpj] = useState(sessao?.assinante?.cpfCnpj ? mascararDocumento(sessao.assinante.cpfCnpj) : '');
+  const [senhaAtual, setSenhaAtual] = useState('');
   const [erros, setErros] = useState<Erros>({});
   const [salvando, setSalvando] = useState(false);
   const [confirmarContato, setConfirmarContato] = useState(false);
@@ -49,6 +50,8 @@ export function MeusDados() {
 
   const offline = estado === 'offline';
   const mudouEmail = normalizarEmail(email) !== usuario.email;
+  const contaReal = trocaDeEmailPedeSenha();
+  const pedeSenha = mudouEmail && contaReal;
   const mudouTelefone = telefone.replace(/\D/g, '') !== usuario.telefone;
 
   const salvar = async () => {
@@ -56,9 +59,10 @@ export function MeusDados() {
     setSalvando(true);
     setResultado(null);
     try {
-      await atualizarDadosPessoais(usuario.id, { nome, email, telefone, ...(sessao?.assinante ? { cpfCnpj: somenteDigitos(cpfCnpj) } : {}) });
+      await atualizarDadosPessoais(usuario.id, { nome, email, telefone, ...(sessao?.assinante ? { cpfCnpj: somenteDigitos(cpfCnpj) } : {}), ...(pedeSenha ? { senhaAtual } : {}) });
+      setSenhaAtual('');
       await recarregar();
-      setResultado({ tom: 'sucesso', texto: 'Seus dados foram atualizados.' });
+      setResultado({ tom: 'sucesso', texto: pedeSenha ? `Seus dados foram atualizados. Na próxima vez, entre com ${normalizarEmail(email)}.` : 'Seus dados foram atualizados.' });
     } catch (erro) {
       if (erro instanceof ErroAcesso && erro.motivo === 'email_em_uso') setErros({ email: 'Este e-mail já é usado em outra conta. Use outro e-mail.' });
       setResultado({ tom: 'erro', texto: mensagemDeErro(erro) });
@@ -73,9 +77,10 @@ export function MeusDados() {
       email: validarEmail(email) ?? undefined,
       telefone: validarCelular(telefone) ?? undefined,
       cpfCnpj: sessao?.assinante ? (validarCpfCnpj(cpfCnpj) ?? undefined) : undefined,
+      senhaAtual: pedeSenha && !senhaAtual ? 'Escreva sua senha atual para trocar o e-mail.' : undefined,
     };
     setErros(novos);
-    if (novos.nome || novos.email || novos.telefone || novos.cpfCnpj || offline) return;
+    if (novos.nome || novos.email || novos.telefone || novos.cpfCnpj || novos.senhaAtual || offline) return;
     if (mudouEmail || mudouTelefone) setConfirmarContato(true);
     else void salvar();
   };
@@ -99,6 +104,9 @@ export function MeusDados() {
         <form noValidate onSubmit={enviar} className="flex flex-col gap-5">
           <Campo rotulo="Nome completo" value={nome} onChange={(e) => setNome(e.target.value)} erro={erros.nome} autoComplete="name" obrigatorio />
           <Campo rotulo="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} erro={erros.email} autoComplete="email" inputMode="email" obrigatorio />
+          {pedeSenha && (
+            <CampoSenha rotulo="Senha atual" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} erro={erros.senhaAtual} autoComplete="current-password" ajuda="Pedimos a senha porque este e-mail é o que você usa para entrar." />
+          )}
           <Campo
             rotulo="Celular com DDD"
             type="tel"
@@ -141,7 +149,7 @@ export function MeusDados() {
         aoFechar={() => setConfirmarContato(false)}
         aoConfirmar={() => void salvar()}
         titulo={mudouEmail ? 'Confirmar a troca de e-mail?' : 'Confirmar a troca de celular?'}
-        mensagem={`Na versão final, enviaremos um código para o novo ${mudouEmail ? 'e-mail' : 'celular'} para confirmar que ele é seu. Nesta demonstração, nenhuma mensagem é enviada e a troca vale na hora.`}
+        mensagem={contaReal ? (mudouEmail ? `Você vai passar a entrar no aplicativo com ${normalizarEmail(email)}. Confira se está escrito certo.` : `Seu celular passa a ser ${telefone}. Confira se está escrito certo.`) : `Na versão final, enviaremos um código para o novo ${mudouEmail ? 'e-mail' : 'celular'} para confirmar que ele é seu. Nesta demonstração, nenhuma mensagem é enviada e a troca vale na hora.`}
         textoConfirmar="Confirmar troca"
         textoCancelar="Voltar"
         carregando={salvando}

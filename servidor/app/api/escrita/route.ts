@@ -3,7 +3,7 @@ import { registrarEvento } from '@/lib/auditoria';
 import { exigirPermissaoNoServidor } from '@/lib/autorizacaoAdministrativa';
 import { exigirConta } from '@/lib/conta';
 import { comCors, respostaPreflight } from '@/lib/cors';
-import { permissaoDaEntidade, removerEntidade, salvarEntidade, salvarHistoricoEditorial } from '@/lib/escritaAdministrativa';
+import { exigirExclusaoPermitida, passaPorPublicacao, permissaoDaEntidade, removerEntidade, salvarEntidade, salvarHistoricoEditorial } from '@/lib/escritaAdministrativa';
 import { ErroApi, respostaDeErro } from '@/lib/erros';
 import { lerCorpo } from '@/lib/requisicao';
 
@@ -20,11 +20,12 @@ export async function POST(requisicao: Request): Promise<Response> {
     if (!permissao) throw new ErroApi('DADOS_INVALIDOS', 'Entidade desconhecida.');
     const [modulo] = permissao;
     const remover = corpo.remover === true;
-    await exigirPermissaoNoServidor(conta, modulo, remover ? ['editar', 'excluir'] : ['criar', 'editar']);
+    await exigirPermissaoNoServidor(conta, modulo, remover ? (passaPorPublicacao(entidade) ? ['excluir'] : ['editar', 'excluir']) : ['criar', 'editar']);
 
     if (remover) {
       const id = String(corpo.id ?? '').trim();
       if (!id) throw new ErroApi('DADOS_INVALIDOS', 'Informe o item a remover.');
+      await exigirExclusaoPermitida(entidade, id, conta.tipo === 'master');
       await removerEntidade(entidade, id);
       const historico = corpo.historico;
       if (historico && typeof historico === 'object' && !Array.isArray(historico)) {

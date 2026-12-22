@@ -2,6 +2,15 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Gestão grava, e-mail de entrada e exclusão pelo ADM Master
+
+Decisões da responsável sobre a lista de ações por perfil.
+
+- Cupons, etiquetas, segmentos, observações, automações, modelos, canais, análises e execuções passam a ser gravados pelo servidor (`servidor/lib/escritaColecoes.ts`), com a permissão de cada ação. Antes o banco só aceitava o ADM Master. Autoria e situação anterior vêm do servidor; histórico não é alterado.
+- Liberar, suspender e ajustar acesso muda a assinatura de verdade (`servidor/lib/acessoExcepcional.ts`). Antes só guardava o pedido e terminava em erro, para qualquer perfil.
+- Trocar o e-mail em Editar meus dados troca também o e-mail de entrada, com a senha atual conferida no servidor. Só a própria pessoa troca. O nome da equipe passa a ser salvo.
+- Só o ADM Master exclui conteúdo ou jornada já publicados, com confirmação na tela. A regra é revalidada no servidor. Vínculos ativos continuam impedindo a exclusão.
+
 ## 22/12/2026 · Repasse da FloxHub por mês contratado
 
 - O repasse da FloxHub passou a ser o valor por mês da regra vigente vezes os meses contratados (`servidor/lib/repasse.ts`). Antes ia só o valor fixo salvo, sem os meses. No Checkout, o parcelado usa `totalFixedValue` e o à vista `fixedValue`, e a página do Asaas oferece só a forma escolhida no app.

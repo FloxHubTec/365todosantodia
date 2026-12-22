@@ -45,7 +45,7 @@ import type {
 import { CAPACIDADES_GATEWAY } from '@/config/split';
 import { clienteConsulta, invalidarConsultas } from '@/lib/consulta';
 import { normalizarOperacao, type OperacaoGravada } from '@/utils/operacoesAdministrativas';
-import { conferir, listarAdmin, obterAdmin, removerAdmin, salvarAdmin, uuid } from './auxiliares';
+import { conferir, listarAdmin, obterAdmin, salvarAdmin, uuid } from './auxiliares';
 import { conteudosSupabase } from './catalogo';
 import { clienteSupabase } from './cliente';
 import { chamarServidor } from './servidor';
@@ -79,6 +79,15 @@ function dadosDoServidor(secao?: SecaoDadosFinanceiros): Promise<DadosDoServidor
 async function escreverConta(operacao: string, dados: Record<string, unknown>): Promise<unknown> {
   const resposta = await chamarServidor<{ ok: boolean; resultado: unknown }>(clienteSupabase, '/api/escrita/conta', { operacao, dados });
   return resposta.resultado;
+}
+
+/** Coleções de gestão: o banco só aceita escrita direta do ADM Master, então a equipe grava pelo servidor. */
+async function salvarColecao(modulo: string, colecao: string, registro: object): Promise<void> {
+  await escreverConta('colecao_salvar', { modulo, colecao, registro: { ...registro, id: (registro as { id?: string }).id ?? uuid() } });
+}
+
+async function removerColecao(modulo: string, colecao: string, id: string): Promise<void> {
+  await escreverConta('colecao_remover', { modulo, colecao, id });
 }
 
 /** Auditoria é gravada pelo servidor: a SPA não escreve em dados administrativos. */
@@ -662,21 +671,21 @@ export const governancaSupabase: GovernancaRepository = {
 };
 
 export const crmSupabase: CrmRepository = {
-  salvarEtiqueta: (etiqueta) => salvarAdmin('crm', 'etiquetas', etiqueta),
+  salvarEtiqueta: (etiqueta) => salvarColecao('crm', 'etiquetas', etiqueta),
   async atribuirEtiqueta(assinanteId, etiquetaId) {
-    await salvarAdmin('crm', 'atribuicoes', { id: `${assinanteId}:${etiquetaId}`, assinanteId, etiquetaId });
+    await salvarColecao('crm', 'atribuicoes', { id: `${assinanteId}:${etiquetaId}`, assinanteId, etiquetaId });
   },
   async removerEtiqueta(assinanteId, etiquetaId) {
-    await removerAdmin('crm', 'atribuicoes', `${assinanteId}:${etiquetaId}`);
+    await removerColecao('crm', 'atribuicoes', `${assinanteId}:${etiquetaId}`);
   },
-  salvarSegmento: (segmento) => salvarAdmin('crm', 'segmentos', segmento),
-  excluirSegmento: (id) => removerAdmin('crm', 'segmentos', id),
+  salvarSegmento: (segmento) => salvarColecao('crm', 'segmentos', segmento),
+  excluirSegmento: (id) => removerColecao('crm', 'segmentos', id),
   async listarObservacoes(assinanteId) {
     return (await listarAdmin<{ assinanteId: string }>('crm', 'observacoes')).filter((o) => o.assinanteId === assinanteId) as never;
   },
   async salvarObservacao(observacao) {
     const item = { ...observacao, id: observacao.id ?? uuid() };
-    await salvarAdmin('crm', 'observacoes', item);
+    await salvarColecao('crm', 'observacoes', item);
     return item as never;
   },
 };
@@ -702,9 +711,8 @@ export const acessosSupabase: AcessosRepository = {
     return (assinanteId ? acoes.filter((a) => a.assinanteId === assinanteId) : acoes) as never;
   },
   async aplicar(pedido) {
-    const acao = { ...pedido, id: uuid(), tipo: pedido.tipo };
-    await salvarAdmin('acessos', 'acoes', acao);
-    return acao as never;
+    // O servidor muda a assinatura e registra quem fez, com o antes e o depois.
+    return (await escreverConta('acesso_aplicar', { ...pedido })) as never;
   },
 };
 
@@ -739,22 +747,20 @@ export const notificacoesSupabase: NotificacoesRepository = {
 export const relacionamentoSupabase: RelacionamentoRepository = {
   listarAutomacoes: () => listarAdmin('automacoes', 'automacoes'),
   async salvarAutomacao(automacao) {
-    await salvarAdmin('automacoes', 'automacoes', automacao);
-    await salvarAdmin('automacoes', 'versoes_automacoes', { id: uuid(), automacaoId: automacao.id, versao: automacao.versao, dados: automacao, em: new Date().toISOString() });
+    await salvarColecao('automacoes', 'automacoes', automacao);
   },
   async listarVersoesAutomacao(id) {
     return (await listarAdmin<{ automacaoId: string }>('automacoes', 'versoes_automacoes')).filter((v) => v.automacaoId === id) as never;
   },
   listarModelos: () => listarAdmin('automacoes', 'modelos'),
   async salvarModelo(modelo) {
-    await salvarAdmin('automacoes', 'modelos', modelo);
-    await salvarAdmin('automacoes', 'versoes_modelos', { id: uuid(), modeloId: modelo.id, versao: modelo.versao, dados: modelo, em: new Date().toISOString() });
+    await salvarColecao('automacoes', 'modelos', modelo);
   },
   async listarVersoesModelo(id) {
     return (await listarAdmin<{ modeloId: string }>('automacoes', 'versoes_modelos')).filter((v) => v.modeloId === id) as never;
   },
   listarCanais: () => listarAdmin('automacoes', 'canais'),
-  salvarCanal: (canal) => salvarAdmin('automacoes', 'canais', canal),
+  salvarCanal: (canal) => salvarColecao('automacoes', 'canais', canal),
   async listarFila() {
     const { data, error } = await banco().from('execucoes_automacao').select('*').order('programada_para');
     conferir([{ error }]);
@@ -765,7 +771,7 @@ export const relacionamentoSupabase: RelacionamentoRepository = {
   },
   listarConsentimentos: () => listarAdmin('automacoes', 'consentimentos'),
   async registrarConsentimento(registro) {
-    await salvarAdmin('automacoes', 'consentimentos', registro);
+    await salvarColecao('automacoes', 'consentimentos', registro);
   },
   async obterPreferencias(assinanteId) {
     const [linha] = await linhas('perfis_preferencias', 'usuario_id', assinanteId);
@@ -777,11 +783,11 @@ export const financeiroSupabase: FinanceiroRepository = {
   listarOcorrencias: async () => (await dadosDoServidor('conciliacao')).ocorrencias,
   listarRegistrosExternos: async () => (await dadosDoServidor('conciliacao')).registrosExternos,
   listarAjustes: () => listarAdmin('financeiro', 'ajustes'),
-  registrarAjuste: (ajuste) => salvarAdmin('financeiro', 'ajustes', ajuste),
+  registrarAjuste: (ajuste) => salvarColecao('financeiro', 'ajustes', ajuste),
   listarAnalises: () => listarAdmin('financeiro', 'analises'),
-  salvarAnalise: (analise) => salvarAdmin('financeiro', 'analises', { ...analise, id: uuid() }),
+  salvarAnalise: (analise) => salvarColecao('financeiro', 'analises', { ...analise, id: uuid() }),
   listarCupons: () => listarAdmin('financeiro', 'cupons'),
-  salvarCupom: (cupom) => salvarAdmin('financeiro', 'cupons', cupom),
+  salvarCupom: (cupom) => salvarColecao('financeiro', 'cupons', cupom),
   listarHistorico: () => listarAdmin('financeiro', 'historico'),
   async registrarHistorico(registro) {
     // Quem decide reembolso pode não ser o ADM Master: o registro passa pelo servidor.
@@ -789,7 +795,7 @@ export const financeiroSupabase: FinanceiroRepository = {
       await escreverConta('reembolso_historico', { ...registro });
       return;
     }
-    await salvarAdmin('financeiro', 'historico', { ...registro, id: uuid() });
+    await salvarColecao('financeiro', 'historico', { ...registro, id: uuid() });
   },
   async atualizarCobranca(pagamentoId, mudanca) {
     // Decisão de reembolso é executada pelo servidor no provedor de pagamento,

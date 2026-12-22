@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache';
 import { registrarEvento } from '@/lib/auditoria';
 import { exigirConta } from '@/lib/conta';
 import { comCors, respostaPreflight } from '@/lib/cors';
@@ -16,7 +17,7 @@ export async function POST(requisicao: Request): Promise<Response> {
       throw new ErroApi('DADOS_INVALIDOS', 'Informe os dados da operação.');
     }
     await exigirPermissaoDaOperacaoConta(conta, operacao, dados as Record<string, unknown>);
-    const resultado = await executarOperacaoConta(operacao, dados as Record<string, unknown>);
+    const resultado = await executarOperacaoConta(conta, operacao, dados as Record<string, unknown>);
     await registrarEvento({
       categoria: 'administracao',
       acao: 'operacao_conta',
@@ -24,6 +25,8 @@ export async function POST(requisicao: Request): Promise<Response> {
       detalhe: `Executou ${operacao} na administração.`,
       dados: { operacao },
     });
+    // Cupons, análises e histórico também são lidos pelo endpoint financeiro em cache.
+    if (operacao === 'colecao_salvar') revalidateTag('financeiro', 'max');
     return comCors(Response.json({ ok: true, resultado }));
   } catch (erro) {
     return comCors(respostaDeErro(erro));

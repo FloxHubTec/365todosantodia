@@ -220,6 +220,8 @@ export interface DadosPessoais {
   telefone: string;
   /** CPF ou CNPJ em dígitos, necessário para cobranças no provedor. */
   cpfCnpj?: string;
+  /** Exigida só para trocar o e-mail de entrada, nas contas reais. */
+  senhaAtual?: string;
 }
 
 export interface PlanosRepository {

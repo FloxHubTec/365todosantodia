@@ -151,17 +151,6 @@ export async function salvarAdmin(modulo: string, colecao: string, registro: obj
 
 export { clienteSupabase };
 
-export async function removerAdmin(modulo: string, colecao: string, registroId: Id): Promise<void> {
-  const { error } = await clienteSupabase
-    .from('dados_administrativos')
-    .delete()
-    .eq('modulo', modulo)
-    .eq('colecao', colecao)
-    .eq('registro_id', registroId);
-  if (error) throw new ErroAcesso('conexao', { cause: error });
-  invalidarConsultas();
-}
-
 /** Cliente opcional, para consultas que precisam de um cliente explícito. */
 export function cliente(): SupabaseClient {
   return clienteSupabase;

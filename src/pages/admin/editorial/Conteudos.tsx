@@ -25,7 +25,7 @@ import { AbrirArquivo, EscolhaDeItens, Grupo, HistoricoEditorial, LINK, ListaFal
 import { DialogoNovaMidia } from '@/features/editorial/DialogoMidia';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
-import { cadastrarComoNovo, COLUNAS_EXPORTACAO_CONTEUDOS, conteudoEmBranco, excluirItem, exportarConteudos, planosEfetivos, salvarConteudo } from '@/services/editorial';
+import { cadastrarComoNovo, COLUNAS_EXPORTACAO_CONTEUDOS, conteudoEmBranco, excluirItem, podeExcluirPublicado, exportarConteudos, planosEfetivos, salvarConteudo } from '@/services/editorial';
 import { listarPlanos } from '@/services/comercial';
 import type { BaseEditorial, Biblioteca, ClassificacaoTemporal, Conteudo, ModuloConteudo, StatusEditorial, TipoMidia, TipoPratica } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
@@ -291,6 +291,8 @@ function FormularioConteudo({ base, inicial, novo, aoMudar }: { base: BaseEditor
   const [salvando, setSalvando] = useState(false);
   const [novaMidia, setNovaMidia] = useState<TipoArquivo | null>(null);
   const [excluindo, setExcluindo] = useState(false);
+  const ehRascunho = ['rascunho', 'incompleto'].includes(inicial.statusEditorial);
+  const excluiPublicado = !novo && !ehRascunho && podeExcluirPublicado(operador, 'conteudo');
   const [comoNovo, setComoNovo] = useState(false);
   const planos = useConsulta(async () => ({ efetivos: await planosEfetivos(operador), nomes: new Map((await listarPlanos()).map((p) => [p.id, p.nome])) }), [operador]);
 
@@ -524,11 +526,18 @@ function FormularioConteudo({ base, inicial, novo, aoMudar }: { base: BaseEditor
               <Botao type="submit" tamanho="admin" carregando={salvando} textoCarregando="Salvando">
                 {novo ? 'Salvar rascunho' : 'Salvar alterações'}
               </Botao>
-              {!novo && permitido('conteudos', 'excluir') && ['rascunho', 'incompleto'].includes(inicial.statusEditorial) && (
+              {!novo && permitido('conteudos', 'excluir') && ehRascunho && (
                 <Botao type="button" tamanho="admin" variante="terciario" icone={Trash2} onClick={() => setExcluindo(true)}>
                   Excluir rascunho
                 </Botao>
               )}
+            </div>
+          )}
+          {excluiPublicado && (
+            <div>
+              <Botao type="button" tamanho="admin" variante="critico" icone={Trash2} onClick={() => setExcluindo(true)}>
+                Excluir definitivamente
+              </Botao>
             </div>
           )}
         </form>
@@ -569,7 +578,7 @@ function FormularioConteudo({ base, inicial, novo, aoMudar }: { base: BaseEditor
       </div>
       {novaMidia && <DialogoNovaMidia aberto tipoInicial={novaMidia} tipoFixo aoFechar={() => setNovaMidia(null)} aoCadastrar={(m) => { if (m.tipo === 'imagem') mudar({ capaMidiaId: m.id, capaUrl: null }); else mudar({ midiaId: m.id }); aoMudar(); }} />}
       {comoNovo && <DialogoComoNovo conteudo={inicial} aoFechar={() => setComoNovo(false)} />}
-      <DialogoConfirmacao tamanho="admin" aberto={excluindo} aoFechar={() => setExcluindo(false)} aoConfirmar={() => void excluir()} titulo="Excluir este rascunho?" mensagem="Ele nunca foi publicado e não poderá ser recuperado." textoConfirmar="Excluir rascunho" textoCancelar="Manter rascunho" critico />
+      <DialogoConfirmacao tamanho="admin" aberto={excluindo} aoFechar={() => setExcluindo(false)} aoConfirmar={() => void excluir()} titulo={ehRascunho ? 'Excluir este rascunho?' : 'Excluir este conteúdo definitivamente?'} mensagem={ehRascunho ? 'Ele não poderá ser recuperado.' : `"${inicial.titulo}" sai do aplicativo para todas as pessoas e não poderá ser recuperado. Se quiser guardar, arquive em vez de excluir.`} textoConfirmar={ehRascunho ? 'Excluir rascunho' : 'Excluir definitivamente'} textoCancelar={ehRascunho ? 'Manter rascunho' : 'Não excluir'} critico />
     </>
   );
 }

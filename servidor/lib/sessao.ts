@@ -11,6 +11,8 @@ import { ErroApi } from './erros';
 export interface UsuarioAutenticado {
   id: string;
   email: string | null;
+  /** Nome guardado na conta; é o único que a equipe sem assinatura tem. */
+  nome?: string | null;
 }
 
 export async function exigirUsuario(requisicao: Request): Promise<UsuarioAutenticado> {
@@ -25,5 +27,6 @@ export async function exigirUsuario(requisicao: Request): Promise<UsuarioAutenti
   const { data, error } = await cliente.auth.getUser(token);
   if (error || !data.user) throw new ErroApi('NAO_AUTENTICADO', 'Sua sessão expirou. Entre de novo.');
 
-  return { id: data.user.id, email: data.user.email ?? null };
+  const nome = data.user.user_metadata?.nome;
+  return { id: data.user.id, email: data.user.email ?? null, nome: typeof nome === 'string' && nome.trim() ? nome.trim() : null };
 }

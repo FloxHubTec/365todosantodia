@@ -60,7 +60,7 @@ export async function exigirConta(requisicao: Request): Promise<ContaAutenticada
   return {
     usuario,
     tipo: data.tipo as TipoConta,
-    nome: (assinante?.nome as string | undefined) ?? usuario.email ?? 'Conta',
+    nome: (assinante?.nome as string | undefined) ?? usuario.nome ?? usuario.email ?? 'Conta',
     token: tokenDaRequisicao(requisicao),
   };
 }
