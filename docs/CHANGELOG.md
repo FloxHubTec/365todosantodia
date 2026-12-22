@@ -8,6 +8,10 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 - Cupom ganhou a opção "Aplicar sozinho no PIX": o servidor escolhe a melhor oferta válida, a tela mostra o valor antes de confirmar e ela não vale no cartão. Vagas e vigência são geridas em Cupons.
 - O limite por pessoa conta só compras confirmadas, e pedido abandonado deixa de segurar a vaga do cupom (PIX ao expirar, cartão após 24 horas).
 
+## 22/12/2026 · Convite para o grupo do WhatsApp após a compra
+
+- A tela de pagamento confirmado (`/app/checkout/:pedidoId/resultado`) mostra o cartão "Entre no grupo do 365" com o botão "Entrar no grupo do WhatsApp", que abre o grupo oficial de assinantes. O endereço fica em `src/config/comunidade.ts`. Teste em `src/pages/assinante/prompt08.test.tsx`.
+
 ## 22/12/2026 · Sessão e link depois de criar a senha
 
 - Criar ou trocar a senha pelo link encerrava a sessão no Supabase, mas a tela continuava como conectada: áudio, pausa diária, humor e dados da conta eram recusados até a pessoa entrar de novo. Agora a tela também sai da conta e leva para Entrar.

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CircleHelp, Copy, CreditCard, Footprints, Receipt, RefreshCw } from 'lucide-react';
+import { ArrowRight, CircleHelp, Copy, CreditCard, Footprints, MessageCircle, Receipt, RefreshCw } from 'lucide-react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
-import { Botao, BotaoLink } from '@/components/ui/Botao';
+import { Botao, BotaoLink, classesBotao, tamanhoIcone } from '@/components/ui/Botao';
 import { BotaoVoltar } from '@/components/ui/BotaoVoltar';
 import { CabecalhoPagina, CabecalhoSecao } from '@/components/ui/Cabecalhos';
 import { Card } from '@/components/ui/Card';
@@ -11,6 +11,7 @@ import { Campo, Seletor } from '@/components/ui/Campo';
 import { GrupoOpcoes } from '@/components/ui/Escolhas';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { SeloStatus } from '@/components/ui/SeloStatus';
+import { GRUPO_ASSINANTES_WHATSAPP } from '@/config/comunidade';
 import { useConexao } from '@/contexts/ConexaoContext';
 import { useSessao } from '@/contexts/SessaoContext';
 import { AvisoDemonstracao } from '@/features/acesso/AvisoDemonstracao';
@@ -700,6 +701,16 @@ export function ResultadoPagamento() {
           <CabecalhoSecao id="sec-beneficios" titulo="O que você tem agora" />
           <ListaBeneficios beneficios={pagamento.condicoes.beneficios} />
         </section>
+        {GRUPO_ASSINANTES_WHATSAPP && (
+          <Card className="flex flex-col gap-3">
+            <h2 className="font-titulo text-titulo-secao font-semibold">Entre no grupo do 365</h2>
+            <p>No grupo você recebe os lembretes, tira dúvidas e faz o seu check-in diário com quem caminha junto.</p>
+            <a href={GRUPO_ASSINANTES_WHATSAPP} target="_blank" rel="noopener noreferrer" className={classesBotao({ variante: 'secundario', larguraTotal: true })}>
+              <MessageCircle aria-hidden size={tamanhoIcone('app')} strokeWidth={1.75} />
+              <span>Entrar no grupo do WhatsApp</span>
+            </a>
+          </Card>
+        )}
         <div className="flex flex-col gap-3">
           <BotaoLink to="/app/hoje" icone={Footprints} larguraTotal>
             Começar minha jornada
