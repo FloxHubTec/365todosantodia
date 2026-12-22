@@ -7,7 +7,7 @@ import { VALIDADE_PIX_MINUTOS } from '@/config/comercial';
 import { PARAMETROS_DEMONSTRATIVOS } from '@/config/financeiro';
 import * as dados from '@/mocks/dados';
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
-import type { Assinatura, EventoAssinatura, Pagamento, Plano } from '@/types';
+import type { Assinatura, EventoAssinatura, MetodoPagamento, Pagamento, Plano } from '@/types';
 import { ErroAcesso } from '@/types/erros';
 import { montarCondicoes, novaVigencia, operacaoPara } from '@/utils/comercial';
 import { dataCivil } from '@/utils/formatacao';
@@ -86,7 +86,7 @@ const regrasFinanceiras = () => Promise.all([import('@/utils/financeiro'), impor
  * Cupom na demonstração: mesmas regras do servidor para a tela ficar igual. O limite por
  * pessoa não é conferido aqui (a sessão não chega ao adaptador); o servidor confere.
  */
-async function avaliarCupomDemonstracao(plano: Plano, codigo: string, usosTotais: number): Promise<PreviaCupom> {
+async function avaliarCupomDemonstracao(plano: Plano, codigo: string, usosTotais: number, metodo: MetodoPagamento): Promise<PreviaCupom> {
   const [{ avaliarCupom }] = await regrasFinanceiras();
   const limpo = codigo.trim().toUpperCase();
   const cupom = (await financeiroMock.listarCupons()).find((c) => c.codigo === limpo);
@@ -97,6 +97,7 @@ async function avaliarCupomDemonstracao(plano: Plano, codigo: string, usosTotais
     : hoje < cupom.vigenciaInicio ? 'Este cupom ainda não está valendo.'
     : hoje > cupom.vigenciaFim ? 'Este cupom expirou.'
     : !cupom.planosElegiveis.includes(plano.id) ? 'Este cupom não vale para este plano.'
+    : cupom.automaticoPix && metodo !== 'pix' ? 'Este desconto vale só no PIX.'
     : cupom.limiteUsos !== null && usosTotais >= cupom.limiteUsos ? 'Este cupom já foi todo usado.'
     : null;
   const avaliacao = avaliarCupom(cupom, plano);
@@ -185,7 +186,7 @@ export const pagamentosMock: PagamentosRepository = {
     condicoes = { ...condicoes, regraFinanceiraVersao: regraVigenteEm(await regrasSplit(), dataCivil(agora)).versao };
     if (cupomCodigo) {
       const usos = existentes.filter((p) => p.condicoes.cupomCodigo === cupomCodigo.trim().toUpperCase()).length;
-      const previa = await avaliarCupomDemonstracao(plano, cupomCodigo, usos);
+      const previa = await avaliarCupomDemonstracao(plano, cupomCodigo, usos, metodo);
       if (!previa.valido) throw new ErroAcesso('dados_invalidos');
       condicoes = { ...condicoes, valorCentavos: previa.finalCentavos, cupomCodigo: cupomCodigo.trim().toUpperCase(), cupomDescontoCentavos: previa.descontoCentavos };
     }
@@ -223,11 +224,13 @@ export const pagamentosMock: PagamentosRepository = {
   // Na demonstração o código é montado na tela a partir do código do pedido.
   obterCobrancaPix: async () => esperar(null),
 
-  async preverCupom(planoId, codigo) {
+  async preverCupom(planoId, codigo, metodo) {
     const plano = await planoAtual(planoId);
     if (!plano) throw new ErroAcesso('dados_invalidos');
+    // Nenhum cupom de demonstração entra sozinho: sem código, segue o preço do plano.
+    if (!codigo.trim()) return esperar({ valido: false, motivo: null, descontoCentavos: 0, finalCentavos: plano.precoCentavos });
     const usos = (await todosOsPagamentos()).filter((p) => p.condicoes.cupomCodigo === codigo.trim().toUpperCase()).length;
-    return esperar(await avaliarCupomDemonstracao(plano, codigo, usos));
+    return esperar(await avaliarCupomDemonstracao(plano, codigo, usos, metodo));
   },
 
   verificarPagamento: async (assinanteId, id) => esperar(await obterDoTitular(assinanteId, id)),

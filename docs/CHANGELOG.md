@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Preços do app iguais aos da página de vendas
+
+- Autorizado pela responsável: Trimestral 3x R$ 109,90, Anual 12x R$ 99 ou R$ 1.097 à vista no PIX, cupom 365AGORA no Trimestral e R$ 1.000 no PIX do Anual para as 10 primeiras.
+- Cupom ganhou a opção "Aplicar sozinho no PIX": o servidor escolhe a melhor oferta válida, a tela mostra o valor antes de confirmar e ela não vale no cartão. Vagas e vigência são geridas em Cupons.
+- O limite por pessoa conta só compras confirmadas, e pedido abandonado deixa de segurar a vaga do cupom (PIX ao expirar, cartão após 24 horas).
+
 ## 22/12/2026 · Sessão e link depois de criar a senha
 
 - Criar ou trocar a senha pelo link encerrava a sessão no Supabase, mas a tela continuava como conectada: áudio, pausa diária, humor e dados da conta eram recusados até a pessoa entrar de novo. Agora a tela também sai da conta e leva para Entrar.

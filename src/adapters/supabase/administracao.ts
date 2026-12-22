@@ -449,8 +449,8 @@ export const pagamentosSupabase: PagamentosRepository = {
     if (!linha || typeof linha !== 'object') return falha('desconhecido');
     return pagamentoDe(linha as Record<string, unknown>);
   },
-  async preverCupom(planoId, codigo) {
-    return chamarServidor<PreviaCupom>(clienteSupabase, '/api/pagamentos/cupom', { planoId, codigo });
+  async preverCupom(planoId, codigo, metodo) {
+    return chamarServidor<PreviaCupom>(clienteSupabase, '/api/pagamentos/cupom', { planoId, codigo, metodo });
   },
   async obterCobrancaPix(_assinanteId, id) {
     return chamarServidor<CobrancaPix>(clienteSupabase, '/api/pagamentos/cobranca', { pagamentoId: id });

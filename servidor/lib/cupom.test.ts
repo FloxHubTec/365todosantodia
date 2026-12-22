@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { avaliarCupomDoCheckout, descontoDoCupom, motivoDeRecusa, type CupomParaCheckout, type ContextoDeRecusa } from './cupom';
+import { avaliarCupomDoCheckout, descontoDoCupom, melhorOferta, motivoDeRecusa, type CupomParaCheckout, type ContextoDeRecusa } from './cupom';
 import type { RegraSplit } from './split';
 
 const cupom = (extra: Partial<CupomParaCheckout> = {}): CupomParaCheckout => ({
@@ -49,6 +49,27 @@ describe('motivoDeRecusa', () => {
     expect(motivoDeRecusa(cupom(), ctx({ planoId: 'plano-anual' }))).toMatch(/não vale para este plano/);
     expect(motivoDeRecusa(cupom(), ctx({ usosTotais: 10 }))).toMatch(/todo usado/);
     expect(motivoDeRecusa(cupom(), ctx({ usosDaPessoa: 1 }))).toMatch(/já usou/);
+  });
+});
+
+describe('oferta automática do PIX', () => {
+  it('vale no PIX e é recusada no cartão', () => {
+    const oferta = cupom({ automaticoPix: true });
+    expect(motivoDeRecusa(oferta, ctx({ metodo: 'pix' }))).toBeNull();
+    expect(motivoDeRecusa(oferta, ctx({ metodo: 'cartao' }))).toMatch(/só no PIX/);
+  });
+
+  it('anual da página: R$ 1.000 nas primeiras vagas e R$ 1.097 depois', () => {
+    const anual = { id: 'plano-anual', precoCentavos: 118_800, meses: 12 };
+    const base = { planosElegiveis: ['plano-anual'], tipo: 'valor' as const, automaticoPix: true };
+    const r45: RegraSplit = { ...regra, valorFixoCentavos: 4500 };
+    const prever = (usosTotais: number) =>
+      melhorOferta([
+        avaliarCupomDoCheckout(cupom({ ...base, valor: 9100, limiteUsos: null }), anual, { ...ctx({ planoId: anual.id, metodo: 'pix' }), regra: r45 }),
+        avaliarCupomDoCheckout(cupom({ ...base, valor: 18_800 }), anual, { ...ctx({ planoId: anual.id, metodo: 'pix', usosTotais }), regra: r45 }),
+      ])?.finalCentavos;
+    expect(prever(9)).toBe(100_000);
+    expect(prever(10)).toBe(109_700);
   });
 });
 
