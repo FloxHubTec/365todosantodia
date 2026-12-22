@@ -299,8 +299,16 @@ export function criarAutenticacaoSupabase(
       return { simulada: false, codigoDemonstracao: '' };
     },
 
-    async redefinirSenha(_codigo, novaSenha) {
+    async redefinirSenha(codigo, novaSenha) {
       if (validarSenhaNova(novaSenha)) throw new ErroAcesso('dados_invalidos');
+      if (codigo) {
+        // Link com token próprio: não depende do aparelho em que o pedido foi feito.
+        const { error: erroLink } = await cliente.auth.verifyOtp({ token_hash: codigo, type: 'recovery' });
+        if (erroLink) {
+          const motivo = motivoDeFalha(erroLink);
+          throw new ErroAcesso(motivo === 'conexao' ? 'conexao' : 'link_invalido');
+        }
+      }
       const { data } = await cliente.auth.getSession();
       if (!data.session) throw new ErroAcesso('link_invalido');
       const { error } = await cliente.auth.updateUser({ password: novaSenha });
