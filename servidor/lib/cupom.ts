@@ -41,6 +41,8 @@ export interface PreviaCupom {
 
 /** Pedido em aberto sem prazo próprio (cartão) segura a vaga do cupom por um dia. */
 const HORAS_DE_RESERVA = 24;
+/** Pedido da página de vendas, aberto a qualquer pessoa, segura a vaga por menos tempo. */
+const MINUTOS_DE_RESERVA_DO_SITE = 30;
 
 /** Mesma conta da SPA (src/utils/financeiro.ts): pontos-base ou valor fixo, limitado ao preço. */
 export function descontoDoCupom(cupom: Pick<CupomParaCheckout, 'tipo' | 'valor'>, precoCentavos: number): number {
@@ -122,16 +124,26 @@ async function contarUsos(codigo: string, assinanteId?: string): Promise<number>
   }
   const { count, error } = await consulta;
   if (error) throw new ErroApi('INTERNO', 'Não foi possível conferir o cupom agora.', { causa: error });
-  return count ?? 0;
+  if (assinanteId) return count ?? 0;
+
+  const { count: doSite, error: erroSite } = await clienteServidor()
+    .from('pedidos_site')
+    .select('id', { count: 'exact', head: true })
+    .eq('condicoes->>cupomCodigo', codigo)
+    .eq('situacao', 'aguardando')
+    .gt('criado_em', new Date(Date.now() - MINUTOS_DE_RESERVA_DO_SITE * 60_000).toISOString());
+  if (erroSite) throw new ErroApi('INTERNO', 'Não foi possível conferir o cupom agora.', { causa: erroSite });
+  return (count ?? 0) + (doSite ?? 0);
 }
 
-async function avaliar(cupom: CupomParaCheckout, plano: PlanoParaCupom, assinanteId: string, hoje: string, metodo: string | null): Promise<PreviaCupom> {
-  const [usosTotais, usosDaPessoa, regra] = await Promise.all([contarUsos(cupom.codigo), contarUsos(cupom.codigo, assinanteId), regraSplitVigente(hoje)]);
+async function avaliar(cupom: CupomParaCheckout, plano: PlanoParaCupom, assinanteId: string | null, hoje: string, metodo: string | null): Promise<PreviaCupom> {
+  // Sem assinante é quem compra pela primeira vez, na página de vendas.
+  const [usosTotais, usosDaPessoa, regra] = await Promise.all([contarUsos(cupom.codigo), assinanteId ? contarUsos(cupom.codigo, assinanteId) : 0, regraSplitVigente(hoje)]);
   return avaliarCupomDoCheckout(cupom, plano, { planoId: plano.id, hoje, usosTotais, usosDaPessoa, metodo, regra });
 }
 
 /** Prévia do cupom para um plano e uma pessoa, com a regra do split vigente hoje. */
-export async function preverCupom(codigo: string, plano: PlanoParaCupom, assinanteId: string, hoje: string, metodo: string | null = null): Promise<PreviaCupom> {
+export async function preverCupom(codigo: string, plano: PlanoParaCupom, assinanteId: string | null, hoje: string, metodo: string | null = null): Promise<PreviaCupom> {
   const limpo = codigo.trim().toUpperCase();
   const cupom = (await carregarCupons()).find((c) => c.codigo === limpo);
   if (!cupom) return { valido: false, motivo: 'Este cupom não existe.', descontoCentavos: 0, finalCentavos: plano.precoCentavos };
@@ -144,7 +156,7 @@ export function melhorOferta(previas: PreviaCupom[]): PreviaCupom | null {
 }
 
 /** Melhor oferta que entra sozinha no PIX; null quando não há nenhuma válida. */
-export async function ofertaAutomaticaDoPix(plano: PlanoParaCupom, assinanteId: string, hoje: string): Promise<PreviaCupom | null> {
+export async function ofertaAutomaticaDoPix(plano: PlanoParaCupom, assinanteId: string | null, hoje: string): Promise<PreviaCupom | null> {
   const ofertas = (await carregarCupons()).filter((c) => c.automaticoPix && c.status === 'ativo' && c.planosElegiveis.includes(plano.id));
   return melhorOferta(await Promise.all(ofertas.map(async (c) => ({ ...(await avaliar(c, plano, assinanteId, hoje, 'pix')), codigo: c.codigo }))));
 }

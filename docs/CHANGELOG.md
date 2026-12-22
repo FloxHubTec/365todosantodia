@@ -2,6 +2,13 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Compra direta na página de vendas
+
+- Nova via de compra sem cadastro prévio: a página de vendas chama `/api/pagamentos/site` (pedido), `/oferta` (valores) e `/situacao` (confirmação). Preço, cupom, parcelas e repasse são decididos no servidor, com as mesmas regras do checkout do app, que continua igual.
+- O pedido fica em `pedidos_site`, sem CPF e sem cartão. Conta, pagamento e assinatura só nascem com a confirmação do Asaas, pelo webhook ou pela conferência direta feita pela página de obrigado. Pedidos não pagos são apagados depois de 30 dias.
+- E-mail "Acesse sua compra", com botão para criar a senha. Se o envio falhar, o acesso continua liberado e a página tenta de novo.
+- Proteções: limite por origem e por e-mail, campo escondido para robôs, CORS da página restrito a essas rotas. A busca de conta por e-mail deixou de tratar `_` e `%` como curinga, também na liberação pelos links de pagamento.
+
 ## 22/12/2026 · Conferência do repasse em compra parcelada paga à vista
 
 - O Asaas exige que o checkout parcelado também aceite pagamento à vista. Quando isso acontece, o servidor confere se a FloxHub recebe os R$ 45,00 por mês inteiros, corrige a cobrança se faltar e registra na auditoria (`repasse_corrigido` ou `repasse_divergente`). A liberação do acesso não depende disso.
