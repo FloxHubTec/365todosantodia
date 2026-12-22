@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Convite para o grupo do WhatsApp após a compra
+
+- A tela de pagamento confirmado (`/app/checkout/:pedidoId/resultado`) mostra o cartão "Entre no grupo do 365" com o botão "Entrar no grupo do WhatsApp", que abre o grupo oficial de assinantes. O endereço fica em `src/config/comunidade.ts`. Teste em `src/pages/assinante/prompt08.test.tsx`.
+
 ## 22/12/2026 · Endereço oficial do aplicativo
 
 - `ORIGEM_PERMITIDA` passou a aceitar vários endereços separados por vírgula, para app.365todosantodia.com.br e 365todosantodia.pages.dev funcionarem juntos. O primeiro é o oficial, usado nos links de e-mail e nos retornos do checkout.

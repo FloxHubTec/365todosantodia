@@ -37,7 +37,7 @@ export function classesBotao({ variante = 'primario', tamanho = 'app', larguraTo
   );
 }
 
-const tamanhoIcone = (t: TamanhoBotao) => (t === 'admin' || t === 'adminPequeno' ? 18 : 22);
+export const tamanhoIcone = (t: TamanhoBotao) => (t === 'admin' || t === 'adminPequeno' ? 18 : 22);
 
 export interface BotaoProps extends ButtonHTMLAttributes<HTMLButtonElement>, Aparencia {
   icone?: LucideIcon;
