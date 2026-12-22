@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Cartão já vem no parcelamento anunciado
+
+- No cartão, a escolha de parcelas começa no máximo do plano (3x no Trimestral, 12x no Anual), como na página de vendas. A pessoa ainda pode escolher menos parcelas ou à vista.
+
 ## 22/12/2026 · Motivo da recusa do Asaas na auditoria
 
 - Quando o Asaas recusa uma operação de pagamento, a auditoria do ADM Master guarda o código e o motivo, sem e-mail, documento ou telefone. Antes o motivo se perdia. A mensagem ao assinante não muda.
