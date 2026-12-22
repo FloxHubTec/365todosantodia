@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Página de vendas volta ao repositório próprio
+
+- A `pagina-vendas-365/` saiu deste repositório e foi migrada para o repositório FloxHubTec/nova-pagina-365-todo-santo-dia, que a Cloudflare Pages já publica em lancamento.365todosantodia.com.br. Fonte única de novo, sem cópia duplicada.
+- A versão publicada leva os botões de plano ao cadastro do app (`https://app.365todosantodia.com.br/cadastro`) e não tem mais o modal de checkout nem a `criar-senha.html`.
+
 ## 21/12/2026 · Cupom de desconto no checkout
 
 - O checkout do app passou a aceitar cupom em `/app/checkout/:planoId`: a prévia vem de `POST /api/pagamentos/cupom` (autenticado) e o navegador envia só o código. Desconto, valor final e limites (ativo, vigência, plano elegível, usos totais e por pessoa) são decididos no servidor em `servidor/lib/cupom.ts` e revalidados por `pagamento_iniciar`, que também recusa desconto abaixo da regra do split. O pagamento guarda `cupomCodigo` e `cupomDescontoCentavos` nas condições e a cobrança usa o valor com desconto. Teste em `servidor/lib/cupom.test.ts`.
