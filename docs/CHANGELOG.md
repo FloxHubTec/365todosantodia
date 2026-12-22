@@ -8,6 +8,10 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 - Conteúdo com texto, roteiro ou checklist só chega à equipe e a quem tem acesso vigente ao plano, com a mesma regra da tela (migração `20261222231000_protecao_textos.sql`). Quem não assina deixa de ver esses itens na lista.
 - As duas migrações foram aplicadas em produção em 22/12/2026, com autorização da responsável.
 
+## 22/12/2026 · Motivo da recusa do Asaas na auditoria
+
+- Quando o Asaas recusa uma operação de pagamento, a auditoria do ADM Master guarda o código e o motivo, sem e-mail, documento ou telefone. Antes o motivo se perdia. A mensagem ao assinante não muda.
+
 ## 22/12/2026 · Conferência da conta que emite as cobranças
 
 - O processamento da fila, a cada 15 minutos, informa só ao agendador os 4 últimos caracteres da carteira do Asaas que emite as cobranças. Serve para confirmar de quem é a conta antes de ligar o repasse. A chave e o identificador completo não saem do servidor.
