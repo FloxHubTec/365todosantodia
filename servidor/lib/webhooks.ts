@@ -14,6 +14,7 @@ import { registrar } from './log';
 import { verificarLimite } from './limitacao';
 import { liberarCompraExterna } from './liberacaoCompra';
 import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
+import { conferirRepasseAVista, type SplitDaCobranca } from './repasse';
 
 export const EVENTOS_ACEITOS = [
   'PAYMENT_CREATED',
@@ -63,6 +64,7 @@ export interface PayloadWebhook {
     subscription?: string | null;
     installment?: string | null;
     installmentNumber?: number | null;
+    split?: SplitDaCobranca[] | null;
   };
   subscription?: { id?: string; status?: string };
   checkout?: { id?: string; status?: string };
@@ -227,6 +229,11 @@ export async function aplicarEvento(evento: {
     const taxa = situacao === 'confirmado' ? taxaDoPagamento(cobranca.id_externo, evento.evento, pagamentoExterno) : null;
     if (taxa) {
       await registrarTaxaDoPagamento(taxa).catch(() => registrar('aviso', 'taxa_nao_registrada', { evento_id: evento.asaas_event_id }));
+    }
+    if (evento.evento === 'PAYMENT_CONFIRMED' && pagamentoId && pagamentoExterno?.id && !pagamentoExterno.installment) {
+      await conferirRepasseAVista(pagamentoId, { id: pagamentoExterno.id, split: pagamentoExterno.split }).catch(() =>
+        registrar('erro', 'repasse_nao_conferido', { evento_id: evento.asaas_event_id }),
+      );
     }
   }
 
