@@ -2,6 +2,12 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Proteção da conta e dos textos
+
+- O perfil e a situação da conta só mudam pelo servidor, e o cadastro não aceita mais perfil enviado pelo navegador (migração `20261222230000_protecao_perfil_conta.sql`).
+- Conteúdo com texto, roteiro ou checklist só chega à equipe e a quem tem acesso vigente ao plano, com a mesma regra da tela (migração `20261222231000_protecao_textos.sql`). Quem não assina deixa de ver esses itens na lista.
+- As duas migrações foram aplicadas em produção em 22/12/2026, com autorização da responsável.
+
 ## 22/12/2026 · Conferência da conta que emite as cobranças
 
 - O processamento da fila, a cada 15 minutos, informa só ao agendador os 4 últimos caracteres da carteira do Asaas que emite as cobranças. Serve para confirmar de quem é a conta antes de ligar o repasse. A chave e o identificador completo não saem do servidor.
