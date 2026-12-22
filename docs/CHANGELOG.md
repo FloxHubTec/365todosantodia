@@ -2,6 +2,18 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Sessão e link depois de criar a senha
+
+- Criar ou trocar a senha pelo link encerrava a sessão no Supabase, mas a tela continuava como conectada: áudio, pausa diária, humor e dados da conta eram recusados até a pessoa entrar de novo. Agora a tela também sai da conta e leva para Entrar.
+- Sem sessão, o app diz que a sessão terminou e pede para entrar de novo, em vez de dizer que a ação não está liberada.
+- O link de criar senha aceita `token_hash`, conferido só ao salvar: funciona em qualquer aparelho. O e-mail de compra já usa esse formato; o e-mail do Supabase depende do modelo Reset password apontar para `{{ .RedirectTo }}?token_hash={{ .TokenHash }}`.
+
+## 22/12/2026 · Reembolso pela gestão e saque só do ADM Master
+
+- `/api/financeiro/dados` deixou de ser exclusivo do ADM Master: o administrador lê só as seções que as telas liberadas a ele usam (`servidor/lib/leituraFinanceira.ts`), com a permissão conferida no servidor. Leitura completa, gateway e histórico do split seguem só do Master, e a carteira da FloxHub nunca sai para outro perfil.
+- O histórico de reembolso passou a ser gravado pelo servidor (`reembolso_historico`), para a decisão de quem não é Master não terminar em erro.
+- Decisão da responsável: a função Gestão completa 365 aprova reembolso e não pede saque. As rotas de escrita de saque continuam exclusivas do ADM Master.
+
 ## 22/12/2026 · Endereço oficial do aplicativo
 
 - `ORIGEM_PERMITIDA` passou a aceitar vários endereços separados por vírgula, para app.365todosantodia.com.br e 365todosantodia.pages.dev funcionarem juntos. O primeiro é o oficial, usado nos links de e-mail e nos retornos do checkout.

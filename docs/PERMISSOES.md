@@ -94,6 +94,7 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 
 ### Regras do PROMPT 13 (split, carteiras e saques) [C]
 - Carteira própria: o ADM Master opera a da FloxHub e consulta a do 365 somente para leitura; quem tem `carteira:visualizar` na equipe do 365 vê só a do 365. O serviço confere a carteira em toda leitura, exportação e saque (RN-18.10).
+- Decisão de 22/12/2026: só o ADM Master pede saque. A função Gestão completa 365 (Padre Alex e gestora) aprova reembolso e apenas consulta saques.
 - Saque exige `saques:criar` e só sai da carteira própria; pedido para a outra empresa é recusado como falta de permissão, mesmo para o ADM Master.
 - Exportar extrato exige `carteira:exportar` e fica registrado. Indicadores de carteira só aparecem a quem abre a carteira.
 - Regras de split (C16, C17), beneficiários (C14, C15) e todos os saques (C20) exigem o módulo `split`, não delegável. A configuração do provedor, agora na tela de Integrações (C11), exige `integracoes`.

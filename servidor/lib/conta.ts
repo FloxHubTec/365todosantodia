@@ -81,7 +81,7 @@ export function nivelDoToken(token: string): 'aal1' | 'aal2' | null {
  * Com um fator verificado na conta, o token precisa ser de segundo fator.
  * Sem fator ainda inscrito, a entrada é permitida até a tela de inscrição existir.
  */
-async function exigirSegundoFatorSeAtivo(conta: ContaAutenticada): Promise<void> {
+export async function exigirSegundoFatorSeAtivo(conta: ContaAutenticada): Promise<void> {
   const { data, error } = await clienteServidor().auth.admin.getUserById(conta.usuario.id);
   if (error) {
     throw new ErroApi('INTERNO', 'Não foi possível conferir a segurança da conta agora.', { causa: error });

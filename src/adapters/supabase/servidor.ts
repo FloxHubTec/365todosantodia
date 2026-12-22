@@ -13,11 +13,14 @@ import { ErroAcesso, ErroEditorial } from '@/types/erros';
  */
 const baseDoServidor = () => (import.meta.env.VITE_SERVIDOR_URL ?? '').trim().replace(/\/$/, '');
 
+/** Sem sessão não é falta de permissão: a pessoa só precisa entrar de novo. */
+const SESSAO_TERMINADA = 'Sua sessão terminou. Saia da conta e entre de novo para continuar.';
+
 export async function chamarServidor<T>(cliente: SupabaseClient, caminho: string, corpo?: unknown, sinal?: AbortSignal): Promise<T> {
   const base = baseDoServidor();
   const { data } = await cliente.auth.getSession();
   const token = data.session?.access_token;
-  if (!token) throw new ErroAcesso('sem_permissao');
+  if (!token) throw new ErroEditorial(SESSAO_TERMINADA);
 
   let resposta: Response;
   try {
@@ -61,7 +64,7 @@ export async function enviarArquivo(
   const base = baseDoServidor();
   const { data } = await cliente.auth.getSession();
   const token = data.session?.access_token;
-  if (!token) throw new ErroAcesso('sem_permissao');
+  if (!token) throw new ErroEditorial(SESSAO_TERMINADA);
 
   const formulario = new FormData();
   formulario.set('arquivo', new File([arquivo.conteudo], arquivo.nome, { type: arquivo.tipo }));

@@ -125,7 +125,9 @@ async function enviarAcesso(email: string, nome: string, nova: boolean, chave: s
   const cliente = clienteServidor();
   const destino = `${origemPermitida()}/redefinir-senha`;
   const { data, error } = await cliente.auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo: destino } });
-  const link = data?.properties?.action_link;
+  // O app confere o token ao salvar a senha: vale em qualquer aparelho e não se gasta com a prévia do e-mail.
+  const token = data?.properties?.hashed_token;
+  const link = token ? `${destino}?token_hash=${encodeURIComponent(token)}` : null;
   if (!error && link) {
     const texto = nova
       ? textoDoEmail(nome, link)

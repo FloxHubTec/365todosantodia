@@ -41,6 +41,7 @@ export const OPERACOES_CONTA: Record<string, OperacaoConta> = {
   pagamento_atualizar: { modulo: 'transacoes', acoes: ['gerenciar'] },
   pagamento_reembolso: { modulo: 'reembolsos', acoes: ['criar'] },
   pagamento_reembolso_decidir: { modulo: 'reembolsos', acoes: ['aprovar'] },
+  reembolso_historico: { modulo: 'reembolsos', acoes: ['criar', 'aprovar'] },
   notificacao_registrar: { modulo: 'notificacoes', acoes: ['criar'] },
   fila_salvar: { modulo: 'automacoes', acoes: ['gerenciar'] },
   modulos_desativados_salvar: { modulo: 'governanca', acoes: ['gerenciar'] },
@@ -509,6 +510,19 @@ export async function executarOperacaoConta(operacao: string, dados: Dados): Pro
     }
     case 'pagamento_reembolso': {
       const { error } = await cliente.from('pagamentos').update({ reembolso: dados.reembolso }).eq('id', txt(dados.id));
+      conferir(error);
+      return null;
+    }
+    case 'reembolso_historico': {
+      const acao = txt(dados.acao);
+      if (!['reembolso_solicitado', 'reembolso_aprovado', 'reembolso_recusado'].includes(acao)) throw new ErroApi('DADOS_INVALIDOS', 'Registro de reembolso inválido.');
+      const id = crypto.randomUUID();
+      const { error } = await cliente.from('dados_administrativos').insert({
+        modulo: 'financeiro',
+        colecao: 'historico',
+        registro_id: id,
+        dados: { id, em: new Date().toISOString(), por: txt(dados.por) || 'Equipe', acao, alvoId: txt(dados.alvoId), de: txt(dados.de) || null, para: txt(dados.para) || null, detalhe: txt(dados.detalhe).slice(0, 1000) },
+      });
       conferir(error);
       return null;
     }

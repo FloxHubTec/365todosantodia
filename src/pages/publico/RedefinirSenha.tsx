@@ -7,6 +7,7 @@ import { CabecalhoPagina } from '@/components/ui/Cabecalhos';
 import { CampoSenha } from '@/components/ui/CampoSenha';
 import { EstadoVazio } from '@/components/ui/Estados';
 import { useConexao } from '@/contexts/ConexaoContext';
+import { useSessao } from '@/contexts/SessaoContext';
 import { AvisoSemInternet } from '@/features/acesso/AvisoSemInternet';
 import { LinksApoio } from '@/features/acesso/LinksApoio';
 import { redefinirSenha } from '@/services/autenticacao';
@@ -17,8 +18,10 @@ import { SENHA_MINIMO, validarSenhaNova } from '@/utils/validacao';
 /** A08 Criar nova senha, aberta pelo link de recuperação. */
 export function RedefinirSenha() {
   const [parametros] = useSearchParams();
-  const codigo = parametros.get('codigo') ?? '';
+  // Demonstração: `codigo`. Real: `token_hash`, que vale em qualquer aparelho e só é gasto ao salvar.
+  const codigo = parametros.get('codigo') ?? parametros.get('token_hash') ?? '';
   const { estado } = useConexao();
+  const { sair } = useSessao();
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState<string | undefined>();
   const [erroGeral, setErroGeral] = useState<string | null>(null);
@@ -62,6 +65,9 @@ export function RedefinirSenha() {
     setEnviando(true);
     try {
       await redefinirSenha(codigo, senha);
+      // O link abre uma sessão que termina ao salvar. A tela precisa saber disso: sem limpar,
+      // a pessoa parecia dentro do app e toda gravação, áudio e leitura era recusada.
+      await sair().catch(() => undefined);
       setConcluido(true);
     } catch (falha) {
       if (falha instanceof ErroAcesso && falha.motivo === 'link_invalido') setLinkInvalido(true);

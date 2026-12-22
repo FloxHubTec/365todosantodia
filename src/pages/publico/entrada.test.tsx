@@ -1,6 +1,7 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { repositorios } from '@/adapters';
 import { simularAssinatura } from '@/adapters/mock/demonstracao';
 import { TOPICOS_AJUDA } from '@/features/ajuda/topicos';
 import type * as ModuloImagem from '@/features/perfil/reduzirImagem';
@@ -20,6 +21,19 @@ const MENSAGEM_CREDENCIAIS = 'Não conseguimos entrar na sua conta. Confira seus
 afterEach(async () => {
   ConexaoContexto.ficarOnline();
   await simularAssinatura(IDS.assinanteDemo, 'ativa');
+});
+
+describe('Criar nova senha', () => {
+  it('encerra a sessão aberta na tela, para a pessoa entrar de novo de verdade', async () => {
+    const { codigoDemonstracao } = await repositorios.autenticacao.solicitarRecuperacao('maria.aparecida.souza@exemplo.invalid');
+    const { roteador } = renderizarApp(`/redefinir-senha?token_hash=${codigoDemonstracao}`, 'assinante');
+    await titulo('Criar nova senha');
+    await userEvent.type(screen.getByLabelText('Nova senha'), 'demonstracao365');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' }));
+    await titulo('Senha alterada');
+    await act(() => roteador.navigate('/app/perfil'));
+    await titulo('Entrar na minha conta');
+  });
 });
 
 describe('Entrar', () => {
