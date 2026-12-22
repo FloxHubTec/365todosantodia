@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Conferência da conta que emite as cobranças
+
+- O processamento da fila, a cada 15 minutos, informa só ao agendador os 4 últimos caracteres da carteira do Asaas que emite as cobranças. Serve para confirmar de quem é a conta antes de ligar o repasse. A chave e o identificador completo não saem do servidor.
+
 ## 22/12/2026 · Fechamento da Stella Domus
 
 - Distribuição financeira (B40) ganhou o fechamento, no total, por mês e por venda: valor da venda, parte da FloxHub, taxa do Asaas, imposto e o que sobra para a Stella Domus. É só consulta: nada é retido. Reembolso, estorno e contestação ficam fora da soma, com aviso.
