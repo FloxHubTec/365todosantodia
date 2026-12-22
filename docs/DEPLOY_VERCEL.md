@@ -30,7 +30,7 @@ Environment Variables (Production e Preview):
 |---|---|---|
 | `SUPABASE_URL` | Endereço do projeto Supabase | sim |
 | `SUPABASE_SERVICE_ROLE_KEY` | Chave privilegiada, só no servidor | sim |
-| `ORIGEM_PERMITIDA` | URL do frontend (CORS) | sim em produção |
+| `ORIGEM_PERMITIDA` | URL do frontend (CORS). Aceita várias, separadas por vírgula; a primeira é a oficial | sim em produção |
 | `ASAAS_BASE_URL` | `https://api-sandbox.asaas.com/v3` | para pagamentos |
 | `ASAAS_API_KEY` | Chave do Asaas Sandbox | para pagamentos |
 | `ASAAS_WEBHOOK_TOKEN` | Token do header do webhook | para pagamentos |

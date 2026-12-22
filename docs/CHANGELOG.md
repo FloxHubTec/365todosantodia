@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Endereço oficial do aplicativo
+
+- `ORIGEM_PERMITIDA` passou a aceitar vários endereços separados por vírgula, para app.365todosantodia.com.br e 365todosantodia.pages.dev funcionarem juntos. O primeiro é o oficial, usado nos links de e-mail e nos retornos do checkout.
+- O `Access-Control-Allow-Origin` passou a ser definido em `servidor/proxy.ts`, conforme a origem da chamada. Origem fora da lista nunca é devolvida.
+
 ## 22/12/2026 · Página de vendas volta ao repositório próprio
 
 - A `pagina-vendas-365/` saiu deste repositório e foi migrada para o repositório FloxHubTec/nova-pagina-365-todo-santo-dia, que a Cloudflare Pages já publica em lancamento.365todosantodia.com.br. Fonte única de novo, sem cópia duplicada.
