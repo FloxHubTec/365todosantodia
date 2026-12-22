@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Cartão parcelado aceito pelo Asaas
+
+- O Checkout parcelado envia `DETACHED` e `INSTALLMENT` juntos. O Asaas recusava `INSTALLMENT` sozinho, com erro 400. A página do Asaas volta a mostrar também o pagamento à vista, pelo mesmo valor total.
+
 ## 22/12/2026 · Cartão já vem no parcelamento anunciado
 
 - No cartão, a escolha de parcelas começa no máximo do plano (3x no Trimestral, 12x no Anual), como na página de vendas. A pessoa ainda pode escolher menos parcelas ou à vista.

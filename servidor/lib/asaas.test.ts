@@ -54,7 +54,7 @@ describe('checkout hospedado', () => {
     expect(corpo.items[0]).toMatchObject({ quantity: 1, value: 120 });
     expect(corpo.items[0].imageBase64).toBeTruthy();
     expect(corpo.installment).toEqual({ maxInstallmentCount: 3 });
-    expect(corpo.chargeTypes).toEqual(['INSTALLMENT']);
+    expect(corpo.chargeTypes).toEqual(['DETACHED', 'INSTALLMENT']);
   });
 
   it('à vista não envia installment', () => {

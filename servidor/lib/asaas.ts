@@ -238,8 +238,8 @@ export function corpoDoCheckout(pedido: PedidoCheckout): Record<string, unknown>
       : undefined;
   return {
     billingTypes: ['CREDIT_CARD'],
-    // Um tipo só, o que a pessoa escolheu no app: o campo do split depende dele.
-    chargeTypes: parcelado ? ['INSTALLMENT'] : ['DETACHED'],
+    // O Asaas recusa INSTALLMENT sozinho: o parcelado precisa oferecer também o à vista.
+    chargeTypes: parcelado ? ['DETACHED', 'INSTALLMENT'] : ['DETACHED'],
     ...(parcelado ? { installment: { maxInstallmentCount: Math.min(21, pedido.maxParcelas) } } : {}),
     minutesToExpire: 60,
     ...(splits ? { splits } : {}),
