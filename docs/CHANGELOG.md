@@ -10,7 +10,7 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 
 - Nova via de compra sem cadastro prévio: a página de vendas chama `/api/pagamentos/site` (pedido), `/oferta` (valores) e `/situacao` (confirmação). Preço, cupom, parcelas e repasse são decididos no servidor, com as mesmas regras do checkout do app, que continua igual.
 - O pedido fica em `pedidos_site`, sem CPF e sem cartão. Conta, pagamento e assinatura só nascem com a confirmação do Asaas, pelo webhook ou pela conferência direta feita pela página de obrigado. Pedidos não pagos são apagados depois de 30 dias.
-- E-mail "Acesse sua compra", com botão para criar a senha. Se o envio falhar, o acesso continua liberado e a página tenta de novo.
+- E-mail "Acesse sua compra", com botão para criar a senha, enviado pelo Supabase como contato@ (modelo "Magic link", cópia em `supabase/modelos-email/`). O Resend do cofre fica como reserva. Se o envio falhar, o acesso continua liberado e a página tenta de novo.
 - Proteções: limite por origem e por e-mail, campo escondido para robôs, CORS da página restrito a essas rotas. A busca de conta por e-mail deixou de tratar `_` e `%` como curinga, também na liberação pelos links de pagamento.
 
 ## 22/12/2026 · Conferência do repasse em compra parcelada paga à vista

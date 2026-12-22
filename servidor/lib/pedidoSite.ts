@@ -306,6 +306,19 @@ export function emailAcesseSuaCompra(nome: string, planoNome: string, valorCenta
   return { assunto: 'Acesse sua compra: 365 Todo Santo Dia', texto, html };
 }
 
+/**
+ * E-mail "Acesse sua compra" pelo envio do Supabase, que já sai como contato@ e não depende
+ * de chave no cofre. O texto é o modelo "Magic link" do painel, que o app não usa para mais
+ * nada; o original fica em `supabase/modelos-email/acesse-sua-compra.html`.
+ */
+async function enviarPeloSupabase(email: string): Promise<boolean> {
+  const { error } = await clienteServidor().auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false, emailRedirectTo: `${origemPermitida()}/redefinir-senha` },
+  });
+  return !error;
+}
+
 /** Só pode ser chamada com o pagamento já confirmado pelo Asaas. */
 async function liberarPedido(pedido: Dados): Promise<void> {
   const cliente = clienteServidor();
@@ -391,7 +404,9 @@ async function liberarPedido(pedido: Dados): Promise<void> {
   conferir(erroEnvio);
   if (!envio) return;
   const planoNome = typeof condicoes.planoNome === 'string' ? condicoes.planoNome : '365';
-  const enviado = await enviarAcesso(email, nome, true, `acesso:${id}`, (link) => emailAcesseSuaCompra(nome, planoNome, Number(pedido.valor_centavos), link)).catch(() => false);
+  const enviado =
+    (await enviarPeloSupabase(email).catch(() => false)) ||
+    (await enviarAcesso(email, nome, true, `acesso:${id}`, (link) => emailAcesseSuaCompra(nome, planoNome, Number(pedido.valor_centavos), link)).catch(() => false));
   if (!enviado) {
     // Devolve para a próxima consulta tentar de novo. O acesso já está liberado.
     await cliente.from('pedidos_site').update({ acesso_enviado_em: null }).eq('id', id);
