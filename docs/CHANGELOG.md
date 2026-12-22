@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Conferência do repasse em compra parcelada paga à vista
+
+- O Asaas exige que o checkout parcelado também aceite pagamento à vista. Quando isso acontece, o servidor confere se a FloxHub recebe os R$ 45,00 por mês inteiros, corrige a cobrança se faltar e registra na auditoria (`repasse_corrigido` ou `repasse_divergente`). A liberação do acesso não depende disso.
+
 ## 22/12/2026 · Cartão parcelado aceito pelo Asaas
 
 - O Checkout parcelado envia `DETACHED` e `INSTALLMENT` juntos. O Asaas recusava `INSTALLMENT` sozinho, com erro 400. A página do Asaas volta a mostrar também o pagamento à vista, pelo mesmo valor total.

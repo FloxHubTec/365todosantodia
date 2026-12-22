@@ -100,7 +100,7 @@ export async function chamar<T>(metodo: string, caminho: string, corpo?: unknown
   if (!resposta.ok) {
     // O detalhe fica só na causa (log do servidor). Nunca volta ao cliente.
     const detalhe = JSON.stringify(dados).slice(0, 800);
-    if (metodo === 'POST') await auditarRecusa(caminho, resposta.status, dados);
+    if (metodo !== 'GET') await auditarRecusa(caminho, resposta.status, dados);
     return Promise.reject(
       new ErroApi('FALHA_PROVEDOR', 'O provedor de pagamento recusou a operação.', { causa: new Error(`Asaas ${resposta.status}: ${detalhe}`) }),
     );
@@ -269,6 +269,11 @@ export async function criarCheckout(pedido: PedidoCheckout): Promise<CheckoutCri
   const dados = await chamar<{ id?: string; link?: string }>('POST', '/checkouts', corpoDoCheckout(pedido));
   if (!dados.id) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou o checkout.');
   return { idExterno: dados.id, url: dados.link ?? (await linkDoCheckout(dados.id)) };
+}
+
+/** Troca o split de uma cobrança já criada. O Asaas valida se a situação dela ainda permite. */
+export async function atualizarSplit(idExterno: string, walletId: string, valorCentavos: number): Promise<void> {
+  await chamar('PUT', `/lean/payments/${encodeURIComponent(idExterno)}`, { split: [{ walletId, fixedValue: reais(valorCentavos) }] });
 }
 
 /** Ação exclusiva do Sandbox: confirma a cobrança e dispara os eventos reais do webhook. */
