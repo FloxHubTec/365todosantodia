@@ -20,6 +20,7 @@ import { Tabela } from '@/components/ui/Tabela';
 import { NOME_BENEFICIARIO, ROTULO_MODALIDADE, ROTULO_RESPONSAVEL } from '@/config/split';
 import { FiltrosPainel, useFiltroPainel, useOperador } from '@/features/administracao/comum';
 import { centavosDoTexto, idCurto, LinkVenda, linkTexto, NavegacaoFinanceira, NomeAssinante, Selo, textoDeCentavos, textoMetodo, VoltarCentral } from '@/features/financeiro/comum';
+import { FechamentoStella, textoTaxa } from '@/features/financeiro/FechamentoStella';
 import { AvisoSplit, CartaoIndicadorSplit, NavegacaoSplit, SeloDistribuicao, SeloLancamento } from '@/features/financeiro/split';
 import { useConsulta } from '@/hooks/useConsulta';
 import { listarDistribuicoes, obterConciliacaoSplit, obterDistribuicaoVenda, obterPainelSplit, regraParaSimular, simular, type FiltroDistribuicao } from '@/services/split';
@@ -27,7 +28,7 @@ import type { MetodoPagamento, ModalidadeTarifas, ResponsabilidadeTarifas, Respo
 import { mensagemDeErro } from '@/types/erros';
 import { dataCivil, formatarDataHora, formatarMoeda, formatarNumero } from '@/utils/formatacao';
 import { descreverPeriodo, formatarDataCivil } from '@/utils/periodos';
-import { ROTULO_SITUACAO_DISTRIBUICAO, ROTULO_TIPO_LANCAMENTO, type ResultadoSimulacao, type SituacaoConciliacaoSplit, type SituacaoDistribuicao } from '@/utils/split';
+import { entraNoFechamento, fechamentoDaVenda, ROTULO_SITUACAO_DISTRIBUICAO, ROTULO_TIPO_LANCAMENTO, type ResultadoSimulacao, type SituacaoConciliacaoSplit, type SituacaoDistribuicao } from '@/utils/split';
 
 const TAMANHO_PAGINA = 20;
 const SITUACOES = (Object.keys(ROTULO_SITUACAO_DISTRIBUICAO) as SituacaoDistribuicao[]).map((valor) => ({ valor, texto: ROTULO_SITUACAO_DISTRIBUICAO[valor] }));
@@ -108,8 +109,9 @@ export function DistribuicaoFinanceira() {
           </div>
         </section>
       )}
+      <FechamentoStella operador={operador} de={de} ate={ate} />
       <section aria-labelledby="sec-dist-lista" className="flex flex-col gap-3">
-        <CabecalhoSecao variante="admin" id="sec-dist-lista" titulo="Distribuição por venda" descricao="Valores brutos antes de tarifas. Previsão e distribuição concluída aparecem separadas." />
+        <CabecalhoSecao variante="admin" id="sec-dist-lista" titulo="Distribuição por venda" descricao="O que cada venda deixa para a Stella Domus depois da FloxHub, da taxa do Asaas e do imposto." />
         <div className="grid gap-3 tablet:grid-cols-2 notebook:grid-cols-4" role="group" aria-label="Filtros da distribuição">
           <Seletor tamanho="admin" rotulo="Situação" opcoes={SITUACOES} opcaoVazia="Todas" value={filtro.situacao ?? ''} onChange={(e) => definir({ situacao: e.target.value || null })} />
           <Seletor tamanho="admin" rotulo="Forma de pagamento" opcoes={FORMAS} opcaoVazia="Todas" value={filtro.metodo ?? ''} onChange={(e) => definir({ metodo: e.target.value || null })} />
@@ -134,8 +136,9 @@ export function DistribuicaoFinanceira() {
                 { chave: 'plano', titulo: 'Plano', render: (d) => `${d.planoNome}, ${textoMetodo(d.metodo, d.parcelas)}` },
                 { chave: 'valor', titulo: 'Valor', alinhamento: 'direita', render: (d) => formatarMoeda(d.valorBrutoCentavos) },
                 { chave: 'floxhub', titulo: 'FloxHub', alinhamento: 'direita', render: (d) => formatarMoeda(d.floxhubBrutoCentavos) },
-                { chave: 'casa365', titulo: '365', alinhamento: 'direita', render: (d) => formatarMoeda(d.casa365BrutoCentavos) },
-                { chave: 'tarifas', titulo: 'Tarifas', alinhamento: 'direita', render: (d) => formatarMoeda(d.tarifas.total) },
+                { chave: 'tarifas', titulo: 'Taxa do Asaas', alinhamento: 'direita', render: (d) => textoTaxa(fechamentoDaVenda(d)) },
+                { chave: 'imposto', titulo: 'Imposto', alinhamento: 'direita', render: (d) => formatarMoeda(d.impostoCentavos) },
+                { chave: 'casa365', titulo: 'Sobra para a Stella Domus', alinhamento: 'direita', render: (d) => (entraNoFechamento(d) ? formatarMoeda(fechamentoDaVenda(d).sobraCentavos) : 'Não se aplica') },
                 { chave: 'situacao', titulo: 'Situação', render: (d) => <SeloDistribuicao situacao={d.situacao} /> },
                 { chave: 'ver', titulo: 'Demonstrativo', render: (d) => <LinkDistribuicao id={d.vendaId}>{`Ver ${idCurto(d.vendaId)}`}</LinkDistribuicao> },
               ]}

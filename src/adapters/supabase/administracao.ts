@@ -1,4 +1,5 @@
 /** Adaptadores administrativos reais. Dados de gestão ficam em `dados_administrativos`. */
+import { PARAMETROS_ASAAS } from '@/config/financeiro';
 import type {
   Acao,
   Administrador,
@@ -152,6 +153,8 @@ function pagamentoDe(r: Record<string, unknown>): Pagamento {
     motivoRecusa: (r.motivo_recusa as string | null) ?? null,
     reembolso: (r.reembolso as Pagamento['reembolso']) ?? null,
     idExterno: (r.id_externo as string | null) ?? null,
+    // Estimativa pelas taxas da conta Asaas até o provedor informar a taxa real.
+    parametrosVersao: PARAMETROS_ASAAS.versao,
   } as unknown as Pagamento;
 }
 

@@ -17,6 +17,8 @@ import {
   conciliarSplit,
   distribuirVenda,
   encadearRegras,
+  fechamentoDaVenda,
+  fechamentoPorMes,
   impostoDaRegra,
   lancamentosDe,
   recebimentosFuturos,
@@ -539,5 +541,37 @@ describe('Simulador (seção 12)', () => {
     const desconto = simularSplit({ ...entrada, descontoCentavos: 20000 }, PARAMETROS_DEMONSTRATIVOS);
     expect(desconto.viabilidade.alertas[0]?.tipo).toBe('insuficiente');
     expect(desconto.parcelas.reduce((t, p) => t + p.floxhubCentavos + p.casa365Centavos, 0)).toBe(10000);
+  });
+});
+
+describe('Fechamento da Stella Domus', () => {
+  const seis: RegraSplit = { ...REGRA_SPLIT_INICIAL, parametros: { impostoPercentualBp: 600, reservaReembolsoDias: 0, custoNotaFiscalCentavos: 49 } };
+
+  it('desconta FloxHub, taxa informada pelo Asaas e 6% de imposto, mesmo antes da liquidação', () => {
+    const p = pg('anual', { valor: 144000, meses: 12 });
+    const d = uma([p], { externos: [externo(p, 1, { tarifaCentavos: 199, liquidadoEm: null })] }, [seis]);
+    expect(fechamentoDaVenda(d)).toEqual({ vendaCentavos: 144000, floxhubCentavos: 54000, taxaCentavos: 199, taxaEstimada: false, impostoCentavos: 8640, notaFiscalCentavos: 49, sobraCentavos: 81112 });
+  });
+
+  it('sem o valor do Asaas usa a estimativa e avisa', () => {
+    const d = uma([pg('mensal')], {}, [seis]);
+    const f = fechamentoDaVenda(d);
+    expect(f.taxaEstimada).toBe(true);
+    expect(f.taxaCentavos).toBe(d.tarifas.total);
+    expect(f.vendaCentavos).toBe(f.floxhubCentavos + f.taxaCentavos + f.impostoCentavos + f.notaFiscalCentavos + f.sobraCentavos);
+  });
+
+  it('no Asaas, cobra a parte fixa do cartão uma vez por venda parcelada', () => {
+    const p = pg('doze', { valor: 144000, meses: 12, metodo: 'cartao', parcelas: 12, extra: { parametrosVersao: PARAMETROS_ASAAS.versao } });
+    const esperado = 49 + 12 * 479; // R$ 120,00 × 3,99% = R$ 4,79 por parcela
+    expect(fechamentoDaVenda(uma([p], {}, [seis])).taxaCentavos).toBe(esperado);
+    expect(cronograma(p).reduce((t, c) => t + c.tarifaEstimadaCentavos, 0)).toBe(esperado);
+  });
+
+  it('soma por mês e deixa de fora a venda bloqueada', () => {
+    const a = uma([pg('a')], {}, [seis]);
+    const b = { ...a, vendaId: 'b', referencia: '2026-12-03' };
+    const meses = fechamentoPorMes([a, b, { ...b, vendaId: 'c', situacao: 'bloqueada' }]);
+    expect(meses.map((m) => [m.mes, m.vendas])).toEqual([['2026-12', 1], ['2026-11', 1]]);
   });
 });

@@ -42,6 +42,9 @@ import {
   type SituacaoDistribuicao,
   type StatusLancamento,
   type TipoLancamento,
+  entraNoFechamento,
+  fechamentoPorMes,
+  somarFechamentos,
 } from '@/utils/split';
 import { somar } from '@/utils/financeiro';
 import { dataCivil, formatarData, formatarMoeda, formatarNumero } from '@/utils/formatacao';
@@ -159,6 +162,21 @@ const linhasDistribuicao = (ctx: ContextoSplit): LinhaDistribuicao[] => ctx.dist
 export async function listarDistribuicoes(op: Operador | null, f: FiltroDistribuicao, agora: Date = new Date()): Promise<LinhaDistribuicao[]> {
   exigir(op, 'distribuicao_financeira', 'visualizar');
   return filtrarDistribuicoes(linhasDistribuicao(await carregar(agora)), f);
+}
+
+/** Fechamento do 365 no período: total, mês a mês e quantas vendas ficaram fora da soma. */
+export async function obterFechamento(op: Operador | null, periodo: { de: DataCivil; ate: DataCivil }, agora: Date = new Date()) {
+  exigir(op, 'distribuicao_financeira', 'visualizar');
+  const ctx = await carregar(agora);
+  const pagas = filtrarDistribuicoes(linhasDistribuicao(ctx), { ...periodo, confirmadas: true });
+  const impostoVigenteBp = regraVigenteEm(ctx.regras, ctx.hoje).parametros?.impostoPercentualBp ?? 0;
+  return {
+    total: somarFechamentos(pagas),
+    meses: fechamentoPorMes(pagas),
+    foraDoFechamento: pagas.filter((d) => !entraNoFechamento(d)).length,
+    impostoVigenteBp,
+    impostoVigenteTexto: `${(impostoVigenteBp / 100).toLocaleString('pt-BR')}%`,
+  };
 }
 
 export interface FichaDistribuicao {
