@@ -43,3 +43,11 @@ export async function repasseDaVenda(pagamento: { id: string; valorCentavos: num
   if (motivo) registrar('erro', 'venda_sem_repasse', { pagamento_id: pagamento.id, motivo });
   return repasse;
 }
+
+/**
+ * Final da carteira que emite as cobranças, para o monitoramento conferir de quem é a conta.
+ * O identificador inteiro e a chave não saem do servidor.
+ */
+export async function finalDaCarteiraEmissora(): Promise<string | null> {
+  return (await carteiraEmissora())?.slice(-4) ?? null;
+}
