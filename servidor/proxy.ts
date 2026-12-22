@@ -22,7 +22,7 @@ const CSP = [
 
 export function proxy(requisicao: NextRequest): NextResponse {
   const resposta = NextResponse.next();
-  resposta.headers.set('Access-Control-Allow-Origin', origemPara(requisicao.headers.get('origin')));
+  resposta.headers.set('Access-Control-Allow-Origin', origemPara(requisicao.headers.get('origin'), requisicao.nextUrl.pathname));
   resposta.headers.set('Content-Security-Policy', CSP);
   resposta.headers.set('X-Content-Type-Options', 'nosniff');
   resposta.headers.set('X-Frame-Options', 'DENY');

@@ -14,6 +14,7 @@ import { registrar } from './log';
 import { verificarLimite } from './limitacao';
 import { liberarCompraExterna } from './liberacaoCompra';
 import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
+import { liberarPedidoPorReferencia } from './pedidoSite';
 import { conferirRepasseAVista, type SplitDaCobranca } from './repasse';
 
 export const EVENTOS_ACEITOS = [
@@ -192,6 +193,12 @@ export async function aplicarEvento(evento: {
       if (data) return data as { id: string; id_externo: string; pagamento_id: string | null };
     }
     return null;
+  }
+
+  // Compra direta na página de vendas: a conta e o pagamento nascem aqui, com a
+  // confirmação do Asaas. Daí em diante o aviso segue o mesmo caminho do app.
+  if (situacao === 'confirmado') {
+    await liberarPedidoPorReferencia([idExterno, pagamentoExterno?.checkoutSession, evento.payload.checkout?.id, pagamentoExterno?.externalReference]);
   }
 
   let tratado = false;
