@@ -91,9 +91,12 @@ async function totalDaCompra(pagamento: PagamentoExterno): Promise<number> {
   return Math.max(valor, Math.round((parcelamento.value ?? 0) * 100), porParcelas);
 }
 
-async function contaPeloEmail(email: string, nome: string): Promise<{ usuarioId: string; nova: boolean }> {
+/** `_` e `%` são curingas no ilike: sem escapar, um e-mail poderia achar a conta de outra pessoa. */
+export const emailExato = (email: string): string => email.replace(/[\\%_]/g, '\\$&');
+
+export async function contaPeloEmail(email: string, nome: string): Promise<{ usuarioId: string; nova: boolean }> {
   const cliente = clienteServidor();
-  const { data: existente, error } = await cliente.from('usuarios').select('id').ilike('email', email).maybeSingle();
+  const { data: existente, error } = await cliente.from('usuarios').select('id').ilike('email', emailExato(email)).maybeSingle();
   conferir(error);
   if (existente) return { usuarioId: existente.id as string, nova: false };
 
@@ -104,14 +107,14 @@ async function contaPeloEmail(email: string, nome: string): Promise<{ usuarioId:
   });
   if (erroAuth || !criado.user) {
     // Corrida entre dois avisos do mesmo pagamento: a conta já foi criada pelo outro.
-    const { data: outra } = await cliente.from('usuarios').select('id').ilike('email', email).maybeSingle();
+    const { data: outra } = await cliente.from('usuarios').select('id').ilike('email', emailExato(email)).maybeSingle();
     if (outra) return { usuarioId: outra.id as string, nova: false };
     throw new ErroApi('INTERNO', 'Não foi possível criar a conta da compra.', { causa: erroAuth ?? new Error('sem usuário') });
   }
   return { usuarioId: criado.user.id, nova: true };
 }
 
-async function assinanteDoUsuario(usuarioId: string, nome: string): Promise<string> {
+export async function assinanteDoUsuario(usuarioId: string, nome: string): Promise<string> {
   const cliente = clienteServidor();
   const { data, error } = await cliente.from('assinantes').select('id').eq('usuario_id', usuarioId).maybeSingle();
   conferir(error);
@@ -121,7 +124,19 @@ async function assinanteDoUsuario(usuarioId: string, nome: string): Promise<stri
   return (criado as Dados).id as string;
 }
 
-async function enviarAcesso(email: string, nome: string, nova: boolean, chave: string): Promise<boolean> {
+export interface MensagemDeAcesso {
+  assunto: string;
+  texto: string;
+  html?: string;
+}
+
+export async function enviarAcesso(
+  email: string,
+  nome: string,
+  nova: boolean,
+  chave: string,
+  montar?: (link: string) => MensagemDeAcesso,
+): Promise<boolean> {
   const cliente = clienteServidor();
   const destino = `${origemPermitida()}/redefinir-senha`;
   const { data, error } = await cliente.auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo: destino } });
@@ -133,7 +148,7 @@ async function enviarAcesso(email: string, nome: string, nova: boolean, chave: s
       ? textoDoEmail(nome, link)
       : textoDoEmail(nome, link).replace('Para entrar pela primeira vez, crie a sua senha neste link:', 'Se ainda não tem senha ou esqueceu, crie uma nova neste link:');
     try {
-      const enviado = await enviarEmail({ para: email, assunto: 'Seu acesso ao 365 Todo Santo Dia está liberado', texto, chaveIdempotencia: chave });
+      const enviado = await enviarEmail({ para: email, chaveIdempotencia: chave, ...(montar?.(link) ?? { assunto: 'Seu acesso ao 365 Todo Santo Dia está liberado', texto }) });
       if (enviado) return true;
     } catch {
       // Sem o e-mail próprio, cai no e-mail padrão do Supabase abaixo.
