@@ -23,6 +23,12 @@ describe('CORS', () => {
     expect(origemPara('https://365todosantodia.pages.dev')).toBe('https://365todosantodia.pages.dev');
   });
 
+  it('mantém o endereço anterior aceito quando só o oficial está configurado', async () => {
+    const { origemPara, origemPermitida } = await carregar('https://app.365todosantodia.com.br');
+    expect(origemPara('https://365todosantodia.pages.dev')).toBe('https://365todosantodia.pages.dev');
+    expect(origemPermitida()).toBe('https://app.365todosantodia.com.br');
+  });
+
   it('nunca devolve uma origem fora da lista', async () => {
     const { origemPara } = await carregar('https://app.365todosantodia.com.br');
     expect(origemPara('https://outro.com')).toBe('https://app.365todosantodia.com.br');

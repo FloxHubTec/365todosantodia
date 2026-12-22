@@ -9,6 +9,8 @@ const ORIGENS_PERMITIDAS = (process.env.ORIGEM_PERMITIDA ?? '')
   .split(',')
   .map((origem) => origem.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+/** Endereço anterior do app: segue aceito enquanto houver quem o use, mesmo fora da configuração. */
+const ORIGEM_ANTERIOR = 'https://365todosantodia.pages.dev';
 const ORIGEM_OFICIAL = ORIGENS_PERMITIDAS[0] ?? 'http://localhost:5173';
 
 /** Endereço oficial da SPA, usado também nos links de e-mail e nos retornos do checkout. */
@@ -19,7 +21,7 @@ export const origemPermitida = (): string => ORIGEM_OFICIAL;
  * Aplicada pelo proxy, o único ponto que conhece a requisição em todas as rotas.
  */
 export const origemPara = (origem: string | null): string =>
-  origem && ORIGENS_PERMITIDAS.includes(origem) ? origem : ORIGEM_OFICIAL;
+  origem && (origem === ORIGEM_ANTERIOR || ORIGENS_PERMITIDAS.includes(origem)) ? origem : ORIGEM_OFICIAL;
 
 /** Demais cabeçalhos de CORS. O `Access-Control-Allow-Origin` vem do proxy. */
 export function comCors(resposta: Response): Response {
