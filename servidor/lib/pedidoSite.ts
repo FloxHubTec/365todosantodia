@@ -174,10 +174,21 @@ export type RespostaDoPedido =
   | { pedido: string; metodo: 'cartao'; url: string }
   | { pedido: string; metodo: 'pix'; valorCentavos: number; codigo: string; imagem: string | null };
 
+/** Logo depois de criar a cobrança, o Asaas às vezes ainda não tem o código: espera um pouco e pede de novo. */
+async function codigoPix(idExterno: string, tentativas = 4): Promise<Awaited<ReturnType<typeof obterQrCodePix>>> {
+  try {
+    return await obterQrCodePix(idExterno);
+  } catch (erro) {
+    if (tentativas <= 1) throw erro;
+    await new Promise((pronto) => setTimeout(pronto, 1200));
+    return codigoPix(idExterno, tentativas - 1);
+  }
+}
+
 async function respostaDoPedido(pedido: Dados): Promise<RespostaDoPedido> {
   const id = pedido.id as string;
   if (pedido.metodo === 'cartao') return { pedido: id, metodo: 'cartao', url: pedido.link as string };
-  const qr = await obterQrCodePix(pedido.id_externo as string);
+  const qr = await codigoPix(pedido.id_externo as string);
   return { pedido: id, metodo: 'pix', valorCentavos: Number(pedido.valor_centavos), codigo: qr.codigo, imagem: qr.imagem };
 }
 

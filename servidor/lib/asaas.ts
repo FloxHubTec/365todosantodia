@@ -149,7 +149,8 @@ export async function chamar<T>(metodo: string, caminho: string, corpo?: unknown
   if (!resposta.ok) {
     // O detalhe fica só na causa (log do servidor). Nunca volta ao cliente.
     const detalhe = JSON.stringify(dados).slice(0, 800);
-    if (metodo !== 'GET') await auditarRecusa(caminho, resposta.status, dados);
+    // A leitura do código PIX também conta: sem ele a pessoa não consegue pagar.
+    if (metodo !== 'GET' || caminho.endsWith('/pixQrCode')) await auditarRecusa(caminho, resposta.status, dados);
     return Promise.reject(
       new RecusaDoAsaas(motivosDaRecusa(dados), new Error(`Asaas ${resposta.status}: ${detalhe}`)),
     );
