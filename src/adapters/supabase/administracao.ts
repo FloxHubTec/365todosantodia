@@ -784,6 +784,11 @@ export const financeiroSupabase: FinanceiroRepository = {
   salvarCupom: (cupom) => salvarAdmin('financeiro', 'cupons', cupom),
   listarHistorico: () => listarAdmin('financeiro', 'historico'),
   async registrarHistorico(registro) {
+    // Quem decide reembolso pode não ser o ADM Master: o registro passa pelo servidor.
+    if (registro.acao.startsWith('reembolso_')) {
+      await escreverConta('reembolso_historico', { ...registro });
+      return;
+    }
     await salvarAdmin('financeiro', 'historico', { ...registro, id: uuid() });
   },
   async atualizarCobranca(pagamentoId, mudanca) {

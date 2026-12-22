@@ -1,14 +1,15 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { exigirMaster } from '@/lib/conta';
+import { exigirConta, exigirSegundoFatorSeAtivo } from '@/lib/conta';
 import { comCors, respostaPreflight } from '@/lib/cors';
 import { lerDadosFinanceiros, SECOES_FINANCEIRAS, type SecaoFinanceira } from '@/lib/dadosFinanceiros';
 import { ErroApi, respostaDeErro } from '@/lib/erros';
+import { exigirLeituraFinanceira, recortarParaConta } from '@/lib/leituraFinanceira';
 import { agora, comTempos, registrarTempo } from '@/lib/tempo';
 
 const ehSecao = (valor: string): valor is SecaoFinanceira => (SECOES_FINANCEIRAS as readonly string[]).includes(valor);
 
 /**
- * Leitura financeira do ADM Master muda em segundos, não a cada clique: um cache curto
+ * A leitura financeira muda em segundos, não a cada clique: um cache curto
  * absorve a navegação entre telas. A escrita financeira invalida a marca.
  */
 async function dadosEmCache(secao?: SecaoFinanceira) {
@@ -22,15 +23,17 @@ async function dadosEmCache(secao?: SecaoFinanceira) {
 export async function GET(requisicao: Request): Promise<Response> {
   const inicio = agora();
   try {
-    await exigirMaster(requisicao);
-    const aposAutorizacao = agora();
+    const conta = await exigirConta(requisicao);
     const pedida = new URL(requisicao.url).searchParams.get('secao');
     let secao: SecaoFinanceira | undefined;
     if (pedida) {
       if (!ehSecao(pedida)) throw new ErroApi('DADOS_INVALIDOS', 'Seção financeira desconhecida.');
       secao = pedida;
     }
-    const dados = await dadosEmCache(secao);
+    await exigirLeituraFinanceira(conta, secao);
+    await exigirSegundoFatorSeAtivo(conta);
+    const aposAutorizacao = agora();
+    const dados = recortarParaConta(conta, await dadosEmCache(secao));
     const fim = agora();
     const tempos = {
       auth: Math.round(aposAutorizacao - inicio),

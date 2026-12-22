@@ -129,6 +129,35 @@ describe('montarSessao', () => {
     expect(gravado[0]).toMatchObject({ tabela: 'usuarios', id: 'u1', dados: { ultimo_acesso: expect.any(String) } });
   });
 
+  it('cria a senha com o token do link, sem depender do aparelho que pediu', async () => {
+    const chamadas: string[] = [];
+    let sessao: object | null = null;
+    const cliente = (erroDoLink: object | null) =>
+      ({
+        auth: {
+          verifyOtp: async (p: { token_hash: string; type: string }) => {
+            chamadas.push(`verificar ${p.type} ${p.token_hash}`);
+            if (!erroDoLink) sessao = {};
+            return { error: erroDoLink };
+          },
+          getSession: async () => ({ data: { session: sessao } }),
+          updateUser: async () => {
+            chamadas.push('salvar');
+            return { error: null };
+          },
+          signOut: async () => ({ error: null }),
+        },
+      }) as unknown as SupabaseClient;
+
+    await criarAutenticacaoSupabase(cliente(null), consultas()).redefinirSenha('token-1', 'senha-nova-1');
+    expect(chamadas).toEqual(['verificar recovery token-1', 'salvar']);
+
+    await expect(
+      criarAutenticacaoSupabase(cliente({ code: 'otp_expired', status: 403 }), consultas()).redefinirSenha('token-2', 'senha-nova-1'),
+    ).rejects.toMatchObject({ motivo: 'link_invalido' });
+    expect(chamadas).toHaveLength(3);
+  });
+
   it('recusa conta suspensa e conta inexistente', async () => {
     await expect(
       montarSessao(consultas({ usuario: { ...usuarioBase, situacao: 'suspenso' } }), pessoa),
