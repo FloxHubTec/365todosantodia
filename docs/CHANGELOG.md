@@ -2,6 +2,15 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 22/12/2026 · Gestão grava, e-mail de entrada e exclusão pelo ADM Master
+
+Decisões da responsável sobre a lista de ações por perfil.
+
+- Cupons, etiquetas, segmentos, observações, automações, modelos, canais, análises e execuções passam a ser gravados pelo servidor (`servidor/lib/escritaColecoes.ts`), com a permissão de cada ação. Antes o banco só aceitava o ADM Master. Autoria e situação anterior vêm do servidor; histórico não é alterado.
+- Liberar, suspender e ajustar acesso muda a assinatura de verdade (`servidor/lib/acessoExcepcional.ts`). Antes só guardava o pedido e terminava em erro, para qualquer perfil.
+- Trocar o e-mail em Editar meus dados troca também o e-mail de entrada, com a senha atual conferida no servidor. Só a própria pessoa troca. O nome da equipe passa a ser salvo.
+- Só o ADM Master exclui conteúdo ou jornada já publicados, com confirmação na tela. A regra é revalidada no servidor. Vínculos ativos continuam impedindo a exclusão.
+
 ## 22/12/2026 · Convite para o grupo do WhatsApp após a compra
 
 - A tela de pagamento confirmado (`/app/checkout/:pedidoId/resultado`) mostra o cartão "Entre no grupo do 365" com o botão "Entrar no grupo do WhatsApp", que abre o grupo oficial de assinantes. O endereço fica em `src/config/comunidade.ts`. Teste em `src/pages/assinante/prompt08.test.tsx`.

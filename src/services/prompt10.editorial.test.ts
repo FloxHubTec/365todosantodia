@@ -222,7 +222,15 @@ describe('permissões, categorias e calendário', () => {
     await excluirItem(MASTER, 'conteudo', conteudo.id);
     expect((await obterBaseEditorial(MASTER)).conteudos.some((c) => c.id === conteudo.id)).toBe(false);
     const publicado = (await obterBaseEditorial(MASTER)).conteudos.find((c) => c.statusEditorial === 'publicado') as Conteudo;
-    await expect(excluirItem(MASTER, 'conteudo', publicado.id)).rejects.toThrow(/arquive/);
+    const gestao = { ...MASTER, perfil: 'administrador' as const };
+    await expect(excluirItem(gestao, 'conteudo', publicado.id)).rejects.toThrow(/arquive/);
+  });
+
+  it('o ADM Master apaga conteúdo publicado que não está em uso', async () => {
+    const { conteudo } = await salvarConteudo(MASTER, conteudoEmBranco('audio', { ...(await dadosBasicos('espiritualidade', 'oracoes')), midiaId: 'midia-noite' }, HOJE));
+    await executarAcao(MASTER, 'conteudo', conteudo.id, 'publicar');
+    await excluirItem(MASTER, 'conteudo', conteudo.id);
+    expect((await obterBaseEditorial(MASTER)).conteudos.some((c) => c.id === conteudo.id)).toBe(false);
   });
 });
 

@@ -366,6 +366,46 @@ export async function salvarHistoricoEditorial(alteracao: Dados, versaoAnterior?
   if (versaoAnterior) await salvarColecao('editorial', 'versoes', versaoAnterior);
 }
 
+/** Entidades que passam por publicação e a tabela própria de cada uma, quando existe. */
+const PUBLICAVEIS: Record<string, 'conteudos' | 'jornadas' | null> = { conteudo: 'conteudos', jornada: 'jornadas', pergunta: null, modelo: null };
+const JA_FOI_AO_AR = ['publicado', 'programado', 'despublicado'];
+
+export const passaPorPublicacao = (entidade: string): boolean => Object.hasOwn(PUBLICAVEIS, entidade);
+
+/**
+ * Apagar o que já foi ao ar é definitivo e exclusivo do ADM Master, e só vale para
+ * conteúdos e jornadas. Perguntas e modelos publicados continuam só podendo ser arquivados.
+ */
+export async function exigirExclusaoPermitida(entidade: string, id: string, master: boolean): Promise<void> {
+  if (!passaPorPublicacao(entidade)) return;
+  const tabela = PUBLICAVEIS[entidade];
+  if (tabela && master) return;
+  const cliente = clienteServidor();
+  let status: unknown;
+  if (tabela) {
+    const { data, error } = await cliente.from(tabela).select('status_editorial').eq('id', id).maybeSingle();
+    conferir(error);
+    status = data?.status_editorial;
+  } else {
+    const { data, error } = await cliente.from('dados_administrativos').select('dados').eq('modulo', 'editorial').eq('colecao', entidade).eq('registro_id', id).maybeSingle();
+    conferir(error);
+    status = (data?.dados as Dados | undefined)?.statusEditorial;
+  }
+  const { data: versoes, error } = await cliente
+    .from('dados_administrativos')
+    .select('registro_id')
+    .eq('modulo', 'editorial')
+    .eq('colecao', 'versoes')
+    .eq('dados->>tipo', entidade)
+    .eq('dados->>itemId', id)
+    .in('dados->dados->>statusEditorial', JA_FOI_AO_AR)
+    .limit(1);
+  conferir(error);
+  if (JA_FOI_AO_AR.includes(String(status)) || versoes?.length) {
+    throw new ErroApi('SEM_PERMISSAO', tabela ? 'Este item já foi publicado. Só o ADM Master pode excluir; você pode arquivar.' : 'Este item já foi publicado. Arquive em vez de excluir.');
+  }
+}
+
 export async function removerEntidade(entidade: string, id: string): Promise<void> {
   switch (entidade) {
     case 'conteudo':

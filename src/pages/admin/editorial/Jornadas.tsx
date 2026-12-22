@@ -22,7 +22,7 @@ import { useOperador } from '@/features/administracao/comum';
 import { rotaDaJornada } from '@/features/conteudos/jornadas';
 import { BotoesOrdem, EscolhaDeItens, Grupo, HistoricoEditorial, LINK, ListaFaltas, PainelPublicacao, SeloEditorial, mover, useBaseEditorial } from '@/features/editorial/comum';
 import { usePermissao } from '@/hooks/usePermissao';
-import { excluirItem, jornadaEmBranco, novaEtapa, novoModulo, reordenarJornadas, salvarJornada } from '@/services/editorial';
+import { excluirItem, podeExcluirPublicado, jornadaEmBranco, novaEtapa, novoModulo, reordenarJornadas, salvarJornada } from '@/services/editorial';
 import type { BaseEditorial, EtapaJornada, Jornada, ModoLiberacao, TipoJornada } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
 import { faltasDaJornada, nomeEtapa, opcoesDeCategoria, paragrafosDe, ROTULO_STATUS, termosDe, textoDeParagrafos, type Falta } from '@/utils/editorial';
@@ -156,6 +156,8 @@ function FormularioJornada({ base, inicial, novo, etapaAberta, aoMudar }: { base
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
+  const ehRascunho = ['rascunho', 'incompleto'].includes(inicial.statusEditorial);
+  const excluiPublicado = !novo && !ehRascunho && podeExcluirPublicado(operador, 'jornada');
   const mudar = (m: Partial<Jornada>) => setJ((x) => ({ ...x, ...m }));
   const mudarEtapa = (eid: string, m: Partial<EtapaJornada>) => setJ((x) => ({ ...x, etapas: x.etapas.map((e) => (e.id === eid ? { ...e, ...m } : e)) }));
   const atual: Jornada = { ...j, palavrasChave: termosDe(palavras), etapas: j.etapas.map((e, i) => ({ ...e, numero: i + 1 })) };
@@ -317,11 +319,18 @@ function FormularioJornada({ base, inicial, novo, etapaAberta, aoMudar }: { base
               <Botao type="submit" tamanho="admin" carregando={salvando} textoCarregando="Salvando">
                 {novo ? 'Salvar rascunho' : 'Salvar alterações'}
               </Botao>
-              {!novo && permitido('jornadas', 'excluir') && ['rascunho', 'incompleto'].includes(inicial.statusEditorial) && (
+              {!novo && permitido('jornadas', 'excluir') && ehRascunho && (
                 <Botao type="button" tamanho="admin" variante="terciario" icone={Trash2} onClick={() => setExcluindo(true)}>
                   Excluir rascunho
                 </Botao>
               )}
+            </div>
+          )}
+          {excluiPublicado && (
+            <div>
+              <Botao type="button" tamanho="admin" variante="critico" icone={Trash2} onClick={() => setExcluindo(true)}>
+                Excluir definitivamente
+              </Botao>
             </div>
           )}
         </form>
@@ -344,10 +353,10 @@ function FormularioJornada({ base, inicial, novo, etapaAberta, aoMudar }: { base
               setExcluindo(false);
             })
         }
-        titulo="Excluir este rascunho?"
-        mensagem="Ele nunca foi publicado e não poderá ser recuperado."
-        textoConfirmar="Excluir rascunho"
-        textoCancelar="Manter rascunho"
+        titulo={ehRascunho ? 'Excluir este rascunho?' : 'Excluir esta jornada definitivamente?'}
+        mensagem={ehRascunho ? 'Ele não poderá ser recuperado.' : `"${inicial.titulo}" sai do aplicativo para todas as pessoas e não poderá ser recuperado. Se quiser guardar, arquive em vez de excluir.`}
+        textoConfirmar={ehRascunho ? 'Excluir rascunho' : 'Excluir definitivamente'}
+        textoCancelar={ehRascunho ? 'Manter rascunho' : 'Não excluir'}
         critico
       />
     </>

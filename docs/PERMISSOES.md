@@ -123,7 +123,7 @@ Chave técnica entre parênteses. "Delegável" indica se pode ser concedido a ad
 
 - Cada ação editorial é verificada em `services/editorial.ts` com `exigir`; o menu e os botões só refletem a mesma regra (DT-070, DT-079).
 - Publicar ou programar a partir do rascunho exige também `aprovar` no módulo. Quem só tem `publicar` publica o que já foi aprovado (RN-15.3, PD-146).
-- Excluir vale só para item nunca publicado e sem vínculos; o restante é arquivado (RN-15.4).
+- Excluir vale só para item nunca publicado e sem vínculos; o restante é arquivado (RN-15.4). Só o ADM Master exclui conteúdo ou jornada já publicados (decisão de 22/12/2026).
 - Exportar a Biblioteca de conteúdos exige `conteudos.exportar`; exportar as Pendências editoriais exige `editorial.exportar`. O arquivo leva só a lista filtrada e as colunas escolhidas, sem dado de assinante, e a operação é registrada. Nenhuma função de demonstração da equipe tem essas ações; o ADM Master tem.
 - A pré-visualização exige `conteudos.previsualizar` e só funciona dentro do quadro da administração, com sessão de equipe (RN-15.13, DT-076).
 - A base editorial nunca contém diário, humor, respostas ou dados de assinantes; nenhuma tela editorial mostra dado pessoal.
