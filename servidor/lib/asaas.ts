@@ -328,65 +328,54 @@ export async function criarCheckout(pedido: PedidoCheckout): Promise<CheckoutCri
   return { idExterno: dados.id, url: dados.link ?? (await linkDoCheckout(dados.id)) };
 }
 
-/** Cliente só para esta fatura: reaproveitar pelo CPF mostraria a quem digita o documento os dados de outro cadastro. */
-async function criarClienteDaFatura(pagador: PagadorDaFatura): Promise<string> {
-  const criado = await chamar<{ id?: string }>('POST', '/customers', {
-    name: pagador.nome,
-    cpfCnpj: pagador.cpfCnpj.replace(/\D/g, ''),
-    ...(pagador.email ? { email: pagador.email } : {}),
-    ...(pagador.celular ? { mobilePhone: pagador.celular } : {}),
-    // Os avisos do Asaas por SMS e WhatsApp são cobrados, e o app já envia os seus.
-    notificationDisabled: true,
-  });
-  if (!criado.id) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou o cliente.');
-  return criado.id;
-}
-
-export interface PagadorDaFatura {
-  nome: string;
-  cpfCnpj: string;
-  email: string | null;
-  celular: string | null;
-}
-
 /**
- * Cartão pela fatura do Asaas. O Checkout deles exige endereço; aqui a identificação já vai
- * pronta e o número do cartão continua sendo digitado só na página do Asaas.
+ * Cartão pelo link de pagamento do Asaas, o único formato deles que permite não exigir
+ * endereço: o Checkout e a fatura sempre pedem. O link serve para uma venda só, e o cartão
+ * continua sendo digitado apenas na página do Asaas.
+ *
+ * O link não aceita split: o repasse da FloxHub fica sempre anotado na auditoria.
  */
-export async function criarFaturaCartao(pedido: {
+export async function criarLinkCartao(pedido: {
   chaveIdempotencia: string;
   pagamentoId: string;
   valorCentavos: number;
-  parcelas: number;
-  vencimento: string;
+  maxParcelas: number;
   descricao: string;
   sucessoUrl: string;
-  pagador: PagadorDaFatura;
   splitValorFixoCentavos: number | null;
-  walletId: string | null;
 }): Promise<CheckoutCriado> {
-  const parcelado = pedido.parcelas > 1;
-  const total = reais(pedido.valorCentavos);
-  const split =
-    pedido.splitValorFixoCentavos && pedido.walletId
-      ? [{ walletId: pedido.walletId, [parcelado ? 'totalFixedValue' : 'fixedValue']: reais(pedido.splitValorFixoCentavos) }]
-      : undefined;
-  const dados = await criarComRepasse<{ id?: string; invoiceUrl?: string }>(
-    '/payments',
-    {
-      customer: await criarClienteDaFatura(pedido.pagador),
-      billingType: 'CREDIT_CARD',
-      ...(parcelado ? { installmentCount: pedido.parcelas, totalValue: total } : { value: total }),
-      dueDate: pedido.vencimento,
-      description: pedido.descricao,
-      externalReference: pedido.chaveIdempotencia,
-      callback: { successUrl: pedido.sucessoUrl, autoRedirect: true },
-      ...(split ? { split } : {}),
-    },
-    { pagamentoId: pedido.pagamentoId, valorCentavos: pedido.splitValorFixoCentavos },
-  );
-  if (!dados.id || !dados.invoiceUrl) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou a cobrança.');
-  return { idExterno: dados.id, url: dados.invoiceUrl };
+  const parcelado = pedido.maxParcelas > 1;
+  const corpo = {
+    name: pedido.descricao,
+    billingType: 'CREDIT_CARD',
+    chargeType: parcelado ? 'INSTALLMENT' : 'DETACHED',
+    ...(parcelado ? { maxInstallmentCount: pedido.maxParcelas } : {}),
+    value: reais(pedido.valorCentavos),
+    externalReference: pedido.chaveIdempotencia,
+    endDate: new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10),
+    isAddressRequired: false,
+    limit: 1,
+    // Os avisos do Asaas por SMS e WhatsApp são cobrados, e o app já envia os seus.
+    notificationEnabled: false,
+  };
+  const criar = (extra: Record<string, unknown>) => chamar<{ id?: string; url?: string }>('POST', '/paymentLinks', { ...corpo, ...extra });
+  const dados = await criar({ callback: { successUrl: pedido.sucessoUrl, autoRedirect: true } }).catch((erro: unknown) => {
+    // O retorno automático exige o site cadastrado na conta do Asaas. Sem ele, a venda segue e o acesso vai por e-mail.
+    if (erro instanceof RecusaDoAsaas && erro.motivos.length > 0 && erro.motivos.every((m) => /dom[ií]nio/i.test(m.motivo))) return criar({});
+    throw erro;
+  });
+  if (!dados.id || !dados.url) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou o link de pagamento.');
+  if (pedido.splitValorFixoCentavos) {
+    await registrarEvento({
+      categoria: 'pagamento',
+      acao: 'repasse_devido',
+      ator: { id: '', nome: 'servidor', perfil: 'sistema' },
+      resultado: 'falha',
+      detalhe: 'O link de pagamento não aceita split. O repasse da FloxHub fica a acertar se a venda for paga.',
+      dados: { pagamento_id: pedido.pagamentoId, valor_centavos: pedido.splitValorFixoCentavos },
+    });
+  }
+  return { idExterno: dados.id, url: dados.url };
 }
 
 /** Troca o split de uma cobrança já criada. O Asaas valida se a situação dela ainda permite. */
@@ -429,9 +418,18 @@ export async function consultarCobranca(idExterno: string): Promise<{ idExterno:
  * cobrança. Para estornar precisamos do id da cobrança (`pay_...`).
  */
 export async function localizarCobrancaPorCheckout(checkoutId: string): Promise<string | null> {
+  return cobrancaPaga(`checkoutSession=${encodeURIComponent(checkoutId)}`);
+}
+
+/** Cobrança do cartão pela página de vendas: do Checkout (id em UUID) ou do link de pagamento, pela nossa referência. */
+export async function localizarCobrancaDoCartao(idExterno: string, referencia: string): Promise<string | null> {
+  return /^[0-9a-f]{8}-/i.test(idExterno) ? localizarCobrancaPorCheckout(idExterno) : cobrancaPaga(`externalReference=${encodeURIComponent(referencia)}`);
+}
+
+async function cobrancaPaga(filtro: string): Promise<string | null> {
   const dados = await chamar<{ data?: Array<{ id?: string; status?: string }> }>(
     'GET',
-    `/payments?checkoutSession=${encodeURIComponent(checkoutId)}`,
+    `/payments?${filtro}`,
   );
   const candidatas = (dados.data ?? []).filter((p): p is { id: string; status?: string } => typeof p.id === 'string');
   // Prefere uma cobrança que já recebeu o dinheiro; a mais recente vence.

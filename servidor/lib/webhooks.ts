@@ -53,6 +53,8 @@ export interface PayloadWebhook {
     netValue?: number;
     /** Checkout que originou o pagamento (cartão). */
     checkoutSession?: string;
+    /** Link de pagamento que originou o pagamento (cartão sem endereço). */
+    paymentLink?: string | null;
     /** Chave que enviamos na criação (PIX). */
     externalReference?: string;
     /** Valor já estornado, em reais, quando o evento é de estorno. */
@@ -186,6 +188,7 @@ export async function aplicarEvento(evento: {
     adicionar('id_externo', idExterno);
     adicionar('id_externo', pagamentoExterno?.checkoutSession);
     adicionar('id_externo', evento.payload.checkout?.id);
+    adicionar('id_externo', pagamentoExterno?.paymentLink);
     adicionar('chave_idempotencia', pagamentoExterno?.externalReference);
     for (const [coluna, valor] of tentativas) {
       const { data, error } = await cliente.from('pagamentos_gateway').select('id, id_externo, pagamento_id').eq(coluna, valor).maybeSingle();
@@ -198,7 +201,7 @@ export async function aplicarEvento(evento: {
   // Compra direta na página de vendas: a conta e o pagamento nascem aqui, com a
   // confirmação do Asaas. Daí em diante o aviso segue o mesmo caminho do app.
   if (situacao === 'confirmado') {
-    await liberarPedidoPorReferencia([idExterno, pagamentoExterno?.checkoutSession, evento.payload.checkout?.id, pagamentoExterno?.externalReference]);
+    await liberarPedidoPorReferencia([idExterno, pagamentoExterno?.checkoutSession, evento.payload.checkout?.id, pagamentoExterno?.paymentLink, pagamentoExterno?.externalReference]);
   }
 
   let tratado = false;

@@ -2,11 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
-## 22/12/2026 · Proteção da conta e dos textos
+## 23/12/2026 · Fotografias nas capas
 
-- O perfil e a situação da conta só mudam pelo servidor, e o cadastro não aceita mais perfil enviado pelo navegador (migração `20261222230500_protecao_perfil_conta.sql`).
-- Conteúdo com texto, roteiro ou checklist só chega à equipe e a quem tem acesso vigente ao plano, com a mesma regra da tela (migração `20261222231000_protecao_textos.sql`). Quem não assina deixa de ver esses itens na lista.
-- As duas migrações foram aplicadas em produção em 22/12/2026, com autorização da responsável.
+- Conteúdos, jornadas e áreas do Explorar sem capa própria passam a mostrar uma fotografia por tema (`src/features/conteudos/capas.ts`, arquivos em `public/capas`). Oração da manhã com amanhecer, Oração da noite com entardecer, e-books com o nome sobre a foto. A capa escolhida na administração continua vencendo.
+- Fotografias Creative Commons (BY-SA), com crédito em Perfil, Segurança e privacidade, "Créditos das fotografias".
 
 ## 22/12/2026 · Venda não trava quando o Asaas barra o split
 
@@ -30,6 +29,12 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 ## 22/12/2026 · Cartão já vem no parcelamento anunciado
 
 - No cartão, a escolha de parcelas começa no máximo do plano (3x no Trimestral, 12x no Anual), como na página de vendas. A pessoa ainda pode escolher menos parcelas ou à vista.
+
+## 22/12/2026 · Proteção da conta e dos textos
+
+- O perfil e a situação da conta só mudam pelo servidor, e o cadastro não aceita mais perfil enviado pelo navegador (migração `20261222230500_protecao_perfil_conta.sql`).
+- Conteúdo com texto, roteiro ou checklist só chega à equipe e a quem tem acesso vigente ao plano, com a mesma regra da tela (migração `20261222231000_protecao_textos.sql`). Quem não assina deixa de ver esses itens na lista.
+- As duas migrações foram aplicadas em produção em 22/12/2026, com autorização da responsável.
 
 ## 22/12/2026 · Motivo da recusa do Asaas na auditoria
 

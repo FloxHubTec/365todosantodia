@@ -16,6 +16,7 @@ import { AvisoDemonstracao } from '@/features/acesso/AvisoDemonstracao';
 import { AvisoSemInternet } from '@/features/acesso/AvisoSemInternet';
 import { SegundoFator } from '@/features/seguranca/SegundoFator';
 import { segundoFatorDisponivel } from '@/services/autenticacao';
+import { CREDITOS_FOTOS } from '@/features/conteudos/creditosFotos';
 import { ListaAtalhos, ListaDados } from '@/features/perfil/Blocos';
 import { CANAIS, CATEGORIAS_NOTIFICACAO, normalizarNotificacoes, usePreferenciasNotificacao, type Canal } from '@/features/perfil/preferencias';
 import { useConsulta } from '@/hooks/useConsulta';
@@ -304,6 +305,21 @@ export function SegurancaPrivacidade() {
               { para: '/app/diario/privacidade', titulo: 'Privacidade do diário', descricao: 'Quem pode ver e como proteger seus registros', icone: NotebookPen },
             ]}
           />
+          <details className="rounded-grande border border-borda bg-card p-4">
+            <summary className="flex toque-minimo cursor-pointer items-center rounded-medio font-semibold foco-visivel">Créditos das fotografias</summary>
+            <div className="flex flex-col gap-3 pt-3 text-apoio text-texto-secundario">
+              <p>As fotografias das capas foram recortadas e reduzidas para o aplicativo.</p>
+              {CREDITOS_FOTOS.map((grupo) => (
+                <p key={grupo.colecao}>
+                  Coleção {grupo.colecao}, licença{' '}
+                  <a href={grupo.licenca.url} target="_blank" rel="noreferrer" className="font-semibold text-link underline underline-offset-4 foco-visivel">
+                    {grupo.licenca.nome}
+                  </a>
+                  : {grupo.autores.join(', ')}.
+                </p>
+              ))}
+            </div>
+          </details>
         </section>
 
         <section aria-labelledby="sec-copia" className="flex flex-col gap-3">

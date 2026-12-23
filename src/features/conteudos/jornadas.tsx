@@ -9,6 +9,7 @@ import type { EtapaJornada, Jornada } from '@/types';
 import { cx } from '@/utils/classes';
 import { dataCivil, deDataCivil, formatarData, formatarDiaMes } from '@/utils/formatacao';
 import { CapaConteudo } from './CapaConteudo';
+import { capaDaJornada } from './capas';
 import { ICONE_JORNADA } from './icones';
 import { VOCABULARIO } from './rotulos';
 
@@ -80,7 +81,7 @@ export function CardJornada({ jornada: j, para }: { jornada: Jornada; para?: str
   const v = VOCABULARIO[j.tipo];
   return (
     <CardLink to={para ?? rotaDaJornada(j)} className="flex flex-col gap-4">
-      <CapaConteudo url={j.capaUrl} icone={ICONE_JORNADA[j.tipo]} proporcao="larga" />
+      <CapaConteudo url={capaDaJornada(j)} icone={ICONE_JORNADA[j.tipo]} proporcao="larga" />
       <span className="flex flex-col gap-2">
         <span className="sobretitulo text-sobretitulo text-destaque">{v.tipo}</span>
         <span className="flex items-start justify-between gap-3">

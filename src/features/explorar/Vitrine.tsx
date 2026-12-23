@@ -5,6 +5,7 @@ import { CabecalhoSecao } from '@/components/ui/Cabecalhos';
 import { CardLink } from '@/components/ui/Card';
 import { EsqueletoLista } from '@/components/ui/Carregando';
 import { CapaConteudo } from '@/features/conteudos/CapaConteudo';
+import { capaDaArea, capaDaJornada, useCapaDe } from '@/features/conteudos/capas';
 import { iconeDe, iconeDoConteudo, ICONE_JORNADA } from '@/features/conteudos/icones';
 import { rotaDaJornada, tamanhoJornada } from '@/features/conteudos/jornadas';
 import { TIPO_MIDIA, VOCABULARIO } from '@/features/conteudos/rotulos';
@@ -20,7 +21,7 @@ export interface ItemVitrine {
   sobretitulo: string;
   titulo: string;
   descricao: string;
-  capaUrl: string | null;
+  origem: { conteudo: Conteudo } | { jornada: Jornada };
 }
 
 export const itemDeConteudo = (c: Conteudo): ItemVitrine => ({
@@ -30,7 +31,7 @@ export const itemDeConteudo = (c: Conteudo): ItemVitrine => ({
   sobretitulo: [TIPO_MIDIA[c.tipoMidia], c.duracaoSegundos ? formatarDuracaoCurta(c.duracaoSegundos) : null].filter(Boolean).join(' · '),
   titulo: c.titulo,
   descricao: c.descricao,
-  capaUrl: c.capaUrl,
+  origem: { conteudo: c },
 });
 
 export const itemDeJornada = (j: Jornada): ItemVitrine => ({
@@ -40,7 +41,7 @@ export const itemDeJornada = (j: Jornada): ItemVitrine => ({
   sobretitulo: `${VOCABULARIO[j.tipo].tipo} · ${tamanhoJornada(j)}`,
   titulo: j.titulo,
   descricao: j.descricao,
-  capaUrl: j.capaUrl,
+  origem: { jornada: j },
 });
 
 /** Resolve referências editoriais (destaques, recomendados) nos itens publicados, na ordem cadastrada. */
@@ -59,9 +60,12 @@ export function useItensReferenciados(refs: ReferenciaItem[] | undefined) {
 }
 
 export function CardVitrine({ item, compacto }: { item: ItemVitrine; compacto?: boolean }) {
+  const capaDe = useCapaDe();
+  const tamanho = compacto ? 'grande' : 'pequena';
+  const capa = 'conteudo' in item.origem ? capaDe(item.origem.conteudo, tamanho) : capaDaJornada(item.origem.jornada, tamanho);
   return (
     <CardLink to={item.para} className={compacto ? 'flex h-full flex-col gap-3 p-4' : 'flex items-center gap-4 p-4'}>
-      <CapaConteudo url={item.capaUrl} icone={item.icone} proporcao={compacto ? 'larga' : 'quadrada'} className={compacto ? undefined : 'w-16 shrink-0 celular:w-20'} />
+      <CapaConteudo url={capa} icone={item.icone} proporcao={compacto ? 'larga' : 'quadrada'} className={compacto ? undefined : 'w-16 shrink-0 celular:w-20'} />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-legenda font-semibold text-destaque">{item.sobretitulo}</span>
         <span className="hyphens-auto break-words text-titulo-item font-semibold">{item.titulo}</span>
@@ -140,18 +144,23 @@ export function ListaVitrine({ refs, titulo, id }: { refs: ReferenciaItem[] | un
   );
 }
 
-/** Áreas do Explorar: ícone à esquerda, título, descrição e seta (DESIGN_SYSTEM 18.2). */
+/** Áreas do Explorar: fotografia (ou ícone) à esquerda, título, descrição e seta (DESIGN_SYSTEM 18.2). */
 export function ListaAreas({ areas }: { areas: AreaExplorar[] }) {
   return (
     <ul className="flex flex-col gap-3">
       {areas.map((a) => {
         const Icone = iconeDe(a.icone, 'explorar');
+        const capa = capaDaArea(a);
         return (
           <li key={a.id}>
             <Link to={a.destino} className="flex min-h-20 items-center gap-4 rounded-grande border border-borda bg-card p-3 pressionavel foco-visivel transicao-rapida hover:bg-card-selecionado">
-              <span aria-hidden className="capa-editorial flex aspect-[4/3] w-20 shrink-0 items-center justify-center rounded-medio">
-                <Icone size={28} strokeWidth={1.5} className="text-destaque" />
-              </span>
+              {capa ? (
+                <img src={capa} alt="" loading="lazy" className="aspect-[4/3] w-20 shrink-0 rounded-medio object-cover" />
+              ) : (
+                <span aria-hidden className="capa-editorial flex aspect-[4/3] w-20 shrink-0 items-center justify-center rounded-medio">
+                  <Icone size={28} strokeWidth={1.5} className="text-destaque" />
+                </span>
+              )}
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="hyphens-auto break-words text-titulo-item font-semibold">{a.titulo}</span>
                 <span className="text-apoio text-texto-secundario">{a.descricao}</span>
