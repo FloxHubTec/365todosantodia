@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { origemPara, PAGINA_DE_VENDAS } from './cors';
 import { emailExato } from './liberacaoCompra';
-import { validarPedido } from './pedidoSite';
+import { umMesDepois, validarPedido } from './pedidoSite';
 
 const base = {
   chave: '3f0c9a52-6a0e-4a57-9d0e-0c1f5a6b7c8d',
@@ -32,6 +32,17 @@ describe('compra direta na página de vendas', () => {
     ['valor ausente', { valorCentavos: undefined }],
   ])('recusa %s', (_nome, mudanca) => {
     expect(() => validarPedido({ ...base, ...mudanca })).toThrow();
+  });
+
+  it('cobrança todo mês só existe no plano Mensal', () => {
+    expect(validarPedido({ ...base, plano: 'mensal', todoMes: true }).todoMes).toBe(true);
+    expect(validarPedido(base).todoMes).toBe(false);
+    expect(() => validarPedido({ ...base, todoMes: true })).toThrow(/Mensal/);
+  });
+
+  it('a próxima cobrança cai no mesmo dia ou no último dia do mês', () => {
+    expect(umMesDepois('2026-12-23')).toBe('2027-01-23');
+    expect(umMesDepois('2027-01-31')).toBe('2027-02-28');
   });
 
   it('procura a conta pelo e-mail exato, sem curinga', () => {

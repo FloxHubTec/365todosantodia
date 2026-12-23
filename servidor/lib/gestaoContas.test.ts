@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 interface Chamada { tabela: string; operacao: string; valores?: Record<string, unknown> }
 const estado = vi.hoisted(() => ({ chamadas: [] as Chamada[], auth: [] as Array<Record<string, unknown>>, eventos: [] as Array<Record<string, unknown>>, rpc: [] as unknown[], conta: null as Record<string, unknown> | null }));
 
+vi.mock('./recorrencia', () => ({ cancelarRecorrencias: async () => undefined }));
 vi.mock('./auditoria', () => ({ registrarEvento: async (e: Record<string, unknown>) => void estado.eventos.push(e) }));
 vi.mock('./clienteServidor', () => ({
   clienteServidor: () => ({

@@ -14,6 +14,7 @@ import { salvarDadosDaConta } from './dadosDaConta';
 import { removerDaColecao, salvarColecao } from './escritaColecoes';
 import { ErroApi } from './erros';
 import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
+import { cancelarRecorrencias } from './recorrencia';
 
 type Dados = Record<string, unknown>;
 
@@ -303,6 +304,8 @@ export async function executarOperacaoConta(conta: ContaAutenticada, operacao: s
     case 'assinatura_cancelar': {
       const atual = await assinaturaAtual(txt(dados.assinanteId));
       if (!atual) throw new ErroApi('NAO_ENCONTRADO', 'Assinatura não encontrada.');
+      // Primeiro a cobrança automática: se o provedor não confirmar, nada aparece como cancelado.
+      await cancelarRecorrencias(txt(dados.assinanteId));
       const { error } = await cliente.from('assinaturas').update({ situacao: 'cancelada', cancelada_em: new Date().toISOString() }).eq('id', String(atual.id));
       conferir(error);
       const { error: erroHistorico } = await cliente.from('historico_assinaturas').insert({ assinante_id: txt(dados.assinanteId), tipo: 'cancelamento', motivo: txt(dados.motivo) });
@@ -312,8 +315,9 @@ export async function executarOperacaoConta(conta: ContaAutenticada, operacao: s
     case 'assinatura_renovacao': {
       const atual = await assinaturaAtual(txt(dados.assinanteId));
       if (!atual) throw new ErroApi('NAO_ENCONTRADO', 'Assinatura não encontrada.');
-      const { error } = await cliente.from('assinaturas').update({ recorrente: dados.ligada === true }).eq('id', String(atual.id));
-      conferir(error);
+      // Ligar exige autorizar uma nova cobrança; por aqui só se desliga.
+      if (dados.ligada === true) throw new ErroApi('DADOS_INVALIDOS', 'Para ligar a renovação automática, contrate de novo escolhendo a cobrança todo mês.');
+      await cancelarRecorrencias(txt(dados.assinanteId));
       return null;
     }
     case 'pagamento_iniciar': {

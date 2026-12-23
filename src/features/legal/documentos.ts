@@ -15,7 +15,7 @@ export interface DocumentoLegal {
 export type TipoDocumento = 'termos' | 'privacidade';
 
 /** Versão gravada junto com o aceite no cadastro. */
-export const VERSAO_DOCUMENTOS = '1';
+export const VERSAO_DOCUMENTOS = '2';
 export const DATA_DOCUMENTOS = '23 de dezembro de 2026';
 
 export const DOCUMENTOS: Record<TipoDocumento, DocumentoLegal> = {
@@ -29,7 +29,7 @@ export const DOCUMENTOS: Record<TipoDocumento, DocumentoLegal> = {
         blocos: [
           [
             'Você tem 7 dias para desistir e receber 100% do valor de volta.',
-            'Os planos comprados na página não renovam sozinhos.',
+            'A cobrança todo mês só existe no plano Mensal e se você escolher. Dá para cancelar quando quiser.',
             'O acesso é pessoal e chega pelo e-mail que você informar.',
             'O 365 não substitui acompanhamento profissional.',
           ],
@@ -77,7 +77,7 @@ export const DOCUMENTOS: Record<TipoDocumento, DocumentoLegal> = {
       {
         titulo: '6. Renovação',
         blocos: [
-          'Os planos comprados na página de vendas não renovam sozinhos. No fim do prazo, você decide se quer continuar. Uma renovação automática só acontece se você mesmo a ligar dentro do aplicativo, e pode ser desligada quando quiser. Parcelar o plano no cartão não é renovação.',
+          'Os planos Trimestral e Anual não renovam sozinhos. No plano Mensal, você escolhe ao comprar: pagar só um mês, que não renova sozinho, ou autorizar a cobrança todo mês, no Pix automático ou no cartão. Na cobrança todo mês, o valor contratado é cobrado uma vez por mês, na data do seu vencimento, até você cancelar. Você cancela quando quiser no aplicativo, em Perfil, Minha assinatura, Gerenciar renovação. O Pix automático também pode ser cancelado no aplicativo do seu banco. Depois de cancelar, não há novas cobranças e o acesso continua até o fim do período já pago. Parcelar o plano no cartão não é renovação.',
         ],
       },
       {

@@ -9,7 +9,7 @@
  * Todas as etapas depois do pagamento podem ser repetidas sem duplicar efeito.
  */
 import { createHmac } from 'node:crypto';
-import { criarCheckout, criarLinkCartao, criarCobrancaPix, consultarCobranca, localizarCobrancaDoCartao, obterQrCodePix, resolverCliente } from './asaas';
+import { consultarAutorizacaoPix, criarAutorizacaoPix, criarCheckout, criarLinkCartao, criarCobrancaPix, consultarCobranca, localizarCobrancaDoCartao, obterQrCodePix, resolverCliente } from './asaas';
 import { exigirVariavel } from './ambiente';
 import { registrarEvento } from './auditoria';
 import { montarCondicoesDoCheckout, operacaoDoCheckout, type MetodoCheckout, type PlanoParaCheckout } from './checkout';
@@ -23,7 +23,8 @@ import { assinanteDoUsuario, contaPeloEmail, emailExato } from './liberacaoCompr
 import { verificarLimite } from './limitacao';
 import { registrar } from './log';
 import { aplicarPagamentoConfirmado } from './pagamentoConfirmacao';
-import { repasseDaVenda } from './repasse';
+import { registrarRecorrencia, vincularRecorrencia } from './recorrencia';
+import { anotarRepasseDevido, repasseDaVenda } from './repasse';
 
 type Dados = Record<string, unknown>;
 
@@ -37,6 +38,17 @@ const PEDIDOS_POR_EMAIL = 8;
 const JANELA_DO_LIMITE_MS = 15 * 60_000;
 const INTERVALO_DE_CONFERENCIA_MS = 15_000;
 const PAGAS = ['CONFIRMED', 'RECEIVED'];
+
+const ehTodoMes = (pedido: Dados): boolean => (pedido.condicoes as Dados | null)?.renovacaoAutomatica === true;
+
+/** Mesmo dia do mês seguinte, ou o último dia quando ele não existe. */
+export function umMesDepois(dia: string): string {
+  const [ano, mes, d] = dia.split('-').map(Number) as [number, number, number];
+  const ultimo = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(ano, mes, Math.min(d, ultimo))).toISOString().slice(0, 10);
+}
+
+const hojeNoBrasil = (agora: Date): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Recife' }).format(agora);
 
 const referencia = (pedidoId: string): string => `site:${pedidoId}`;
 
@@ -53,6 +65,8 @@ export interface PedidoValidado {
   cpfCnpj: string | null;
   /** Cartão pelo link de pagamento, que não exige endereço. */
   semEndereco: boolean;
+  /** Cobrança todo mês, até a pessoa cancelar. Só no plano Mensal. */
+  todoMes: boolean;
   cupom: string;
   valorExibido: number;
 }
@@ -82,9 +96,11 @@ export function validarPedido(corpo: Dados): PedidoValidado {
   if (metodo !== 'pix' && metodo !== 'cartao') throw new ErroApi('DADOS_INVALIDOS', 'Escolha Pix ou cartão.');
   const cpfCnpj = metodo === 'pix' ? somenteDigitos(texto('cpf')) : null;
   if (cpfCnpj !== null && !validarCpfCnpj(cpfCnpj)) throw new ErroApi('DADOS_INVALIDOS', 'Confira o número do CPF.');
+  const todoMes = corpo.todoMes === true;
+  if (todoMes && plano !== 'mensal') throw new ErroApi('DADOS_INVALIDOS', 'A cobrança todo mês vale só para o plano Mensal.');
   const chave = texto('chave');
   if (!UUID.test(chave) || !Number.isInteger(corpo.valorCentavos)) throw new ErroApi('DADOS_INVALIDOS', 'Atualize a página e tente novamente.');
-  return { chave, plano, nome, email, metodo, cpfCnpj, semEndereco: corpo.semEndereco === true, cupom: validarCupom(corpo.cupom), valorExibido: corpo.valorCentavos as number };
+  return { chave, plano, nome, email, metodo, cpfCnpj, semEndereco: corpo.semEndereco === true, todoMes, cupom: validarCupom(corpo.cupom), valorExibido: corpo.valorCentavos as number };
 }
 
 /** Identifica a origem para o limite de pedidos sem guardar o endereço de internet. */
@@ -188,7 +204,8 @@ async function codigoPix(idExterno: string, tentativas = 4): Promise<Awaited<Ret
 async function respostaDoPedido(pedido: Dados): Promise<RespostaDoPedido> {
   const id = pedido.id as string;
   if (pedido.metodo === 'cartao') return { pedido: id, metodo: 'cartao', url: pedido.link as string };
-  const qr = await codigoPix(pedido.id_externo as string);
+  const qr = ehTodoMes(pedido) ? await consultarAutorizacaoPix(pedido.id_externo as string) : await codigoPix(pedido.id_externo as string);
+  if (!qr.codigo) throw new ErroApi('FALHA_PROVEDOR', 'O código Pix ainda não está disponível.');
   return { pedido: id, metodo: 'pix', valorCentavos: Number(pedido.valor_centavos), codigo: qr.codigo, imagem: qr.imagem };
 }
 
@@ -207,6 +224,8 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
 
   const plano = await carregarPlano(entrada.plano);
   const preco = await precoDoPlano(plano, entrada.metodo, entrada.cupom, await assinanteDoEmail(entrada.email));
+  // Desconto é para uma compra; na cobrança todo mês ele se repetiria para sempre.
+  if (entrada.todoMes && preco.cupomCodigo) throw new ErroApi('DADOS_INVALIDOS', 'O cupom vale para pagar só 1 mês. Escolha essa opção ou retire o cupom.');
   // O valor da tela só serve para comparar: ninguém paga diferente do que viu.
   if (preco.valorCentavos !== entrada.valorExibido) {
     throw new ErroApi('DADOS_INVALIDOS', 'O valor desta oferta mudou. Confira o novo valor antes de continuar.');
@@ -220,6 +239,7 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
     ...(preco.cupomCodigo ? { cupomCodigo: preco.cupomCodigo, cupomDescontoCentavos: preco.descontoCentavos } : {}),
     valorCentavos: preco.valorCentavos,
     origem: 'pagina_vendas',
+    ...(entrada.todoMes ? { cobranca: 'recorrente', renovacaoAutomatica: true } : {}),
   };
   const { data: criado, error: erroCriacao } = await cliente
     .from('pedidos_site')
@@ -244,7 +264,28 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
     const repasse = await repasseDaVenda({ id, valorCentavos: preco.valorCentavos, meses: plano.meses });
     let idExterno: string;
     let link: string | null = null;
-    if (entrada.metodo === 'pix') {
+    const mensal = { pedido_id: id, valor_centavos: preco.valorCentavos, condicoes };
+    if (entrada.metodo === 'pix' && entrada.todoMes) {
+      const clienteProvedor = await resolverCliente({ nome: entrada.nome, cpfCnpj: entrada.cpfCnpj ?? '', email: entrada.email });
+      const autorizacao = await criarAutorizacaoPix({
+        contrato: id.replaceAll('-', ''),
+        clienteProvedor,
+        valorCentavos: preco.valorCentavos,
+        proximaCobranca: umMesDepois(hojeNoBrasil(agora)),
+        descricao: '365 Todo Santo Dia, mensal',
+      });
+      idExterno = autorizacao.idExterno;
+      await registrarRecorrencia({
+        ...mensal,
+        metodo: 'pix',
+        autorizacao_externa: idExterno,
+        assinatura_externa: autorizacao.assinatura,
+        conciliacao: autorizacao.conciliacao,
+        cliente_externo: clienteProvedor,
+      });
+      // O Pix automático não aceita a divisão do valor: a parte da FloxHub fica anotada.
+      await anotarRepasseDevido(id, repasse.splitValorFixoCentavos, 'O Pix automático não aceita split. O repasse da FloxHub fica a acertar se a venda for paga.');
+    } else if (entrada.metodo === 'pix') {
       const clienteProvedor = await resolverCliente({ nome: entrada.nome, cpfCnpj: entrada.cpfCnpj ?? '', email: entrada.email });
       const cobranca = await criarCobrancaPix({
         chaveIdempotencia: referencia(id),
@@ -257,7 +298,7 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
         ...repasse,
       });
       idExterno = cobranca.idExterno;
-    } else if (entrada.semEndereco) {
+    } else if (entrada.semEndereco && !entrada.todoMes) {
       const criado = await criarLinkCartao({
         chaveIdempotencia: referencia(id),
         pagamentoId: id,
@@ -270,7 +311,9 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
       idExterno = criado.idExterno;
       link = criado.url;
     } else {
+      if (entrada.todoMes) await registrarRecorrencia({ ...mensal, metodo: 'cartao' });
       const checkout = await criarCheckout({
+        ...(entrada.todoMes ? { mensalDesde: hojeNoBrasil(agora) } : {}),
         valorCentavos: preco.valorCentavos,
         maxParcelas: parcelas,
         descricao: plano.nome,
@@ -333,15 +376,17 @@ async function liberarPedido(pedido: Dados): Promise<void> {
       .limit(1)
       .maybeSingle();
     conferir(erroAtual);
+    // Mensalidade automática soma o mês na hora: programar para depois faria a pessoa pagar sem ganhar tempo.
+    const operacao = operacaoDoCheckout(
+      atual ? { planoId: atual.plano_id as string, situacao: atual.situacao as string, vencimento: (atual.vencimento as string | null) ?? null } : null,
+      pedido.plano_id as string,
+    );
     const { error: erroPagamento } = await cliente.from('pagamentos').upsert(
       {
         id,
         codigo: `PG-${id.slice(0, 8).toUpperCase()}`,
         assinante_id: assinanteId,
-        operacao: operacaoDoCheckout(
-          atual ? { planoId: atual.plano_id as string, situacao: atual.situacao as string, vencimento: (atual.vencimento as string | null) ?? null } : null,
-          pedido.plano_id as string,
-        ),
+        operacao: ehTodoMes(pedido) && operacao === 'alteracao' ? 'renovacao' : operacao,
         condicoes,
         metodo: pedido.metodo,
         parcelas: pedido.parcelas,
@@ -367,6 +412,7 @@ async function liberarPedido(pedido: Dados): Promise<void> {
     );
     conferir(erroGateway);
     await aplicarPagamentoConfirmado(id);
+    if (ehTodoMes(pedido)) await vincularRecorrencia(id, assinanteId);
     const { data: marcado, error: erroPedido } = await cliente
       .from('pedidos_site')
       .update({ situacao: 'pago', pago_em: new Date().toISOString() })
@@ -461,8 +507,9 @@ export async function situacaoDoPedido(id: string): Promise<SituacaoDoPedido> {
     if (vez) {
       try {
         if (!pago) {
-          const cobranca = pedido.metodo === 'cartao' ? await localizarCobrancaDoCartao(pedido.id_externo as string, referencia(id)) : (pedido.id_externo as string);
-          pago = cobranca !== null && PAGAS.includes((await consultarCobranca(cobranca)).situacao);
+          if (pedido.metodo === 'pix' && ehTodoMes(pedido)) pago = (await consultarAutorizacaoPix(pedido.id_externo as string)).situacao === 'ACTIVE';
+          const cobranca = pago ? null : pedido.metodo === 'cartao' ? await localizarCobrancaDoCartao(pedido.id_externo as string, referencia(id)) : ehTodoMes(pedido) ? null : (pedido.id_externo as string);
+          pago = pago || (cobranca !== null && PAGAS.includes((await consultarCobranca(cobranca)).situacao));
         }
         if (pago) await liberarPedido(pedido);
       } catch {
