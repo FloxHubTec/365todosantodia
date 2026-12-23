@@ -371,20 +371,22 @@ export async function criarFaturaCartao(pedido: {
     pedido.splitValorFixoCentavos && pedido.walletId
       ? [{ walletId: pedido.walletId, [parcelado ? 'totalFixedValue' : 'fixedValue']: reais(pedido.splitValorFixoCentavos) }]
       : undefined;
-  const dados = await criarComRepasse<{ id?: string; invoiceUrl?: string }>(
-    '/payments',
-    {
-      customer: await criarClienteDaFatura(pedido.pagador),
-      billingType: 'CREDIT_CARD',
-      ...(parcelado ? { installmentCount: pedido.parcelas, totalValue: total } : { value: total }),
-      dueDate: pedido.vencimento,
-      description: pedido.descricao,
-      externalReference: pedido.chaveIdempotencia,
-      callback: { successUrl: pedido.sucessoUrl, autoRedirect: true },
-      ...(split ? { split } : {}),
-    },
-    { pagamentoId: pedido.pagamentoId, valorCentavos: pedido.splitValorFixoCentavos },
-  );
+  const corpo = {
+    customer: await criarClienteDaFatura(pedido.pagador),
+    billingType: 'CREDIT_CARD',
+    ...(parcelado ? { installmentCount: pedido.parcelas, totalValue: total } : { value: total }),
+    dueDate: pedido.vencimento,
+    description: pedido.descricao,
+    externalReference: pedido.chaveIdempotencia,
+    ...(split ? { split } : {}),
+  };
+  const criar = (extra: Record<string, unknown>) =>
+    criarComRepasse<{ id?: string; invoiceUrl?: string }>('/payments', { ...corpo, ...extra }, { pagamentoId: pedido.pagamentoId, valorCentavos: pedido.splitValorFixoCentavos });
+  const dados = await criar({ callback: { successUrl: pedido.sucessoUrl, autoRedirect: true } }).catch((erro: unknown) => {
+    // O retorno automático exige o site cadastrado na conta do Asaas. Sem ele, a venda segue e o acesso vai por e-mail.
+    if (erro instanceof RecusaDoAsaas && erro.motivos.length > 0 && erro.motivos.every((m) => /dom[ií]nio/i.test(m.motivo))) return criar({});
+    throw erro;
+  });
   if (!dados.id || !dados.invoiceUrl) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou a cobrança.');
   return { idExterno: dados.id, url: dados.invoiceUrl };
 }

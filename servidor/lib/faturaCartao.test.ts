@@ -41,4 +41,14 @@ describe('cartão pela fatura', () => {
     expect(corpos()[1]).toMatchObject({ value: 120, split: [{ walletId: 'carteira', fixedValue: 45 }] });
     expect(corpos()[1].installmentCount).toBeUndefined();
   });
+
+  it('sem o site cadastrado no Asaas, cria a cobrança sem o retorno automático', async () => {
+    f.mockReset();
+    f.mockResolvedValueOnce(new Response(JSON.stringify({ id: 'cus_1' })));
+    f.mockResolvedValueOnce(new Response(JSON.stringify({ errors: [{ code: 'invalid_object', description: 'Não há nenhum domínio configurado em sua conta.' }] }), { status: 400 }));
+    f.mockResolvedValueOnce(new Response(JSON.stringify({ id: 'pay_1', invoiceUrl: 'https://asaas.test/i/1' })));
+    expect((await criarFaturaCartao(pedido)).idExterno).toBe('pay_1');
+    expect(corpos()[1].callback).toBeDefined();
+    expect(corpos()[2].callback).toBeUndefined();
+  });
 });
