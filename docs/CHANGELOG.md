@@ -5,6 +5,7 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 ## 23/12/2026 · Exclusão definitiva no banco
 
 - Excluir uma conta passa a apagar o login e todos os dados da pessoa no banco, numa transação só (`excluir_conta`, migração 20261223193000). Cobranças não pagas também saem. Pagamentos confirmados ficam sem ligação com a pessoa (`pagamentos.assinante_id` aceita vazio) e a auditoria perde só o vínculo, sem mudar o registro.
+- A confirmação de exclusão ficou simples: "Excluir este usuário?", com Sim e Cancelar. Saíram o motivo e o e-mail digitado. Continua só para o ADM Master, e a conta Master segue protegida.
 
 ## 23/12/2026 · Editar na tela Usuários
 

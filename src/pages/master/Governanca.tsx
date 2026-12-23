@@ -1156,22 +1156,22 @@ const ROTULO_SITUACAO_CONTA: Record<SituacaoConta, string> = { ativa: 'Liberada'
 const TEXTO_ACAO_CONTA: Record<AcaoConta, { titulo: string; mensagem: string; confirmar: string; feito: string }> = {
   suspender: { titulo: 'Suspender', mensagem: 'A pessoa não consegue mais entrar. Nada é apagado e você pode liberar de novo quando quiser. A cobrança e o plano não mudam.', confirmar: 'Suspender', feito: 'Conta suspensa.' },
   liberar: { titulo: 'Liberar', mensagem: 'A pessoa volta a entrar com a mesma senha, com o plano ou a função que já tinha.', confirmar: 'Liberar', feito: 'Conta liberada.' },
-  excluir: { titulo: 'Excluir', mensagem: 'Não dá para desfazer. O login, o cadastro, a assinatura, o diário e o planner da pessoa são apagados do banco de dados. Ficam só os pagamentos já feitos, sem o nome dela, e o histórico de operações. Excluir não devolve valores pagos.', confirmar: 'Excluir para sempre', feito: 'Conta excluída.' },
+  excluir: { titulo: 'Excluir', mensagem: 'O usuário é apagado do sistema e do banco de dados. Não dá para desfazer.', confirmar: 'Sim', feito: 'Usuário excluído.' },
 };
 
 function DialogoConta({ conta, acao, aoFechar, aoConfirmar }: { conta: ContaPlataforma; acao: AcaoConta; aoFechar: () => void; aoConfirmar: (motivo: string, confirmacao: string) => Promise<void> }) {
-  const [motivo, setMotivo] = useState('');
-  const [email, setEmail] = useState('');
+  const excluindo = acao === 'excluir';
+  // Excluir pede só o sim: o motivo do histórico e o e-mail conferido no servidor vão da própria conta.
+  const [motivo, setMotivo] = useState(excluindo ? 'Exclusão confirmada na tela Usuários.' : '');
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const texto = TEXTO_ACAO_CONTA[acao];
-  const excluindo = acao === 'excluir';
-  const pronto = motivo.trim().length >= 10 && (!excluindo || email.trim().toLowerCase() === conta.email.toLowerCase());
+  const pronto = motivo.trim().length >= 10;
   const confirmar = async () => {
     setErro(null);
     setEnviando(true);
     try {
-      await aoConfirmar(motivo, email);
+      await aoConfirmar(motivo, excluindo ? conta.email : '');
       aoFechar();
     } catch (x) {
       setErro(mensagemDeErro(x));
@@ -1182,8 +1182,8 @@ function DialogoConta({ conta, acao, aoFechar, aoConfirmar }: { conta: ContaPlat
     <Dialogo
       aberto
       aoFechar={aoFechar}
-      titulo={`${texto.titulo}: ${conta.nome}`}
-      descricao={texto.mensagem}
+      titulo={excluindo ? 'Excluir este usuário?' : `${texto.titulo}: ${conta.nome}`}
+      descricao={excluindo ? `${conta.nome} (${conta.email}). ${texto.mensagem}` : texto.mensagem}
       tamanho="admin"
       acoes={
         <>
@@ -1197,8 +1197,7 @@ function DialogoConta({ conta, acao, aoFechar, aoConfirmar }: { conta: ContaPlat
       }
     >
       <div className="flex flex-col gap-4">
-        <AreaTexto tamanho="admin" rotulo="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={2} maxLength={500} ajuda="Ao menos 10 caracteres. Fica no histórico." obrigatorio />
-        {excluindo && <Campo tamanho="admin" rotulo={`Para confirmar, digite ${conta.email}`} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} obrigatorio />}
+        {!excluindo && <AreaTexto tamanho="admin" rotulo="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={2} maxLength={500} ajuda="Ao menos 10 caracteres. Fica no histórico." obrigatorio />}
         {erro && (
           <Alerta tom="erro" titulo="Não foi possível concluir" urgente>
             {erro}
