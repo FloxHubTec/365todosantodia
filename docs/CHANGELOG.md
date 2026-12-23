@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 23/12/2026 · Exclusão definitiva no banco
+
+- Excluir uma conta passa a apagar o login e todos os dados da pessoa no banco, numa transação só (`excluir_conta`, migração 20261223193000). Cobranças não pagas também saem. Pagamentos confirmados ficam sem ligação com a pessoa (`pagamentos.assinante_id` aceita vazio) e a auditoria perde só o vínculo, sem mudar o registro.
+
 ## 23/12/2026 · Editar na tela Usuários
 
 - Botão Editar ao lado de cada conta, para corrigir nome e celular. O e-mail de entrada do assinante continua sendo trocado só pela própria pessoa.

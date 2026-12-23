@@ -1156,7 +1156,7 @@ const ROTULO_SITUACAO_CONTA: Record<SituacaoConta, string> = { ativa: 'Liberada'
 const TEXTO_ACAO_CONTA: Record<AcaoConta, { titulo: string; mensagem: string; confirmar: string; feito: string }> = {
   suspender: { titulo: 'Suspender', mensagem: 'A pessoa não consegue mais entrar. Nada é apagado e você pode liberar de novo quando quiser. A cobrança e o plano não mudam.', confirmar: 'Suspender', feito: 'Conta suspensa.' },
   liberar: { titulo: 'Liberar', mensagem: 'A pessoa volta a entrar com a mesma senha, com o plano ou a função que já tinha.', confirmar: 'Liberar', feito: 'Conta liberada.' },
-  excluir: { titulo: 'Excluir', mensagem: 'Não dá para desfazer. A pessoa perde o acesso e o cadastro, o diário e o planner dela são apagados. Os registros de pagamento e de auditoria ficam guardados. Excluir não devolve valores pagos.', confirmar: 'Excluir para sempre', feito: 'Conta excluída.' },
+  excluir: { titulo: 'Excluir', mensagem: 'Não dá para desfazer. O login, o cadastro, a assinatura, o diário e o planner da pessoa são apagados do banco de dados. Ficam só os pagamentos já feitos, sem o nome dela, e o histórico de operações. Excluir não devolve valores pagos.', confirmar: 'Excluir para sempre', feito: 'Conta excluída.' },
 };
 
 function DialogoConta({ conta, acao, aoFechar, aoConfirmar }: { conta: ContaPlataforma; acao: AcaoConta; aoFechar: () => void; aoConfirmar: (motivo: string, confirmacao: string) => Promise<void> }) {

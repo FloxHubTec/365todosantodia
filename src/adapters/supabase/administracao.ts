@@ -267,7 +267,6 @@ export const assinantesSupabase: AssinantesRepository = {
     const busca = (filtro.busca ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const itens = assinantes.flatMap((a) => {
       const usuario = usuarioPor.get(a.usuario_id as string);
-      if (usuario?.situacao === 'arquivado') return [];
       const linhaAssinatura = assinaturaPor.get(a.id as string);
       const assinatura = linhaAssinatura ? assinaturaDe(linhaAssinatura) : null;
       const planoLinha = assinatura ? planoPor.get(assinatura.planoId) : null;
@@ -576,8 +575,6 @@ export const administracaoSupabase: AdministracaoRepository = {
       const linhaAssinatura = assinaturaPor.get(a.id as string);
       const assinatura = linhaAssinatura ? assinaturaDe(linhaAssinatura) : null;
       const planoLinha = assinatura ? planoPor.get(assinatura.planoId) : null;
-      // Conta excluída sai de listas, indicadores e automações; as vendas continuam no financeiro.
-      if (usuario?.situacao === 'arquivado') return [];
       // Equipe tem acesso institucional e nunca conta como assinante, salvo se contratou um plano.
       if (usuario && usuario.tipo !== 'assinante' && !assinatura) return [];
       return [{
