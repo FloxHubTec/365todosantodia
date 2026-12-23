@@ -13,6 +13,11 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 - Excluir pede o e-mail digitado e não tem volta: apaga dados pessoais, diário e planner, libera o e-mail e preserva pagamentos e auditoria. A conta sai de listas, indicadores e automações.
 - Correção: suspender, editar e mudar a função de um administrador falhava, porque o aplicativo envia POST e a rota só aceitava PATCH. As permissões individuais passam a ser gravadas e os nomes reais aparecem no lugar do começo do e-mail. Suspender um administrador bloqueia também a entrada no aplicativo.
 
+## 23/12/2026 · Avisos de demonstração e renovação automática
+
+- Saíram os avisos de demonstração do cadastro, do cancelamento, do comprovante, do pedido de ajuda e do pedido de exclusão, porque essas funções já são reais.
+- Renovação automática escondida do assinante (`RENOVACAO_AUTOMATICA_DISPONIVEL` em `src/config/comercial.ts`): o botão gravava a escolha, mas nenhuma cobrança era criada. Os textos dizem que o plano não renova sozinho.
+
 ## 23/12/2026 · Termos de uso e política de privacidade oficiais
 
 - As telas de termos e de privacidade, também no cadastro, mostram o texto oficial (versão 1), igual ao da página de vendas, no lugar do texto de demonstração (`src/features/legal/documentos.ts`). Novos aceites gravam a versão 1.

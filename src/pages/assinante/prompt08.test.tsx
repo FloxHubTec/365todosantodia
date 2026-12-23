@@ -341,7 +341,7 @@ describe('Segurança e privacidade (A76, A77) e notificações (A74)', () => {
     const dialogo = await screen.findByRole('dialog');
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Pedir exclusão' }));
     expect(await screen.findByText('Pedido de exclusão registrado')).toBeInTheDocument();
-    expect(screen.getByText(/guardado só neste aparelho: nada é excluído e nada é enviado/)).toBeInTheDocument();
+    expect(screen.getByText(/Registrado em .*só acontece depois de uma nova confirmação/)).toBeInTheDocument();
     expect((await repo.assinaturas.obterAtual(MARIA))?.situacao).toBe('ativa');
   });
 

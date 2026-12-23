@@ -12,7 +12,6 @@ import { CaixaSelecao } from '@/components/ui/Escolhas';
 import { DialogoConfirmacao } from '@/components/ui/Sobreposicao';
 import { useConexao } from '@/contexts/ConexaoContext';
 import { useSessao } from '@/contexts/SessaoContext';
-import { AvisoDemonstracao } from '@/features/acesso/AvisoDemonstracao';
 import { AvisoSemInternet } from '@/features/acesso/AvisoSemInternet';
 import { SegundoFator } from '@/features/seguranca/SegundoFator';
 import { segundoFatorDisponivel } from '@/services/autenticacao';
@@ -181,7 +180,7 @@ export function PreferenciasNotificacoes() {
     <>
       <CabecalhoPagina antes={<BotaoVoltar destinoPadrao="/app/perfil" />} titulo="Preferências de notificações" descricao="Escolha o que você quer receber e por onde. Você pode mudar quando quiser." />
       <div className="flex flex-col gap-6">
-        <AvisoDemonstracao>Nesta versão, nenhuma mensagem é enviada por e-mail ou WhatsApp. Suas escolhas ficam guardadas neste aparelho para quando os envios começarem.</AvisoDemonstracao>
+        <p className="text-texto-secundario">Suas escolhas ficam guardadas. O envio de novidades por e-mail e WhatsApp ainda não começou. Mensagens sobre compra, senha e assinatura chegam normalmente.</p>
         <p role="status" className="text-apoio">
           {salvo === true ? 'Preferência guardada.' : salvo === false ? 'Não foi possível guardar neste aparelho. Tente de novo.' : ''}
         </p>
@@ -346,7 +345,7 @@ export function SegurancaPrivacidade() {
           {exclusao.dados ? (
             <>
               <Alerta tom="atencao" titulo="Pedido de exclusão registrado">
-                Registrado em {formatarData(exclusao.dados.solicitadaEm)}. Nesta versão de demonstração, o pedido fica guardado só neste aparelho: nada é excluído e nada é enviado.
+                Registrado em {formatarData(exclusao.dados.solicitadaEm)}. A exclusão definitiva só acontece depois de uma nova confirmação.
               </Alerta>
               <Botao variante="secundario" icone={Undo2} larguraTotal onClick={() => void desistir()} carregando={processando} textoCarregando="Desfazendo...">
                 Desistir do pedido
@@ -364,7 +363,7 @@ export function SegurancaPrivacidade() {
         aoFechar={() => setConfirmarExclusao(false)}
         aoConfirmar={() => void pedirExclusao()}
         titulo="Pedir a exclusão da conta?"
-        mensagem="O pedido fica registrado e a exclusão definitiva só acontece depois de uma nova confirmação. Nesta versão de demonstração, nada é excluído e nada é enviado."
+        mensagem="O pedido fica registrado e a exclusão definitiva só acontece depois de uma nova confirmação."
         textoConfirmar="Pedir exclusão"
         textoCancelar="Manter minha conta"
         critico
