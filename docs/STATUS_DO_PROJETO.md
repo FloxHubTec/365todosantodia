@@ -150,7 +150,7 @@ Especificações em [DESIGN_COMPONENTES.md](DESIGN_COMPONENTES.md). Esta tabela 
 | Funcionalidade | EditorFoto, reduzirImagem | `src/features/perfil/` | Foto da galeria ou câmera, prévia, trocar, remover, iniciais |
 | Funcionalidade | detectarPlataforma, convite de instalação | `src/features/instalacao/` | Instruções por sistema e convite nativo só ao toque |
 | Funcionalidade | TOPICOS_AJUDA, ContatoSuporte, useBaseAjuda | `src/features/ajuda/` | 12 tópicos; canais só quando configurados (PD-088) |
-| Funcionalidade | DOCUMENTOS, ConteudoDocumento | `src/features/legal/` | Termos e privacidade demonstrativos |
+| Funcionalidade | DOCUMENTOS, ConteudoDocumento | `src/features/legal/` | Termos e privacidade oficiais |
 | Layout | AppLayout, PainelLayout, PublicoLayout | `src/layouts/` | Assinante, Admin e Master, público |
 | Rotas | ExigirAmbiente, ExigirModulo, ExigirAcessoConteudo | `src/routes/guardas.tsx` | Guardas demonstrativas por ambiente, módulo e situação da assinatura |
 | Contexto | ProvedorSessao, ProvedorPreferencias, ProvedorConexao | `src/contexts/` | Sessão, preferências de visualização, conectividade |

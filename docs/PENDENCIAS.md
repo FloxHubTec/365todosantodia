@@ -25,7 +25,7 @@ Decisões e materiais que dependem da responsável ou de terceiros. Marcar como 
 | PD-010 | Produção: subdomínios (app, admin, master) ou mesmo domínio com rotas | Aberta (Fase 2) |
 | PD-011 | Modalidade definitiva de autenticação (e-mail e senha, código por WhatsApp, link mágico). Fase 1 usa só e-mail e senha, com contrato preparado para outras modalidades | Aberta (Fase 2) |
 | PD-012 | Planos, preços e benefícios comerciais | Aberta |
-| PD-013 | Textos dos termos de uso e política de privacidade. Fase 1 mostra textos demonstrativos identificados como tal, versão `demonstracao-0` | Aberta |
+| PD-013 | Textos dos termos de uso e política de privacidade. Versão 1 publicada em 23/12/2026 na página de vendas e no app, com autorização da responsável; falta revisão jurídica | Resolvida |
 | PD-014 | Nome da área no Explorar: "Travessias" (documentação e visão geral) ou "Jornadas Temáticas" (tela Explorar). Adotado "Travessias" com a descrição "Jornadas temáticas com começo, meio e fim" | Aberta |
 | PD-015 | Remoção do menu de três linhas do cabeçalho do app (presente nas referências), para não esconder funções essenciais | Aberta |
 | PD-016 | Não há referências visuais da Administração e do ADM Master. Os padrões propostos no Design System precisam de validação | Aberta |

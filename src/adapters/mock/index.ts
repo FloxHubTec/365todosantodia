@@ -3,6 +3,7 @@
  * neste aparelho) e respondem com latência curta. Não executam nada real: nenhum e-mail,
  * nenhuma mensagem, nenhuma autenticação de verdade.
  */
+import { VERSAO_DOCUMENTOS } from '@/features/legal/documentos';
 import * as dados from '@/mocks/dados';
 import { ErroArmazenamento } from '@/storage/erros';
 import { lerSessaoLocal, limparSessaoLocal, salvarSessaoLocal } from '@/storage/sessaoLocal';
@@ -26,7 +27,7 @@ import { repositorioSobDemanda } from './sobDemanda';
 import { esperar } from './latencia';
 
 /** Versões dos documentos aceitos. Demonstrativas até existirem os textos oficiais (PD-013). */
-export const VERSOES_DOCUMENTOS = { termos_uso: 'demonstracao-0', politica_privacidade: 'demonstracao-0' } as const;
+export const VERSOES_DOCUMENTOS = { termos_uso: VERSAO_DOCUMENTOS, politica_privacidade: VERSAO_DOCUMENTOS } as const;
 
 const perfisDemonstracao: readonly string[] = [dados.IDS.usuarioAssinanteDemo, dados.IDS.usuarioAdminDemo, dados.IDS.usuarioMasterDemo];
 /** Leitura dos avisos guardada no aparelho (Fase 2: no servidor). */
