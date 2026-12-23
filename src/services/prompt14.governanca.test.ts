@@ -17,6 +17,7 @@ import { exigir, type Operador } from './gestao';
 import {
   atribuirFuncoes,
   criarAdministrador,
+  editarConta,
   definirPermissaoIndividual,
   duplicarFuncao,
   editarAdministrador,
@@ -272,5 +273,15 @@ describe('gestão de contas em Usuários (C09)', () => {
     expect(await conta(IDS.usuarioAssinanteDemo)).toBeDefined();
     await mudarConta(MASTER, alvo, 'excluir', MOTIVO, alvo.email);
     expect(await conta(IDS.usuarioAssinanteDemo)).toBeUndefined();
+  });
+
+  it('edita nome e telefone de assinante e equipe, sem mexer no e-mail', async () => {
+    for (const id of [IDS.usuarioAssinanteDemo, IDS.usuarioAdminDemo]) {
+      const alvo = await contaExistente(id);
+      await semPermissao(editarConta(CARLA, alvo, { nome: 'Nome Corrigido', telefone: '' }));
+      await expect(editarConta(MASTER, alvo, { nome: 'Nome Corrigido', telefone: '123' })).rejects.toBeInstanceOf(ErroEditorial);
+      await editarConta(MASTER, alvo, { nome: 'Nome Corrigido', telefone: '(81) 99999-0000' });
+      expect(await conta(id)).toMatchObject({ nome: 'Nome Corrigido', telefone: '81999990000', email: alvo.email });
+    }
   });
 });
