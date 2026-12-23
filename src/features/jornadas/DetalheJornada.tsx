@@ -10,6 +10,7 @@ import { AvisoAcesso } from '@/features/conteudos/AvisoAcesso';
 import { AvisoCuidado } from '@/features/conteudos/AvisoCuidado';
 import { BotaoFavorito } from '@/features/conteudos/BotaoFavorito';
 import { CapaConteudo } from '@/features/conteudos/CapaConteudo';
+import { capaDaJornada } from '@/features/conteudos/capas';
 import { ICONE_JORNADA } from '@/features/conteudos/icones';
 import { MarcadorEtapa, periodoJornada, rotaDaEtapa, tamanhoJornada, useResumoJornada } from '@/features/conteudos/jornadas';
 import { MateriaisComplementares } from '@/features/conteudos/MateriaisComplementares';
@@ -61,7 +62,7 @@ export function DetalheJornada({ jornada: j }: { jornada: Jornada }) {
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-4">
-        <CapaConteudo url={j.capaUrl} icone={ICONE_JORNADA[j.tipo]} proporcao="larga" />
+        <CapaConteudo url={capaDaJornada(j)} icone={ICONE_JORNADA[j.tipo]} proporcao="larga" />
         <div className="flex flex-col gap-2">
           <p className="sobretitulo text-sobretitulo text-destaque">
             {v.tipo}

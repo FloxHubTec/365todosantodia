@@ -9,6 +9,7 @@ import { AutorConteudo } from '@/features/conteudos/AutorConteudo';
 import { BotaoDownload } from '@/features/conteudos/BotaoDownload';
 import { BotaoFavorito } from '@/features/conteudos/BotaoFavorito';
 import { CapaConteudo } from '@/features/conteudos/CapaConteudo';
+import { useCapaDe } from '@/features/conteudos/capas';
 import { DetalheConteudo } from '@/features/conteudos/DetalheConteudo';
 import { ICONE_MODULO } from '@/features/conteudos/icones';
 import { useAutores } from '@/features/conteudos/useAcervo';
@@ -50,6 +51,7 @@ export function Ouvir() {
   const consulta = useConteudo(conteudoId);
   const autores = useAutores();
   const moduloDe = useModuloDe();
+  const capaDe = useCapaDe();
   const { planoAcesso } = useSessao();
   return (
     <>
@@ -63,7 +65,7 @@ export function Ouvir() {
             <DetalheConteudo conteudo={c} />
           ) : (
             <article className="flex flex-col gap-6">
-              <CapaConteudo url={c.capaUrl} icone={ICONE_MODULO[moduloDe(c)]} className="mx-auto max-w-72" />
+              <CapaConteudo url={capaDe(c, 'grande')} icone={ICONE_MODULO[moduloDe(c)]} className="mx-auto max-w-72" />
               <header className="flex flex-col gap-2 text-center">
                 <p className="sobretitulo text-sobretitulo text-destaque">Ouvindo agora</p>
                 <h1 className="hyphens-auto break-words font-titulo text-titulo-tela font-semibold">{c.titulo}</h1>

@@ -8,6 +8,7 @@ import type { Autor, Conteudo, ModuloConteudo } from '@/types';
 import { cx } from '@/utils/classes';
 import { dataCivil, formatarDuracaoCurta } from '@/utils/formatacao';
 import { CapaConteudo } from './CapaConteudo';
+import { useCapaDe } from './capas';
 import { iconeDoConteudo } from './icones';
 import { TIPO_MIDIA } from './rotulos';
 
@@ -24,6 +25,7 @@ export function CardConteudo({ conteudo: c, autor, modulo, nota }: Props) {
   const { progresso, ehFavorito, arquivoLocal } = useBibliotecaPessoal();
   const { estado } = useConexao();
   const { planoAcesso } = useSessao();
+  const capaDe = useCapaDe();
   const salvo = progresso.get(c.id);
   const acesso = acessoAoConteudo(c, { planoId: planoAcesso, hoje: dataCivil() }).situacao;
   const semInternet = estado === 'offline' && c.arquivoUrl !== null && !arquivoLocal(c.id);
@@ -32,7 +34,7 @@ export function CardConteudo({ conteudo: c, autor, modulo, nota }: Props) {
 
   return (
     <CardLink to={`/app/conteudo/${c.id}`} className={cx('flex items-center gap-4 p-4', semInternet && 'opacity-70')}>
-      <CapaConteudo url={c.capaUrl} icone={iconeDoConteudo(c.tipoMidia, modulo)} className="w-16 shrink-0 celular:w-20" />
+      <CapaConteudo url={capaDe(c, 'pequena')} icone={iconeDoConteudo(c.tipoMidia, modulo)} className="w-16 shrink-0 celular:w-20" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="hyphens-auto break-words text-titulo-item font-semibold">{c.titulo}</span>
         <span className="text-apoio text-texto-secundario">{detalhes}</span>
