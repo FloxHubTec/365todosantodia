@@ -2,8 +2,10 @@
  * Repasse da FloxHub em cada venda: valor por mês da regra vigente vezes os meses contratados.
  * No cartão parcelado o Asaas divide esse total entre as parcelas; à vista e no PIX vai de uma vez.
  */
-import { carteiraEmissora } from './asaas';
+import { atualizarSplit, carteiraEmissora, converterReaisParaCentavos } from './asaas';
+import { registrarEvento } from './auditoria';
 import { carteiraDaFloxhub } from './clienteGateway';
+import { clienteServidor } from './clienteServidor';
 import { regraSplitVigente } from './cupom';
 import { registrar } from './log';
 import type { RegraSplit } from './split';
@@ -50,4 +52,62 @@ export async function repasseDaVenda(pagamento: { id: string; valorCentavos: num
  */
 export async function finalDaCarteiraEmissora(): Promise<string | null> {
   return (await carteiraEmissora())?.slice(-4) ?? null;
+}
+
+export interface SplitDaCobranca {
+  walletId?: string;
+  fixedValue?: number | null;
+  totalValue?: number | null;
+}
+
+/** Quanto a cobrança destina à carteira, em centavos. */
+export function repasseNaCobranca(splits: SplitDaCobranca[] | null | undefined, carteira: string): number {
+  return (splits ?? [])
+    .filter((s) => s.walletId === carteira)
+    .reduce((soma, s) => soma + (converterReaisParaCentavos(s.totalValue ?? s.fixedValue ?? undefined) ?? 0), 0);
+}
+
+/**
+ * O checkout do parcelado também aceita pagar à vista, e o Asaas só documenta
+ * `totalFixedValue` para parcelamento. Quando a pessoa paga de uma vez, confere se o
+ * repasse saiu inteiro e, se não, corrige a cobrança. O resultado fica na auditoria.
+ */
+export async function conferirRepasseAVista(pagamentoId: string, cobranca: { id: string; split?: SplitDaCobranca[] | null }): Promise<void> {
+  const { data, error } = await clienteServidor().from('pagamentos').select('valor_centavos, metodo, parcelas, condicoes').eq('id', pagamentoId).maybeSingle();
+  if (error) throw error;
+  if (!data || data.metodo !== 'cartao' || Number(data.parcelas ?? 1) <= 1) return;
+  // Cobrança criada sem split porque o Asaas barrou: o valor já está anotado para acerto à parte.
+  // Vale o último evento: a anotação é anulada quando a cobrança não chega a ser criada.
+  const { data: devido, error: erroDevido } = await clienteServidor()
+    .from('eventos_auditoria')
+    .select('acao')
+    .in('acao', ['repasse_devido', 'repasse_devido_anulado'])
+    .eq('dados->>pagamento_id', pagamentoId)
+    .order('ocorrido_em', { ascending: false })
+    .limit(1);
+  if (erroDevido) throw erroDevido;
+  if (devido?.[0]?.acao === 'repasse_devido') return;
+  const { splitValorFixoCentavos: esperado, walletId } = await repasseDaVenda({
+    id: pagamentoId,
+    valorCentavos: Number(data.valor_centavos),
+    meses: (data.condicoes as Record<string, unknown> | null)?.meses,
+  });
+  if (!walletId || esperado === null) return;
+  const enviado = repasseNaCobranca(cobranca.split, walletId);
+  if (enviado === esperado) return;
+
+  let corrigido = true;
+  try {
+    await atualizarSplit(cobranca.id, walletId, esperado);
+  } catch {
+    corrigido = false;
+  }
+  await registrarEvento({
+    categoria: 'pagamento',
+    acao: corrigido ? 'repasse_corrigido' : 'repasse_divergente',
+    ator: { id: '', nome: 'servidor', perfil: 'sistema' },
+    resultado: corrigido ? 'sucesso' : 'falha',
+    detalhe: corrigido ? 'Repasse da FloxHub corrigido em compra paga à vista.' : 'Repasse da FloxHub diferente do esperado em compra paga à vista.',
+    dados: { pagamento_id: pagamentoId, esperado_centavos: esperado, enviado_centavos: enviado },
+  });
 }

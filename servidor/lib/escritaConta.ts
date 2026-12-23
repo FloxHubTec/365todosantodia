@@ -182,7 +182,7 @@ async function assinaturaAtual(assinanteId: string): Promise<Dados | null> {
   return (data as Dados | null) ?? null;
 }
 
-function planoDoCheckout(r: Dados): PlanoParaCheckout {
+export function planoDoCheckout(r: Dados): PlanoParaCheckout {
   return {
     id: txt(r.id),
     nome: txt(r.nome),

@@ -79,7 +79,7 @@ export function Checkout() {
   const consulta = useConsulta(async () => (await listarPlanos()).find((p) => p.id === planoId) ?? null, [planoId]);
   const ofertaPix = useConsulta(async () => (planoId ? await preverCupom(planoId, '', 'pix').catch(() => null) : null), [planoId]);
   const [metodo, setMetodo] = useState<MetodoPagamento | null>(null);
-  const [parcelas, setParcelas] = useState(1);
+  const [parcelas, setParcelas] = useState<number | null>(null);
   const [chave] = useState(() => crypto.randomUUID());
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -128,7 +128,8 @@ export function Checkout() {
   const operacao = operacaoPara(assinatura, plano.id);
   const metodoEscolhido = metodo ?? plano.metodos[0] ?? 'pix';
   const opcoesParcelas = parcelasPermitidas(plano, metodoEscolhido);
-  const parcelasEscolhidas = opcoesParcelas.includes(parcelas) ? parcelas : 1;
+  // Começa no máximo de parcelas, como o plano é anunciado na página de vendas.
+  const parcelasEscolhidas = parcelas !== null && opcoesParcelas.includes(parcelas) ? parcelas : Math.max(1, ...opcoesParcelas);
   const offline = estado === 'offline';
   // A prévia é só para a tela: o servidor revalida o cupom e decide o valor ao criar o pagamento.
   const oferta = metodoEscolhido === 'pix' && ofertaPix.dados?.valido && ofertaPix.dados.codigo ? { codigo: ofertaPix.dados.codigo, previa: ofertaPix.dados } : null;

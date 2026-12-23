@@ -4,9 +4,32 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 
 ## 22/12/2026 · Proteção da conta e dos textos
 
-- O perfil e a situação da conta só mudam pelo servidor, e o cadastro não aceita mais perfil enviado pelo navegador (migração `20261222230000_protecao_perfil_conta.sql`).
+- O perfil e a situação da conta só mudam pelo servidor, e o cadastro não aceita mais perfil enviado pelo navegador (migração `20261222230500_protecao_perfil_conta.sql`).
 - Conteúdo com texto, roteiro ou checklist só chega à equipe e a quem tem acesso vigente ao plano, com a mesma regra da tela (migração `20261222231000_protecao_textos.sql`). Quem não assina deixa de ver esses itens na lista.
 - As duas migrações foram aplicadas em produção em 22/12/2026, com autorização da responsável.
+
+## 22/12/2026 · Venda não trava quando o Asaas barra o split
+
+- O repasse da FloxHub continua sendo enviado em toda cobrança. Se o Asaas recusar somente por split bloqueado ou carteira não autorizada, a cobrança é criada sem ele e o valor devido fica na auditoria do ADM Master (`repasse_devido`), para acerto à parte; só é dívida se a venda for paga e o último evento do pagamento for esse (`repasse_devido_anulado` cancela a anotação). Qualquer outra recusa continua parando a cobrança. Quando o Asaas liberar, o repasse volta sozinho.
+
+## 22/12/2026 · Compra direta na página de vendas
+
+- Nova via de compra sem cadastro prévio: a página de vendas chama `/api/pagamentos/site` (pedido), `/oferta` (valores) e `/situacao` (confirmação). Preço, cupom, parcelas e repasse são decididos no servidor, com as mesmas regras do checkout do app, que continua igual.
+- O pedido fica em `pedidos_site`, sem CPF e sem cartão. Conta, pagamento e assinatura só nascem com a confirmação do Asaas, pelo webhook ou pela conferência direta feita pela página de obrigado. Pedidos não pagos são apagados depois de 30 dias.
+- E-mail "Acesse sua compra", com botão para criar a senha, enviado pelo Supabase como contato@ (modelo "Magic link", cópia em `supabase/modelos-email/`). Se o envio falhar, o acesso continua liberado e a página tenta de novo.
+- Proteções: limite por origem e por e-mail, campo escondido para robôs, CORS da página restrito a essas rotas. A busca de conta por e-mail deixou de tratar `_` e `%` como curinga, também na liberação pelos links de pagamento.
+
+## 22/12/2026 · Conferência do repasse em compra parcelada paga à vista
+
+- O Asaas exige que o checkout parcelado também aceite pagamento à vista. Quando isso acontece, o servidor confere se a FloxHub recebe os R$ 45,00 por mês inteiros, corrige a cobrança se faltar e registra na auditoria (`repasse_corrigido` ou `repasse_divergente`). A liberação do acesso não depende disso.
+
+## 22/12/2026 · Cartão parcelado aceito pelo Asaas
+
+- O Checkout parcelado envia `DETACHED` e `INSTALLMENT` juntos. O Asaas recusava `INSTALLMENT` sozinho, com erro 400. A página do Asaas volta a mostrar também o pagamento à vista, pelo mesmo valor total.
+
+## 22/12/2026 · Cartão já vem no parcelamento anunciado
+
+- No cartão, a escolha de parcelas começa no máximo do plano (3x no Trimestral, 12x no Anual), como na página de vendas. A pessoa ainda pode escolher menos parcelas ou à vista.
 
 ## 22/12/2026 · Motivo da recusa do Asaas na auditoria
 

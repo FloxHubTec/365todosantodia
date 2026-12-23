@@ -75,6 +75,55 @@ async function auditarRecusa(caminho: string, status: number, dados: Record<stri
   }
 }
 
+/** Recusa do Asaas com os motivos, para o servidor decidir o que fazer. Nunca volta ao cliente. */
+export class RecusaDoAsaas extends ErroApi {
+  constructor(
+    readonly motivos: Array<{ codigo: string; motivo: string }>,
+    causa: Error,
+  ) {
+    super('FALHA_PROVEDOR', 'O provedor de pagamento recusou a operação.', { causa });
+  }
+}
+
+/** Só quando todos os motivos são de split bloqueado ou carteira não autorizada na conta. */
+export function recusaSoPeloSplit(erro: unknown): boolean {
+  return (
+    erro instanceof RecusaDoAsaas &&
+    erro.motivos.length > 0 &&
+    erro.motivos.every((m) => /split/i.test(m.motivo) && /desabilitad|desativad|não (está |foi )?autorizad/i.test(m.motivo))
+  );
+}
+
+/**
+ * Cria a cobrança com o repasse. Se o Asaas barrar somente o split, a venda segue sem ele e o
+ * valor devido à FloxHub fica na auditoria (`repasse_devido`), para ser acertado depois.
+ */
+async function criarComRepasse<T>(caminho: string, corpo: Record<string, unknown>, repasse: { pagamentoId: string | null; valorCentavos: number | null | undefined }): Promise<T> {
+  try {
+    return await chamar<T>('POST', caminho, corpo);
+  } catch (erro) {
+    const temSplit = corpo.split !== undefined || corpo.splits !== undefined;
+    if (!temSplit || !recusaSoPeloSplit(erro)) throw erro;
+    // Registrar vem antes: sem a anotação, a venda não segue sem repasse.
+    const anotacao = { categoria: 'pagamento', ator: { id: '', nome: 'servidor', perfil: 'sistema' } };
+    const dados = { pagamento_id: repasse.pagamentoId, valor_centavos: repasse.valorCentavos ?? null };
+    await registrarEvento({
+      ...anotacao,
+      acao: 'repasse_devido',
+      resultado: 'falha',
+      detalhe: 'O Asaas barrou o split. A cobrança foi criada sem o repasse da FloxHub, a acertar se for paga.',
+      dados,
+    });
+    try {
+      return await chamar<T>('POST', caminho, { ...corpo, split: undefined, splits: undefined });
+    } catch (falha) {
+      // Sem cobrança não há dívida: a próxima tentativa pode sair com o split e pagar em dobro.
+      await registrarEvento({ ...anotacao, acao: 'repasse_devido_anulado', detalhe: 'A cobrança sem repasse não foi criada.', dados });
+      throw falha;
+    }
+  }
+}
+
 export async function chamar<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
   const { baseUrl, chave } = await credenciais();
   let resposta: Response;
@@ -100,9 +149,10 @@ export async function chamar<T>(metodo: string, caminho: string, corpo?: unknown
   if (!resposta.ok) {
     // O detalhe fica só na causa (log do servidor). Nunca volta ao cliente.
     const detalhe = JSON.stringify(dados).slice(0, 800);
-    if (metodo === 'POST') await auditarRecusa(caminho, resposta.status, dados);
+    // A leitura do código PIX também conta: sem ele a pessoa não consegue pagar.
+    if (metodo !== 'GET' || caminho.endsWith('/pixQrCode')) await auditarRecusa(caminho, resposta.status, dados);
     return Promise.reject(
-      new ErroApi('FALHA_PROVEDOR', 'O provedor de pagamento recusou a operação.', { causa: new Error(`Asaas ${resposta.status}: ${detalhe}`) }),
+      new RecusaDoAsaas(motivosDaRecusa(dados), new Error(`Asaas ${resposta.status}: ${detalhe}`)),
     );
   }
   return dados as T;
@@ -121,6 +171,8 @@ export async function carteiraEmissora(): Promise<string | null> {
 /** PIX usando a chave do assinante. Nenhum dado de cartão é guardado. */
 export async function criarCobrancaPix(pedido: {
   chaveIdempotencia: string;
+  /** Pagamento do app, para anotar o repasse devido. */
+  pagamentoId: string;
   valorCentavos: number;
   vencimento: string;
   descricao: string;
@@ -133,7 +185,7 @@ export async function criarCobrancaPix(pedido: {
     pedido.splitValorFixoCentavos !== null && pedido.walletId
       ? [{ walletId: pedido.walletId, fixedValue: reais(pedido.splitValorFixoCentavos) }]
       : undefined;
-  const dados = await chamar<{ id?: string; status?: string }>('POST', '/payments', {
+  const dados = await criarComRepasse<{ id?: string; status?: string }>('/payments', {
     customer: pedido.clienteProvedor,
     billingType: 'PIX',
     value: reais(pedido.valorCentavos),
@@ -141,7 +193,7 @@ export async function criarCobrancaPix(pedido: {
     description: pedido.descricao.slice(0, 100),
     externalReference: pedido.chaveIdempotencia,
     ...(split ? { split } : {}),
-  });
+  }, { pagamentoId: pedido.pagamentoId, valorCentavos: pedido.splitValorFixoCentavos });
   if (!dados.id) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou a cobrança.');
   return { idExterno: dados.id, situacao: dados.status ?? 'PENDING' };
 }
@@ -213,6 +265,8 @@ export interface PedidoCheckout {
   canceladoUrl: string;
   expiradoUrl: string;
   chaveIdempotencia?: string;
+  /** Pagamento do app, para anotar o repasse devido. */
+  pagamentoId?: string;
   /** Parte total da FloxHub na venda, em centavos, liquidada junto com a cobrança. */
   splitValorFixoCentavos?: number | null;
   /** Carteira Asaas que recebe a parte fixa (Wallet ID da beneficiária). */
@@ -238,8 +292,8 @@ export function corpoDoCheckout(pedido: PedidoCheckout): Record<string, unknown>
       : undefined;
   return {
     billingTypes: ['CREDIT_CARD'],
-    // Um tipo só, o que a pessoa escolheu no app: o campo do split depende dele.
-    chargeTypes: parcelado ? ['INSTALLMENT'] : ['DETACHED'],
+    // O Asaas recusa INSTALLMENT sozinho: o parcelado precisa oferecer também o à vista.
+    chargeTypes: parcelado ? ['DETACHED', 'INSTALLMENT'] : ['DETACHED'],
     ...(parcelado ? { installment: { maxInstallmentCount: Math.min(21, pedido.maxParcelas) } } : {}),
     minutesToExpire: 60,
     ...(splits ? { splits } : {}),
@@ -266,9 +320,78 @@ export function corpoDoCheckout(pedido: PedidoCheckout): Record<string, unknown>
  */
 export async function criarCheckout(pedido: PedidoCheckout): Promise<CheckoutCriado> {
   // O Asaas devolve o link pronto do checkout; não montamos a URL por conta própria.
-  const dados = await chamar<{ id?: string; link?: string }>('POST', '/checkouts', corpoDoCheckout(pedido));
+  const dados = await criarComRepasse<{ id?: string; link?: string }>('/checkouts', corpoDoCheckout(pedido), {
+    pagamentoId: pedido.pagamentoId ?? null,
+    valorCentavos: pedido.splitValorFixoCentavos,
+  });
   if (!dados.id) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou o checkout.');
   return { idExterno: dados.id, url: dados.link ?? (await linkDoCheckout(dados.id)) };
+}
+
+/** Cliente só para esta fatura: reaproveitar pelo CPF mostraria a quem digita o documento os dados de outro cadastro. */
+async function criarClienteDaFatura(pagador: PagadorDaFatura): Promise<string> {
+  const criado = await chamar<{ id?: string }>('POST', '/customers', {
+    name: pagador.nome,
+    cpfCnpj: pagador.cpfCnpj.replace(/\D/g, ''),
+    ...(pagador.email ? { email: pagador.email } : {}),
+    ...(pagador.celular ? { mobilePhone: pagador.celular } : {}),
+    // Os avisos do Asaas por SMS e WhatsApp são cobrados, e o app já envia os seus.
+    notificationDisabled: true,
+  });
+  if (!criado.id) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou o cliente.');
+  return criado.id;
+}
+
+export interface PagadorDaFatura {
+  nome: string;
+  cpfCnpj: string;
+  email: string | null;
+  celular: string | null;
+}
+
+/**
+ * Cartão pela fatura do Asaas. O Checkout deles exige endereço; aqui a identificação já vai
+ * pronta e o número do cartão continua sendo digitado só na página do Asaas.
+ */
+export async function criarFaturaCartao(pedido: {
+  chaveIdempotencia: string;
+  pagamentoId: string;
+  valorCentavos: number;
+  parcelas: number;
+  vencimento: string;
+  descricao: string;
+  sucessoUrl: string;
+  pagador: PagadorDaFatura;
+  splitValorFixoCentavos: number | null;
+  walletId: string | null;
+}): Promise<CheckoutCriado> {
+  const parcelado = pedido.parcelas > 1;
+  const total = reais(pedido.valorCentavos);
+  const split =
+    pedido.splitValorFixoCentavos && pedido.walletId
+      ? [{ walletId: pedido.walletId, [parcelado ? 'totalFixedValue' : 'fixedValue']: reais(pedido.splitValorFixoCentavos) }]
+      : undefined;
+  const dados = await criarComRepasse<{ id?: string; invoiceUrl?: string }>(
+    '/payments',
+    {
+      customer: await criarClienteDaFatura(pedido.pagador),
+      billingType: 'CREDIT_CARD',
+      ...(parcelado ? { installmentCount: pedido.parcelas, totalValue: total } : { value: total }),
+      dueDate: pedido.vencimento,
+      description: pedido.descricao,
+      externalReference: pedido.chaveIdempotencia,
+      callback: { successUrl: pedido.sucessoUrl, autoRedirect: true },
+      ...(split ? { split } : {}),
+    },
+    { pagamentoId: pedido.pagamentoId, valorCentavos: pedido.splitValorFixoCentavos },
+  );
+  if (!dados.id || !dados.invoiceUrl) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou a cobrança.');
+  return { idExterno: dados.id, url: dados.invoiceUrl };
+}
+
+/** Troca o split de uma cobrança já criada. O Asaas valida se a situação dela ainda permite. */
+export async function atualizarSplit(idExterno: string, walletId: string, valorCentavos: number): Promise<void> {
+  await chamar('PUT', `/lean/payments/${encodeURIComponent(idExterno)}`, { split: [{ walletId, fixedValue: reais(valorCentavos) }] });
 }
 
 /** Ação exclusiva do Sandbox: confirma a cobrança e dispara os eventos reais do webhook. */

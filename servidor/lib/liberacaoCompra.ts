@@ -91,9 +91,12 @@ async function totalDaCompra(pagamento: PagamentoExterno): Promise<number> {
   return Math.max(valor, Math.round((parcelamento.value ?? 0) * 100), porParcelas);
 }
 
-async function contaPeloEmail(email: string, nome: string): Promise<{ usuarioId: string; nova: boolean }> {
+/** `_` e `%` são curingas no ilike: sem escapar, um e-mail poderia achar a conta de outra pessoa. */
+export const emailExato = (email: string): string => email.replace(/[\\%_]/g, '\\$&');
+
+export async function contaPeloEmail(email: string, nome: string): Promise<{ usuarioId: string; nova: boolean }> {
   const cliente = clienteServidor();
-  const { data: existente, error } = await cliente.from('usuarios').select('id').ilike('email', email).maybeSingle();
+  const { data: existente, error } = await cliente.from('usuarios').select('id').ilike('email', emailExato(email)).maybeSingle();
   conferir(error);
   if (existente) return { usuarioId: existente.id as string, nova: false };
 
@@ -104,14 +107,14 @@ async function contaPeloEmail(email: string, nome: string): Promise<{ usuarioId:
   });
   if (erroAuth || !criado.user) {
     // Corrida entre dois avisos do mesmo pagamento: a conta já foi criada pelo outro.
-    const { data: outra } = await cliente.from('usuarios').select('id').ilike('email', email).maybeSingle();
+    const { data: outra } = await cliente.from('usuarios').select('id').ilike('email', emailExato(email)).maybeSingle();
     if (outra) return { usuarioId: outra.id as string, nova: false };
     throw new ErroApi('INTERNO', 'Não foi possível criar a conta da compra.', { causa: erroAuth ?? new Error('sem usuário') });
   }
   return { usuarioId: criado.user.id, nova: true };
 }
 
-async function assinanteDoUsuario(usuarioId: string, nome: string): Promise<string> {
+export async function assinanteDoUsuario(usuarioId: string, nome: string): Promise<string> {
   const cliente = clienteServidor();
   const { data, error } = await cliente.from('assinantes').select('id').eq('usuario_id', usuarioId).maybeSingle();
   conferir(error);
