@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 23/12/2026 · Termos de uso e política de privacidade oficiais
+
+- As telas de termos e de privacidade, também no cadastro, mostram o texto oficial (versão 1), igual ao da página de vendas, no lugar do texto de demonstração (`src/features/legal/documentos.ts`). Novos aceites gravam a versão 1.
+- Fornecedores não são citados pelo nome, só o tipo de empresa (decisão da responsável).
+
 ## 23/12/2026 · Fotografias nas capas
 
 - Conteúdos, jornadas e áreas do Explorar sem capa própria passam a mostrar uma fotografia por tema (`src/features/conteudos/capas.ts`, arquivos em `public/capas`). Oração da manhã com amanhecer, Oração da noite com entardecer, e-books com o nome sobre a foto. A capa escolhida na administração continua vencendo.

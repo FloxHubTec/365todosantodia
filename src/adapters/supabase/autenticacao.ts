@@ -5,6 +5,7 @@
  * os contextos não mudam. O servidor Next.js é a fonte de verdade para o que é
  * crítico; aqui a SPA só usa a chave pública.
  */
+import { VERSAO_DOCUMENTOS } from '@/features/legal/documentos';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type {
   Acao,
@@ -26,7 +27,7 @@ import { definirManterSessao } from './armazenamento';
 import { chamarServidor as chamarApi } from './servidor';
 
 /** Versões provisórias até os textos oficiais (PD-013, PD-141). */
-const VERSOES_DOCUMENTOS = { termos_uso: 'fase2-0', politica_privacidade: 'fase2-0' } as const;
+const VERSOES_DOCUMENTOS = { termos_uso: VERSAO_DOCUMENTOS, politica_privacidade: VERSAO_DOCUMENTOS } as const;
 
 interface UsuarioBanco {
   id: string;
