@@ -19,6 +19,7 @@ import {
   salvarProgresso as gravarProgresso,
 } from '@/services/uso';
 import type { Conteudo, Jornada, ParticipacaoJornada, PraticaRealizada, ProgressoConteudo, SituacaoDownload, TipoFavorito, TipoPratica } from '@/types';
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import { dataCivil } from '@/utils/formatacao';
 import { ErroArmazenamento } from '@/storage/erros';
 import { useSessao } from './SessaoContext';
@@ -203,7 +204,8 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
 
   const baixar = useCallback(
     async (conteudo: Conteudo) => {
-      if (!assinanteId) return;
+      // No período grátis nada é guardado no aparelho.
+      if (!assinanteId || planoAcesso === PLANO_GRATIS) return;
       const controle = new AbortController();
       cancelamentos.current.set(conteudo.id, controle);
       atualizarDownload(conteudo.id, { situacao: 'baixando', fracao: 0, bytes: 0 });
@@ -231,7 +233,7 @@ export function ProvedorBibliotecaPessoal({ children }: { children: ReactNode })
         cancelamentos.current.delete(conteudo.id);
       }
     },
-    [assinanteId, planoId, mostrar],
+    [assinanteId, planoAcesso, planoId, mostrar],
   );
 
   const cancelarDownload = useCallback((conteudoId: string) => cancelamentos.current.get(conteudoId)?.abort(), []);

@@ -21,6 +21,8 @@ export interface DadosCadastro {
   cienciaPrivacidade: boolean;
   /** Opcional, nunca marcado por padrão. */
   aceitaComunicacoes: boolean;
+  /** Veio pela página dos 3 dias grátis. */
+  periodoGratis?: boolean;
 }
 
 /** Registro de aceite com a versão do documento (RF-010). */

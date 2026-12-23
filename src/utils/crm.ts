@@ -6,6 +6,7 @@
  * Nenhuma regra usa diário, humor, gratidão, metas, tarefas, anotações, crença ou saúde.
  */
 import type { BaseAdministrativa, Chamado, CriteriosCRM, DataCivil, DataISO, RegistroCRM, SituacaoAssinatura } from '@/types';
+import { PLANO_GRATIS } from './acessoInstitucional';
 import { somarDias } from './datas';
 import { dataCivil } from './formatacao';
 import { normalizar } from './texto';
@@ -17,9 +18,15 @@ export const chamadoEmAndamento = (c: Chamado) => (STATUS_CHAMADO_EM_ANDAMENTO a
 
 const DIA_MS = 86_400_000;
 
+/** Dia civil em Recife. Data sem hora já é o próprio dia. */
+const dia = (iso: DataISO): DataCivil => (iso.length === 10 ? iso : dataCivil(new Date(iso)));
+
+/** Está ou esteve nos 3 dias grátis e ainda não contratou. Não conta como assinante pagante. */
+export const noPeriodoGratis = (r: RegistroCRM) => r.assinatura?.planoId === PLANO_GRATIS;
+
 /** Dias inteiros até o vencimento, pela data civil. Negativo quando já venceu. */
 export function diasAte(iso: DataISO, agora: Date = new Date()): number {
-  return Math.round((Date.parse(dataCivil(new Date(iso))) - Date.parse(dataCivil(agora))) / DIA_MS);
+  return Math.round((Date.parse(dia(iso)) - Date.parse(dataCivil(agora))) / DIA_MS);
 }
 
 /**
@@ -32,7 +39,7 @@ export function dataContratacao(base: Pick<BaseAdministrativa, 'eventos'>, r: Re
     .map((e) => e.em)
     .sort()[0];
   if (primeira) return primeira;
-  if (!r.assinatura || r.assinatura.situacao === 'pendente') return null;
+  if (!r.assinatura || r.assinatura.situacao === 'pendente' || noPeriodoGratis(r)) return null;
   return r.assinatura.condicoes?.contratadaEm ?? r.assinatura.inicio;
 }
 
@@ -56,7 +63,7 @@ export function etiquetasCalculadas(base: BaseAdministrativa, r: RegistroCRM, ag
   const resultado: EtiquetaCalculada[] = [];
   const contratacao = dataContratacao(base, r);
   if (contratacao && diasAte(contratacao, agora) >= -30) resultado.push('novo_assinante');
-  if (a?.situacao === 'ativa' && !a.recorrente && !a.mudancaProgramada) {
+  if (a?.situacao === 'ativa' && !noPeriodoGratis(r) && !a.recorrente && !a.mudancaProgramada) {
     const dias = diasAte(a.vencimento, agora);
     if (dias >= 0 && dias <= 30) resultado.push('renovacao_proxima');
   }
@@ -116,7 +123,7 @@ export function correspondeBusca(base: Pick<BaseAdministrativa, 'pagamentos'>, r
 const naData = (iso: DataISO | null, de?: string, ate?: string) => {
   if (!de && !ate) return true;
   if (!iso) return false;
-  const d = dataCivil(new Date(iso));
+  const d = dia(iso);
   return (!de || d >= de) && (!ate || d <= ate);
 };
 
@@ -139,6 +146,8 @@ function atende(base: BaseAdministrativa, r: RegistroCRM, c: CriteriosCRM, agora
   if (c.busca && !correspondeBusca(base, r, c.busca, opcoes)) return false;
   if (c.planoId && a?.planoId !== c.planoId) return false;
   if (c.situacao && situacaoDe(r) !== c.situacao) return false;
+  // Quem está no período grátis só aparece como assinatura ativa quando o filtro pede esse plano.
+  if ((c.situacao || c.venceEmDias !== undefined) && noPeriodoGratis(r) && c.planoId !== PLANO_GRATIS) return false;
   if (!naData(r.cadastradoEm, c.cadastroDe, c.cadastroAte)) return false;
   if ((c.contratacaoDe || c.contratacaoAte) && !naData(dataContratacao(base, r), c.contratacaoDe, c.contratacaoAte)) return false;
   if ((c.vencimentoDe || c.vencimentoAte) && !naData(a?.vencimento ?? null, c.vencimentoDe, c.vencimentoAte)) return false;

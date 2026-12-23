@@ -4,6 +4,8 @@ import type { CondicaoAcesso, SituacaoAcesso } from '@/services/acessoAssinatura
 /** Textos de cada condição de acesso, fonte única para avisos e para Minha assinatura. */
 export const CONDICOES: Record<CondicaoAcesso, { titulo: string; tom: TomStatus }> = {
   sem_assinatura: { titulo: 'Você ainda não tem uma assinatura', tom: 'informacao' },
+  periodo_gratis: { titulo: 'Você está nos seus 3 dias grátis', tom: 'informacao' },
+  periodo_gratis_encerrado: { titulo: 'Seus 3 dias grátis terminaram', tom: 'informacao' },
   aguardando_pagamento: { titulo: 'Sua assinatura aguarda o pagamento', tom: 'informacao' },
   ativa: { titulo: 'Sua assinatura está ativa', tom: 'sucesso' },
   proxima_do_vencimento: { titulo: 'Sua assinatura vence em breve', tom: 'atencao' },
@@ -21,6 +23,10 @@ export function explicarCondicao(s: SituacaoAcesso): string {
   switch (s.condicao) {
     case 'sem_assinatura':
       return 'Sua conta está criada. Com uma assinatura, você tem acesso aos áudios, às jornadas e a todos os conteúdos.';
+    case 'periodo_gratis':
+      return `${(s.diasParaVencer ?? 0) <= 1 ? 'Hoje é o último dia.' : `Faltam ${diasTexto(s.diasParaVencer ?? 0)}, contando com hoje.`} Com um plano, você abre todos os áudios, as jornadas e os e-books.`;
+    case 'periodo_gratis_encerrado':
+      return 'Que bom que você conheceu o 365. Para continuar, escolha um plano. Sua conta e seu diário continuam guardados.';
     case 'aguardando_pagamento':
       return 'Assim que o pagamento for confirmado, os conteúdos ficam disponíveis.';
     case 'ativa':

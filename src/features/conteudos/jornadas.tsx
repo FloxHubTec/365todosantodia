@@ -1,3 +1,4 @@
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import { CalendarRange, ChevronRight, Circle, CircleCheck, CirclePlay, Clock, Heart, Layers, Lock } from 'lucide-react';
 import { CardLink } from '@/components/ui/Card';
 import { IndicadorProgresso } from '@/components/ui/IndicadorProgresso';
@@ -76,6 +77,7 @@ export function MarcadorEtapa({ situacao, tipo }: { situacao: SituacaoEtapa; tip
 /** Cartão de série, curso, treinamento, Travessia ou retiro (estrutura única, DT-044). */
 export function CardJornada({ jornada: j, para }: { jornada: Jornada; para?: string }) {
   const { ehFavorito } = useBibliotecaPessoal();
+  const { planoAcesso } = useSessao();
   const { resumo, acesso } = useResumoJornada(j);
   const periodo = periodoJornada(j);
   const v = VOCABULARIO[j.tipo];
@@ -100,7 +102,7 @@ export function CardJornada({ jornada: j, para }: { jornada: Jornada; para?: str
           )}
           {acesso.situacao === 'outro_plano' && (
             <span className="inline-flex items-center gap-1.5">
-              <Lock aria-hidden size={16} /> Disponível em outro plano
+              <Lock aria-hidden size={16} /> {planoAcesso === PLANO_GRATIS ? 'Disponível para assinantes' : 'Disponível em outro plano'}
             </span>
           )}
           {acesso.situacao === 'antes_do_periodo' && (

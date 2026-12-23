@@ -25,7 +25,7 @@ import type {
   StatusExecucao,
 } from '@/types';
 import { avaliarAcesso } from './acesso';
-import { planoLibera } from './acessoInstitucional';
+import { PLANO_GRATIS, planoLibera } from './acessoInstitucional';
 import { filtrarRegistros } from './crm';
 import { somarDias } from './datas';
 import { dataCivil, formatarData, formatarHora, primeiroNome } from './formatacao';
@@ -363,7 +363,7 @@ export function detectarEventos(a: Automacao, ctx: ContextoRelacionamento, agora
       const prazo = a.prazoDias ?? 0;
       for (const r of base.registros) {
         const s = r.assinatura;
-        if (!s) continue;
+        if (!s || s.planoId === PLANO_GRATIS) continue;
         if (g === 'assinatura_expirada' ? s.situacao !== 'expirada' : s.situacao !== 'ativa' && s.situacao !== 'em_atraso') continue;
         if (g === 'renovacao_disponivel' && s.recorrente) continue;
         add(r, `${g}:${s.id}:${s.vencimento}:${prazo}`, instanteRecife(somarDias(dataCivil(new Date(s.vencimento)), prazo)), { vencimento: s.vencimento });

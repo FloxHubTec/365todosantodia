@@ -2,6 +2,8 @@
  * Peças compartilhadas da Administração 365 (PROMPT 09): operador conectado, filtros do painel
  * na URL, rótulos de situação e o selo de situação da assinatura. Fonte única para as telas.
  */
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
+import { diasAte } from '@/utils/crm';
 import { useMemo, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useSearchParams } from 'react-router';
@@ -32,8 +34,16 @@ export const ROTULOS_SITUACAO: Record<SituacaoCRM, string> = {
 export const OPCOES_SITUACAO = (Object.keys(ROTULOS_SITUACAO) as SituacaoCRM[]).map((valor) => ({ valor, texto: ROTULOS_SITUACAO[valor] }));
 const ehSituacao = (v: string | null): v is SituacaoCRM => !!v && v in ROTULOS_SITUACAO;
 
-export function SeloSituacao({ assinatura }: { assinatura: Pick<Assinatura, 'situacao'> | null }) {
+export function SeloSituacao({ assinatura }: { assinatura: (Pick<Assinatura, 'situacao'> & Partial<Pick<Assinatura, 'planoId' | 'vencimento'>>) | null }) {
   if (!assinatura) return <SeloStatus tom="neutro" tamanho="admin">Sem assinatura</SeloStatus>;
+  if (assinatura.planoId === PLANO_GRATIS && assinatura.situacao === 'ativa' && assinatura.vencimento) {
+    const faltam = diasAte(assinatura.vencimento);
+    return (
+      <SeloStatus tom={faltam >= 0 ? 'informacao' : 'neutro'} tamanho="admin">
+        {faltam < 0 ? 'Grátis encerrado' : faltam === 0 ? 'Grátis, último dia' : `Grátis, faltam ${faltam + 1} dias`}
+      </SeloStatus>
+    );
+  }
   const s = SITUACAO_ASSINATURA[assinatura.situacao];
   return (
     <SeloStatus tom={s.tom} tamanho="admin">

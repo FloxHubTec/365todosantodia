@@ -4,6 +4,7 @@
  * Preços aprovados pela responsável em 17/12/2026 (PD-135); o marcador ilustrativo continua
  * ligado só no modo simulado, onde os valores são de demonstração.
  */
+import { PLANO_GRATIS, planosPagos } from '@/utils/acessoInstitucional';
 import { repositorios } from '@/adapters';
 import type { Id, ItemVinculavel, Plano, PlanoCatalogo } from '@/types';
 import { ErroAcesso } from '@/types/erros';
@@ -90,10 +91,20 @@ export async function vincularItem(op: Operador | null, item: ItemVinculavel, pl
   exigir(op, 'planos', 'gerenciar');
   if (item.bloqueado) throw new ErroAcesso('sem_permissao');
   // Lista vazia significa "todos os planos": retirar um deles passa a listar os demais.
-  const atuais = item.planosAutorizados.length === 0 ? todosOsPlanos : item.planosAutorizados;
+  const gratis = item.planosAutorizados.includes(PLANO_GRATIS);
+  if (planoId === PLANO_GRATIS) {
+    // E-book nunca entra no período grátis; o servidor também recusa.
+    if (incluir && item.formato === 'E-book') throw new ErroAcesso('sem_permissao');
+    await repositorios.planos.definirPlanosDoItem(item, [...planosPagos(item.planosAutorizados), ...(incluir ? [PLANO_GRATIS] : [])]);
+    await registrarOperacao(op, 'planos', incluir ? 'incluir_beneficio' : 'retirar_beneficio', { tipo: 'plano', id: planoId, rotulo: item.titulo }, incluir ? 'Liberado no período grátis' : 'Retirado do período grátis');
+    return;
+  }
+  todosOsPlanos = planosPagos(todosOsPlanos);
+  const pagos = planosPagos(item.planosAutorizados);
+  const atuais = pagos.length === 0 ? todosOsPlanos : pagos;
   const novos = incluir ? [...new Set([...atuais, planoId])] : atuais.filter((id) => id !== planoId);
   if (!incluir && novos.length === 0) throw new ErroAcesso('dados_invalidos');
   const final = todosOsPlanos.every((id) => novos.includes(id)) ? [] : novos;
-  await repositorios.planos.definirPlanosDoItem(item, final);
+  await repositorios.planos.definirPlanosDoItem(item, [...final, ...(gratis ? [PLANO_GRATIS] : [])]);
   await registrarOperacao(op, 'planos', incluir ? 'incluir_beneficio' : 'retirar_beneficio', { tipo: 'plano', id: planoId, rotulo: item.titulo }, final.length === 0 ? 'Liberado em todos os planos' : `Liberado em ${final.length} plano(s)`);
 }

@@ -7,13 +7,14 @@ import { AvisoAssinatura } from '@/features/assinaturas/AvisoAssinatura';
 import { CardConteudo } from '@/features/conteudos/CardConteudo';
 import { useAutores } from '@/features/conteudos/useAcervo';
 import { useModuloDe } from '@/features/conteudos/useModuloDe';
+import { CardBoasVindas } from '@/features/hoje/CardBoasVindas';
 import { CardPausaDiaria } from '@/features/hoje/CardPausaDiaria';
 import { ModulosAcessoRapido } from '@/features/hoje/ModulosAcessoRapido';
 import { SeletorHumor } from '@/features/hoje/SeletorHumor';
 import { ConviteNotificacoes } from '@/features/notificacoes/ConviteNotificacoes';
 import { tutorialResolvido } from '@/features/tutorial/estado';
 import { useConsulta } from '@/hooks/useConsulta';
-import { obterConteudo, obterMensagemDoDia } from '@/services/conteudos';
+import { obterBoasVindas, obterConteudo, obterMensagemDoDia } from '@/services/conteudos';
 import { obterAudioDoDia } from '@/services/distribuicao';
 import { DownloadAutomaticoDoDia } from '@/features/conteudos/DownloadAutomatico';
 import { dataCivil, formatarDataExtenso, primeiroNome, saudacao } from '@/utils/formatacao';
@@ -35,6 +36,7 @@ export function Hoje() {
   const hoje = dataCivil(agora);
   const autores = useAutores();
   const mensagem = useConsulta(() => obterMensagemDoDia(hoje), [hoje]);
+  const boasVindas = useConsulta(obterBoasVindas, []);
   const pausa = useConsulta(async () => {
     const distribuicao = await obterAudioDoDia(assinanteId, hoje);
     return distribuicao.conteudoId ? obterConteudo(distribuicao.conteudoId) : null;
@@ -52,11 +54,12 @@ export function Hoje() {
       </header>
       <AvisoAssinatura />
       <ConviteNotificacoes />
+      {boasVindas.dados && <CardBoasVindas conteudo={boasVindas.dados} />}
       <CardPausaDiaria situacao={pausa.situacao} conteudo={pausa.dados ?? null} autor={pausa.dados ? autores.get(pausa.dados.autorId) : undefined} aoTentarNovamente={pausa.recarregar} />
       {pausa.situacao !== 'carregando' && <DownloadAutomaticoDoDia conteudo={pausa.dados ?? null} />}
       {assinanteId && <SeletorHumor assinanteId={assinanteId} />}
       <ModulosAcessoRapido />
-      <ContinuarDeOndeParou ignorar={pausa.dados?.id} />
+      <ContinuarDeOndeParou ignorar={[pausa.dados?.id, boasVindas.dados?.id]} />
       <section aria-labelledby="titulo-comecar">
         <CabecalhoSecao id="titulo-comecar" titulo="Para começar" />
         <ul className="flex flex-col gap-3">
@@ -79,11 +82,11 @@ export function Hoje() {
 }
 
 /** O último áudio começado e não concluído, para retomar exatamente onde parou. */
-function ContinuarDeOndeParou({ ignorar }: { ignorar?: string }) {
+function ContinuarDeOndeParou({ ignorar }: { ignorar: Array<string | undefined> }) {
   const { progresso } = useBibliotecaPessoal();
   const autores = useAutores();
   const moduloDe = useModuloDe();
-  const ultimo = [...progresso.values()].filter((p) => !p.concluidoEm && p.posicaoSegundos > 0 && p.conteudoId !== ignorar).sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))[0];
+  const ultimo = [...progresso.values()].filter((p) => !p.concluidoEm && p.posicaoSegundos > 0 && !ignorar.includes(p.conteudoId)).sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))[0];
   const consulta = useConsulta(async () => (ultimo ? obterConteudo(ultimo.conteudoId) : null), [ultimo?.conteudoId]);
   const c = consulta.dados;
   if (!ultimo || !c) return null;

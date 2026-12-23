@@ -278,6 +278,8 @@ export function criarAutenticacaoSupabase(
         email: dados.email.trim(),
         password: dados.senha,
         options: {
+          // Quem confirma o e-mail volta direto para começar os 3 dias grátis.
+          ...(dados.periodoGratis && typeof window !== 'undefined' ? { emailRedirectTo: `${window.location.origin}/gratis` } : {}),
           data: {
             nome: dados.nome.trim().replace(/\s+/g, ' '),
             telefone: dados.telefone.replace(/\D/g, ''),

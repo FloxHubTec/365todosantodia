@@ -38,6 +38,7 @@ export const OPERACAO_PAGAMENTO: Record<OperacaoAssinatura, string> = {
 };
 
 export const EVENTO_ASSINATURA: Record<TipoEventoAssinatura, string> = {
+  periodo_gratis: 'Começo dos 3 dias grátis',
   contratacao: 'Assinatura contratada',
   renovacao: 'Assinatura renovada',
   alteracao_programada: 'Troca de plano programada',

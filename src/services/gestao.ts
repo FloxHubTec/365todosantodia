@@ -29,7 +29,7 @@ import type {
 } from '@/types';
 import { ErroAcesso } from '@/types/erros';
 import { avaliarAcesso, type SituacaoAcesso } from '@/utils/acesso';
-import { chamadoEmAndamento, dataContratacao, ETIQUETAS_CALCULADAS, etiquetasDoRegistro, filtrarRegistros, ordenarRegistros, PREFIXO_CALCULADA, type CampoOrdemCRM, type EtiquetaCalculada, type OpcoesBusca } from '@/utils/crm';
+import { chamadoEmAndamento, dataContratacao, ETIQUETAS_CALCULADAS, etiquetasDoRegistro, filtrarRegistros, noPeriodoGratis, ordenarRegistros, PREFIXO_CALCULADA, type CampoOrdemCRM, type EtiquetaCalculada, type OpcoesBusca } from '@/utils/crm';
 import { gerarCsvTabela, type ColunaCsv } from '@/utils/csv';
 import { listarAtividades, resumirEngajamento, type EntradaEngajamento, type TipoAtividade } from '@/utils/engajamento';
 import { clienteConsulta, invalidarConsultas } from '@/lib/consulta';
@@ -122,7 +122,16 @@ export async function consultarCRM(op: Operador | null, c: ConsultaCRM, agora: D
   const base = await carregarBaseAdministrativa();
   const todos = ordenarRegistros(filtrarRegistros(base, c.criterios, agora, opcoesBusca(op)), c.campo, c.direcao);
   const inicio = (c.pagina - 1) * c.tamanho;
+  const noGratis = base.registros.filter(noPeriodoGratis);
+  const abertos = noGratis.filter((r) => avaliarAcesso(r.assinatura, agora).acessoConteudo).length;
+  const passaram = new Set(base.eventos.filter((e) => e.tipo === 'periodo_gratis').map((e) => e.assinanteId));
   return {
+    /** Período grátis: em andamento, encerrado sem contratar e quem contratou depois. */
+    gratis: {
+      abertos,
+      encerrados: noGratis.length - abertos,
+      contrataram: base.registros.filter((r) => passaram.has(r.assinante.id) && r.assinatura && !noPeriodoGratis(r)).length,
+    },
     itens: todos.slice(inicio, inicio + c.tamanho).map((r) => linha(base, r, agora)),
     total: todos.length,
     idsFiltrados: todos.map((r) => r.assinante.id),
@@ -220,6 +229,7 @@ export interface FichaAssinante {
 }
 
 const TEXTO_EVENTO: Record<EventoAssinatura['tipo'], string> = {
+  periodo_gratis: 'Período grátis iniciado',
   contratacao: 'Contratação',
   renovacao: 'Renovação',
   alteracao_programada: 'Troca de plano programada',

@@ -3,7 +3,7 @@
  * identificadores do aplicativo; filtros na URL; exportação só do que foi filtrado ou marcado.
  */
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Download, ListPlus } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Download, ListPlus } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useAvisos } from '@/components/feedback/Avisos';
 import { Alerta } from '@/components/ui/Alerta';
@@ -25,6 +25,7 @@ import { usePermissao } from '@/hooks/usePermissao';
 import { COLUNAS_EXPORTACAO_CRM, consultarCRM, exportarCRM, salvarSegmento, type LinhaCRM } from '@/services/gestao';
 import type { CriteriosCRM, Ordenacao } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import { criteriosDaBusca, criteriosNaBusca, type CampoOrdemCRM } from '@/utils/crm';
 import { formatarData, formatarDataHora, formatarNumero, formatarTelefone } from '@/utils/formatacao';
 
@@ -120,6 +121,9 @@ export function Assinantes() {
         }
         acoes={
           <div className="flex flex-wrap gap-2">
+            <BotaoLink tamanho="admin" variante="secundario" icone={CalendarClock} to={`/admin/assinantes?planoId=${PLANO_GRATIS}`}>
+              Período grátis
+            </BotaoLink>
             {permitido('segmentos', 'criar') && (
               <Botao tamanho="admin" variante="secundario" icone={ListPlus} onClick={() => setCriandoSegmento(true)} disabled={!dados || dados.total === 0}>
                 Salvar como segmento
@@ -139,6 +143,12 @@ export function Assinantes() {
         <PainelFiltrosCRM criterios={criterios} aoMudar={(c) => aplicar(c)} {...ctx} />
         <CriteriosEmUso criterios={criterios} aoMudar={(c) => aplicar(c)} {...ctx} />
       </div>
+
+      {criterios.planoId === PLANO_GRATIS && dados && (
+        <p className="mb-4 text-admin-corpo">
+          Nos 3 dias grátis agora: {formatarNumero(dados.gratis.abertos)}. Terminaram e não contrataram: {formatarNumero(dados.gratis.encerrados)}. Contrataram depois: {formatarNumero(dados.gratis.contrataram)}.
+        </p>
+      )}
 
       {consulta.situacao === 'erro' ? (
         <EstadoErro tamanho="admin" titulo="Não foi possível carregar os assinantes" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />

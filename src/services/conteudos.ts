@@ -10,6 +10,11 @@ export { liberadoNoPlano } from './elegibilidade';
 export const listarCategorias = (modulo?: ModuloConteudo) => repositorios.categorias.listar(modulo);
 export const listarConteudos = (filtro: FiltroConteudos) => repositorios.conteudos.listar(filtro);
 export const obterConteudo = (id: string, opcoes?: OpcoesVisibilidade) => repositorios.conteudos.obter(id, opcoes);
+/** Áudio que abre a tela Hoje todos os dias, marcado no cadastro do conteúdo. */
+export async function obterBoasVindas() {
+  const audios = await repositorios.conteudos.listar({});
+  return audios.find((c) => c.tipoMidia === 'audio' && c.espacos.includes('boas_vindas') && !c.indisponivel) ?? null;
+}
 export const listarAutores = () => repositorios.conteudos.listarAutores();
 export const listarJornadas = (filtro?: FiltroJornadas) => repositorios.conteudos.listarJornadas(filtro);
 export const obterJornada = (slug: string, opcoes?: OpcoesVisibilidade) => repositorios.conteudos.obterJornada(slug, opcoes);

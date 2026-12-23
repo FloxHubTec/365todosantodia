@@ -2,6 +2,7 @@
  * A63 Meus favoritos e A64 Meus downloads (PROMPT 08, seções 12 a 14). Leem a lista única de
  * favoritos e os downloads reais do aparelho (BibliotecaPessoal): nada é copiado.
  */
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import { useEffect, useState } from 'react';
 import { ChevronRight, CircleAlert, Download, HardDrive, Heart, HeartOff, RotateCcw, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router';
@@ -96,14 +97,14 @@ function montarFavoritos(ids: string[], { conteudos, jornadas, modelos }: Fontes
         titulo: c.titulo,
         rotuloTipo: TIPOS_FAVORITO.find((x) => x.valor === t)?.texto ?? TIPO_MIDIA[c.tipoMidia],
         para: destinoConteudo(c),
-        aviso: acesso.situacao === 'outro_plano' ? 'Disponível em outro plano' : acesso.situacao === 'indisponivel' ? 'Temporariamente indisponível' : null,
+        aviso: acesso.situacao === 'outro_plano' ? (planoId === PLANO_GRATIS ? 'Disponível para assinantes' : 'Disponível em outro plano') : acesso.situacao === 'indisponivel' ? 'Temporariamente indisponível' : null,
         conteudo: c,
       };
     }
     const j = jornadas.find((x) => x.id === id);
     if (j) {
       const acesso = acessoAJornada(j, { planoId, hoje });
-      return { id, tipo: tipoDaJornada(j), titulo: j.titulo, rotuloTipo: VOCABULARIO[j.tipo].tipo, para: rotaDaJornada(j), aviso: acesso.situacao === 'outro_plano' ? 'Disponível em outro plano' : null, conteudo: null };
+      return { id, tipo: tipoDaJornada(j), titulo: j.titulo, rotuloTipo: VOCABULARIO[j.tipo].tipo, para: rotaDaJornada(j), aviso: acesso.situacao === 'outro_plano' ? (planoId === PLANO_GRATIS ? 'Disponível para assinantes' : 'Disponível em outro plano') : null, conteudo: null };
     }
     const m = modelos.find((x) => x.id === id);
     if (m) return { id, tipo: 'modelo', titulo: m.titulo, rotuloTipo: 'Modelo de planejamento', para: '/app/planner/modelos', aviso: null, conteudo: null };

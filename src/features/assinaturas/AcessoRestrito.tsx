@@ -12,7 +12,20 @@ export function AcessoRestrito({ acesso }: { acesso: SituacaoAcesso }) {
       icone={CalendarClock}
       titulo={CONDICOES[acesso.condicao].titulo}
       descricao={explicarCondicao(acesso)}
-      acao={<BotaoLink to="/app/perfil/assinatura">Ver minha assinatura</BotaoLink>}
+      acao={
+        acesso.condicao === 'periodo_gratis_encerrado' ? (
+          <BotaoLink to="/app/planos">Quero contratar</BotaoLink>
+        ) : acesso.condicao === 'sem_assinatura' ? (
+          <div className="flex flex-col gap-3">
+            <BotaoLink to="/app/planos">Quero contratar</BotaoLink>
+            <BotaoLink to="/gratis" variante="secundario">
+              Começar meus 3 dias grátis
+            </BotaoLink>
+          </div>
+        ) : (
+          <BotaoLink to="/app/perfil/assinatura">Ver minha assinatura</BotaoLink>
+        )
+      }
     />
   );
 }

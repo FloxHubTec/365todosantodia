@@ -6,6 +6,9 @@
  */
 import { ErroApi } from './erros';
 
+/** Plano do período grátis de 3 dias (migração 20261224000000). O mesmo id fica em src/utils/acessoInstitucional.ts. */
+export const PLANO_GRATIS = '30000000-0000-4000-8000-000000000000';
+
 export interface PlanoParaCheckout {
   id: string;
   nome: string;
@@ -44,6 +47,8 @@ function vigente(assinatura: AssinaturaParaCheckout | null, agora: Date): boolea
  */
 export function operacaoDoCheckout(assinatura: AssinaturaParaCheckout | null, planoId: string, agora: Date = new Date()): OperacaoCheckout {
   if (!assinatura || assinatura.situacao === 'pendente') return 'contratacao';
+  // Do período grátis para um plano é a primeira contratação: começa a valer na hora.
+  if (assinatura.planoId === PLANO_GRATIS) return 'contratacao';
   const encerrada = ['expirada', 'cancelada', 'suspensa'].includes(assinatura.situacao) || !vigente(assinatura, agora);
   if (encerrada) return 'reativacao';
   return assinatura.planoId === planoId ? 'renovacao' : 'alteracao';

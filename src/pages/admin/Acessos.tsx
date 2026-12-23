@@ -33,6 +33,8 @@ const TAMANHO_PAGINA = 20;
 
 const CONDICAO: Record<CondicaoAcesso, string> = {
   sem_assinatura: 'Sem assinatura: conteúdos bloqueados',
+  periodo_gratis: 'Nos 3 dias grátis',
+  periodo_gratis_encerrado: '3 dias grátis encerrados',
   aguardando_pagamento: 'Aguardando pagamento: conteúdos bloqueados',
   ativa: 'Com acesso aos conteúdos',
   proxima_do_vencimento: 'Com acesso, vence em breve',

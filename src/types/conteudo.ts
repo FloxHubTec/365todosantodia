@@ -37,7 +37,7 @@ export type StatusEditorial = 'rascunho' | 'incompleto' | 'aguardando_publicacao
 export type Biblioteca = 'audios' | 'videos' | 'leituras' | 'ebooks' | 'ferramentas';
 
 /** Espaços em que o motor de distribuição entrega conteúdo (RN-04.9). */
-export type EspacoDistribuicao = 'audio_do_dia';
+export type EspacoDistribuicao = 'audio_do_dia' | 'boas_vindas';
 
 /** Práticas que o assinante marca como realizadas. */
 export type TipoPratica = 'oracao_manha' | 'oracao_noite' | 'exame_consciencia';
