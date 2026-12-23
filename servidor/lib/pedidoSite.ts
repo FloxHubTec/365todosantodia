@@ -9,7 +9,7 @@
  * Todas as etapas depois do pagamento podem ser repetidas sem duplicar efeito.
  */
 import { createHmac } from 'node:crypto';
-import { criarCheckout, criarCobrancaPix, consultarCobranca, localizarCobrancaPorCheckout, obterQrCodePix, resolverCliente } from './asaas';
+import { criarCheckout, criarFaturaCartao, criarCobrancaPix, consultarCobranca, localizarCobrancaPorCheckout, obterQrCodePix, resolverCliente } from './asaas';
 import { exigirVariavel } from './ambiente';
 import { registrarEvento } from './auditoria';
 import { montarCondicoesDoCheckout, operacaoDoCheckout, type MetodoCheckout, type PlanoParaCheckout } from './checkout';
@@ -51,6 +51,9 @@ export interface PedidoValidado {
   email: string;
   metodo: MetodoCheckout;
   cpfCnpj: string | null;
+  celular: string | null;
+  /** Parcelas escolhidas na página; null na página antiga, que ainda usa o Checkout do Asaas. */
+  parcelas: number | null;
   cupom: string;
   valorExibido: number;
 }
@@ -78,11 +81,16 @@ export function validarPedido(corpo: Dados): PedidoValidado {
   }
   const metodo = texto('metodo');
   if (metodo !== 'pix' && metodo !== 'cartao') throw new ErroApi('DADOS_INVALIDOS', 'Escolha Pix ou cartão.');
-  const cpfCnpj = metodo === 'pix' ? somenteDigitos(texto('cpf')) : null;
+  const pelaFatura = metodo === 'cartao' && corpo.parcelas !== undefined;
+  const parcelas = pelaFatura ? Number(corpo.parcelas) : null;
+  if (parcelas !== null && (!Number.isInteger(parcelas) || parcelas < 1 || parcelas > 12)) throw new ErroApi('DADOS_INVALIDOS', 'Escolha o número de parcelas.');
+  const cpfCnpj = metodo === 'pix' || pelaFatura ? somenteDigitos(texto('cpf')) : null;
   if (cpfCnpj !== null && !validarCpfCnpj(cpfCnpj)) throw new ErroApi('DADOS_INVALIDOS', 'Confira o número do CPF.');
+  const celular = somenteDigitos(texto('celular')) || null;
+  if ((pelaFatura || celular) && !/^[1-9]{2}9\d{8}$/.test(celular ?? '')) throw new ErroApi('DADOS_INVALIDOS', 'Confira o celular, com o DDD.');
   const chave = texto('chave');
   if (!UUID.test(chave) || !Number.isInteger(corpo.valorCentavos)) throw new ErroApi('DADOS_INVALIDOS', 'Atualize a página e tente novamente.');
-  return { chave, plano, nome, email, metodo, cpfCnpj, cupom: validarCupom(corpo.cupom), valorExibido: corpo.valorCentavos as number };
+  return { chave, plano, nome, email, metodo, cpfCnpj, celular, parcelas, cupom: validarCupom(corpo.cupom), valorExibido: corpo.valorCentavos as number };
 }
 
 /** Identifica a origem para o limite de pedidos sem guardar o endereço de internet. */
@@ -211,7 +219,8 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
   }
 
   const agora = new Date();
-  const parcelas = entrada.metodo === 'cartao' ? plano.parcelasMaximas : 1;
+  if (entrada.parcelas !== null && entrada.parcelas > plano.parcelasMaximas) throw new ErroApi('DADOS_INVALIDOS', 'Escolha o número de parcelas.');
+  const parcelas = entrada.metodo === 'cartao' ? (entrada.parcelas ?? plano.parcelasMaximas) : 1;
   const regra = await regraSplitVigente(agora.toISOString().slice(0, 10));
   const condicoes = {
     ...montarCondicoesDoCheckout(plano, entrada.metodo, parcelas, regra?.versao ?? 0, agora),
@@ -255,6 +264,20 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
         ...repasse,
       });
       idExterno = cobranca.idExterno;
+    } else if (entrada.parcelas !== null) {
+      const fatura = await criarFaturaCartao({
+        chaveIdempotencia: referencia(id),
+        pagamentoId: id,
+        valorCentavos: preco.valorCentavos,
+        parcelas,
+        vencimento: new Date(agora.getTime() + 86_400_000).toISOString().slice(0, 10),
+        descricao: `365 Todo Santo Dia, plano ${plano.nome}`,
+        sucessoUrl: `${PAGINA_DE_VENDAS}/obrigado.html?pedido=${id}`,
+        pagador: { nome: entrada.nome, cpfCnpj: entrada.cpfCnpj ?? '', email: entrada.email, celular: entrada.celular },
+        ...repasse,
+      });
+      idExterno = fatura.idExterno;
+      link = fatura.url;
     } else {
       const checkout = await criarCheckout({
         valorCentavos: preco.valorCentavos,
@@ -447,7 +470,7 @@ export async function situacaoDoPedido(id: string): Promise<SituacaoDoPedido> {
     if (vez) {
       try {
         if (!pago) {
-          const cobranca = pedido.metodo === 'cartao' ? await localizarCobrancaPorCheckout(pedido.id_externo as string) : (pedido.id_externo as string);
+          const cobranca = pedido.metodo === 'cartao' && !String(pedido.id_externo).startsWith('pay_') ? await localizarCobrancaPorCheckout(pedido.id_externo as string) : (pedido.id_externo as string);
           pago = cobranca !== null && PAGAS.includes((await consultarCobranca(cobranca)).situacao);
         }
         if (pago) await liberarPedido(pedido);

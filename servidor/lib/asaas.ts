@@ -328,6 +328,67 @@ export async function criarCheckout(pedido: PedidoCheckout): Promise<CheckoutCri
   return { idExterno: dados.id, url: dados.link ?? (await linkDoCheckout(dados.id)) };
 }
 
+/** Cliente só para esta fatura: reaproveitar pelo CPF mostraria a quem digita o documento os dados de outro cadastro. */
+async function criarClienteDaFatura(pagador: PagadorDaFatura): Promise<string> {
+  const criado = await chamar<{ id?: string }>('POST', '/customers', {
+    name: pagador.nome,
+    cpfCnpj: pagador.cpfCnpj.replace(/\D/g, ''),
+    ...(pagador.email ? { email: pagador.email } : {}),
+    ...(pagador.celular ? { mobilePhone: pagador.celular } : {}),
+    // Os avisos do Asaas por SMS e WhatsApp são cobrados, e o app já envia os seus.
+    notificationDisabled: true,
+  });
+  if (!criado.id) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou o cliente.');
+  return criado.id;
+}
+
+export interface PagadorDaFatura {
+  nome: string;
+  cpfCnpj: string;
+  email: string | null;
+  celular: string | null;
+}
+
+/**
+ * Cartão pela fatura do Asaas. O Checkout deles exige endereço; aqui a identificação já vai
+ * pronta e o número do cartão continua sendo digitado só na página do Asaas.
+ */
+export async function criarFaturaCartao(pedido: {
+  chaveIdempotencia: string;
+  pagamentoId: string;
+  valorCentavos: number;
+  parcelas: number;
+  vencimento: string;
+  descricao: string;
+  sucessoUrl: string;
+  pagador: PagadorDaFatura;
+  splitValorFixoCentavos: number | null;
+  walletId: string | null;
+}): Promise<CheckoutCriado> {
+  const parcelado = pedido.parcelas > 1;
+  const total = reais(pedido.valorCentavos);
+  const split =
+    pedido.splitValorFixoCentavos && pedido.walletId
+      ? [{ walletId: pedido.walletId, [parcelado ? 'totalFixedValue' : 'fixedValue']: reais(pedido.splitValorFixoCentavos) }]
+      : undefined;
+  const dados = await criarComRepasse<{ id?: string; invoiceUrl?: string }>(
+    '/payments',
+    {
+      customer: await criarClienteDaFatura(pedido.pagador),
+      billingType: 'CREDIT_CARD',
+      ...(parcelado ? { installmentCount: pedido.parcelas, totalValue: total } : { value: total }),
+      dueDate: pedido.vencimento,
+      description: pedido.descricao,
+      externalReference: pedido.chaveIdempotencia,
+      callback: { successUrl: pedido.sucessoUrl, autoRedirect: true },
+      ...(split ? { split } : {}),
+    },
+    { pagamentoId: pedido.pagamentoId, valorCentavos: pedido.splitValorFixoCentavos },
+  );
+  if (!dados.id || !dados.invoiceUrl) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou a cobrança.');
+  return { idExterno: dados.id, url: dados.invoiceUrl };
+}
+
 /** Troca o split de uma cobrança já criada. O Asaas valida se a situação dela ainda permite. */
 export async function atualizarSplit(idExterno: string, walletId: string, valorCentavos: number): Promise<void> {
   await chamar('PUT', `/lean/payments/${encodeURIComponent(idExterno)}`, { split: [{ walletId, fixedValue: reais(valorCentavos) }] });
