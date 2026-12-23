@@ -8,6 +8,7 @@ import { configuracaoSemente, eventosSemente, fichasSemente, funcoesSemente } fr
 import { criarRepositorioLocal } from '@/storage/repositorioLocal';
 import type { ConfiguracaoOperacional, EventoAuditoria, FichaAdministrador, Funcao, HistoricoGovernanca, ModuloChave, SessaoSuporte } from '@/types';
 import type { GovernancaRepository } from '../contratos';
+import { situacoesLocais } from './baseLocal';
 import { esperar } from './latencia';
 
 const fichas = criarRepositorioLocal<FichaAdministrador>('demo_administradores', { sincronizar: false });
@@ -37,6 +38,12 @@ export const governancaMock: GovernancaRepository = {
   listarFichas: async () => esperar(await fichasAtuais()),
   async salvarFicha(f) {
     await fichas.salvar(f.administrador.id, f);
+    await esperar(undefined);
+  },
+  async mudarConta({ usuarioId, acao }) {
+    await situacoesLocais.salvar(usuarioId, { situacao: acao === 'liberar' ? 'ativo' : acao === 'suspender' ? 'suspenso' : 'excluido' });
+    const ficha = (await fichasAtuais()).find((f) => f.administrador.usuarioId === usuarioId);
+    if (ficha) await fichas.salvar(ficha.administrador.id, { ...ficha, arquivado: acao === 'excluir', administrador: { ...ficha.administrador, situacao: acao === 'liberar' ? 'ativo' : 'suspenso' } });
     await esperar(undefined);
   },
   listarFuncoes: async () => esperar(await funcoesAtuais()),

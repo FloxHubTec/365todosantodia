@@ -9,6 +9,7 @@ import type {
   ConfiguracaoOperacional,
   EventoAuditoria,
   FichaAdministrador,
+  PedidoMudancaConta,
   HistoricoGovernanca,
   NovoEventoAuditoria,
   SessaoSuporte,
@@ -671,6 +672,8 @@ export interface ServicoSincronizacao {
 export interface GovernancaRepository {
   listarFichas(): Promise<FichaAdministrador[]>;
   salvarFicha(f: FichaAdministrador): Promise<void>;
+  /** Suspende, libera ou exclui a conta inteira. Só o ADM Master. */
+  mudarConta(p: PedidoMudancaConta): Promise<void>;
   listarFuncoes(): Promise<Funcao[]>;
   salvarFuncao(f: Funcao): Promise<void>;
   listarHistorico(): Promise<HistoricoGovernanca[]>;

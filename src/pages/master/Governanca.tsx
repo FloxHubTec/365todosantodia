@@ -34,6 +34,7 @@ import {
   listarContas,
   listarFuncoes,
   listarModulosDesativados,
+  mudarConta,
   mudarSituacao,
   mudarSituacaoFuncao,
   obterAdministrador,
@@ -47,9 +48,10 @@ import {
   TOM_SITUACAO_FICHA,
   type ContaPlataforma,
   type MudancaSituacao,
+  type SituacaoConta,
   type SituacaoFicha,
 } from '@/services/governanca';
-import type { Acao, Escopo, Funcao, HistoricoGovernanca, ModuloChave, Permissao, PermissaoIndividual } from '@/types';
+import type { Acao, AcaoConta, Escopo, Funcao, HistoricoGovernanca, ModuloChave, Permissao, PermissaoIndividual } from '@/types';
 import { ErroEditorial, mensagemDeErro } from '@/types/erros';
 import { formatarDataHora, formatarNumero, formatarTelefone } from '@/utils/formatacao';
 import { AREAS_MODULOS, escoposDoModulo, TEXTO_MOTIVO_PERMISSAO } from '@/utils/permissoes';
@@ -295,7 +297,7 @@ export function NovoAdministrador() {
 /* ---------- C04 · Administrador ---------- */
 
 const ACOES_SITUACAO: Record<SituacaoFicha, Array<{ mudanca: MudancaSituacao; texto: string; critico: boolean; mensagem: string }>> = {
-  ativo: [{ mudanca: 'suspender', texto: 'Suspender', critico: true, mensagem: 'A pessoa perde o acesso aos painéis na próxima leitura da sessão. Nada é apagado.' }],
+  ativo: [{ mudanca: 'suspender', texto: 'Suspender', critico: true, mensagem: 'A pessoa não consegue mais entrar nos painéis nem no aplicativo. Nada é apagado.' }],
   suspenso: [
     { mudanca: 'reativar', texto: 'Reativar', critico: false, mensagem: 'A pessoa volta a ter as permissões das funções e as individuais.' },
     { mudanca: 'arquivar', texto: 'Arquivar', critico: true, mensagem: 'A conta sai das listas e continua sem acesso. O histórico fica preservado.' },
@@ -1148,41 +1150,149 @@ export function ModulosPlataforma() {
 
 const ROTULO_TIPO_CONTA: Record<ContaPlataforma['tipo'], string> = { assinante: 'Assinante', administrador: 'Administrador 365', master: 'ADM Master' };
 
+const ROTULO_SITUACAO_CONTA: Record<SituacaoConta, string> = { ativa: 'Liberada', suspensa: 'Suspensa' };
+
+const TEXTO_ACAO_CONTA: Record<AcaoConta, { titulo: string; mensagem: string; confirmar: string; feito: string }> = {
+  suspender: { titulo: 'Suspender', mensagem: 'A pessoa não consegue mais entrar. Nada é apagado e você pode liberar de novo quando quiser. A cobrança e o plano não mudam.', confirmar: 'Suspender', feito: 'Conta suspensa.' },
+  liberar: { titulo: 'Liberar', mensagem: 'A pessoa volta a entrar com a mesma senha, com o plano ou a função que já tinha.', confirmar: 'Liberar', feito: 'Conta liberada.' },
+  excluir: { titulo: 'Excluir', mensagem: 'Não dá para desfazer. A pessoa perde o acesso e o cadastro, o diário e o planner dela são apagados. Os registros de pagamento e de auditoria ficam guardados. Excluir não devolve valores pagos.', confirmar: 'Excluir para sempre', feito: 'Conta excluída.' },
+};
+
+function DialogoConta({ conta, acao, aoFechar, aoConfirmar }: { conta: ContaPlataforma; acao: AcaoConta; aoFechar: () => void; aoConfirmar: (motivo: string, confirmacao: string) => Promise<void> }) {
+  const [motivo, setMotivo] = useState('');
+  const [email, setEmail] = useState('');
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const texto = TEXTO_ACAO_CONTA[acao];
+  const excluindo = acao === 'excluir';
+  const pronto = motivo.trim().length >= 10 && (!excluindo || email.trim().toLowerCase() === conta.email.toLowerCase());
+  const confirmar = async () => {
+    setErro(null);
+    setEnviando(true);
+    try {
+      await aoConfirmar(motivo, email);
+      aoFechar();
+    } catch (x) {
+      setErro(mensagemDeErro(x));
+      setEnviando(false);
+    }
+  };
+  return (
+    <Dialogo
+      aberto
+      aoFechar={aoFechar}
+      titulo={`${texto.titulo}: ${conta.nome}`}
+      descricao={texto.mensagem}
+      tamanho="admin"
+      acoes={
+        <>
+          <Botao tamanho="admin" variante="secundario" onClick={aoFechar} disabled={enviando}>
+            Cancelar
+          </Botao>
+          <Botao tamanho="admin" variante={acao === 'liberar' ? 'primario' : 'critico'} onClick={() => void confirmar()} disabled={!pronto} carregando={enviando}>
+            {texto.confirmar}
+          </Botao>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <AreaTexto tamanho="admin" rotulo="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={2} maxLength={500} ajuda="Ao menos 10 caracteres. Fica no histórico." obrigatorio />
+        {excluindo && <Campo tamanho="admin" rotulo={`Para confirmar, digite ${conta.email}`} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} obrigatorio />}
+        {erro && (
+          <Alerta tom="erro" titulo="Não foi possível concluir" urgente>
+            {erro}
+          </Alerta>
+        )}
+      </div>
+    </Dialogo>
+  );
+}
+
 export function UsuariosMaster() {
   const operador = useOperador();
+  const { mostrar } = useAvisos();
   const [parametros] = useSearchParams();
   const definir = useDefinir();
+  const [mudando, setMudando] = useState<{ conta: ContaPlataforma; acao: AcaoConta } | null>(null);
   const busca = parametros.get('busca') ?? '';
   const tipo = (parametros.get('tipo') as ContaPlataforma['tipo'] | null) || null;
+  const situacao = (parametros.get('situacao') as SituacaoConta | null) || null;
   const pagina = Math.max(1, Number(parametros.get('pagina')) || 1);
-  const consulta = useConsulta(() => listarContas(operador, { busca, tipo }), [operador, busca, tipo]);
+  const consulta = useConsulta(() => listarContas(operador, { busca, tipo, situacao }), [operador, busca, tipo, situacao]);
   const todas = consulta.dados ?? [];
   const TAMANHO = 25;
   const atual = Math.min(pagina, Math.max(1, Math.ceil(todas.length / TAMANHO)));
   return (
     <>
-      <CabecalhoPagina variante="admin" titulo="Usuários" descricao="Visão global das contas de assinantes e da equipe. Diário, registros emocionais, senhas e dados de pagamento não aparecem aqui." />
-      <div className="mb-6 grid gap-4 tablet:grid-cols-2">
+      <CabecalhoPagina
+        variante="admin"
+        titulo="Usuários"
+        descricao="Todas as pessoas com conta, assinantes e equipe. Aqui você suspende, libera, exclui e muda o plano ou a função de cada uma."
+        acoes={
+          <BotaoLink to="/master/administradores/novo" tamanho="admin" icone={UserPlus}>
+            Adicionar à equipe
+          </BotaoLink>
+        }
+      />
+      <div className="mb-6 grid gap-4 tablet:grid-cols-3">
         <CampoBusca tamanho="admin" rotulo="Buscar por nome, e-mail ou número" valorInicial={busca} aoBuscar={(t) => definir({ busca: t, pagina: null })} />
         <Seletor tamanho="admin" rotulo="Tipo de conta" value={tipo ?? ''} onChange={(e) => definir({ tipo: e.target.value, pagina: null })} opcoes={[{ valor: '', texto: 'Todas as contas' }, ...(Object.keys(ROTULO_TIPO_CONTA) as ContaPlataforma['tipo'][]).map((valor) => ({ valor, texto: ROTULO_TIPO_CONTA[valor] }))]} />
+        <Seletor tamanho="admin" rotulo="Situação da conta" value={situacao ?? ''} onChange={(e) => definir({ situacao: e.target.value, pagina: null })} opcoes={[{ valor: '', texto: 'Liberadas e suspensas' }, { valor: 'ativa', texto: 'Só liberadas' }, { valor: 'suspensa', texto: 'Só suspensas' }]} />
       </div>
       {consulta.situacao === 'erro' ? (
         <EstadoErro tamanho="admin" titulo="Não foi possível carregar as contas" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />
       ) : (
         <>
           <p className="mb-3 text-admin-corpo text-texto-secundario" aria-live="polite">
-            {formatarNumero(todas.length)} contas
+            {formatarNumero(todas.length)} {todas.length === 1 ? 'conta' : 'contas'}
           </p>
           <Tabela
             legenda="Contas da plataforma"
             carregando={consulta.situacao === 'carregando'}
             colunas={[
-              { chave: 'nome', titulo: 'Nome', cabecalhoLinha: true, render: (c) => <Link to={c.para} className={link}>{c.nome}</Link> },
+              {
+                chave: 'nome',
+                titulo: 'Pessoa',
+                cabecalhoLinha: true,
+                render: (c) => (
+                  <span className="flex flex-col">
+                    <Link to={c.para} className={link}>{c.nome}</Link>
+                    <span className="text-admin-legenda font-normal text-texto-secundario">{c.email}</span>
+                  </span>
+                ),
+              },
               { chave: 'tipo', titulo: 'Tipo', render: (c) => ROTULO_TIPO_CONTA[c.tipo] },
-              { chave: 'id', titulo: 'Número ou departamento', render: (c) => c.identificacao },
-              { chave: 'sit', titulo: 'Situação', render: (c) => c.situacao },
+              {
+                chave: 'papel',
+                titulo: 'Plano ou função',
+                render: (c) => (
+                  <span className="flex flex-col">
+                    <span>{c.papel}</span>
+                    {c.acesso && <Link to={c.acesso.para} className={link} aria-label={`${c.acesso.texto} de ${c.nome}`}>{c.acesso.texto}</Link>}
+                  </span>
+                ),
+              },
+              { chave: 'sit', titulo: 'Conta', render: (c) => <SeloStatus tom={c.situacao === 'ativa' ? 'sucesso' : 'atencao'}>{ROTULO_SITUACAO_CONTA[c.situacao]}</SeloStatus> },
               { chave: 'ac', titulo: 'Último acesso', render: (c) => (c.ultimoAcesso ? formatarDataHora(c.ultimoAcesso) : 'Sem registro') },
               { chave: 'sup', titulo: 'Suporte', render: (c) => (c.suporte ? <Link to={c.suporte} className={link} aria-label={`Visualizar como ${c.nome}`}>Visualizar como</Link> : 'Não se aplica') },
+              {
+                chave: 'acoes',
+                titulo: 'Ações',
+                render: (c) => {
+                  if (!c.alteravel) return <span className="text-texto-secundario">Conta protegida</span>;
+                  const alternar = c.situacao === 'ativa' ? ('suspender' as const) : ('liberar' as const);
+                  return (
+                    <span className="flex gap-2">
+                      <Botao tamanho="adminPequeno" variante="secundario" aria-label={`${TEXTO_ACAO_CONTA[alternar].titulo} ${c.nome}`} onClick={() => setMudando({ conta: c, acao: alternar })}>
+                        {TEXTO_ACAO_CONTA[alternar].titulo}
+                      </Botao>
+                      <Botao tamanho="adminPequeno" variante="critico" aria-label={`Excluir ${c.nome}`} onClick={() => setMudando({ conta: c, acao: 'excluir' })}>
+                        Excluir
+                      </Botao>
+                    </span>
+                  );
+                },
+              },
             ]}
             itens={todas.slice((atual - 1) * TAMANHO, atual * TAMANHO)}
             chaveItem={(c) => `${c.tipo}:${c.id}`}
@@ -1190,6 +1300,18 @@ export function UsuariosMaster() {
           />
           {todas.length > TAMANHO && <Paginacao pagina={atual} total={todas.length} tamanho={TAMANHO} aoMudar={(p) => definir({ pagina: String(p) })} />}
         </>
+      )}
+      {mudando && (
+        <DialogoConta
+          conta={mudando.conta}
+          acao={mudando.acao}
+          aoFechar={() => setMudando(null)}
+          aoConfirmar={async (motivo, confirmacao) => {
+            await mudarConta(operador, mudando.conta, mudando.acao, motivo, confirmacao);
+            mostrar({ tom: 'sucesso', mensagem: TEXTO_ACAO_CONTA[mudando.acao].feito });
+            consulta.recarregar();
+          }}
+        />
       )}
     </>
   );

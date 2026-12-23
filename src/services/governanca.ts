@@ -9,7 +9,7 @@
 import { repositorios } from '@/adapters';
 import { clienteConsulta } from '@/lib/consulta';
 import { MODULOS, NOME_ACAO } from '@/config/modulos';
-import type { AcaoGovernanca, Administrador, AlvoGovernanca, DataISO, FichaAdministrador, Funcao, HistoricoGovernanca, Id, ModuloChave, NovoAdministrador, Permissao, PermissaoIndividual, RegistroAdministrativo } from '@/types';
+import type { AcaoConta, AcaoGovernanca, Administrador, AlvoGovernanca, DataISO, FichaAdministrador, Funcao, HistoricoGovernanca, Id, ModuloChave, NovoAdministrador, Permissao, PermissaoIndividual, RegistroAdministrativo, SituacaoAssinatura } from '@/types';
 import { ErroAcesso, ErroEditorial } from '@/types/erros';
 import { AREAS_MODULOS, conflitosDoAdministrador, ehCritica, normalizarPermissoes, resolverPermissao, validarFuncao, validarPermissaoIndividual, type RascunhoFuncao } from '@/utils/permissoes';
 import { simularPermissoes } from '@/utils/simuladorPermissoes';
@@ -417,48 +417,98 @@ export async function listarHistoricoGovernanca(op: Operador | null): Promise<Hi
 
 /* ---------- Usuários da plataforma (C09) ---------- */
 
+export type SituacaoConta = 'ativa' | 'suspensa';
+
 export interface ContaPlataforma {
   tipo: 'assinante' | 'administrador' | 'master';
   id: Id;
+  usuarioId: Id;
   nome: string;
   email: string;
   identificacao: string;
-  situacao: string;
+  /** Plano do assinante ou funções da equipe. */
+  papel: string;
+  situacao: SituacaoConta;
   ultimoAcesso: DataISO | null;
   /** Ficha correspondente: CRM do assinante ou ficha administrativa. */
   para: string;
+  /** Onde se muda o plano liberado (assinante) ou a função (equipe). */
+  acesso: { para: string; texto: string } | null;
   /** Contas que podem ser vistas numa sessão de suporte. */
   suporte: string | null;
+  /** Suspender, liberar e excluir: nunca na conta Master nem na própria. */
+  alteravel: boolean;
 }
 
-/** Visão global das contas, sem diário, humor ou dados de pagamento. */
-export async function listarContas(op: Operador | null, f: { busca?: string; tipo?: ContaPlataforma['tipo'] | null } = {}): Promise<ContaPlataforma[]> {
+export interface FiltroContas {
+  busca?: string;
+  tipo?: ContaPlataforma['tipo'] | null;
+  situacao?: SituacaoConta | null;
+}
+
+/** Conta liberada não quer dizer plano pago: a situação do plano aparece junto dele. */
+const PLANO_FORA_DO_NORMAL: Record<Exclude<SituacaoAssinatura, 'ativa'>, string> = { pendente: 'aguardando pagamento', em_atraso: 'em atraso', cancelada: 'cancelado', expirada: 'vencido', suspensa: 'conteúdos suspensos' };
+
+/** Visão global das contas, sem diário, humor ou dados de pagamento. Cada pessoa aparece uma vez. */
+export async function listarContas(op: Operador | null, f: FiltroContas = {}): Promise<ContaPlataforma[]> {
   exigir(op, 'governanca', 'visualizar');
   const [base, linhas] = await Promise.all([repositorios.administracao.carregarBase(), listarAdministradores(op, {})]);
   const busca = f.busca ? normalizar(f.busca) : '';
+  const equipe = new Set(linhas.map((l) => l.ficha.administrador.usuarioId));
   const contas: ContaPlataforma[] = [
     ...linhas.map((l) => ({
       tipo: l.master ? ('master' as const) : ('administrador' as const),
       id: l.ficha.administrador.id,
+      usuarioId: l.ficha.administrador.usuarioId,
       nome: l.ficha.nome,
       email: l.ficha.email,
       identificacao: l.ficha.departamento,
-      situacao: ROTULO_SITUACAO_FICHA[l.situacao],
+      papel: l.master ? 'Acesso total' : l.funcoes.map((x) => x.nome).join(', ') || 'Sem função',
+      situacao: l.situacao === 'ativo' ? ('ativa' as const) : ('suspensa' as const),
       ultimoAcesso: l.ultimoAcesso,
       para: `/master/administradores/${l.ficha.administrador.id}`,
+      acesso: l.master ? null : { para: `/master/administradores/${l.ficha.administrador.id}`, texto: 'Mudar função' },
       suporte: l.master ? null : `/master/suporte?administrador=${l.ficha.administrador.id}`,
+      alteravel: !l.master && l.ficha.administrador.usuarioId !== op.autor.id,
     })),
-    ...base.registros.map((r) => ({
-      tipo: 'assinante' as const,
-      id: r.assinante.id,
-      nome: r.assinante.nome,
-      email: r.email,
-      identificacao: r.assinante.numeroPublico,
-      situacao: r.situacaoConta === 'ativo' ? (r.assinatura ? 'Conta ativa' : 'Conta ativa, sem assinatura') : 'Conta suspensa',
-      ultimoAcesso: r.ultimoAcessoEm,
-      para: `/admin/assinantes/${r.assinante.id}`,
-      suporte: `/master/suporte?assinante=${r.assinante.id}`,
-    })),
+    // Quem é da equipe também pode ter cadastro no aplicativo: vale a linha da equipe.
+    ...base.registros
+      .filter((r) => !equipe.has(r.assinante.usuarioId))
+      .map((r) => ({
+        tipo: 'assinante' as const,
+        id: r.assinante.id,
+        usuarioId: r.assinante.usuarioId,
+        nome: r.assinante.nome,
+        email: r.email,
+        identificacao: r.assinante.numeroPublico,
+        papel: r.plano ? `${r.plano.nome}${r.assinatura && r.assinatura.situacao !== 'ativa' ? ` (${PLANO_FORA_DO_NORMAL[r.assinatura.situacao]})` : ''}` : 'Sem plano',
+        situacao: r.situacaoConta === 'ativo' ? ('ativa' as const) : ('suspensa' as const),
+        ultimoAcesso: r.ultimoAcessoEm,
+        para: `/admin/assinantes/${r.assinante.id}`,
+        acesso: { para: `/admin/acessos/${r.assinante.id}`, texto: 'Mudar plano ou prazo' },
+        suporte: `/master/suporte?assinante=${r.assinante.id}`,
+        alteravel: r.assinante.usuarioId !== op.autor.id,
+      })),
   ];
-  return contas.filter((c) => (!f.tipo || c.tipo === f.tipo) && (!busca || normalizar(`${c.nome} ${c.email} ${c.identificacao}`).includes(busca)));
+  return contas.filter((c) => (!f.tipo || c.tipo === f.tipo) && (!f.situacao || c.situacao === f.situacao) && (!busca || normalizar(`${c.nome} ${c.email} ${c.identificacao}`).includes(busca)));
+}
+
+/**
+ * Suspende, libera ou exclui a conta inteira. Excluir não tem volta: apaga os dados pessoais e
+ * mantém só pagamentos e auditoria. O servidor repete todas as verificações.
+ */
+export async function mudarConta(op: Operador | null, conta: ContaPlataforma, acao: AcaoConta, motivo: string, confirmacao = ''): Promise<void> {
+  exigir(op, 'governanca', 'gerenciar');
+  exigirMotivo(motivo);
+  const atual = (await listarContas(op)).find((c) => c.usuarioId === conta.usuarioId);
+  if (!atual) throw new ErroEditorial('Esta conta não existe mais.');
+  if (!atual.alteravel) throw new ErroEditorial('Esta conta não é alterada por aqui.');
+  if (acao === 'excluir' && confirmacao.trim().toLowerCase() !== atual.email.trim().toLowerCase())
+    throw new ErroEditorial('Digite o e-mail da conta exatamente como aparece na tela.', [{ campo: 'confirmacao', texto: 'O e-mail não confere.' }]);
+  await repositorios.governanca.mudarConta({ usuarioId: atual.usuarioId, acao, motivo: motivo.trim(), confirmacao: confirmacao.trim() });
+  clienteConsulta.removeQueries({ queryKey: ['base'] });
+  // Na exclusão o registro não leva o nome: os dados pessoais acabaram de ser apagados.
+  const rotulo = acao === 'excluir' ? 'Conta excluída' : atual.nome;
+  const texto = { suspender: 'Conta suspensa: sem acesso ao aplicativo e aos painéis', liberar: 'Conta liberada', excluir: 'Conta excluída: dados pessoais apagados' }[acao];
+  await registrarOperacao(op, 'governanca', `conta_${acao}`, { tipo: atual.tipo === 'assinante' ? 'assinante' : 'administrador', id: atual.id, rotulo }, texto);
 }

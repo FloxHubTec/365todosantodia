@@ -20,6 +20,19 @@ export interface FichaAdministrador {
   arquivado: boolean;
   /** Conta criada pela governança na demonstração (convite): não entra com senha. */
   convite: boolean;
+  /** Conta ADM Master, informada pelo servidor. */
+  master?: boolean;
+}
+
+export type AcaoConta = 'suspender' | 'liberar' | 'excluir';
+
+/** Mudança de uma conta inteira (assinante ou equipe) pelo ADM Master. */
+export interface PedidoMudancaConta {
+  usuarioId: Id;
+  acao: AcaoConta;
+  motivo: string;
+  /** E-mail digitado por quem exclui. */
+  confirmacao: string;
 }
 
 export interface NovoAdministrador {

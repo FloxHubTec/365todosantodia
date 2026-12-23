@@ -22,6 +22,8 @@ import {
   editarAdministrador,
   listarAdministradores,
   listarFuncoes,
+  listarContas,
+  mudarConta,
   mudarSituacao,
   mudarSituacaoFuncao,
   obterAdministrador,
@@ -235,5 +237,40 @@ describe('sessão de suporte (seções 10 a 14)', () => {
     simularPedidoDeSuporte(null);
     expect(await repositorios.uso.listarFavoritos(maria.id)).not.toContain('cont-pausa-fe');
     expect(await repositorios.diario.registros.listar(maria.id)).toHaveLength(registrosAntes);
+  });
+});
+
+describe('gestão de contas em Usuários (C09)', () => {
+  const conta = async (usuarioId: string) => (await listarContas(MASTER)).find((c) => c.usuarioId === usuarioId);
+  const contaExistente = async (usuarioId: string) => {
+    const achada = await conta(usuarioId);
+    if (!achada) throw new Error('conta não encontrada');
+    return achada;
+  };
+
+  it('cada pessoa aparece uma vez e a conta Master fica protegida', async () => {
+    const contas = await listarContas(MASTER);
+    expect(new Set(contas.map((c) => c.usuarioId)).size).toBe(contas.length);
+    expect(contas.find((c) => c.tipo === 'master')?.alteravel).toBe(false);
+    await semPermissao(listarContas(CARLA));
+  });
+
+  it('suspende e libera um assinante e alguém da equipe', async () => {
+    for (const id of [IDS.usuarioAssinanteDemo, IDS.usuarioAdminDemo]) {
+      const alvo = await contaExistente(id);
+      await semPermissao(mudarConta(CARLA, alvo, 'suspender', MOTIVO));
+      await mudarConta(MASTER, alvo, 'suspender', MOTIVO);
+      expect((await conta(id))?.situacao).toBe('suspensa');
+      await mudarConta(MASTER, alvo, 'liberar', MOTIVO);
+      expect((await conta(id))?.situacao).toBe('ativa');
+    }
+  });
+
+  it('exclui só com o e-mail certo, e a conta sai da lista', async () => {
+    const alvo = await contaExistente(IDS.usuarioAssinanteDemo);
+    await expect(mudarConta(MASTER, alvo, 'excluir', MOTIVO, 'outro@exemplo.invalid')).rejects.toBeInstanceOf(ErroEditorial);
+    expect(await conta(IDS.usuarioAssinanteDemo)).toBeDefined();
+    await mudarConta(MASTER, alvo, 'excluir', MOTIVO, alvo.email);
+    expect(await conta(IDS.usuarioAssinanteDemo)).toBeUndefined();
   });
 });

@@ -4,12 +4,13 @@ import { respostaDeErro } from '@/lib/erros';
 import { atualizar } from '@/lib/governancaAdmin';
 import { lerCorpo } from '@/lib/requisicao';
 
-export async function PATCH(
+/** O aplicativo envia toda gravação como POST (o CORS não libera outros métodos). */
+export async function POST(
   requisicao: Request,
   contexto: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   try {
-    await exigirMaster(requisicao);
+    const operador = await exigirMaster(requisicao);
     const { id } = await contexto.params;
     const corpo = await lerCorpo(requisicao);
     const dados: Record<string, unknown> = {};
@@ -17,7 +18,8 @@ export async function PATCH(
       if (typeof corpo[chave] === 'string') dados[chave] = corpo[chave];
     }
     if (Array.isArray(corpo.funcaoIds)) dados.funcaoIds = (corpo.funcaoIds as unknown[]).map(String);
-    return comCors(Response.json({ administrador: await atualizar(id, dados as never) }));
+    if (Array.isArray(corpo.permissoesIndividuais)) dados.permissoesIndividuais = corpo.permissoesIndividuais;
+    return comCors(Response.json({ administrador: await atualizar(operador, id, dados as never) }));
   } catch (erro) {
     return comCors(respostaDeErro(erro));
   }
