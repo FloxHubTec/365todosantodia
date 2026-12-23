@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 23/12/2026 · Fotografias nas capas
+
+- Conteúdos, jornadas e áreas do Explorar sem capa própria passam a mostrar uma fotografia por tema (`src/features/conteudos/capas.ts`, arquivos em `public/capas`). Oração da manhã com amanhecer, Oração da noite com entardecer, e-books com o nome sobre a foto. A capa escolhida na administração continua vencendo.
+- Fotografias Creative Commons (BY-SA), com crédito em Perfil, Segurança e privacidade, "Créditos das fotografias".
+
 ## 22/12/2026 · Venda não trava quando o Asaas barra o split
 
 - O repasse da FloxHub continua sendo enviado em toda cobrança. Se o Asaas recusar somente por split bloqueado ou carteira não autorizada, a cobrança é criada sem ele e o valor devido fica na auditoria do ADM Master (`repasse_devido`), para acerto à parte; só é dívida se a venda for paga e o último evento do pagamento for esse (`repasse_devido_anulado` cancela a anotação). Qualquer outra recusa continua parando a cobrança. Quando o Asaas liberar, o repasse volta sozinho.

@@ -20,6 +20,7 @@ import { AvisoCuidado } from './AvisoCuidado';
 import { BotaoDownload } from './BotaoDownload';
 import { BotaoFavorito } from './BotaoFavorito';
 import { CapaConteudo } from './CapaConteudo';
+import { nomeNaCapa, useCapaDe } from './capas';
 import { ChecklistInterativo } from './ChecklistInterativo';
 import { iconeDoConteudo, ICONE_JORNADA } from './icones';
 import { rotaDaJornada } from './jornadas';
@@ -52,6 +53,7 @@ export function DetalheConteudo({ conteudo: c, sobretitulo, nivelTitulo = 1, emC
   const autores = useAutores();
   const moduloDe = useModuloDe();
   const modulo = moduloDe(c);
+  const capaDe = useCapaDe();
   const hoje = dataCivil();
   const acesso = acessoAoConteudo(c, { planoId: planoAcesso, hoje });
   const salvo = biblioteca.progresso.get(c.id);
@@ -80,7 +82,7 @@ export function DetalheConteudo({ conteudo: c, sobretitulo, nivelTitulo = 1, emC
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-4">
-        {nivelTitulo === 1 && <CapaConteudo url={c.capaUrl} icone={iconeDoConteudo(c.tipoMidia, modulo)} proporcao="larga" noite={c.pratica === 'oracao_noite'} />}
+        {nivelTitulo === 1 && <CapaConteudo url={capaDe(c, 'grande')} nome={nomeNaCapa(c)} icone={iconeDoConteudo(c.tipoMidia, modulo)} proporcao="larga" noite={c.pratica === 'oracao_noite'} />}
         <div className="flex flex-col gap-2">
           {sobretitulo && <p className="sobretitulo text-sobretitulo text-destaque">{sobretitulo}</p>}
           <Titulo className={tituloOculto ? 'sr-only' : cx('hyphens-auto break-words font-titulo font-semibold', nivelTitulo === 1 ? 'text-titulo-tela' : 'text-titulo-secao')}>{c.titulo}</Titulo>
