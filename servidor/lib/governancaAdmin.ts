@@ -5,8 +5,11 @@
  * só aqui, com service_role. O navegador envia o token da sessão e nunca a chave.
  */
 import { registrarEvento } from './auditoria';
+import { MODULOS_EXCLUSIVOS_DO_MASTER } from './autorizacaoAdministrativa';
 import { clienteServidor } from './clienteServidor';
+import type { ContaAutenticada } from './conta';
 import { ErroApi } from './erros';
+import { definirBloqueio } from './gestaoContas';
 
 const banco = () => clienteServidor();
 
@@ -35,6 +38,8 @@ export interface FichaRemota {
   criadoEm: string;
   arquivado: boolean;
   convite: boolean;
+  /** Conta ADM Master: aparece na lista, mas não é alterada pela governança. */
+  master: boolean;
 }
 
 function gerarSenha(): string {
@@ -45,21 +50,31 @@ function gerarSenha(): string {
 }
 
 async function montarFichas(): Promise<FichaRemota[]> {
-  const [administradores, usuarios, vinculos, individuais, permissoes] = await Promise.all([
+  const [administradores, usuarios, vinculos, individuais, permissoes, assinantes, contas] = await Promise.all([
     banco().from('administradores').select('*').order('criado_em', { ascending: false }),
     banco().from('usuarios').select('*'),
     banco().from('administrador_funcoes').select('*'),
     banco().from('administrador_permissoes').select('*'),
     banco().from('permissoes').select('*'),
+    banco().from('assinantes').select('usuario_id, nome'),
+    banco().auth.admin.listUsers({ page: 1, perPage: 1000 }),
   ]);
-  for (const r of [administradores, usuarios, vinculos, individuais, permissoes]) {
+  for (const r of [administradores, usuarios, vinculos, individuais, permissoes, assinantes]) {
     if (r.error) throw new ErroApi('INTERNO', 'Não foi possível consultar administradores.', { causa: r.error });
   }
   const usuarioPorId = new Map((usuarios.data ?? []).map((u) => [u.id as string, u]));
   const permissaoPorId = new Map((permissoes.data ?? []).map((p) => [p.id as string, p]));
 
-  return (administradores.data ?? []).map((a) => {
+  const texto = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+  // O nome e o departamento de quem é só da equipe ficam na conta do Auth.
+  const dadosDaConta = new Map((contas.data?.users ?? []).map((u) => [u.id, u.user_metadata as Record<string, unknown> | undefined]));
+  const nomeDeAssinante = new Map((assinantes.data ?? []).map((a) => [a.usuario_id as string, a.nome as string]));
+
+  return (administradores.data ?? []).flatMap((a) => {
     const usuario = usuarioPorId.get(a.usuario_id as string);
+    // Conta excluída: a linha existe só para o histórico.
+    if (usuario?.situacao === 'arquivado') return [];
+    const conta = dadosDaConta.get(a.usuario_id as string);
     const funcoes = (vinculos.data ?? []).filter((v) => v.administrador_id === a.id).map((v) => v.funcao_id as string);
     const individuaisDaFicha = (individuais.data ?? []).filter((p) => p.administrador_id === a.id);
     const permissoesIndividuais = individuaisDaFicha.flatMap((p) => {
@@ -74,23 +89,24 @@ async function montarFichas(): Promise<FichaRemota[]> {
       }];
     });
     const arquivado = a.situacao === 'arquivado';
-    return {
+    return [{
       administrador: {
         id: a.id as string,
         usuarioId: a.usuario_id as string,
-        situacao: a.situacao === 'ativo' ? 'ativo' : 'suspenso',
+        situacao: a.situacao === 'ativo' && usuario?.situacao === 'ativo' ? ('ativo' as const) : ('suspenso' as const),
         funcaoIds: funcoes,
         permissoesIndividuais,
       },
-      nome: (usuario?.email as string | undefined)?.split('@')[0] ?? 'Administrador',
+      nome: texto(nomeDeAssinante.get(a.usuario_id as string)) ?? texto(conta?.nome) ?? (usuario?.email as string | undefined)?.split('@')[0] ?? 'Administrador',
       email: (usuario?.email as string | undefined) ?? '',
       telefone: (usuario?.telefone as string | null) ?? '',
-      departamento: 'Equipe 365',
+      departamento: texto(conta?.departamento) ?? 'Equipe 365',
       fotoUrl: null,
       criadoEm: a.criado_em as string,
       arquivado,
       convite: false,
-    };
+      master: usuario?.tipo === 'master',
+    }];
   });
 }
 
@@ -155,14 +171,23 @@ export async function criar(dados: NovoAdministradorRemoto): Promise<{ ficha: Fi
 }
 
 export async function atualizar(
+  operador: ContaAutenticada,
   id: string,
-  dados: Partial<Pick<NovoAdministradorRemoto, 'nome' | 'email' | 'telefone' | 'departamento' | 'funcaoIds'>> & { situacao?: 'ativo' | 'suspenso' | 'arquivado' },
+  dados: Partial<Pick<NovoAdministradorRemoto, 'nome' | 'email' | 'telefone' | 'departamento' | 'funcaoIds'>> & {
+    situacao?: 'ativo' | 'suspenso' | 'arquivado';
+    permissoesIndividuais?: Array<{ modulo?: unknown; acao?: unknown; escopo?: unknown; tipo?: unknown; motivo?: unknown }>;
+  },
 ): Promise<FichaRemota> {
   const cliente = banco();
   const { data: administrador, error } = await cliente.from('administradores').select('*').eq('id', id).maybeSingle();
   if (error || !administrador) throw new ErroApi('NAO_ENCONTRADO', 'Administrador não encontrado.', { causa: error });
 
   const usuarioId = administrador.usuario_id as string;
+  const { data: alvo, error: erroAlvo } = await cliente.from('usuarios').select('tipo, situacao').eq('id', usuarioId).maybeSingle();
+  if (erroAlvo) throw new ErroApi('INTERNO', 'Não foi possível consultar a conta agora.', { causa: erroAlvo });
+  if (!alvo || alvo.situacao === 'arquivado') throw new ErroApi('NAO_ENCONTRADO', 'Administrador não encontrado.');
+  // A interface já impede; a decisão é repetida aqui.
+  if (alvo.tipo === 'master' || usuarioId === operador.usuario.id) throw new ErroApi('SEM_PERMISSAO', 'Esta conta não é alterada por aqui.');
   if (dados.email || dados.nome || dados.telefone) {
     const { error: erroAuth } = await cliente.auth.admin.updateUserById(usuarioId, {
       email: dados.email,
@@ -174,10 +199,16 @@ export async function atualizar(
       telefone: dados.telefone || null,
     }).eq('id', usuarioId);
     if (erroUsuario) throw new ErroApi('INTERNO', 'Não foi possível atualizar o perfil.', { causa: erroUsuario });
+    if (dados.nome) {
+      const { error: erroNome } = await cliente.from('assinantes').update({ nome: dados.nome }).eq('usuario_id', usuarioId);
+      if (erroNome) throw new ErroApi('INTERNO', 'Não foi possível atualizar o nome.', { causa: erroNome });
+    }
   }
   if (dados.situacao) {
     const { error: erroSituacao } = await cliente.from('administradores').update({ situacao: dados.situacao }).eq('id', id);
     if (erroSituacao) throw new ErroApi('INTERNO', 'Não foi possível alterar a situação.', { causa: erroSituacao });
+    // Mesmo efeito da tela Usuários: suspenso não entra; reativado volta a entrar.
+    if ((alvo.situacao === 'ativo') !== (dados.situacao === 'ativo')) await definirBloqueio(usuarioId, dados.situacao !== 'ativo');
   }
   if (dados.funcaoIds) {
     await cliente.from('administrador_funcoes').delete().eq('administrador_id', id);
@@ -189,11 +220,27 @@ export async function atualizar(
       if (erroFuncoes) throw new ErroApi('INTERNO', 'Não foi possível atualizar as funções.', { causa: erroFuncoes });
     }
   }
+  if (dados.permissoesIndividuais) {
+    const { data: catalogo, error: erroCatalogo } = await cliente.from('permissoes').select('id, modulo, acao, escopo');
+    if (erroCatalogo) throw new ErroApi('INTERNO', 'Não foi possível conferir as permissões.', { causa: erroCatalogo });
+    const linhas = dados.permissoesIndividuais.map((p) => {
+      const permissao = (catalogo ?? []).find((c) => c.modulo === p.modulo && c.acao === p.acao && c.escopo === p.escopo);
+      if (!permissao || MODULOS_EXCLUSIVOS_DO_MASTER.has(String(p.modulo))) throw new ErroApi('DADOS_INVALIDOS', 'Esta permissão não pode ser concedida.');
+      return { administrador_id: id, permissao_id: permissao.id as string, tipo: p.tipo === 'negacao' ? 'negacao' : 'concessao', motivo: String(p.motivo ?? '') };
+    });
+    const { error: erroLimpeza } = await cliente.from('administrador_permissoes').delete().eq('administrador_id', id);
+    if (erroLimpeza) throw new ErroApi('INTERNO', 'Não foi possível atualizar as permissões.', { causa: erroLimpeza });
+    if (linhas.length) {
+      const { error: erroPermissoes } = await cliente.from('administrador_permissoes').insert(linhas);
+      if (erroPermissoes) throw new ErroApi('INTERNO', 'Não foi possível atualizar as permissões.', { causa: erroPermissoes });
+    }
+  }
 
   await registrarEvento({
     categoria: 'governanca',
     acao: 'administrador_alterado',
-    ator: { id: '', nome: 'ADM Master', perfil: 'master' },
+    ator: { id: operador.usuario.id, nome: operador.nome, perfil: operador.tipo },
+    alvoUsuarioId: usuarioId,
     detalhe: 'Administrador alterado no servidor.',
     dados: { id },
   });

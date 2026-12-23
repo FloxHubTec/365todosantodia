@@ -24,6 +24,8 @@ export interface CredencialLocal {
 }
 
 export const contasLocais = criarRepositorioLocal<ContaLocal>('demo_contas', { sincronizar: false });
+/** Suspensão, liberação e exclusão feitas pelo ADM Master na demonstração. */
+export const situacoesLocais = criarRepositorioLocal<{ situacao: 'ativo' | 'suspenso' | 'excluido' }>('demo_situacao_contas', { sincronizar: false });
 export const credenciaisLocais = criarRepositorioLocal<CredencialLocal>('demo_credenciais', { sincronizar: false });
 export const assinaturasSimuladas = criarRepositorioLocal<{ assinatura: Assinatura | null }>('demo_assinaturas', { sincronizar: false });
 /** Fotos entram na fila de sincronização: na Fase 2 vão para o Supabase Storage. */
@@ -52,19 +54,23 @@ async function seguro<T>(ler: () => Promise<T>, padrao: T): Promise<T> {
 }
 
 export async function carregarBase(): Promise<Base> {
-  const [contas, simuladas, fotos, pessoais, planos] = await Promise.all([
+  const [contas, simuladas, fotos, pessoais, planos, situacoes] = await Promise.all([
     seguro(() => contasLocais.listar(), []),
     seguro(() => assinaturasSimuladas.listar(), []),
     seguro(() => fotosLocais.listar(), []),
     seguro(() => dadosPessoaisLocais.listar(), []),
     planosAtuais(),
+    seguro(() => situacoesLocais.listar(), []),
   ]);
+  const situacaoPor = new Map(situacoes.map((s) => [s.id, s.dados.situacao]));
+  const existe = (usuarioId: string) => situacaoPor.get(usuarioId) !== 'excluido';
   const dadosPorUsuario = new Map(pessoais.map((p) => [p.id, p.dados]));
   // Fotos por titular: id do assinante ou, nas contas administrativas, id do usuário.
   const fotoPorTitular = new Map(fotos.map((f) => [f.id, f.dados.fotoUrl]));
   const comFoto = <T extends { id: string; fotoUrl: string | null }>(item: T): T =>
     fotoPorTitular.has(item.id) ? { ...item, fotoUrl: fotoPorTitular.get(item.id) ?? null } : item;
   const assinantes = [...dados.assinantes, ...contas.map((c) => c.dados.assinante)]
+    .filter((a) => existe(a.usuarioId))
     .map(comFoto)
     .map((a) => {
       const d = dadosPorUsuario.get(a.usuarioId);
@@ -74,10 +80,15 @@ export async function carregarBase(): Promise<Base> {
   for (const a of assinantes) assinaturas.set(a.id, dados.assinaturas.find((s) => s.assinanteId === a.id) ?? null);
   for (const s of simuladas) assinaturas.set(s.id, s.dados.assinatura);
   for (const [id, a] of assinaturas) if (a) assinaturas.set(id, aplicarMudancaVencida(a));
-  const usuarios = [...dados.usuarios, ...contas.map((c) => c.dados.usuario)].map(comFoto).map((u) => {
-    const d = dadosPorUsuario.get(u.id);
-    return d ? { ...u, nome: d.nome, email: d.email, telefone: d.telefone } : u;
-  });
+  const usuarios = [...dados.usuarios, ...contas.map((c) => c.dados.usuario)]
+    .filter((u) => existe(u.id))
+    .map(comFoto)
+    .map((u) => {
+      const d = dadosPorUsuario.get(u.id);
+      const local = situacaoPor.get(u.id);
+      const situacao = local === 'ativo' || local === 'suspenso' ? local : u.situacao;
+      return d ? { ...u, situacao, nome: d.nome, email: d.email, telefone: d.telefone } : { ...u, situacao };
+    });
   return { usuarios, assinantes, assinaturas, planos };
 }
 

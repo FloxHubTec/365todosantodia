@@ -2,6 +2,13 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 23/12/2026 · Gestão de usuários em uma tela só
+
+- `/master/usuarios` reúne assinantes e equipe, cada pessoa uma vez, com suspender, liberar, excluir e atalho para mudar plano ou função. Nova rota `/api/governanca/usuarios/[id]`, exclusiva do ADM Master, com motivo e auditoria. Contas Master e a própria conta são protegidas.
+- Em Gestão de acessos ficam só os assinantes; a equipe sai da lista (salvo quem contratou um plano) e um aviso leva o ADM Master a Usuários.
+- Excluir pede o e-mail digitado e não tem volta: apaga dados pessoais, diário e planner, libera o e-mail e preserva pagamentos e auditoria. A conta sai de listas, indicadores e automações.
+- Correção: suspender, editar e mudar a função de um administrador falhava, porque o aplicativo envia POST e a rota só aceitava PATCH. As permissões individuais passam a ser gravadas e os nomes reais aparecem no lugar do começo do e-mail. Suspender um administrador bloqueia também a entrada no aplicativo.
+
 ## 23/12/2026 · Termos de uso e política de privacidade oficiais
 
 - As telas de termos e de privacidade, também no cadastro, mostram o texto oficial (versão 1), igual ao da página de vendas, no lugar do texto de demonstração (`src/features/legal/documentos.ts`). Novos aceites gravam a versão 1.

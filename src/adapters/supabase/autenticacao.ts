@@ -136,6 +136,7 @@ export function consultasSupabase(cliente: SupabaseClient): ConsultasSessao {
 export function motivoDeFalha(erro: { name?: string; status?: number; code?: string } | null): MotivoErroAcesso {
   if (!erro) return 'desconhecido';
   if (erro.code === 'invalid_credentials') return 'credenciais';
+  if (erro.code === 'user_banned') return 'sem_permissao';
   if (erro.code === 'email_exists' || erro.code === 'user_already_exists') return 'email_em_uso';
   if (erro.code === 'weak_password') return 'dados_invalidos';
   if (erro.code === 'email_not_confirmed') return 'confirmar_email';

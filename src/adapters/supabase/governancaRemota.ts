@@ -5,7 +5,7 @@
  * aqui é carregado, e a suíte de testes continua funcionando sem chaves.
  */
 import { provedorDados } from '@/config/ambiente';
-import type { FichaAdministrador } from '@/types';
+import type { FichaAdministrador, PedidoMudancaConta, PermissaoIndividual } from '@/types';
 
 export const governancaNoServidor = () => provedorDados === 'supabase';
 
@@ -72,6 +72,7 @@ export async function atualizarAdministradorNoServidor(
   dados: Partial<Pick<FichaAdministrador, 'nome' | 'email' | 'telefone' | 'departamento'>> & {
     situacao?: 'ativo' | 'suspenso' | 'arquivado';
     funcaoIds?: string[];
+    permissoesIndividuais?: PermissaoIndividual[];
   },
 ): Promise<FichaAdministrador> {
   const resposta = await chamar<{ administrador: FichaAdministrador }>(
@@ -79,4 +80,8 @@ export async function atualizarAdministradorNoServidor(
     dados,
   );
   return resposta.administrador;
+}
+
+export async function mudarContaNoServidor({ usuarioId, ...dados }: PedidoMudancaConta): Promise<void> {
+  await chamar(`/api/governanca/usuarios/${encodeURIComponent(usuarioId)}`, dados);
 }
