@@ -13,7 +13,6 @@ import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { SeloStatus } from '@/components/ui/SeloStatus';
 import { useConexao } from '@/contexts/ConexaoContext';
 import { useSessao } from '@/contexts/SessaoContext';
-import { AvisoDemonstracao } from '@/features/acesso/AvisoDemonstracao';
 import { AvisoSemInternet } from '@/features/acesso/AvisoSemInternet';
 import { OPERACAO_PAGAMENTO, SITUACAO_PAGAMENTO } from '@/features/assinaturas/situacao';
 import { SemContratacaoNaEquipe, textoFormaPagamento } from '@/features/comercial/Comercial';
@@ -191,7 +190,7 @@ export function ComprovantePagamento() {
               { rotulo: 'Plano', valor: `${p.condicoes.planoNome}, ${textoDuracao(p.condicoes.meses)}` },
               { rotulo: 'Valor', valor: formatarMoeda(p.valorCentavos) },
               { rotulo: 'Forma de pagamento', valor: textoFormaPagamento(p.metodo, p.parcelas, p.valorCentavos) },
-              p.cartaoFinal ? { rotulo: 'Cartão', valor: `Demonstração, final ${p.cartaoFinal}` } : null,
+              p.cartaoFinal ? { rotulo: 'Cartão', valor: `Final ${p.cartaoFinal}` } : null,
               { rotulo: 'Criado em', valor: formatarDataHora(p.criadoEm) },
               p.confirmadoEm ? { rotulo: 'Confirmado em', valor: formatarDataHora(p.confirmadoEm) } : null,
               p.motivoRecusa ? { rotulo: 'Motivo', valor: p.motivoRecusa } : null,
@@ -221,7 +220,6 @@ export function ComprovantePagamento() {
             Ajuda com comprovantes
           </BotaoLink>
         </div>
-        {confirmado && <AvisoDemonstracao>Na versão final, o comprovante oficial virá do provedor de pagamento.</AvisoDemonstracao>}
       </div>
     </>
   );

@@ -560,7 +560,7 @@ export function PagamentoCartao() {
         <ListaDados rotulo="Resumo do pagamento" itens={[...resumoCondicoes(pagamento.condicoes), { rotulo: 'Identificação da cobrança', valor: pagamento.codigo }]} />
         <p className="text-apoio">
           {pagamento.condicoes.cobranca === 'recorrente'
-            ? 'Este pagamento vale para o período contratado. A renovação automática começa desligada.'
+            ? 'Este pagamento vale para o período contratado. Ele não renova sozinho.'
             : pagamento.parcelas > 1
               ? 'As parcelas aparecem na fatura do cartão. Não é mensalidade: é o valor total dividido.'
               : 'Pagamento único, à vista no cartão.'}

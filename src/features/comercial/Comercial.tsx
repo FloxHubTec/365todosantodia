@@ -7,11 +7,13 @@ import { BotaoLink } from '@/components/ui/Botao';
 import { Card } from '@/components/ui/Card';
 import { SeloStatus } from '@/components/ui/SeloStatus';
 import { textoDuracao, textoParcelas } from '@/services/comercial';
+import { RENOVACAO_AUTOMATICA_DISPONIVEL } from '@/config/comercial';
 import type { Centavos, CobrancaPlano, CondicoesContratadas, MetodoPagamento, Plano } from '@/types';
 import { formatarMoeda } from '@/utils/formatacao';
 
 /** Como o plano é cobrado, sem confundir parcelamento com renovação (seção 18). */
 export function textoCobranca(p: Pick<Plano, 'cobranca' | 'meses' | 'parcelasMaximas'>): string {
+  if (p.cobranca === 'recorrente' && !RENOVACAO_AUTOMATICA_DISPONIVEL) return `Pagamento para ${textoDuracao(p.meses)}. Não renova sozinho.`;
   if (p.cobranca === 'recorrente') return `Cobrança ${p.meses === 1 ? 'mensal' : `a cada ${textoDuracao(p.meses)}`}. Só renova sozinha se você ligar a renovação automática.`;
   const parcelado = p.parcelasMaximas > 1 ? `, à vista no PIX ou em até ${p.parcelasMaximas} parcelas no cartão` : '';
   return `Pagamento único para ${textoDuracao(p.meses)}${parcelado}. Não é uma mensalidade e não renova sozinho.`;
@@ -23,7 +25,7 @@ export function textoFormaPagamento(metodo: MetodoPagamento, parcelas: number, t
 }
 
 export function textoRenovacao(cobranca: CobrancaPlano, ligada: boolean): string {
-  if (cobranca === 'unica') return 'Não renova sozinha. Perto do vencimento, você decide se quer renovar.';
+  if (cobranca === 'unica' || !RENOVACAO_AUTOMATICA_DISPONIVEL) return 'Não renova sozinha. Perto do vencimento, você decide se quer renovar.';
   return ligada ? 'Renovação automática ligada.' : 'Renovação automática desligada.';
 }
 
