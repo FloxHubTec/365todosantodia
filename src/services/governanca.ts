@@ -425,6 +425,7 @@ export interface ContaPlataforma {
   usuarioId: Id;
   nome: string;
   email: string;
+  telefone: string;
   identificacao: string;
   /** Plano do assinante ou funções da equipe. */
   papel: string;
@@ -462,6 +463,7 @@ export async function listarContas(op: Operador | null, f: FiltroContas = {}): P
       usuarioId: l.ficha.administrador.usuarioId,
       nome: l.ficha.nome,
       email: l.ficha.email,
+      telefone: l.ficha.telefone,
       identificacao: l.ficha.departamento,
       papel: l.master ? 'Acesso total' : l.funcoes.map((x) => x.nome).join(', ') || 'Sem função',
       situacao: l.situacao === 'ativo' ? ('ativa' as const) : ('suspensa' as const),
@@ -480,6 +482,7 @@ export async function listarContas(op: Operador | null, f: FiltroContas = {}): P
         usuarioId: r.assinante.usuarioId,
         nome: r.assinante.nome,
         email: r.email,
+        telefone: r.telefone,
         identificacao: r.assinante.numeroPublico,
         papel: r.plano ? `${r.plano.nome}${r.assinatura && r.assinatura.situacao !== 'ativa' ? ` (${PLANO_FORA_DO_NORMAL[r.assinatura.situacao]})` : ''}` : 'Sem plano',
         situacao: r.situacaoConta === 'ativo' ? ('ativa' as const) : ('suspensa' as const),
@@ -511,4 +514,23 @@ export async function mudarConta(op: Operador | null, conta: ContaPlataforma, ac
   const rotulo = acao === 'excluir' ? 'Conta excluída' : atual.nome;
   const texto = { suspender: 'Conta suspensa: sem acesso ao aplicativo e aos painéis', liberar: 'Conta liberada', excluir: 'Conta excluída: dados pessoais apagados' }[acao];
   await registrarOperacao(op, 'governanca', `conta_${acao}`, { tipo: atual.tipo === 'assinante' ? 'assinante' : 'administrador', id: atual.id, rotulo }, texto);
+}
+
+/** Corrige nome e telefone de uma conta. O e-mail de entrada só a própria pessoa troca, com a senha dela. */
+export async function editarConta(op: Operador | null, conta: ContaPlataforma, dados: { nome: string; telefone: string }): Promise<void> {
+  exigir(op, 'governanca', 'gerenciar');
+  const atual = (await listarContas(op)).find((c) => c.usuarioId === conta.usuarioId);
+  if (!atual) throw new ErroEditorial('Esta conta não existe mais.');
+  if (!atual.alteravel) throw new ErroEditorial('Esta conta não é alterada por aqui.');
+  const nome = dados.nome.trim().replace(/\s+/g, ' ');
+  const telefone = dados.telefone.replace(/\D/g, '');
+  if (nome.length < 3) throw new ErroEditorial('Informe o nome completo.');
+  if (telefone && !telefoneValido(telefone)) throw new ErroEditorial('Use DDD e número, com 10 ou 11 dígitos.');
+  if (atual.tipo === 'administrador') {
+    await editarAdministrador(op, atual.id, { nome, telefone, email: atual.email, departamento: atual.identificacao }, 'Dados corrigidos na tela Usuários');
+  } else {
+    await repositorios.assinantes.atualizarDados(atual.usuarioId, { nome, telefone, email: atual.email });
+    await registrarOperacao(op, 'governanca', 'conta_editada', { tipo: 'assinante', id: atual.id, rotulo: nome }, 'Nome ou telefone corrigido');
+  }
+  clienteConsulta.removeQueries({ queryKey: ['base'] });
 }

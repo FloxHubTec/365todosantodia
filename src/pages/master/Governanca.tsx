@@ -30,6 +30,7 @@ import {
   definirPermissaoIndividual,
   duplicarFuncao,
   editarAdministrador,
+  editarConta,
   listarAdministradores,
   listarContas,
   listarFuncoes,
@@ -1208,11 +1209,61 @@ function DialogoConta({ conta, acao, aoFechar, aoConfirmar }: { conta: ContaPlat
   );
 }
 
+function DialogoEditarConta({ conta, aoFechar, aoSalvar }: { conta: ContaPlataforma; aoFechar: () => void; aoSalvar: (dados: { nome: string; telefone: string }) => Promise<void> }) {
+  const [nome, setNome] = useState(conta.nome);
+  const [telefone, setTelefone] = useState(conta.telefone);
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const salvar = async () => {
+    setErro(null);
+    setEnviando(true);
+    try {
+      await aoSalvar({ nome, telefone });
+      aoFechar();
+    } catch (x) {
+      setErro(mensagemDeErro(x));
+      setEnviando(false);
+    }
+  };
+  return (
+    <Dialogo
+      aberto
+      aoFechar={aoFechar}
+      titulo={`Editar: ${conta.nome}`}
+      tamanho="admin"
+      acoes={
+        <>
+          <Botao tamanho="admin" variante="secundario" onClick={aoFechar} disabled={enviando}>
+            Cancelar
+          </Botao>
+          <Botao tamanho="admin" onClick={() => void salvar()} carregando={enviando}>
+            Salvar
+          </Botao>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <Campo tamanho="admin" rotulo="Nome completo" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} autoComplete="off" obrigatorio />
+        <Campo tamanho="admin" type="tel" rotulo="Celular com DDD" value={telefone} onChange={(e) => setTelefone(e.target.value)} autoComplete="off" />
+        <p className="text-admin-corpo text-texto-secundario">
+          E-mail de entrada: {conta.email}. {conta.tipo === 'administrador' ? 'Para trocar o e-mail ou a função, use "Mudar função".' : 'Só a própria pessoa troca, em Meus dados, com a senha dela.'}
+        </p>
+        {erro && (
+          <Alerta tom="erro" titulo="Não foi possível salvar" urgente>
+            {erro}
+          </Alerta>
+        )}
+      </div>
+    </Dialogo>
+  );
+}
+
 export function UsuariosMaster() {
   const operador = useOperador();
   const { mostrar } = useAvisos();
   const [parametros] = useSearchParams();
   const definir = useDefinir();
+  const [editando, setEditando] = useState<ContaPlataforma | null>(null);
   const [mudando, setMudando] = useState<{ conta: ContaPlataforma; acao: AcaoConta } | null>(null);
   const busca = parametros.get('busca') ?? '';
   const tipo = (parametros.get('tipo') as ContaPlataforma['tipo'] | null) || null;
@@ -1273,8 +1324,16 @@ export function UsuariosMaster() {
                 ),
               },
               { chave: 'sit', titulo: 'Conta', render: (c) => <SeloStatus tom={c.situacao === 'ativa' ? 'sucesso' : 'atencao'}>{ROTULO_SITUACAO_CONTA[c.situacao]}</SeloStatus> },
-              { chave: 'ac', titulo: 'Último acesso', render: (c) => (c.ultimoAcesso ? formatarDataHora(c.ultimoAcesso) : 'Sem registro') },
-              { chave: 'sup', titulo: 'Suporte', render: (c) => (c.suporte ? <Link to={c.suporte} className={link} aria-label={`Visualizar como ${c.nome}`}>Visualizar como</Link> : 'Não se aplica') },
+              {
+                chave: 'ac',
+                titulo: 'Último acesso',
+                render: (c) => (
+                  <span className="flex flex-col">
+                    <span>{c.ultimoAcesso ? formatarDataHora(c.ultimoAcesso) : 'Sem registro'}</span>
+                    {c.suporte && <Link to={c.suporte} className={link} aria-label={`Visualizar como ${c.nome}`}>Visualizar como</Link>}
+                  </span>
+                ),
+              },
               {
                 chave: 'acoes',
                 titulo: 'Ações',
@@ -1283,6 +1342,9 @@ export function UsuariosMaster() {
                   const alternar = c.situacao === 'ativa' ? ('suspender' as const) : ('liberar' as const);
                   return (
                     <span className="flex gap-2">
+                      <Botao tamanho="adminPequeno" variante="secundario" aria-label={`Editar ${c.nome}`} onClick={() => setEditando(c)}>
+                        Editar
+                      </Botao>
                       <Botao tamanho="adminPequeno" variante="secundario" aria-label={`${TEXTO_ACAO_CONTA[alternar].titulo} ${c.nome}`} onClick={() => setMudando({ conta: c, acao: alternar })}>
                         {TEXTO_ACAO_CONTA[alternar].titulo}
                       </Botao>
@@ -1300,6 +1362,17 @@ export function UsuariosMaster() {
           />
           {todas.length > TAMANHO && <Paginacao pagina={atual} total={todas.length} tamanho={TAMANHO} aoMudar={(p) => definir({ pagina: String(p) })} />}
         </>
+      )}
+      {editando && (
+        <DialogoEditarConta
+          conta={editando}
+          aoFechar={() => setEditando(null)}
+          aoSalvar={async (dados) => {
+            await editarConta(operador, editando, dados);
+            mostrar({ tom: 'sucesso', mensagem: 'Dados atualizados.' });
+            consulta.recarregar();
+          }}
+        />
       )}
       {mudando && (
         <DialogoConta

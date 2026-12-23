@@ -2,6 +2,10 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 23/12/2026 · Editar na tela Usuários
+
+- Botão Editar ao lado de cada conta, para corrigir nome e celular. O e-mail de entrada do assinante continua sendo trocado só pela própria pessoa.
+
 ## 23/12/2026 · Gestão de usuários em uma tela só
 
 - `/master/usuarios` reúne assinantes e equipe, cada pessoa uma vez, com suspender, liberar, excluir e atalho para mudar plano ou função. Nova rota `/api/governanca/usuarios/[id]`, exclusiva do ADM Master, com motivo e auditoria. Contas Master e a própria conta são protegidas.
