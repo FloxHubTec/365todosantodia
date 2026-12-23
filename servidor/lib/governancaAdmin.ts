@@ -72,8 +72,6 @@ async function montarFichas(): Promise<FichaRemota[]> {
 
   return (administradores.data ?? []).flatMap((a) => {
     const usuario = usuarioPorId.get(a.usuario_id as string);
-    // Conta excluída: a linha existe só para o histórico.
-    if (usuario?.situacao === 'arquivado') return [];
     const conta = dadosDaConta.get(a.usuario_id as string);
     const funcoes = (vinculos.data ?? []).filter((v) => v.administrador_id === a.id).map((v) => v.funcao_id as string);
     const individuaisDaFicha = (individuais.data ?? []).filter((p) => p.administrador_id === a.id);
@@ -185,7 +183,7 @@ export async function atualizar(
   const usuarioId = administrador.usuario_id as string;
   const { data: alvo, error: erroAlvo } = await cliente.from('usuarios').select('tipo, situacao').eq('id', usuarioId).maybeSingle();
   if (erroAlvo) throw new ErroApi('INTERNO', 'Não foi possível consultar a conta agora.', { causa: erroAlvo });
-  if (!alvo || alvo.situacao === 'arquivado') throw new ErroApi('NAO_ENCONTRADO', 'Administrador não encontrado.');
+  if (!alvo) throw new ErroApi('NAO_ENCONTRADO', 'Administrador não encontrado.');
   // A interface já impede; a decisão é repetida aqui.
   if (alvo.tipo === 'master' || usuarioId === operador.usuario.id) throw new ErroApi('SEM_PERMISSAO', 'Esta conta não é alterada por aqui.');
   if (dados.email || dados.nome || dados.telefone) {

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface Chamada { tabela: string; operacao: string; valores?: Record<string, unknown> }
-const estado = vi.hoisted(() => ({ chamadas: [] as Chamada[], auth: [] as Array<Record<string, unknown>>, eventos: [] as Array<Record<string, unknown>>, conta: null as Record<string, unknown> | null }));
+const estado = vi.hoisted(() => ({ chamadas: [] as Chamada[], auth: [] as Array<Record<string, unknown>>, eventos: [] as Array<Record<string, unknown>>, rpc: [] as unknown[], conta: null as Record<string, unknown> | null }));
 
 vi.mock('./auditoria', () => ({ registrarEvento: async (e: Record<string, unknown>) => void estado.eventos.push(e) }));
 vi.mock('./clienteServidor', () => ({
@@ -20,12 +20,13 @@ vi.mock('./clienteServidor', () => ({
         delete: () => (estado.chamadas.push({ tabela, operacao: 'delete' }), cadeia(null)),
       };
     },
+    rpc: async (nome: string, dados: unknown) => (estado.rpc.push([nome, dados]), { error: null }),
     auth: { admin: { updateUserById: async (_id: string, dados: Record<string, unknown>) => (estado.auth.push(dados), { error: null }) } },
   }),
 }));
 
 import type { ContaAutenticada } from './conta';
-import { emailExcluido, mudarConta, recusaDaAcao } from './gestaoContas';
+import { mudarConta, recusaDaAcao } from './gestaoContas';
 
 const MASTER = { usuario: { id: 'm1', email: 'm@x.com' }, tipo: 'master', nome: 'Master', token: '' } as ContaAutenticada;
 const PESSOA = { id: 'u1', email: 'Ana@x.com', tipo: 'assinante', situacao: 'ativo' };
@@ -35,20 +36,21 @@ beforeEach(() => {
   estado.chamadas = [];
   estado.auth = [];
   estado.eventos = [];
+  estado.rpc = [];
   estado.conta = { ...PESSOA };
 });
 
 describe('recusas', () => {
-  it('protege o ADM Master, a própria conta e contas já excluídas', () => {
+  it('protege o ADM Master, a própria conta', () => {
     expect(recusaDaAcao({ ...PESSOA, tipo: 'master' }, 'm1', 'suspender', '')).toMatch(/Master/);
     expect(recusaDaAcao({ ...PESSOA, id: 'm1' }, 'm1', 'suspender', '')).toMatch(/própria/);
-    expect(recusaDaAcao({ ...PESSOA, situacao: 'arquivado' }, 'm1', 'liberar', '')).toMatch(/não existe/);
     expect(recusaDaAcao(null, 'm1', 'excluir', '')).toMatch(/não existe/);
   });
   it('só exclui com o e-mail digitado', async () => {
     await expect(mudarConta(MASTER, 'u1', 'excluir', MOTIVO, 'outra@x.com')).rejects.toMatchObject({ codigo: 'DADOS_INVALIDOS' });
     expect(estado.chamadas).toEqual([]);
     expect(estado.auth).toEqual([]);
+    expect(estado.rpc).toEqual([]);
   });
 });
 
@@ -66,13 +68,11 @@ describe('ações', () => {
     expect(estado.auth).toEqual([{ ban_duration: 'none' }]);
     expect(estado.chamadas).toContainEqual({ tabela: 'administradores', operacao: 'update', valores: { situacao: 'ativo' } });
   });
-  it('excluir apaga os dados pessoais, preserva pagamentos e termina na conta', async () => {
+  it('excluir apaga no banco pela função única e não registra dado pessoal', async () => {
     await mudarConta(MASTER, 'u1', 'excluir', MOTIVO, ' ana@X.com ');
-    const apagadas = estado.chamadas.filter((c) => c.operacao === 'delete').map((c) => c.tabela);
-    expect(apagadas).toContain('dados_pessoais');
-    expect(estado.chamadas.some((c) => ['pagamentos', 'pedidos_site', 'eventos_auditoria'].includes(c.tabela))).toBe(false);
-    expect(estado.auth.at(-1)).toMatchObject({ email: emailExcluido('u1'), ban_duration: '876000h' });
-    expect(estado.chamadas.at(-1)).toEqual({ tabela: 'usuarios', operacao: 'update', valores: { situacao: 'arquivado', email: emailExcluido('u1'), telefone: null } });
+    expect(estado.rpc).toEqual([['excluir_conta', { p_usuario: 'u1' }]]);
+    expect(estado.chamadas).toEqual([]);
+    expect(estado.eventos[0]).toMatchObject({ acao: 'conta_excluir', alvoUsuarioId: null });
     expect(JSON.stringify(estado.eventos)).not.toMatch(/ana@x/i);
   });
 });
