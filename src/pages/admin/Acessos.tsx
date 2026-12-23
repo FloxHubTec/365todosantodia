@@ -84,6 +84,13 @@ export function Acessos() {
   return (
     <>
       <CabecalhoPagina variante="admin" titulo="Gestão de acessos" descricao="Consulte o direito de acesso de cada pessoa. Ações excepcionais exigem justificativa e ficam registradas." />
+      {operador?.perfil === 'master' && (
+        <div className="mb-4">
+          <Alerta tom="informacao" titulo="Aqui ficam só os assinantes">
+            Para suspender, liberar ou excluir qualquer conta, inclusive administradores, <Link to="/master/usuarios" className={link}>abra Usuários</Link>.
+          </Alerta>
+        </div>
+      )}
       <div className="mb-4 flex flex-col gap-4 tablet:flex-row tablet:items-end">
         <CampoBusca className="tablet:flex-1" tamanho="admin" rotulo="Buscar pessoa" placeholder="Nome, e-mail, telefone ou número" valorInicial={busca} aoBuscar={(t) => alterar('busca', t.trim())} />
         <Seletor tamanho="admin" rotulo="Situação" opcoes={OPCOES_SITUACAO} opcaoVazia="Todas" value={situacao ?? ''} onChange={(e) => alterar('situacao', e.target.value)} />

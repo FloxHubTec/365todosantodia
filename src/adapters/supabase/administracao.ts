@@ -578,6 +578,8 @@ export const administracaoSupabase: AdministracaoRepository = {
       const planoLinha = assinatura ? planoPor.get(assinatura.planoId) : null;
       // Conta excluída sai de listas, indicadores e automações; as vendas continuam no financeiro.
       if (usuario?.situacao === 'arquivado') return [];
+      // Equipe tem acesso institucional e nunca conta como assinante, salvo se contratou um plano.
+      if (usuario && usuario.tipo !== 'assinante' && !assinatura) return [];
       return [{
         assinante: assinanteDe(a),
         email: (usuario?.email as string | undefined) ?? '',
