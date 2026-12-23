@@ -108,7 +108,6 @@ export function NovoPedidoAjuda() {
               {falha}
             </Alerta>
           )}
-          <p className="text-apoio text-texto-secundario">Nesta demonstração, o pedido fica guardado neste aparelho. Nenhum e-mail ou mensagem é enviado.</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Botao type="submit" icone={Send} carregando={enviando} textoCarregando="Enviando..." disabled={offline}>
               Enviar pedido

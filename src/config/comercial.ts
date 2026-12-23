@@ -6,6 +6,12 @@
 /** Regra financeira vigente (RN-11). Gravada em cada contratação; nunca exibida ao assinante. */
 export const REGRA_FINANCEIRA_VIGENTE = { versao: 'demonstracao-1', valorMesFloxhubCentavos: 4500 } as const;
 
+/**
+ * Renovação automática à vista do assinante. Desligada em 23/12/2026 pela responsável: o botão
+ * só gravava a escolha e nenhuma cobrança era criada. Ligar somente quando a cobrança existir.
+ */
+export const RENOVACAO_AUTOMATICA_DISPONIVEL: boolean = false;
+
 /** Validade do código PIX demonstrativo, em minutos (proposta, PD-122). */
 export const VALIDADE_PIX_MINUTOS = 30;
 

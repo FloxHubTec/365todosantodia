@@ -12,7 +12,6 @@ import { IndicadorProgresso } from '@/components/ui/IndicadorProgresso';
 import { Dialogo } from '@/components/ui/Sobreposicao';
 import { useConexao } from '@/contexts/ConexaoContext';
 import { useSessao } from '@/contexts/SessaoContext';
-import { AvisoDemonstracao } from '@/features/acesso/AvisoDemonstracao';
 import { AvisoSemInternet } from '@/features/acesso/AvisoSemInternet';
 import { LinksApoio } from '@/features/acesso/LinksApoio';
 import { useFocoNoTitulo } from '@/features/acesso/useFocoNoTitulo';
@@ -165,7 +164,6 @@ export function Cadastro() {
               onChange={(e) => setSenha(e.target.value)}
               erro={erros.senha}
             />
-            <AvisoDemonstracao>Esta é uma versão de demonstração. Não use a mesma senha do seu e-mail ou do banco.</AvisoDemonstracao>
           </>
         )}
 
