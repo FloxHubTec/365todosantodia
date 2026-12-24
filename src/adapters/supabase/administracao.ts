@@ -382,7 +382,6 @@ export const planosSupabase: PlanosRepository = {
       conteudosSupabase.listar({ incluirNaoPublicados: true }),
       conteudosSupabase.listarJornadas({ incluirNaoPublicados: true }),
     ]);
-    const emColecao = new Set(jornadas.flatMap((j) => j.etapas.flatMap((e) => e.conteudoIds)));
     const itens: ItemVinculavel[] = [
       ...jornadas.map((j) => ({
         id: j.id,
@@ -394,7 +393,6 @@ export const planosSupabase: PlanosRepository = {
         bloqueado: false,
       })),
       ...conteudos
-        .filter((c) => !emColecao.has(c.id) || c.planosAutorizados.length > 0 || c.tipoMidia === 'pdf')
         .map((c) => ({
           id: c.id,
           tipo: 'conteudo' as const,
@@ -421,6 +419,10 @@ async function assinaturaAtualDe(assinanteId: string): Promise<Assinatura | null
 
 export const assinaturasSupabase: AssinaturasRepository = {
   obterAtual: assinaturaAtualDe,
+  // O servidor identifica a pessoa pela sessão, nunca por um id enviado.
+  async iniciarPeriodoGratis() {
+    await chamarServidor(clienteSupabase, '/api/gratis', {});
+  },
   async listarEventos(assinanteId) {
     return (await linhas('historico_assinaturas', 'assinante_id', assinanteId)).map((r) => ({
       id: r.id as string,

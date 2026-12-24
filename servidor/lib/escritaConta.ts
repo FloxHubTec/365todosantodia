@@ -7,7 +7,7 @@ import { aplicarAcaoAcesso } from './acessoExcepcional';
 import { ambienteAsaas, confirmarEstornoSandbox, consultarCobranca, estornarPagamento, localizarCobrancaPorCheckout } from './asaas';
 import { clienteServidor } from './clienteServidor';
 import { exigirPermissaoNoServidor, MODULOS_EXCLUSIVOS_DO_MASTER, MODULOS_SEMPRE_ATIVOS } from './autorizacaoAdministrativa';
-import { montarCondicoesDoCheckout, operacaoDoCheckout, type MetodoCheckout, type PlanoParaCheckout } from './checkout';
+import { montarCondicoesDoCheckout, PLANO_GRATIS, operacaoDoCheckout, type MetodoCheckout, type PlanoParaCheckout } from './checkout';
 import { assinanteDaConta, type ContaAutenticada } from './conta';
 import { ofertaAutomaticaDoPix, preverCupom, regraSplitVigente } from './cupom';
 import { salvarDadosDaConta } from './dadosDaConta';
@@ -297,6 +297,18 @@ export async function executarOperacaoConta(conta: ContaAutenticada, operacao: s
       if (planoIds.length) {
         const { error: erroInsercao } = await cliente.from(tabela).insert(planoIds.map((planoId) => ({ [coluna]: id, plano_id: planoId })));
         conferir(erroInsercao);
+      }
+      // A etapa da jornada acompanha o áudio dela no período grátis.
+      if (tipo === 'conteudo') {
+        const { data: etapas, error: erroEtapas } = await cliente.from('etapa_conteudos').select('etapa_id').eq('conteudo_id', id);
+        conferir(erroEtapas);
+        for (const etapaId of new Set((etapas ?? []).map((e) => String(e.etapa_id)))) {
+          const { error: erroRetirar } = await cliente.from('etapa_planos').delete().eq('etapa_id', etapaId).eq('plano_id', PLANO_GRATIS);
+          conferir(erroRetirar);
+          if (!planoIds.includes(PLANO_GRATIS)) continue;
+          const { error: erroEtapa } = await cliente.from('etapa_planos').insert({ etapa_id: etapaId, plano_id: PLANO_GRATIS });
+          conferir(erroEtapa);
+        }
       }
       return null;
     }

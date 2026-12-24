@@ -6,6 +6,7 @@
  * Indicador de posição: situação na data de referência (hoje). Indicador de evento: fatos
  * ocorridos dentro do período escolhido. Categorias sobrepostas nunca são somadas.
  */
+import { PLANO_GRATIS } from './acessoInstitucional';
 import type { CriteriosCRM, DataCivil, EventoAssinatura, Id, SituacaoAssinatura } from '@/types';
 import { avaliarAcesso } from './acesso';
 import { chamadoEmAndamento, criteriosNaBusca, dataContratacao, diasAte, filtrarRegistros, hojeMais, type BaseAdministrativa, type RegistroCRM } from './crm';
@@ -245,7 +246,7 @@ export interface ResumoRenovacoes {
 
 export function resumirRenovacoes(base: BaseAdministrativa, f: FiltroPainel, agora: Date = new Date()): ResumoRenovacoes {
   const grupo = filtrarRegistros(base, criteriosDoFiltro(f), agora);
-  const vencendo = grupo.filter((r) => r.assinatura?.situacao === 'ativa' && diasAte(r.assinatura.vencimento, agora) >= 0 && diasAte(r.assinatura.vencimento, agora) <= 30);
+  const vencendo = grupo.filter((r) => r.assinatura?.situacao === 'ativa' && r.assinatura.planoId !== PLANO_GRATIS && diasAte(r.assinatura.vencimento, agora) >= 0 && diasAte(r.assinatura.vencimento, agora) <= 30);
   const pagamentosRenovacao = (id: string) => base.pagamentos.filter((p) => p.assinanteId === id && p.operacao === 'renovacao');
   const realizadas = eventosNoPeriodo(base, 'renovacao', f, agora);
   const naoRenovadas = grupo.filter(

@@ -21,6 +21,7 @@ import { ListaDados } from '@/features/perfil/Blocos';
 import { useConsulta } from '@/hooks/useConsulta';
 import { avaliarAcesso, type CondicaoAcesso } from '@/services/acessoAssinatura';
 import { cancelarAssinatura, definirRenovacaoAutomatica, listarEventosAssinatura, listarPagamentos, listarPlanos, textoDuracao } from '@/services/comercial';
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import { formatarData, formatarMoeda } from '@/utils/formatacao';
 
 const PODE_RENOVAR: CondicaoAcesso[] = ['ativa', 'proxima_do_vencimento', 'em_atraso'];
@@ -57,12 +58,13 @@ export function MinhaAssinatura() {
   const acesso = acessoSessao ?? (sessao?.assinante ? avaliarAcesso(assinatura) : null);
   if (!acesso || !sessao?.assinante) return null;
   const condicao = CONDICOES[acesso.condicao];
-  const c = assinatura?.condicoes ?? null;
+  const gratis = assinatura?.planoId === PLANO_GRATIS;
+  const c = gratis ? null : (assinatura?.condicoes ?? null);
   const nomePlano = (id: string | null) => dados.dados?.planos.find((p) => p.id === id)?.nome ?? null;
   const plano = c?.planoNome ?? nomePlano(assinatura?.planoId ?? null);
   const pendente = dados.dados?.pagamentos.find((p) => p.situacao === 'aguardando') ?? null;
   const ultimo = dados.dados?.pagamentos[0] ?? null;
-  const ativaOuAtraso = assinatura && ['ativa', 'em_atraso'].includes(assinatura.situacao);
+  const ativaOuAtraso = assinatura && !gratis && ['ativa', 'em_atraso'].includes(assinatura.situacao);
 
   return (
     <>
@@ -141,6 +143,11 @@ export function MinhaAssinatura() {
           <section aria-labelledby="sec-acoes" className="flex flex-col gap-3">
             <CabecalhoSecao id="sec-acoes" titulo="O que você pode fazer" />
             <div className="flex flex-col gap-3">
+              {gratis && (
+                <BotaoLink to="/app/planos" icone={LayoutList} larguraTotal>
+                  Quero contratar
+                </BotaoLink>
+              )}
               {PODE_RENOVAR.includes(acesso.condicao) && (
                 <BotaoLink to="/app/planos?acao=renovar" icone={RefreshCw} larguraTotal>
                   Renovar minha assinatura

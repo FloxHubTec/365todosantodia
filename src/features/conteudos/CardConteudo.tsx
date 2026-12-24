@@ -1,3 +1,4 @@
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import { ChevronRight, CircleCheck, Clock, Heart, Lock, WifiOff } from 'lucide-react';
 import { CardLink } from '@/components/ui/Card';
 import { useBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
@@ -43,7 +44,7 @@ export function CardConteudo({ conteudo: c, autor, modulo, nota }: Props) {
         <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-legenda hyphens-auto wrap-anywhere">
           {acesso === 'outro_plano' && (
             <span className="inline-flex min-w-0 items-center gap-1 text-texto-secundario">
-              <Lock aria-hidden size={14} /> Disponível em outro plano
+              <Lock aria-hidden size={14} /> {planoAcesso === PLANO_GRATIS ? 'Disponível para assinantes' : 'Disponível em outro plano'}
             </span>
           )}
           {acesso === 'indisponivel' && (

@@ -4,6 +4,7 @@
  * preço por conta própria. Valores sempre em centavos inteiros (RN-10.2).
  */
 import { POLITICA_VIGENCIA, REGRA_FINANCEIRA_VIGENTE } from '@/config/comercial';
+import { PLANO_GRATIS } from './acessoInstitucional';
 import type { Assinatura, Centavos, CondicoesContratadas, MetodoPagamento, OperacaoAssinatura, Plano } from '@/types';
 
 /** Divide o total em parcelas inteiras; a diferença de arredondamento vai para a última (RN-11.8). */
@@ -68,6 +69,8 @@ const vigente = (a: Assinatura | null, agora: Date) => Boolean(a && new Date(a.v
  */
 export function operacaoPara(assinatura: Assinatura | null, planoId: string, agora: Date = new Date()): OperacaoAssinatura {
   if (!assinatura || assinatura.situacao === 'pendente') return 'contratacao';
+  // Do período grátis para um plano é a primeira contratação: começa a valer na hora.
+  if (assinatura.planoId === PLANO_GRATIS) return 'contratacao';
   const encerrada = ['expirada', 'cancelada', 'suspensa'].includes(assinatura.situacao) || !vigente(assinatura, agora);
   if (encerrada) return 'reativacao';
   return assinatura.planoId === planoId ? 'renovacao' : 'alteracao';

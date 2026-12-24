@@ -6,6 +6,7 @@
  * libera o item. Diário e dados íntimos não entram aqui.
  */
 import { clienteServidor } from './clienteServidor';
+import { PLANO_GRATIS } from './checkout';
 import { ErroApi } from './erros';
 
 export type MotivoAcesso =
@@ -41,7 +42,7 @@ export async function avaliarAcessoConteudo(usuarioId: string, conteudoId: strin
 
   const { data: conteudo, error: erroConteudo } = await cliente
     .from('conteudos')
-    .select('id, status_editorial, publicar_em, indisponivel, validade_ate')
+    .select('id, tipo_midia, status_editorial, publicar_em, indisponivel, validade_ate')
     .eq('id', conteudoId)
     .maybeSingle();
   if (erroConteudo) throw new ErroApi('INTERNO', 'Não foi possível conferir o conteúdo agora.', { causa: erroConteudo });
@@ -78,7 +79,13 @@ export async function avaliarAcessoConteudo(usuarioId: string, conteudoId: strin
 
   const { data: vinculos } = await cliente.from('conteudo_planos').select('plano_id').eq('conteudo_id', conteudoId);
   const planos = (vinculos ?? []).map((v) => v.plano_id as string);
-  if (planos.length > 0 && !planos.includes(assinatura.plano_id as string)) {
+  // Período grátis: só o que foi marcado para ele, e nunca e-book.
+  if (assinatura.plano_id === PLANO_GRATIS) {
+    const aberto = planos.includes(PLANO_GRATIS) && conteudo.tipo_midia !== 'pdf';
+    return aberto ? { podeVer: true, motivo: 'liberado' } : { podeVer: false, motivo: 'plano_nao_libera' };
+  }
+  const pagos = planos.filter((id) => id !== PLANO_GRATIS);
+  if (pagos.length > 0 && !pagos.includes(assinatura.plano_id as string)) {
     return { podeVer: false, motivo: 'plano_nao_libera' };
   }
 

@@ -3,6 +3,8 @@
  * pagamento só para demonstração: nenhuma cobrança real, nenhum PIX pagável, nenhum número
  * de cartão. A confirmação simulada atualiza a assinatura como o webhook fará na Fase 2.
  */
+import { DIAS_GRATIS, PLANO_GRATIS } from '@/utils/acessoInstitucional';
+import { somarDias } from '@/utils/datas';
 import { VALIDADE_PIX_MINUTOS } from '@/config/comercial';
 import { PARAMETROS_DEMONSTRATIVOS } from '@/config/financeiro';
 import * as dados from '@/mocks/dados';
@@ -275,6 +277,25 @@ export const operacoesAssinaturaMock = {
   async listarEventos(assinanteId: string): Promise<EventoAssinatura[]> {
     const locais = (await eventosLocais.listar().catch(() => [])).map((r) => r.dados);
     return esperar([...dados.eventosAssinatura, ...locais].filter((e) => e.assinanteId === assinanteId).sort((a, b) => b.em.localeCompare(a.em)));
+  },
+
+  async iniciarPeriodoGratis(assinanteId: string): Promise<void> {
+    const atual = await assinaturaAtual(assinanteId);
+    if (atual && atual.situacao !== 'pendente') throw new ErroAcesso('dados_invalidos');
+    const hoje = dataCivil();
+    await gravarAssinatura(assinanteId, {
+      id: `gratis-${assinanteId}`,
+      assinanteId,
+      planoId: PLANO_GRATIS,
+      situacao: 'ativa',
+      inicio: hoje,
+      vencimento: somarDias(hoje, DIAS_GRATIS - 1),
+      recorrente: false,
+      canceladaEm: null,
+      reativadaEm: null,
+      condicoes: null,
+    });
+    await registrarEvento({ assinanteId, tipo: 'periodo_gratis', planoDe: null, planoPara: PLANO_GRATIS, pagamentoId: null });
   },
 
   async cancelar(assinanteId: string, motivo: string | null): Promise<Assinatura> {

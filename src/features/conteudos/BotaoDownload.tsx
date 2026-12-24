@@ -2,6 +2,8 @@ import { CircleAlert, CircleCheck, Download, Trash2, X } from 'lucide-react';
 import { Botao } from '@/components/ui/Botao';
 import { useBibliotecaPessoal } from '@/contexts/BibliotecaPessoalContext';
 import { useConexao } from '@/contexts/ConexaoContext';
+import { useSessao } from '@/contexts/SessaoContext';
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import type { Conteudo } from '@/types';
 import { formatarTamanho } from '@/utils/texto';
 
@@ -13,7 +15,8 @@ import { formatarTamanho } from '@/utils/texto';
 export function BotaoDownload({ conteudo }: { conteudo: Conteudo }) {
   const { downloads, baixar, cancelarDownload, removerDoAparelho } = useBibliotecaPessoal();
   const { estado: conexao } = useConexao();
-  if (!conteudo.permiteDownload || !conteudo.arquivoUrl) return null;
+  const { planoAcesso } = useSessao();
+  if (!conteudo.permiteDownload || !conteudo.arquivoUrl || planoAcesso === PLANO_GRATIS) return null;
   const estado = downloads.get(conteudo.id);
   const textoBaixar = conteudo.tipoMidia === 'audio' ? 'Baixar para ouvir sem internet' : 'Baixar para usar sem internet';
   const tamanho = conteudo.tamanhoBytes ? formatarTamanho(conteudo.tamanhoBytes) : null;

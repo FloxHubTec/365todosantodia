@@ -4,6 +4,7 @@ import { BotaoLink } from '@/components/ui/Botao';
 import { useSessao } from '@/contexts/SessaoContext';
 import { registrarOcorrencia } from '@/services/diagnostico';
 import type { SituacaoAcesso } from '@/services/elegibilidade';
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import { formatarDiaMes } from '@/utils/formatacao';
 
 interface Props {
@@ -19,17 +20,20 @@ interface Props {
  * sem pressão comercial, e com a próxima ação possível. Etapa bloqueada não é erro.
  */
 export function AvisoAcesso({ acesso, item, conteudoId, jornadaId }: Props) {
-  const { titularId: assinanteId, assinatura } = useSessao();
+  const { titularId: assinanteId, assinatura, planoAcesso } = useSessao();
   const planoId = assinatura?.planoId ?? null;
+  const gratis = planoAcesso === PLANO_GRATIS;
   useEffect(() => {
     // Para o diagnóstico do Master: "um material não aparece no plano contratado".
-    if (acesso.situacao === 'outro_plano' && assinanteId) registrarOcorrencia({ tipo: 'acesso_fora_do_plano', assinanteId, planoId, conteudoId, jornadaId, codigo: 'plano' });
-  }, [acesso.situacao, assinanteId, planoId, conteudoId, jornadaId]);
+    if (acesso.situacao === 'outro_plano' && assinanteId && !gratis) registrarOcorrencia({ tipo: 'acesso_fora_do_plano', assinanteId, planoId, conteudoId, jornadaId, codigo: 'plano' });
+  }, [acesso.situacao, assinanteId, gratis, planoId, conteudoId, jornadaId]);
 
   const Item = item.charAt(0).toUpperCase() + item.slice(1);
   const [Icone, titulo, texto] =
     acesso.situacao === 'outro_plano'
-      ? [Lock, 'Disponível em outro plano', `${Item} está disponível em outro plano. Veja quais planos incluem este conteúdo.`]
+      ? gratis
+        ? [Lock, 'Disponível para assinantes', `${Item} não faz parte dos 3 dias grátis. Com um plano, você abre todos os conteúdos.`]
+        : [Lock, 'Disponível em outro plano', `${Item} está disponível em outro plano. Veja quais planos incluem este conteúdo.`]
       : acesso.situacao === 'indisponivel'
         ? [Clock, 'Temporariamente indisponível', `${Item} está fora do ar por um tempo. Tente de novo mais tarde.`]
         : acesso.situacao === 'antes_do_periodo'
@@ -44,7 +48,7 @@ export function AvisoAcesso({ acesso, item, conteudoId, jornadaId }: Props) {
       {acesso.situacao === 'outro_plano' && (
         <div className="flex flex-wrap gap-3">
           <BotaoLink to="/app/planos" variante="secundario" tamanho="compacto">
-            Conhecer os planos
+            {gratis ? 'Quero contratar' : 'Conhecer os planos'}
           </BotaoLink>
           <BotaoLink to="/app/perfil/assinatura" variante="terciario" tamanho="compacto">
             Ver minha assinatura

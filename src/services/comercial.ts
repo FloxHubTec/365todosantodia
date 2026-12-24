@@ -5,7 +5,7 @@
 import { repositorios } from '@/adapters';
 import type { NovoPagamento, ResultadoCartao } from '@/adapters/contratos';
 import type { Conteudo, Jornada, MetodoPagamento, Pagamento, Plano, TipoJornada } from '@/types';
-import { planoLibera } from '@/utils/acessoInstitucional';
+import { planosPagos, planoLibera } from '@/utils/acessoInstitucional';
 
 export * from '@/utils/comercial';
 export type { CartaoDemonstracao, NovoPagamento, PreviaCupom, ResultadoCartao } from '@/adapters/contratos';
@@ -80,8 +80,8 @@ export function inclusoNoPlano(plano: Pick<Plano, 'id'>, jornadas: Jornada[], co
     if (!planoLibera(j.planosAutorizados, plano.id)) continue;
     const grupo = GRUPO[j.tipo];
     if (grupo) resultado[grupo].push(j);
-    if (j.planosAutorizados.length > 0) resultado.exclusivos.push({ id: j.id, titulo: j.titulo });
+    if (planosPagos(j.planosAutorizados).length > 0) resultado.exclusivos.push({ id: j.id, titulo: j.titulo });
   }
-  for (const c of conteudos) if (c.planosAutorizados.length > 0 && c.planosAutorizados.includes(plano.id)) resultado.exclusivos.push({ id: c.id, titulo: c.titulo });
+  for (const c of conteudos) if (planosPagos(c.planosAutorizados).length > 0 && c.planosAutorizados.includes(plano.id)) resultado.exclusivos.push({ id: c.id, titulo: c.titulo });
   return resultado;
 }

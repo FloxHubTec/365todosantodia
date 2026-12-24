@@ -2,6 +2,16 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 24/12/2026 · Período grátis de 3 dias
+
+- Página `/gratis` e endereço gratuito.365todosantodia.com.br (redireciona para ela). O dia da entrada é o dia 1; no quarto dia o conteúdo fecha e aparece "Quero contratar". Uma vez por conta e por celular (`POST /api/gratis`).
+- O período é uma assinatura no plano interno "Período grátis" (fora de venda). Só abre o que estiver marcado para ele em Admin > Planos; e-book nunca abre e nada é guardado no aparelho. A regra vale na tela, no servidor e no banco.
+- Contratar durante o grátis vale na hora. Quem está no grátis não conta como assinatura ativa nem recebe aviso de vencimento.
+- Painel: botão "Período grátis" em Todos os assinantes, com quem está nos 3 dias, quem terminou e quem contratou depois.
+- Áudio de boas-vindas em primeiro lugar na tela Hoje, todos os dias, para todos. Escolhido no cadastro do conteúdo.
+- Correção: o último dia de qualquer assinatura vale até o fim do dia em Recife, e as datas sem hora aparecem no dia certo.
+- Migrações 20261224000000 (antes da publicação) e 20261224010000 (depois da publicação).
+
 ## 23/12/2026 · Exclusão definitiva no banco
 
 - Excluir uma conta passa a apagar o login e todos os dados da pessoa no banco, numa transação só (`excluir_conta`, migração 20261223193000). Cobranças não pagas também saem. Pagamentos confirmados ficam sem ligação com a pessoa (`pagamentos.assinante_id` aceita vazio) e a auditoria perde só o vínculo, sem mudar o registro.

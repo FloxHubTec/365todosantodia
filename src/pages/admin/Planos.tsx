@@ -3,6 +3,7 @@
  * o que muda aqui aparece em Planos e na liberação dos conteúdos. Mudança de condição comercial
  * vira nova versão (agora ou numa data); quem já assina mantém o que contratou.
  */
+import { PLANO_GRATIS, planoLibera } from '@/utils/acessoInstitucional';
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Copy, Pencil, Plus } from 'lucide-react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -193,7 +194,8 @@ function MatrizBeneficios({ dados, aoMudar }: { dados: ResumoCatalogo; aoMudar: 
   const todos = planos.map((p) => p.id);
   const podeMudar = permitido('planos', 'gerenciar');
   const itens = useMemo(() => dados.itens.filter((i) => !termo || normalizar(i.titulo).includes(normalizar(termo))), [dados.itens, termo]);
-  const libera = (i: ItemVinculavel, planoId: string) => i.planosAutorizados.length === 0 || i.planosAutorizados.includes(planoId);
+  const libera = (i: ItemVinculavel, planoId: string) => planoLibera(i.planosAutorizados, planoId);
+  const fixo = (i: ItemVinculavel, planoId: string) => i.bloqueado || (planoId === PLANO_GRATIS && i.formato === 'E-book');
 
   const alternar = async (i: ItemVinculavel, planoId: string, incluir: boolean) => {
     try {
@@ -219,7 +221,7 @@ function MatrizBeneficios({ dados, aoMudar }: { dados: ResumoCatalogo; aoMudar: 
             titulo: p.nome,
             alinhamento: 'centro' as const,
             render: (i: ItemVinculavel) =>
-              podeMudar && !i.bloqueado ? (
+              podeMudar && !fixo(i, p.id) ? (
                 <CaixaSelecao tamanho="admin" className="justify-center" rotulo={<span className="sr-only">{`${i.titulo} no plano ${p.nome}`}</span>} checked={libera(i, p.id)} onChange={(e) => void alternar(i, p.id, e.target.checked)} />
               ) : libera(i, p.id) ? (
                 'Liberado'
