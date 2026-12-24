@@ -8,6 +8,7 @@ import { registrarEvento } from '@/services/registroAuditoria';
 import { Carregando } from '@/components/ui/Carregando';
 import { useSessao } from '@/contexts/SessaoContext';
 import { pode, podeAcessarAmbiente, type AmbienteProtegido } from '@/services/permissoes';
+import { faltaEntrarNoGrupo } from '@/utils/acesso';
 import type { Acao, ModuloChave } from '@/types';
 import { AcessoNegado } from '@/pages/publico/AcessoNegado';
 import { AcessoRestrito } from '@/features/assinaturas/AcessoRestrito';
@@ -36,6 +37,15 @@ export function ExigirAmbiente({ ambiente, children }: { ambiente: AmbienteProte
         <AcessoNegado contexto={sessao.perfil === 'assinante' ? 'assinante' : 'painel'} />
       </>
     );
+  return <>{children}</>;
+}
+
+/** Nos 3 dias grátis, o grupo do WhatsApp vem antes do aplicativo. Contratar nunca fica preso aqui. */
+export function ExigirGrupoGratis({ children }: { children: ReactNode }) {
+  const { assinatura, suporte } = useSessao();
+  const { pathname, search } = useLocation();
+  const contratando = /^\/app\/(planos|checkout)(\/|$)/.test(pathname);
+  if (!suporte && !contratando && faltaEntrarNoGrupo(assinatura)) return <Navigate to="/gratis/grupo" replace state={{ de: pathname + search }} />;
   return <>{children}</>;
 }
 

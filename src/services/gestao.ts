@@ -129,6 +129,7 @@ export async function consultarCRM(op: Operador | null, c: ConsultaCRM, agora: D
     /** Período grátis: em andamento, encerrado sem contratar e quem contratou depois. */
     gratis: {
       abertos,
+      noGrupo: noGratis.filter((r) => r.assinatura?.grupoConfirmadoEm).length,
       encerrados: noGratis.length - abertos,
       contrataram: base.registros.filter((r) => passaram.has(r.assinante.id) && r.assinatura && !noPeriodoGratis(r)).length,
     },

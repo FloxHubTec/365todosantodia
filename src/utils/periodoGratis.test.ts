@@ -1,4 +1,5 @@
-import type { EventoAssinatura } from '@/types';
+import type { Assinatura, EventoAssinatura } from '@/types';
+import { faltaEntrarNoGrupo } from './acesso';
 import { estaVoltando } from './comercial';
 import { describe, expect, it } from 'vitest';
 import type { Assinatura } from '@/types';
@@ -42,5 +43,17 @@ describe('quem já teve acesso e contrata', () => {
 
   it('recebe as boas-vindas comuns quando é a primeira vez', () => {
     expect(estaVoltando(compra, [compra, ev('1', 'periodo_gratis', '2026-12-23T10:00:00Z', 'outra')])).toBe(false);
+  });
+});
+
+describe('grupo do WhatsApp nos 3 dias grátis', () => {
+  const gratis = { planoId: '30000000-0000-4000-8000-000000000000', situacao: 'ativa', inicio: '2026-12-23', vencimento: '2026-12-25' } as Assinatura;
+  const agora = new Date('2026-12-24T12:00:00-03:00');
+
+  it('vem antes do aplicativo só durante o grátis e até a confirmação', () => {
+    expect(faltaEntrarNoGrupo(gratis, agora)).toBe(true);
+    expect(faltaEntrarNoGrupo({ ...gratis, grupoConfirmadoEm: '2026-12-23T23:00:00Z' }, agora)).toBe(false);
+    expect(faltaEntrarNoGrupo({ ...gratis, planoId: 'mensal' }, agora)).toBe(false);
+    expect(faltaEntrarNoGrupo(gratis, new Date('2026-12-26T12:00:00-03:00'))).toBe(false);
   });
 });

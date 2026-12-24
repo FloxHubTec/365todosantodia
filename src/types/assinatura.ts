@@ -83,6 +83,8 @@ export interface Assinatura {
   mudancaProgramada?: MudancaProgramada | null;
   /** Liberação excepcional feita pela equipe, com justificativa e sem pagamento (PROMPT 09, seção 22). */
   origem?: 'pagamento' | 'liberacao_excepcional';
+  /** Período grátis: quando a pessoa confirmou que entrou no grupo do WhatsApp. */
+  grupoConfirmadoEm?: DataISO | null;
 }
 
 /** Operação que originou o pagamento. */

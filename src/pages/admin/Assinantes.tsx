@@ -146,7 +146,7 @@ export function Assinantes() {
 
       {criterios.planoId === PLANO_GRATIS && dados && (
         <p className="mb-4 text-admin-corpo">
-          Nos 3 dias grátis agora: {formatarNumero(dados.gratis.abertos)}. Terminaram e não contrataram: {formatarNumero(dados.gratis.encerrados)}. Contrataram depois: {formatarNumero(dados.gratis.contrataram)}.
+          Nos 3 dias grátis agora: {formatarNumero(dados.gratis.abertos)}. Terminaram e não contrataram: {formatarNumero(dados.gratis.encerrados)}. Contrataram depois: {formatarNumero(dados.gratis.contrataram)}. Confirmaram que entraram no grupo do WhatsApp, entre os que não contrataram: {formatarNumero(dados.gratis.noGrupo)}.
         </p>
       )}
 

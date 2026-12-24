@@ -6,7 +6,7 @@ import { PublicoLayout } from '@/layouts/PublicoLayout';
 import { pedidoNaUrl } from '@/services/previa';
 import { ErroRota } from '@/pages/publico/ErroRota';
 import NaoEncontradaPublica, { NaoEncontrada } from '@/pages/publico/NaoEncontrada';
-import { ExigirAcessoConteudo, ExigirAmbiente, ExigirModulo } from './guardas';
+import { ExigirAcessoConteudo, ExigirAmbiente, ExigirGrupoGratis, ExigirModulo } from './guardas';
 
 /** Carrega uma página nomeada sob demanda (uma parte do pacote por tela). */
 // A assinatura de React.lazy exige ComponentType<any>; as props reais seguem tipadas por M[K].
@@ -23,6 +23,7 @@ const Entrar = sobDemanda(() => import('@/pages/publico/Entrar'), 'Entrar');
 const BoasVindas = sobDemanda(() => import('@/pages/publico/BoasVindas'), 'BoasVindas');
 const Cadastro = sobDemanda(() => import('@/pages/publico/Cadastro'), 'Cadastro');
 const PeriodoGratis = sobDemanda(() => import('@/pages/publico/PeriodoGratis'), 'PeriodoGratis');
+const GrupoGratis = sobDemanda(() => import('@/pages/publico/GrupoGratis'), 'GrupoGratis');
 const CadastroFoto = sobDemanda(() => import('@/pages/publico/CadastroFoto'), 'CadastroFoto');
 const RecuperarSenha = sobDemanda(() => import('@/pages/publico/RecuperarSenha'), 'RecuperarSenha');
 const RedefinirSenha = sobDemanda(() => import('@/pages/publico/RedefinirSenha'), 'RedefinirSenha');
@@ -267,11 +268,14 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'login', element: <Navigate to="/entrar" replace /> },
           { path: 'cadastro', element: <Cadastro /> },
           { path: 'gratis', element: <PeriodoGratis /> },
+          { path: 'gratis/grupo', element: <GrupoGratis /> },
           {
             path: 'cadastro/foto',
             element: (
               <ExigirAmbiente ambiente="assinante">
-                <CadastroFoto />
+                <ExigirGrupoGratis>
+                  <CadastroFoto />
+                </ExigirGrupoGratis>
               </ExigirAmbiente>
             ),
           },
@@ -291,7 +295,9 @@ export const definicoesRotas: RouteObject[] = [
         path: 'app',
         element: (
           <ExigirAmbiente ambiente="assinante">
-            <AppLayout />
+            <ExigirGrupoGratis>
+              <AppLayout />
+            </ExigirGrupoGratis>
           </ExigirAmbiente>
         ),
         children: [

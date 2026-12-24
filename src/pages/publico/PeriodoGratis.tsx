@@ -35,7 +35,7 @@ export function PeriodoGratis() {
     try {
       await iniciarPeriodoGratis(assinante.id);
       await recarregar();
-      void navegar(INICIO_APLICATIVO, { replace: true });
+      void navegar('/gratis/grupo', { replace: true });
     } catch (e) {
       setErro(mensagemDeErro(e));
       setEnviando(false);

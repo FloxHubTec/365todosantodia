@@ -298,6 +298,11 @@ export const operacoesAssinaturaMock = {
     await registrarEvento({ assinanteId, tipo: 'periodo_gratis', planoDe: null, planoPara: PLANO_GRATIS, pagamentoId: null });
   },
 
+  async confirmarGrupoGratis(assinanteId: string): Promise<void> {
+    const atual = await assinaturaAtual(assinanteId);
+    if (atual?.planoId === PLANO_GRATIS) await gravarAssinatura(assinanteId, { ...atual, grupoConfirmadoEm: agoraIso() });
+  },
+
   async cancelar(assinanteId: string, motivo: string | null): Promise<Assinatura> {
     const atual = await assinaturaAtual(assinanteId);
     if (!atual || !['ativa', 'em_atraso'].includes(atual.situacao)) throw new ErroAcesso('dados_invalidos');
