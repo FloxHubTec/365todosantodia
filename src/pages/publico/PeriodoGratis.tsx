@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, CalendarCheck, Headphones, LockOpen, type LucideIcon } from 'lucide-react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
 import { Botao, BotaoLink } from '@/components/ui/Botao';
 import { Carregando } from '@/components/ui/Carregando';
@@ -21,7 +21,7 @@ export function PeriodoGratis() {
   const { sessao, carregando, assinatura, recarregar } = useSessao();
   const navegar = useNavigate();
   const [enviando, setEnviando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>((useLocation().state as { erro?: string } | null)?.erro ?? null);
 
   if (carregando) return <Carregando />;
   const assinante = sessao?.assinante ?? null;

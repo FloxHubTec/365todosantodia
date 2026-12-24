@@ -9,6 +9,11 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 - Rotina de 15 minutos confere autorizações e repete cancelamentos que falharam.
 - O Pix automático não aceita divisão do valor: a parte da FloxHub fica anotada como `repasse_devido` em cada mês.
 
+## 24/12/2026 · Aviso claro quando os 3 dias grátis já foram usados
+
+- Quem se cadastra com um celular que já usou o grátis vê o motivo assim que termina o cadastro, sem precisar tocar de novo.
+- O endereço `/grátis`, com acento, leva para `/gratis`.
+
 ## 24/12/2026 · Grupo do WhatsApp nos 3 dias grátis
 
 - Logo depois do cadastro dos 3 dias grátis, antes de qualquer tela do aplicativo, aparece o convite ao grupo do WhatsApp (`/gratis/grupo`). O botão de continuar só libera depois que a pessoa abre o convite. Planos e pagamento continuam livres.
