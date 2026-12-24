@@ -210,7 +210,7 @@ export function HistoricoEditorial({ tipo, id, versao }: { tipo: TipoItemEditori
           legenda="Histórico de alterações"
           itens={dados.alteracoes}
           chaveItem={(a) => a.id}
-          vazio="Sem alterações da equipe. O item está como veio no acervo de demonstração."
+          vazio="Sem alterações da equipe. O item está como foi cadastrado."
           colunas={[
             { chave: 'em', titulo: 'Quando', render: (a) => formatarDataHora(a.em) },
             { chave: 'quem', titulo: 'Quem', render: (a) => a.autor.nome },

@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { ICONE_DIARIO, ICONE_MODULO, ICONE_PLANNER } from '@/features/conteudos/icones';
+import { useComConteudo } from '@/features/conteudos/useComConteudo';
 
 /** Nomes oficiais (DESIGN_SYSTEM 17.2) e descrições do PROMPT 05. */
 export const MODULOS_HOJE: Array<{ titulo: string; descricao: string; para: string; icone: LucideIcon }> = [
@@ -14,13 +15,14 @@ export const MODULOS_HOJE: Array<{ titulo: string; descricao: string; para: stri
 
 /** Grade 2 × 3 das referências; uma coluna em telas muito estreitas ou com texto ampliado. */
 export function ModulosAcessoRapido() {
+  const tem = useComConteudo();
   return (
     <section aria-labelledby="titulo-modulos">
       <h2 id="titulo-modulos" className="sr-only">
         Módulos
       </h2>
       <ul className="grid grid-cols-1 gap-3 celular:grid-cols-2 texto-ampliado:celular:grid-cols-1">
-        {MODULOS_HOJE.map(({ titulo, descricao, para, icone: Icone }) => (
+        {MODULOS_HOJE.filter((m) => tem.destino(m.para)).map(({ titulo, descricao, para, icone: Icone }) => (
           <li key={para} className="flex">
             <Link
               to={para}

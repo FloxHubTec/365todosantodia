@@ -12,14 +12,14 @@ import { CardJornada, rotaDaEtapa, rotaDaJornada } from '@/features/conteudos/jo
 import { VOCABULARIO } from '@/features/conteudos/rotulos';
 import { useCategorias } from '@/features/conteudos/useAcervo';
 import { ContinuarDeOndeParei } from '@/features/explorar/Continuidade';
+import { TIPOS_ESCOLA } from '@/features/conteudos/useComConteudo';
 import { useConsulta } from '@/hooks/useConsulta';
 import { listarJornadas } from '@/services/conteudos';
 import { resumoJornada } from '@/services/jornadas';
-import type { Jornada, TipoJornada } from '@/types';
+import type { Jornada } from '@/types';
 import { dataCivil, formatarData } from '@/utils/formatacao';
 
 /** Formatos que compõem a Escola da Vida (DT-049). O Fortemente entra como treinamento, sem cópia. */
-const TIPOS_ESCOLA: TipoJornada[] = ['serie', 'curso', 'treinamento'];
 const daEscola = (j: Jornada) => TIPOS_ESCOLA.includes(j.tipo);
 
 /** A50. Escola da Vida: séries, cursos e treinamentos, com o que a pessoa já começou primeiro. */

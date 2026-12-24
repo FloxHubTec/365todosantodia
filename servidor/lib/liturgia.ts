@@ -62,7 +62,7 @@ export function extrairEvangelho(html: string): LiturgiaDoDia | null {
   if (!aba) return null;
 
   const paragrafos = [...aba.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)]
-    .map((p) => (p[1] ?? '').replace(/<strong>\s*\d+[a-z]?\s*<\/strong>/gi, ''))
+    .map((p) => (p[1] ?? '').replace(/<strong>(?:\s|&nbsp;|&#160;)*\d+[a-z]?(?:\s|&nbsp;|&#160;)*<\/strong>/gi, ' '))
     .filter((p) => !/<iframe/i.test(p));
   const indiceCabecalho = paragrafos.findIndex((p) => /Evangelho/.test(decodificar(p)) && /\([^)]+\)/.test(p));
   if (indiceCabecalho < 0) return null;

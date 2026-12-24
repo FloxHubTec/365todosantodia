@@ -457,7 +457,7 @@ function ListaFila({ automacaoId }: { automacaoId: string | null }) {
         acoes={
           permitido('automacoes', 'gerenciar') ? (
             <Botao tamanho="admin" icone={Play} carregando={processando} textoCarregando="Processando" onClick={() => void processar()}>
-              Processar a fila agora (demonstração)
+              Processar a fila agora
             </Botao>
           ) : undefined
         }

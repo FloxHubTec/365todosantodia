@@ -13,6 +13,7 @@ import { iconeDoConteudo, ICONE_BIBLIOTECA, ICONE_JORNADA, ICONE_MODULO } from '
 import { CardJornada, rotaDaEtapa, rotaDaJornada } from '@/features/conteudos/jornadas';
 import { BIBLIOTECAS, TIPO_RESULTADO } from '@/features/conteudos/rotulos';
 import { useAutores, useCategorias } from '@/features/conteudos/useAcervo';
+import { useComConteudo } from '@/features/conteudos/useComConteudo';
 import { ContinuarDeOndeParei } from '@/features/explorar/Continuidade';
 import { ParaVoce } from '@/features/explorar/ParaVoce';
 import { CarrosselDestaques, ListaAreas, ListaVitrine, useItensReferenciados } from '@/features/explorar/Vitrine';
@@ -65,8 +66,9 @@ export function Explorar() {
 
 /** Categorias principais do Explorar e da Escola da Vida, vindas do cadastro (RN-03.4). */
 function Temas() {
+  const tem = useComConteudo();
   const categorias = useCategorias();
-  const lista = (categorias.dados ?? []).filter((c) => (c.modulo === 'explorar' || c.modulo === 'escola') && c.ativa && !c.paiId);
+  const lista = (categorias.dados ?? []).filter((c) => (c.modulo === 'explorar' || c.modulo === 'escola') && c.ativa && !c.paiId && tem.categoria(c.id));
   if (lista.length === 0) return null;
   return (
     <section aria-labelledby="titulo-temas">
@@ -436,6 +438,7 @@ function AudiosRecebidos() {
 
 /** A57. Travessias: em andamento, disponíveis e concluídas, calculadas dos registros. */
 export function Travessias() {
+  const tem = useComConteudo();
   const consulta = useConsulta(() => listarJornadas({ tipos: ['travessia'] }), []);
   return (
     <div className="flex flex-col gap-8">
@@ -449,9 +452,11 @@ export function Travessias() {
       ) : (
         <EstadoVazio icone={Route} titulo="Nenhuma travessia disponível agora" descricao="Quando uma nova travessia for publicada, ela aparece aqui." />
       )}
-      <Link to="/app/espiritualidade/retiros" className="inline-flex toque-minimo items-center gap-2 self-start rounded-medio font-semibold text-link underline underline-offset-4 foco-visivel">
-        <ICONE_JORNADA.retiro aria-hidden size={20} /> Ver também os retiros digitais
-      </Link>
+      {tem.destino('/app/espiritualidade/retiros') && (
+        <Link to="/app/espiritualidade/retiros" className="inline-flex toque-minimo items-center gap-2 self-start rounded-medio font-semibold text-link underline underline-offset-4 foco-visivel">
+          <ICONE_JORNADA.retiro aria-hidden size={20} /> Ver também os retiros digitais
+        </Link>
+      )}
     </div>
   );
 }

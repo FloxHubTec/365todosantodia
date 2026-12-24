@@ -309,7 +309,7 @@ export function Autores() {
         }
       />
       <Alerta tom="informacao" titulo="Créditos verdadeiros" className="mb-6">
-        Material de demonstração não pode ser atribuído ao Padre Alex. Fotografias só com autorização, na Fase 2.
+        Só atribua ao Padre Alex o que for de autoria dele. Fotografias só com autorização.
       </Alerta>
       {consulta.situacao === 'erro' ? (
         <EstadoErro tamanho="admin" titulo="Não foi possível carregar os autores" descricao={mensagemDeErro(consulta.erro)} aoTentarNovamente={consulta.recarregar} />

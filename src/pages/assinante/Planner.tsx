@@ -1248,7 +1248,7 @@ export function Modelos() {
           ))}
         </ul>
       )}
-      <p className="text-apoio text-texto-secundario">Exemplos preparados pela equipe do aplicativo para demonstração.</p>
+      <p className="text-apoio text-texto-secundario">Sugestões preparadas pela equipe do aplicativo.</p>
     </div>
   );
 }

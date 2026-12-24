@@ -9,7 +9,7 @@ const PAGINA = `
 <div id="liturgia-2" class="tab-pane"><p>Evangelho <strong>(Lc 1,46-56)</strong></p>
 <p><div class="embeds-audio"><iframe src="x"></iframe></div></p>
 <p>&mdash; Gl&oacute;ria a v&oacute;s, Senhor.</p>
-<p>Naquele tempo, <strong>46</strong> Maria disse: &quot;Exemplo&quot; &mdash; e seguiu.</p>
+<p>Naquele tempo, <strong>46</strong> Maria disse: &quot;Exemplo&quot; &mdash; e seguiu,<strong>&nbsp;47</strong>&nbsp;em paz.</p>
 <p> — Palavra da Salvação.</p></div>
 </div>`;
 
@@ -19,7 +19,7 @@ describe('liturgia diária', () => {
     expect(r).toEqual({
       titulo: '4ª Semana do Advento | Terça-feira',
       referencia: 'Lc 1,46-56',
-      texto: ['Glória a vós, Senhor.', 'Naquele tempo, Maria disse: "Exemplo", e seguiu.', 'Palavra da Salvação.'],
+      texto: ['Glória a vós, Senhor.', 'Naquele tempo, Maria disse: "Exemplo", e seguiu, em paz.', 'Palavra da Salvação.'],
     });
     expect(r?.texto.join(' ')).not.toMatch(/[—–]/);
   });
