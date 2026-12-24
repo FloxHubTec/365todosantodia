@@ -22,6 +22,7 @@ import { Tabela } from '@/components/ui/Tabela';
 import { useAvisos } from '@/components/feedback/Avisos';
 import { MODULOS, NOME_ACAO } from '@/config/modulos';
 import { useOperador } from '@/features/administracao/comum';
+import { DialogoConta, DialogoEditarConta, TEXTO_ACAO_CONTA } from '@/features/administracao/DialogoConta';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
 import {
@@ -30,12 +31,10 @@ import {
   definirPermissaoIndividual,
   duplicarFuncao,
   editarAdministrador,
-  editarConta,
   listarAdministradores,
   listarContas,
   listarFuncoes,
   listarModulosDesativados,
-  mudarConta,
   mudarSituacao,
   mudarSituacaoFuncao,
   obterAdministrador,
@@ -1153,113 +1152,8 @@ const ROTULO_TIPO_CONTA: Record<ContaPlataforma['tipo'], string> = { assinante: 
 
 const ROTULO_SITUACAO_CONTA: Record<SituacaoConta, string> = { ativa: 'Liberada', suspensa: 'Suspensa' };
 
-const TEXTO_ACAO_CONTA: Record<AcaoConta, { titulo: string; mensagem: string; confirmar: string; feito: string }> = {
-  suspender: { titulo: 'Suspender', mensagem: 'A pessoa não consegue mais entrar. Nada é apagado e você pode liberar de novo quando quiser. A cobrança e o plano não mudam.', confirmar: 'Suspender', feito: 'Conta suspensa.' },
-  liberar: { titulo: 'Liberar', mensagem: 'A pessoa volta a entrar com a mesma senha, com o plano ou a função que já tinha.', confirmar: 'Liberar', feito: 'Conta liberada.' },
-  excluir: { titulo: 'Excluir', mensagem: 'O usuário é apagado do sistema e do banco de dados. Não dá para desfazer.', confirmar: 'Sim', feito: 'Usuário excluído.' },
-};
-
-function DialogoConta({ conta, acao, aoFechar, aoConfirmar }: { conta: ContaPlataforma; acao: AcaoConta; aoFechar: () => void; aoConfirmar: (motivo: string, confirmacao: string) => Promise<void> }) {
-  const excluindo = acao === 'excluir';
-  // Excluir pede só o sim: o motivo do histórico e o e-mail conferido no servidor vão da própria conta.
-  const [motivo, setMotivo] = useState(excluindo ? 'Exclusão confirmada na tela Usuários.' : '');
-  const [erro, setErro] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const texto = TEXTO_ACAO_CONTA[acao];
-  const pronto = motivo.trim().length >= 10;
-  const confirmar = async () => {
-    setErro(null);
-    setEnviando(true);
-    try {
-      await aoConfirmar(motivo, excluindo ? conta.email : '');
-      aoFechar();
-    } catch (x) {
-      setErro(mensagemDeErro(x));
-      setEnviando(false);
-    }
-  };
-  return (
-    <Dialogo
-      aberto
-      aoFechar={aoFechar}
-      titulo={excluindo ? 'Excluir este usuário?' : `${texto.titulo}: ${conta.nome}`}
-      descricao={excluindo ? `${conta.nome} (${conta.email}). ${texto.mensagem}` : texto.mensagem}
-      tamanho="admin"
-      acoes={
-        <>
-          <Botao tamanho="admin" variante="secundario" onClick={aoFechar} disabled={enviando}>
-            Cancelar
-          </Botao>
-          <Botao tamanho="admin" variante={acao === 'liberar' ? 'primario' : 'critico'} onClick={() => void confirmar()} disabled={!pronto} carregando={enviando}>
-            {texto.confirmar}
-          </Botao>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-4">
-        {!excluindo && <AreaTexto tamanho="admin" rotulo="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={2} maxLength={500} ajuda="Ao menos 10 caracteres. Fica no histórico." obrigatorio />}
-        {erro && (
-          <Alerta tom="erro" titulo="Não foi possível concluir" urgente>
-            {erro}
-          </Alerta>
-        )}
-      </div>
-    </Dialogo>
-  );
-}
-
-function DialogoEditarConta({ conta, aoFechar, aoSalvar }: { conta: ContaPlataforma; aoFechar: () => void; aoSalvar: (dados: { nome: string; telefone: string }) => Promise<void> }) {
-  const [nome, setNome] = useState(conta.nome);
-  const [telefone, setTelefone] = useState(conta.telefone);
-  const [erro, setErro] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const salvar = async () => {
-    setErro(null);
-    setEnviando(true);
-    try {
-      await aoSalvar({ nome, telefone });
-      aoFechar();
-    } catch (x) {
-      setErro(mensagemDeErro(x));
-      setEnviando(false);
-    }
-  };
-  return (
-    <Dialogo
-      aberto
-      aoFechar={aoFechar}
-      titulo={`Editar: ${conta.nome}`}
-      tamanho="admin"
-      acoes={
-        <>
-          <Botao tamanho="admin" variante="secundario" onClick={aoFechar} disabled={enviando}>
-            Cancelar
-          </Botao>
-          <Botao tamanho="admin" onClick={() => void salvar()} carregando={enviando}>
-            Salvar
-          </Botao>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-4">
-        <Campo tamanho="admin" rotulo="Nome completo" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} autoComplete="off" obrigatorio />
-        <Campo tamanho="admin" type="tel" rotulo="Celular com DDD" value={telefone} onChange={(e) => setTelefone(e.target.value)} autoComplete="off" />
-        <p className="text-admin-corpo text-texto-secundario">
-          E-mail de entrada: {conta.email}. {conta.tipo === 'administrador' ? 'Para trocar o e-mail ou a função, use "Mudar função".' : 'Só a própria pessoa troca, em Meus dados, com a senha dela.'}
-        </p>
-        {erro && (
-          <Alerta tom="erro" titulo="Não foi possível salvar" urgente>
-            {erro}
-          </Alerta>
-        )}
-      </div>
-    </Dialogo>
-  );
-}
-
 export function UsuariosMaster() {
   const operador = useOperador();
-  const { mostrar } = useAvisos();
   const [parametros] = useSearchParams();
   const definir = useDefinir();
   const [editando, setEditando] = useState<ContaPlataforma | null>(null);
@@ -1363,27 +1257,10 @@ export function UsuariosMaster() {
         </>
       )}
       {editando && (
-        <DialogoEditarConta
-          conta={editando}
-          aoFechar={() => setEditando(null)}
-          aoSalvar={async (dados) => {
-            await editarConta(operador, editando, dados);
-            mostrar({ tom: 'sucesso', mensagem: 'Dados atualizados.' });
-            consulta.recarregar();
-          }}
-        />
+        <DialogoEditarConta conta={editando} aoFechar={() => setEditando(null)} aoFeito={consulta.recarregar} />
       )}
       {mudando && (
-        <DialogoConta
-          conta={mudando.conta}
-          acao={mudando.acao}
-          aoFechar={() => setMudando(null)}
-          aoConfirmar={async (motivo, confirmacao) => {
-            await mudarConta(operador, mudando.conta, mudando.acao, motivo, confirmacao);
-            mostrar({ tom: 'sucesso', mensagem: TEXTO_ACAO_CONTA[mudando.acao].feito });
-            consulta.recarregar();
-          }}
-        />
+        <DialogoConta pessoas={[mudando.conta]} acao={mudando.acao} aoFechar={() => setMudando(null)} aoFeito={consulta.recarregar} />
       )}
     </>
   );

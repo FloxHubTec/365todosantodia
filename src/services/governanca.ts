@@ -500,7 +500,7 @@ export async function listarContas(op: Operador | null, f: FiltroContas = {}): P
  * Suspende, libera ou exclui a conta inteira. Excluir não tem volta: apaga os dados pessoais e
  * mantém só pagamentos e auditoria. O servidor repete todas as verificações.
  */
-export async function mudarConta(op: Operador | null, conta: ContaPlataforma, acao: AcaoConta, motivo: string, confirmacao = ''): Promise<void> {
+export async function mudarConta(op: Operador | null, conta: Pick<ContaPlataforma, 'usuarioId'>, acao: AcaoConta, motivo: string, confirmacao = ''): Promise<void> {
   exigir(op, 'governanca', 'gerenciar');
   exigirMotivo(motivo);
   const atual = (await listarContas(op)).find((c) => c.usuarioId === conta.usuarioId);
@@ -517,7 +517,7 @@ export async function mudarConta(op: Operador | null, conta: ContaPlataforma, ac
 }
 
 /** Corrige nome e telefone de uma conta. O e-mail de entrada só a própria pessoa troca, com a senha dela. */
-export async function editarConta(op: Operador | null, conta: ContaPlataforma, dados: { nome: string; telefone: string }): Promise<void> {
+export async function editarConta(op: Operador | null, conta: Pick<ContaPlataforma, 'usuarioId'>, dados: { nome: string; telefone: string }): Promise<void> {
   exigir(op, 'governanca', 'gerenciar');
   const atual = (await listarContas(op)).find((c) => c.usuarioId === conta.usuarioId);
   if (!atual) throw new ErroEditorial('Esta conta não existe mais.');

@@ -18,10 +18,11 @@ import { Paginacao } from '@/components/ui/Paginacao';
 import { Dialogo } from '@/components/ui/Sobreposicao';
 import { Tabela } from '@/components/ui/Tabela';
 import { OPCOES_SITUACAO, ROTULOS_SITUACAO, SeloSituacao, useOperador, type SituacaoCRM } from '@/features/administracao/comum';
+import { BotaoExcluirAssinante } from '@/features/administracao/DialogoConta';
 import { SITUACAO_CONTA } from '@/features/assinaturas/situacao';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
-import { aplicarAcaoAcesso, consultarCRM, obterAcesso } from '@/services/gestao';
+import { aplicarAcaoAcesso, consultarCRM, obterAcesso, type LinhaCRM } from '@/services/gestao';
 import type { Assinatura, Plano, TipoAcaoAcesso } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
 import { avaliarAcesso, type CondicaoAcesso } from '@/utils/acesso';
@@ -105,6 +106,7 @@ export function Acessos() {
             legenda="Acesso por pessoa"
             colunas={[
               { chave: 'nome', titulo: 'Pessoa', cabecalhoLinha: true, render: (r) => <Link to={`/admin/acessos/${r.assinante.id}`} className={link}>{r.assinante.nome}</Link> },
+              ...(operador?.perfil === 'master' ? [{ chave: 'excluir', titulo: 'Excluir', render: (r: LinhaCRM) => <BotaoExcluirAssinante usuarioId={r.assinante.usuarioId} nome={r.assinante.nome} email={r.email} aoExcluir={consulta.recarregar} /> }] : []),
               { chave: 'numero', titulo: 'Número', render: (r) => r.assinante.numeroPublico },
               { chave: 'plano', titulo: 'Plano', render: (r) => r.plano?.nome ?? 'Sem plano' },
               { chave: 'situacao', titulo: 'Assinatura', render: (r) => <SeloSituacao assinatura={r.assinatura} /> },

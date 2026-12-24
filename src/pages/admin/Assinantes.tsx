@@ -15,9 +15,11 @@ import { CampoBusca } from '@/components/ui/CampoBusca';
 import { CaixaSelecao, GrupoOpcoes } from '@/components/ui/Escolhas';
 import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { Paginacao } from '@/components/ui/Paginacao';
+import { SeloStatus } from '@/components/ui/SeloStatus';
 import { Dialogo } from '@/components/ui/Sobreposicao';
 import { Tabela, type ColunaTabela } from '@/components/ui/Tabela';
 import { ROTULOS_SITUACAO, SeloSituacao, useOperador } from '@/features/administracao/comum';
+import { AcoesMarcados, BotaoExcluirAssinante } from '@/features/administracao/DialogoConta';
 import { DialogoExportacao } from '@/features/administracao/DialogoExportacao';
 import { CriteriosEmUso, descreverCriterios, PainelFiltrosCRM, semChaves } from '@/features/administracao/FiltrosCRM';
 import { useConsulta } from '@/hooks/useConsulta';
@@ -92,9 +94,13 @@ export function Assinantes() {
           ) : (
             <span className="font-semibold">{r.assinante.nome}</span>
           )}
+          {r.situacaoConta !== 'ativo' && <SeloStatus tom="atencao" tamanho="admin">Conta suspensa</SeloStatus>}
         </span>
       ),
     },
+    ...(operador?.perfil === 'master'
+      ? [{ chave: 'excluir', titulo: 'Excluir', render: (r: LinhaCRM) => <BotaoExcluirAssinante usuarioId={r.assinante.usuarioId} nome={r.assinante.nome} email={r.email} aoExcluir={() => { alternar(r.assinante.id, false); consulta.recarregar(); }} /> }]
+      : []),
     { chave: 'numero', titulo: 'Número', ordenavel: true, render: (r) => r.assinante.numeroPublico },
     { chave: 'email', titulo: 'E-mail', render: (r) => r.email },
     { chave: 'telefone', titulo: 'Telefone', render: (r) => formatarTelefone(r.telefone) },
@@ -170,6 +176,13 @@ export function Assinantes() {
                   Marcar todas as {formatarNumero(dados.total)}
                 </Botao>
               )}
+              <AcoesMarcados
+                pessoas={itensPagina.filter((r) => marcados.includes(r.assinante.id)).map((r) => ({ usuarioId: r.assinante.usuarioId, nome: r.assinante.nome, email: r.email, telefone: r.telefone, situacao: r.situacaoConta === 'ativo' ? 'ativa' : 'suspensa' }))}
+                aoFeito={(excluidas) => {
+                  if (excluidas) setMarcados([]);
+                  consulta.recarregar();
+                }}
+              />
               {marcados.length > 0 && (
                 <Botao tamanho="adminPequeno" variante="terciario" onClick={() => setMarcados([])}>
                   Desmarcar todas
