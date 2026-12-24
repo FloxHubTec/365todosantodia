@@ -225,7 +225,7 @@ export async function criarPedido(entrada: PedidoValidado, origem: string): Prom
   const plano = await carregarPlano(entrada.plano);
   const preco = await precoDoPlano(plano, entrada.metodo, entrada.cupom, await assinanteDoEmail(entrada.email));
   // Desconto é para uma compra; na cobrança todo mês ele se repetiria para sempre.
-  if (entrada.todoMes && preco.cupomCodigo) throw new ErroApi('DADOS_INVALIDOS', 'O cupom vale para pagar só 1 mês. Escolha essa opção ou retire o cupom.');
+  if (entrada.todoMes && preco.cupomCodigo) throw new ErroApi('DADOS_INVALIDOS', 'Este cupom não vale para o plano Mensal.');
   // O valor da tela só serve para comparar: ninguém paga diferente do que viu.
   if (preco.valorCentavos !== entrada.valorExibido) {
     throw new ErroApi('DADOS_INVALIDOS', 'O valor desta oferta mudou. Confira o novo valor antes de continuar.');
