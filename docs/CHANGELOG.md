@@ -5,7 +5,7 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 ## 24/12/2026 · Correções do teste de uso
 
 - Menu sem telas vazias: Escola da Vida, Vídeos, Ferramentas Práticas, Retiros digitais, Exame de consciência e temas sem conteúdo só aparecem quando há algo publicado (`useComConteudo`). Voltam sozinhos quando a equipe publica. Os temas de Bem estar e Preciso de uma Pausa continuam fixos.
-- Tela Hoje mais rápida: o acervo é lido uma vez e compartilhado entre os cartões, e o áudio do dia faz as consultas ao mesmo tempo, não uma depois da outra.
+- Tela Hoje mais rápida: o acervo é lido uma vez e compartilhado entre os cartões, e o áudio do dia faz as consultas ao mesmo tempo, não uma depois da outra. A identificação da pessoa é consultada uma vez só, e não uma vez por cartão.
 - Evangelho sem números de versículo soltos no texto importado.
 - Benefícios dos planos com os nomes atuais dos módulos (ajuste nos dados).
 - Retirada a palavra "demonstração" das telas em uso real. O saque continua identificado como simulado, porque ainda não transfere dinheiro.
