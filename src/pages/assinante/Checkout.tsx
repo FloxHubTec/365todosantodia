@@ -27,6 +27,8 @@ import {
   iniciarCobrancaCartao,
   iniciarPagamento,
   listarCartoesDemonstracao,
+  estaVoltando,
+  listarEventosAssinatura,
   listarPlanos,
   novaVigencia,
   obterCobrancaPix,
@@ -624,10 +626,17 @@ const CONFIRMACAO: Record<OperacaoAssinatura, string> = {
 
 /** A70 Resultado do pagamento: confirmado, recusado, expirado ou ainda aguardando (seção 24). */
 export function ResultadoPagamento() {
-  const { pedidoId, consulta, pagamento, equipe } = usePagamento();
+  const { pedidoId, assinanteId, consulta, pagamento, equipe } = usePagamento();
   const { sessao, assinatura, recarregar } = useSessao();
   const atualizou = useRef(false);
   const confirmado = pagamento?.situacao === 'confirmado';
+  // Quem já usou os 3 dias grátis ou já foi assinante é recebido de volta.
+  const voltou = useConsulta(async () => {
+    if (!assinanteId || !confirmado) return false;
+    const eventos = await listarEventosAssinatura(assinanteId).catch(() => []);
+    const desta = eventos.find((e) => e.pagamentoId === pedidoId);
+    return desta ? estaVoltando(desta, eventos) : false;
+  }, [assinanteId, pedidoId, confirmado]).dados;
 
   // A confirmação muda a assinatura: a sessão é lida de novo uma vez para liberar o acesso.
   useEffect(() => {
@@ -685,7 +694,8 @@ export function ResultadoPagamento() {
       <div className="flex flex-col gap-6">
         <Card className="flex flex-col gap-3">
           <SeloStatus tom="sucesso">Pagamento confirmado</SeloStatus>
-          <h2 className="font-titulo text-titulo-secao font-semibold">{CONFIRMACAO[pagamento.operacao]}</h2>
+          <h2 className="font-titulo text-titulo-secao font-semibold">{voltou ? 'Que bom que você voltou' : CONFIRMACAO[pagamento.operacao]}</h2>
+          {voltou && <p>{CONFIRMACAO[pagamento.operacao]}. Agora o 365 está completo para você.</p>}
           {mudanca && <p>O plano {mudanca.condicoes.planoNome} começa em {formatarData(mudanca.aPartirDe)}. Até lá, seu plano atual continua valendo.</p>}
         </Card>
         <ListaDados

@@ -5,7 +5,17 @@
  */
 import { POLITICA_VIGENCIA, REGRA_FINANCEIRA_VIGENTE } from '@/config/comercial';
 import { PLANO_GRATIS } from './acessoInstitucional';
-import type { Assinatura, Centavos, CondicoesContratadas, MetodoPagamento, OperacaoAssinatura, Plano } from '@/types';
+import type { Assinatura, Centavos, CondicoesContratadas, EventoAssinatura, MetodoPagamento, OperacaoAssinatura, Plano } from '@/types';
+
+/**
+ * A pessoa já teve acesso antes desta contratação, nos 3 dias grátis ou como assinante?
+ * Ela recebe "Que bom que você voltou" no lugar das boas-vindas.
+ */
+export function estaVoltando(evento: EventoAssinatura, eventos: EventoAssinatura[]): boolean {
+  if (evento.tipo === 'reativacao') return true;
+  if (evento.tipo !== 'contratacao') return false;
+  return eventos.some((x) => x.assinanteId === evento.assinanteId && x.id !== evento.id && x.em < evento.em && ['periodo_gratis', 'contratacao', 'renovacao', 'reativacao'].includes(x.tipo));
+}
 
 /** Divide o total em parcelas inteiras; a diferença de arredondamento vai para a última (RN-11.8). */
 export function dividirEmParcelas(total: Centavos, parcelas: number): Centavos[] {

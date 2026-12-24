@@ -9,6 +9,11 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 - Rotina de 15 minutos confere autorizações e repete cancelamentos que falharam.
 - O Pix automático não aceita divisão do valor: a parte da FloxHub fica anotada como `repasse_devido` em cada mês.
 
+## 24/12/2026 · Mensagem para quem voltou
+
+- Quem já teve acesso (3 dias grátis ou assinatura anterior) e contrata não recebe mais as boas-vindas comuns: recebe "Que bom que você voltou" no e-mail da compra, na tela de pagamento confirmado e no aviso do aplicativo.
+- Novo gatilho de automação "Voltou e contratou". Os gatilhos de boas-vindas passam a valer só para a primeira contratação.
+
 ## 24/12/2026 · Período grátis de 3 dias
 
 - Página `/gratis` e endereço gratuito.365todosantodia.com.br (redireciona para ela). O dia da entrada é o dia 1; no quarto dia o conteúdo fecha e aparece "Quero contratar". Uma vez por conta e por celular (`POST /api/gratis`).
