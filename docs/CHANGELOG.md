@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 25/12/2026 · Áudio do dia deixa de repetir
+
+- A entrega do áudio do dia passa a ser registrada. Antes o motor não sabia o que a pessoa já tinha recebido e escolhia sempre o mesmo primeiro áudio.
+- O áudio escolhido no painel para uma data passa a valer no aplicativo, com a política de leitura da migração `20261225000000_calendario_audio_leitura.sql`.
+
 ## 24/12/2026 · Correções do teste de uso
 
 - Menu sem telas vazias: Escola da Vida, Vídeos, Ferramentas Práticas, Retiros digitais, Exame de consciência e temas sem conteúdo só aparecem quando há algo publicado (`useComConteudo`). Voltam sozinhos quando a equipe publica. Os temas de Bem estar e Preciso de uma Pausa continuam fixos.
