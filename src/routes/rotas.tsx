@@ -268,6 +268,7 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'login', element: <Navigate to="/entrar" replace /> },
           { path: 'cadastro', element: <Cadastro /> },
           { path: 'gratis', element: <PeriodoGratis /> },
+          { path: 'grátis', element: <Navigate to="/gratis" replace /> },
           { path: 'gratis/grupo', element: <GrupoGratis /> },
           {
             path: 'cadastro/foto',
