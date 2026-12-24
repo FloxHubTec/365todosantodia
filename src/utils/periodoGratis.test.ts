@@ -1,4 +1,4 @@
-import type { Assinatura, EventoAssinatura } from '@/types';
+import type { EventoAssinatura } from '@/types';
 import { faltaEntrarNoGrupo } from './acesso';
 import { estaVoltando } from './comercial';
 import { describe, expect, it } from 'vitest';
