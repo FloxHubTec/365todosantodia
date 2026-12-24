@@ -13,16 +13,21 @@ export function conferir(resultados: ReadonlyArray<{ error: unknown }>): void {
   }
 }
 
-const titularesConhecidos = new Map<Id, Id>();
+const titularesConhecidos = new Map<Id, Promise<Id>>();
 
-/** Titular dos registros: o id pode ser de assinante ou de usuário. */
-export async function titularDe(id: Id): Promise<Id> {
+/** Titular dos registros: o id pode ser de assinante ou de usuário. Pedidos simultâneos dividem a mesma consulta. */
+export function titularDe(id: Id): Promise<Id> {
   const conhecido = titularesConhecidos.get(id);
   if (conhecido) return conhecido;
-  const { data } = await clienteSupabase.from('assinantes').select('usuario_id').eq('id', id).maybeSingle();
-  const titular = (data?.usuario_id as string | undefined) ?? id;
-  titularesConhecidos.set(id, titular);
-  return titular;
+  const busca = (async () => {
+    const { data, error } = await clienteSupabase.from('assinantes').select('usuario_id').eq('id', id).maybeSingle();
+    // Falha passageira não fica guardada: a próxima chamada pergunta de novo.
+    if (error) titularesConhecidos.delete(id);
+    return (data?.usuario_id as string | undefined) ?? id;
+  })();
+  titularesConhecidos.set(id, busca);
+  busca.catch(() => titularesConhecidos.delete(id));
+  return busca;
 }
 
 export interface RegistroPessoal {
