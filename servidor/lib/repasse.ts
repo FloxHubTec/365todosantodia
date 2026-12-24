@@ -111,3 +111,16 @@ export async function conferirRepasseAVista(pagamentoId: string, cobranca: { id:
     dados: { pagamento_id: pagamentoId, esperado_centavos: esperado, enviado_centavos: enviado },
   });
 }
+
+/** Venda que o provedor não deixa dividir: a parte da FloxHub fica na auditoria, para acerto à parte. */
+export async function anotarRepasseDevido(pagamentoId: string, valorCentavos: number | null, detalhe: string): Promise<void> {
+  if (!valorCentavos) return;
+  await registrarEvento({
+    categoria: 'pagamento',
+    acao: 'repasse_devido',
+    ator: { id: '', nome: 'servidor', perfil: 'sistema' },
+    resultado: 'falha',
+    detalhe,
+    dados: { pagamento_id: pagamentoId, valor_centavos: valorCentavos },
+  });
+}

@@ -2,6 +2,13 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 23/12/2026 · Pix automático e cartão todo mês
+
+- Plano Mensal da página de vendas ganha a cobrança todo mês: Pix automático (a pessoa autoriza no primeiro pagamento) e cartão recorrente, que ocupa no limite só o valor do mês. Na página, o Mensal é sempre assim (decisão da responsável); no aplicativo, a compra continua por um mês.
+- Tabela `recorrencias` (migração 20261224020000) e `servidor/lib/recorrencia.ts`: cada cobrança mensal vira um pagamento próprio e soma um mês, uma única vez. Cancelar no aplicativo, pedir devolução, trocar de plano ou excluir a conta encerra a cobrança no provedor.
+- Rotina de 15 minutos confere autorizações e repete cancelamentos que falharam.
+- O Pix automático não aceita divisão do valor: a parte da FloxHub fica anotada como `repasse_devido` em cada mês.
+
 ## 24/12/2026 · Período grátis de 3 dias
 
 - Página `/gratis` e endereço gratuito.365todosantodia.com.br (redireciona para ela). O dia da entrada é o dia 1; no quarto dia o conteúdo fecha e aparece "Quero contratar". Uma vez por conta e por celular (`POST /api/gratis`).

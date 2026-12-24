@@ -7,8 +7,8 @@
 export const REGRA_FINANCEIRA_VIGENTE = { versao: 'demonstracao-1', valorMesFloxhubCentavos: 4500 } as const;
 
 /**
- * Renovação automática à vista do assinante. Desligada em 23/12/2026 pela responsável: o botão
- * só gravava a escolha e nenhuma cobrança era criada. Ligar somente quando a cobrança existir.
+ * Ligar a renovação automática por dentro do aplicativo. Desligado: a autorização da cobrança
+ * todo mês é dada na compra, na página de vendas. Quem já autorizou sempre pode ver e desligar.
  */
 export const RENOVACAO_AUTOMATICA_DISPONIVEL: boolean = false;
 

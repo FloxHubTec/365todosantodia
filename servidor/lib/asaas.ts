@@ -265,6 +265,8 @@ export interface PedidoCheckout {
   canceladoUrl: string;
   expiradoUrl: string;
   chaveIdempotencia?: string;
+  /** Cobrança todo mês no cartão: data da primeira (YYYY-MM-DD). Cada mês usa só o valor do mês no limite. */
+  mensalDesde?: string;
   /** Pagamento do app, para anotar o repasse devido. */
   pagamentoId?: string;
   /** Parte total da FloxHub na venda, em centavos, liquidada junto com a cobrança. */
@@ -293,7 +295,8 @@ export function corpoDoCheckout(pedido: PedidoCheckout): Record<string, unknown>
   return {
     billingTypes: ['CREDIT_CARD'],
     // O Asaas recusa INSTALLMENT sozinho: o parcelado precisa oferecer também o à vista.
-    chargeTypes: parcelado ? ['DETACHED', 'INSTALLMENT'] : ['DETACHED'],
+    chargeTypes: pedido.mensalDesde ? ['RECURRENT'] : parcelado ? ['DETACHED', 'INSTALLMENT'] : ['DETACHED'],
+    ...(pedido.mensalDesde ? { subscription: { cycle: 'MONTHLY', nextDueDate: pedido.mensalDesde } } : {}),
     ...(parcelado ? { installment: { maxInstallmentCount: Math.min(21, pedido.maxParcelas) } } : {}),
     minutesToExpire: 60,
     ...(splits ? { splits } : {}),
@@ -482,3 +485,82 @@ export const converterReaisParaCentavos = (valor: unknown): number | null => {
   if (typeof valor !== 'number' || !Number.isFinite(valor)) return null;
   return Math.round(valor * 100);
 };
+
+export interface AutorizacaoPix {
+  idExterno: string;
+  /** Assinatura que o Asaas usa para gerar os meses seguintes, quando já existe. */
+  assinatura: string | null;
+  situacao: string;
+  codigo: string;
+  imagem: string | null;
+  /** Liga o primeiro pagamento à autorização. */
+  conciliacao: string | null;
+}
+
+interface RespostaAutorizacao {
+  id?: string;
+  status?: string;
+  payload?: string | null;
+  encodedImage?: string | null;
+  subscriptionId?: string | null;
+  immediateQrCode?: { conciliationIdentifier?: string | null } | null;
+}
+
+const autorizacaoDe = (id: string, dados: RespostaAutorizacao): AutorizacaoPix => ({
+  idExterno: id,
+  assinatura: dados.subscriptionId ?? null,
+  situacao: dados.status ?? 'CREATED',
+  codigo: dados.payload ?? '',
+  imagem: dados.encodedImage ?? null,
+  conciliacao: dados.immediateQrCode?.conciliationIdentifier ?? null,
+});
+
+/**
+ * Pix automático: a pessoa paga o primeiro mês e, no mesmo código, autoriza os próximos.
+ * O próprio Asaas gera as cobranças seguintes.
+ */
+export async function criarAutorizacaoPix(pedido: {
+  contrato: string;
+  clienteProvedor: string;
+  valorCentavos: number;
+  /** Data da segunda cobrança (YYYY-MM-DD). */
+  proximaCobranca: string;
+  descricao: string;
+}): Promise<AutorizacaoPix> {
+  const dados = await chamar<RespostaAutorizacao>('POST', '/pix/automatic/authorizations', {
+    frequency: 'MONTHLY',
+    contractId: pedido.contrato,
+    startDate: pedido.proximaCobranca,
+    value: reais(pedido.valorCentavos),
+    description: pedido.descricao.slice(0, 35),
+    customerId: pedido.clienteProvedor,
+    paymentCreationMode: 'SUBSCRIPTION',
+    immediateQrCode: { originalValue: reais(pedido.valorCentavos), expirationSeconds: 86_400 },
+  });
+  if (!dados.id || !dados.payload) throw new ErroApi('FALHA_PROVEDOR', 'O provedor não confirmou a autorização do Pix.');
+  return autorizacaoDe(dados.id, dados);
+}
+
+export async function consultarAutorizacaoPix(id: string): Promise<AutorizacaoPix> {
+  return autorizacaoDe(id, await chamar<RespostaAutorizacao>('GET', `/pix/automatic/authorizations/${encodeURIComponent(id)}`));
+}
+
+export async function consultarAssinaturaExterna(id: string): Promise<{ encerrada: boolean }> {
+  const dados = await chamar<{ status?: string; deleted?: boolean }>('GET', `/subscriptions/${encodeURIComponent(id)}`);
+  return { encerrada: dados.deleted === true || ['INACTIVE', 'EXPIRED'].includes(dados.status ?? '') };
+}
+
+/** Repetir um cancelamento já feito não é erro: confere a situação antes de desistir. */
+async function cancelarSeAtivo(caminho: string, encerradas: string[]): Promise<void> {
+  try {
+    await chamar('DELETE', caminho);
+  } catch (erro) {
+    const atual = await chamar<{ status?: string; deleted?: boolean }>('GET', caminho).catch(() => null);
+    if (!atual || !(atual.deleted === true || encerradas.includes(atual.status ?? ''))) throw erro;
+  }
+}
+
+export const cancelarAssinaturaExterna = (id: string): Promise<void> => cancelarSeAtivo(`/subscriptions/${encodeURIComponent(id)}`, ['INACTIVE', 'EXPIRED']);
+
+export const cancelarAutorizacaoPix = (id: string): Promise<void> =>
+  cancelarSeAtivo(`/pix/automatic/authorizations/${encodeURIComponent(id)}`, ['CANCELLED', 'EXPIRED', 'REFUSED']);

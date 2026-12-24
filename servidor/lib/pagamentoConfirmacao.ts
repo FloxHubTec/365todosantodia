@@ -8,6 +8,7 @@
 import { clienteServidor } from './clienteServidor';
 import { novaVigenciaDoCheckout, type OperacaoCheckout } from './checkout';
 import { ErroApi } from './erros';
+import { encerrarRecorrencias } from './recorrencia';
 
 type Dados = Record<string, unknown>;
 
@@ -99,6 +100,8 @@ export async function aplicarPagamentoConfirmado(pagamentoId: string, agora: Dat
     conferir(error);
     const { error: erroHistorico } = await cliente.from('historico_assinaturas').insert({ ...historico, tipo: 'alteracao_programada' });
     conferir(erroHistorico);
+    // Quem pagou outro plano não continua com a mensalidade automática do anterior.
+    await encerrarRecorrencias(assinanteId);
     return true;
   }
 
@@ -198,6 +201,7 @@ async function cancelarAssinaturaSeVigente(pagamento: Dados, iso: string): Promi
     .maybeSingle();
   conferir(erroCancelar);
   if (!cancelada) return;
+  await encerrarRecorrencias(assinanteId);
 
   const { error: erroHistorico } = await cliente.from('historico_assinaturas').insert({
     assinante_id: assinanteId,

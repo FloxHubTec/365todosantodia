@@ -15,6 +15,7 @@ import { verificarLimite } from './limitacao';
 import { liberarCompraExterna } from './liberacaoCompra';
 import { aplicarSituacaoExterna } from './pagamentoConfirmacao';
 import { liberarPedidoPorReferencia } from './pedidoSite';
+import { aplicarSituacaoDaRecorrencia, encaminharCobranca } from './recorrencia';
 import { conferirRepasseAVista, type SplitDaCobranca } from './repasse';
 
 export const EVENTOS_ACEITOS = [
@@ -68,7 +69,12 @@ export interface PayloadWebhook {
     installment?: string | null;
     installmentNumber?: number | null;
     split?: SplitDaCobranca[] | null;
+    /** Identificador do Pix que originou o pagamento. */
+    pixQrCodeId?: string | null;
+    pixAutomaticAuthorizationId?: string | null;
   };
+  /** Autorização do Pix automático. */
+  authorization?: { id?: string; status?: string };
   subscription?: { id?: string; status?: string };
   checkout?: { id?: string; status?: string };
 }
@@ -156,7 +162,7 @@ export async function aplicarEvento(evento: {
 }): Promise<void> {
   const cliente = clienteServidor();
   const transferencia = evento.payload as unknown as { transfer?: { id?: string } };
-  const pagamentoExterno = evento.payload.payment;
+  let pagamentoExterno = evento.payload.payment;
   // Evento de checkout se refere ao checkout, mesmo quando traz o pagamento junto.
   const idExterno = evento.evento.startsWith('CHECKOUT_')
     ? (evento.payload.checkout?.id ?? null)
@@ -174,6 +180,21 @@ export async function aplicarEvento(evento: {
       .from('saques')
       .update({ situacao: transferenciaSituacao[evento.evento], atualizado_em: new Date().toISOString() })
       .eq('id_externo', idExterno);
+  }
+
+  const concluir = async (status: 'DONE' | 'IGNORED'): Promise<void> => {
+    const { error } = await cliente.from('asaas_eventos').update({ status, processado_em: new Date().toISOString() }).eq('id', evento.id);
+    if (error) throw new ErroApi('INTERNO', 'Não foi possível concluir o evento.', { causa: error });
+  };
+
+  if (await aplicarSituacaoDaRecorrencia(evento.evento, { autorizacao: evento.payload.authorization?.id, assinatura: evento.payload.subscription?.id })) {
+    return concluir('DONE');
+  }
+  // Cobrança mensal automática: do segundo mês em diante, cada cobrança é um pagamento próprio.
+  if (pagamentoExterno && evento.evento.startsWith('PAYMENT_')) {
+    const { caminho, referencia } = await encaminharCobranca(evento.evento, pagamentoExterno);
+    if (caminho !== 'normal') return concluir(caminho === 'tratado' ? 'DONE' : 'IGNORED');
+    if (referencia) pagamentoExterno = { ...pagamentoExterno, externalReference: referencia };
   }
 
   /**
@@ -264,11 +285,7 @@ export async function aplicarEvento(evento: {
     });
   }
 
-  const { error: erroStatus } = await cliente
-    .from('asaas_eventos')
-    .update({ status: tratado ? 'DONE' : 'IGNORED', processado_em: new Date().toISOString() })
-    .eq('id', evento.id);
-  if (erroStatus) throw new ErroApi('INTERNO', 'Não foi possível concluir o evento.', { causa: erroStatus });
+  await concluir(tratado ? 'DONE' : 'IGNORED');
 }
 
 /** Processa até um limite, reivindicando cada evento de forma atômica. */

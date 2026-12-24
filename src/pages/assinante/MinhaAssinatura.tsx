@@ -168,7 +168,7 @@ export function MinhaAssinatura() {
                   Alterar meu plano
                 </BotaoLink>
               )}
-              {RENOVACAO_AUTOMATICA_DISPONIVEL && ativaOuAtraso && c?.cobranca === 'recorrente' && (
+              {(RENOVACAO_AUTOMATICA_DISPONIVEL || assinatura?.recorrente) && ativaOuAtraso && c?.cobranca === 'recorrente' && (
                 <BotaoLink to="/app/perfil/assinatura/renovacao" variante="secundario" icone={Repeat} larguraTotal>
                   Gerenciar renovação
                 </BotaoLink>
@@ -240,11 +240,12 @@ export function GerenciarRenovacao() {
       </>
     );
   const c = assinatura?.condicoes;
-  if (!sessao?.assinante || !assinatura || !c || c.cobranca !== 'recorrente' || !RENOVACAO_AUTOMATICA_DISPONIVEL || assinatura.situacao !== 'ativa')
+  if (!sessao?.assinante || !assinatura || !c || c.cobranca !== 'recorrente' || !(RENOVACAO_AUTOMATICA_DISPONIVEL || assinatura.recorrente) || assinatura.situacao !== 'ativa')
     return (
       <>
         {cabecalho}
         <Card className="flex flex-col gap-3">
+          {mensagem && <p role="status">{mensagem}</p>}
           <p>
             {!RENOVACAO_AUTOMATICA_DISPONIVEL && c?.cobranca === 'recorrente'
               ? 'Seu plano não renova sozinho. Perto do vencimento, você decide se quer renovar.'
@@ -373,7 +374,6 @@ export function CancelarAssinatura() {
 
   const assinanteId = sessao.assinante.id;
   const offline = estado === 'offline';
-  const recorrente = assinatura.condicoes?.cobranca === 'recorrente';
   const cancelar = async () => {
     if (enviando || offline) return;
     setEnviando(true);
@@ -404,7 +404,7 @@ export function CancelarAssinatura() {
           <CabecalhoSecao id="sec-consequencias" titulo="O que acontece ao cancelar" />
           <ul className="flex list-disc flex-col gap-2 pl-6 marker:text-destaque">
             <li>Seu acesso aos conteúdos continua até {vencimento}.</li>
-            <li>{recorrente && RENOVACAO_AUTOMATICA_DISPONIVEL ? 'A renovação automática é desligada e não haverá novas cobranças.' : 'Não haverá novas cobranças.'}</li>
+            <li>{assinatura.recorrente ? 'A renovação automática é desligada e não haverá novas cobranças.' : 'Não haverá novas cobranças.'}</li>
             <li>Seu número de assinante, seu diário, seu planner, seus favoritos e seu histórico continuam guardados.</li>
             <li>Você pode voltar quando quiser, com o mesmo número.</li>
           </ul>
@@ -412,7 +412,7 @@ export function CancelarAssinatura() {
         <section aria-labelledby="sec-diferencas" className="flex flex-col gap-3">
           <CabecalhoSecao id="sec-diferencas" titulo="Talvez você procure outra opção" />
           <ul className="flex list-disc flex-col gap-2 pl-6 marker:text-destaque">
-            {recorrente && RENOVACAO_AUTOMATICA_DISPONIVEL && <li>Para só parar a renovação automática, use Gerenciar renovação.</li>}
+            {assinatura.recorrente && <li>Para só parar a renovação automática, use Gerenciar renovação.</li>}
             <li>Cancelar não devolve valores já pagos. Para pedir reembolso de um pagamento, abra Meus pagamentos.</li>
             <li>Cancelar não exclui sua conta. Para excluir a conta, use Segurança e privacidade.</li>
           </ul>

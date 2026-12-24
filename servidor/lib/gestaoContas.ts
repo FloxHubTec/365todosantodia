@@ -10,6 +10,7 @@ import { registrarEvento } from './auditoria';
 import { clienteServidor } from './clienteServidor';
 import type { ContaAutenticada } from './conta';
 import { ErroApi } from './erros';
+import { cancelarRecorrencias } from './recorrencia';
 
 export const ACOES_CONTA = ['suspender', 'liberar', 'excluir'] as const;
 export type AcaoConta = (typeof ACOES_CONTA)[number];
@@ -53,6 +54,10 @@ export async function mudarConta(operador: ContaAutenticada, usuarioId: string, 
   if (recusa || !alvo) throw new ErroApi('DADOS_INVALIDOS', recusa ?? 'Esta conta não existe mais.');
 
   if (acao === 'excluir') {
+    // Conta excluída não pode continuar sendo cobrada: sem o cancelamento, a exclusão não segue.
+    const { data: assinante, error: erroAssinante } = await cliente.from('assinantes').select('id').eq('usuario_id', alvo.id).maybeSingle();
+    conferir(erroAssinante);
+    if (assinante) await cancelarRecorrencias(assinante.id as string);
     conferir((await cliente.rpc('excluir_conta', { p_usuario: alvo.id })).error);
   } else {
     await definirBloqueio(alvo.id, acao === 'suspender');

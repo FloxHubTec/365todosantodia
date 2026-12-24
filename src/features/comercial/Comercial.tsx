@@ -25,8 +25,9 @@ export function textoFormaPagamento(metodo: MetodoPagamento, parcelas: number, t
 }
 
 export function textoRenovacao(cobranca: CobrancaPlano, ligada: boolean): string {
+  if (ligada) return 'Renova sozinha todo mês. Você pode desligar quando quiser.';
   if (cobranca === 'unica' || !RENOVACAO_AUTOMATICA_DISPONIVEL) return 'Não renova sozinha. Perto do vencimento, você decide se quer renovar.';
-  return ligada ? 'Renovação automática ligada.' : 'Renovação automática desligada.';
+  return 'Renovação automática desligada.';
 }
 
 /** Valores do plano em linguagem simples: total, duração e, só para comparar, o equivalente por mês. */
