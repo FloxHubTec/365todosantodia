@@ -4,7 +4,7 @@
  */
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { ArrowLeft, KeyRound, MessageSquarePlus, Plus, X } from 'lucide-react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAvisos } from '@/components/feedback/Avisos';
 import { Abas } from '@/components/ui/Abas';
 import { Alerta } from '@/components/ui/Alerta';
@@ -18,6 +18,7 @@ import { SeloStatus } from '@/components/ui/SeloStatus';
 import { Dialogo } from '@/components/ui/Sobreposicao';
 import { Tabela } from '@/components/ui/Tabela';
 import { SeloSituacao, useOperador } from '@/features/administracao/comum';
+import { BotaoExcluirAssinante } from '@/features/administracao/DialogoConta';
 import { EVENTO_ASSINATURA, METODO_PAGAMENTO, OPERACAO_PAGAMENTO, SITUACAO_CONTA, SITUACAO_PAGAMENTO } from '@/features/assinaturas/situacao';
 import { useConsulta } from '@/hooks/useConsulta';
 import { usePermissao } from '@/hooks/usePermissao';
@@ -25,6 +26,7 @@ import { listarObservacoes, marcarEtiqueta, obterFicha, salvarObservacao, type F
 import { abrirChamadoPelaEquipe } from '@/services/suporte';
 import type { CategoriaChamado, CategoriaObservacao, ObservacaoAdministrativa, PrioridadeChamado } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import { formatarData, formatarDataHora, formatarMoeda, formatarNumero, formatarTelefone } from '@/utils/formatacao';
 import { CATEGORIA_CHAMADO, PRIORIDADE_CHAMADO, STATUS_CHAMADO, TIPO_OCORRENCIA } from '@/utils/suporte';
 
@@ -49,6 +51,7 @@ export function FichaAssinante() {
   const [parametros] = useSearchParams();
   const operador = useOperador();
   const permitido = usePermissao();
+  const navegar = useNavigate();
   const consulta = useConsulta(() => obterFicha(operador, id), [operador, id]);
   const ficha = consulta.dados;
   const secao = parametros.get('secao');
@@ -85,6 +88,7 @@ export function FichaAssinante() {
                 Gestão de acesso
               </BotaoLink>
             )}
+            <BotaoExcluirAssinante usuarioId={r.assinante.usuarioId} nome={r.assinante.nome} email={r.email} aoExcluir={() => void navegar('/admin/assinantes', { replace: true })} />
           </div>
         }
       />
@@ -120,7 +124,8 @@ function SecaoAssinatura({ ficha }: { ficha: Ficha }) {
   const { assinatura: a, plano } = ficha.registro;
   if (!a) return <EstadoVazio titulo="Sem assinatura" descricao="Esta conta ainda não contratou um plano." />;
   const c = a.condicoes;
-  const historico = ficha.eventos.filter((e) => ['contratacao', 'alteracao_aplicada', 'renovacao', 'reativacao', 'cancelamento'].includes(e.tipo));
+  const gratis = a.planoId === PLANO_GRATIS;
+  const historico = ficha.eventos.filter((e) => ['periodo_gratis', 'contratacao', 'alteracao_aplicada', 'renovacao', 'reativacao', 'cancelamento'].includes(e.tipo));
   return (
     <div className="flex flex-col gap-6">
       {a.origem === 'liberacao_excepcional' && (
@@ -135,9 +140,9 @@ function SecaoAssinatura({ ficha }: { ficha: Ficha }) {
           ['Situação', <SeloSituacao key="s" assinatura={a} />],
           ['Início', formatarData(a.inicio)],
           ['Vencimento', formatarData(a.vencimento)],
-          ['Cobrança', c?.cobranca === 'recorrente' ? 'Recorrente' : 'Pagamento único'],
+          ['Cobrança', gratis ? 'Sem cobrança' : c?.cobranca === 'recorrente' ? 'Recorrente' : 'Pagamento único'],
           ['Renovação automática', a.recorrente ? 'Ligada' : 'Desligada'],
-          ['Valor contratado', c ? formatarMoeda(c.valorCentavos) : 'Não registrado'],
+          ['Valor contratado', gratis ? 'Grátis' : c ? formatarMoeda(c.valorCentavos) : 'Não registrado'],
         ]}
       />
       <section aria-labelledby="ficha-beneficios">

@@ -126,7 +126,7 @@ function planoDe(r: Record<string, unknown>): Plano {
   } as unknown as Plano;
 }
 
-function assinaturaDe(r: Record<string, unknown>): Assinatura {
+export function assinaturaDe(r: Record<string, unknown>): Assinatura {
   return {
     id: r.id as string,
     assinanteId: r.assinante_id as string,
@@ -137,7 +137,8 @@ function assinaturaDe(r: Record<string, unknown>): Assinatura {
     recorrente: Boolean(r.recorrente),
     canceladaEm: (r.cancelada_em as string | null) ?? null,
     reativadaEm: (r.reativada_em as string | null) ?? null,
-    condicoes: (r.condicoes as Assinatura['condicoes']) ?? {},
+    // Período grátis e liberação pela equipe não têm compra: sem condições contratadas.
+    condicoes: Number.isInteger((r.condicoes as { valorCentavos?: number } | null)?.valorCentavos) ? (r.condicoes as Assinatura['condicoes']) : null,
     mudancaProgramada: (r.mudanca_programada as Assinatura['mudancaProgramada']) ?? undefined,
     grupoConfirmadoEm: ((r.condicoes as { grupoConfirmadoEm?: string } | null)?.grupoConfirmadoEm) ?? null,
   } as unknown as Assinatura;

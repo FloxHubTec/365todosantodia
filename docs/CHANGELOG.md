@@ -2,6 +2,11 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 24/12/2026 · Excluir na gestão de assinantes
+
+- Botão Excluir ao lado de cada pessoa em Todos os assinantes, Assinaturas e Gestão de acessos, e na ficha, só para o ADM Master, com a mesma confirmação simples (Sim ou Cancelar) da tela Usuários, sem motivo. Em Todos os assinantes, marcar pessoas mostra Editar (uma por vez), Suspender, Liberar e Excluir. Suspender e liberar também deixam de pedir motivo. A exclusão cancela antes a cobrança automática e libera e-mail e celular para um novo cadastro.
+- Corrigido: a aba Assinatura da ficha caía em "Algo não saiu como esperado" para quem está no período grátis, porque não há valor contratado. Pela mesma causa, Assinaturas mostrava "undefined".
+
 ## 23/12/2026 · Pix automático e cartão todo mês
 
 - Plano Mensal da página de vendas ganha a cobrança todo mês: Pix automático (a pessoa autoriza no primeiro pagamento) e cartão recorrente, que ocupa no limite só o valor do mês. Na página, o Mensal é sempre assim (decisão da responsável); no aplicativo, a compra continua por um mês.

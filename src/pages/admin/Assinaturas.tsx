@@ -15,6 +15,7 @@ import { EstadoErro, EstadoVazio } from '@/components/ui/Estados';
 import { Paginacao } from '@/components/ui/Paginacao';
 import { Tabela, type ColunaTabela } from '@/components/ui/Tabela';
 import { buscaDoFiltro, FiltrosPainel, nomeDoPlano, SeloSituacao, useFiltroPainel, useOperador } from '@/features/administracao/comum';
+import { BotaoExcluirAssinante } from '@/features/administracao/DialogoConta';
 import { CriteriosEmUso, PainelFiltrosCRM } from '@/features/administracao/FiltrosCRM';
 import { METODO_PAGAMENTO } from '@/features/assinaturas/situacao';
 import { useConsulta } from '@/hooks/useConsulta';
@@ -23,6 +24,7 @@ import { consultarAssinaturas, obterCancelamentos, obterRenovacoes, obterVencime
 import type { CriteriosCRM, EventoAssinatura, RegistroCRM } from '@/types';
 import { mensagemDeErro } from '@/types/erros';
 import { avaliarAcesso } from '@/utils/acesso';
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import { criteriosDaBusca, criteriosNaBusca, dataContratacao, diasAte, hojeMais } from '@/utils/crm';
 import { formatarData, formatarDataHora, formatarNumero, formatarPercentual } from '@/utils/formatacao';
 import { contarMotivos } from '@/utils/indicadores';
@@ -74,12 +76,13 @@ export function AssinaturasAdmin() {
 
   const colunas: ColunaTabela<LinhaCRM>[] = [
     { chave: 'assinante', titulo: 'Assinante', cabecalhoLinha: true, render: (r) => <NomeComFicha r={r} /> },
+    ...(operador?.perfil === 'master' ? [{ chave: 'excluir', titulo: 'Excluir', render: (r: LinhaCRM) => <BotaoExcluirAssinante usuarioId={r.assinante.usuarioId} nome={r.assinante.nome} email={r.email} aoExcluir={consulta.recarregar} /> }] : []),
     { chave: 'plano', titulo: 'Plano e versão', render: (r) => `${r.plano?.nome ?? 'Plano removido'}${r.assinatura?.condicoes ? `, versão ${r.assinatura.condicoes.planoVersao}` : ''}` },
     { chave: 'contratacao', titulo: 'Contratação', render: (r) => (dados ? (dataContratacao(dados.base, r) ? formatarData(dataContratacao(dados.base, r) ?? '') : 'Não concluída') : '') },
     { chave: 'inicio', titulo: 'Início', render: (r) => (r.assinatura ? formatarData(r.assinatura.inicio) : '') },
     { chave: 'vencimento', titulo: 'Vencimento', render: (r) => (r.assinatura ? formatarData(r.assinatura.vencimento) : '') },
     { chave: 'situacao', titulo: 'Situação', render: (r) => <SeloSituacao assinatura={r.assinatura} /> },
-    { chave: 'pagamento', titulo: 'Pagamento', render: (r) => (r.assinatura?.origem === 'liberacao_excepcional' ? 'Liberação da equipe, sem pagamento' : r.assinatura?.condicoes ? `${METODO_PAGAMENTO[r.assinatura.condicoes.metodo]}${r.assinatura.condicoes.parcelas > 1 ? ` em ${r.assinatura.condicoes.parcelas}x` : ''}` : 'Não registrado') },
+    { chave: 'pagamento', titulo: 'Pagamento', render: (r) => (r.assinatura?.origem === 'liberacao_excepcional' ? 'Liberação da equipe, sem pagamento' : r.assinatura?.planoId === PLANO_GRATIS ? 'Sem cobrança' : r.assinatura?.condicoes ? `${METODO_PAGAMENTO[r.assinatura.condicoes.metodo]}${r.assinatura.condicoes.parcelas > 1 ? ` em ${r.assinatura.condicoes.parcelas}x` : ''}` : 'Não registrado') },
     { chave: 'renovacao', titulo: 'Renovação', render: renovacaoTexto },
     { chave: 'acesso', titulo: 'Direito de acesso', render: (r) => (avaliarAcesso(r.assinatura, agora).acessoConteudo ? 'Com acesso' : 'Sem acesso') },
     {
