@@ -161,6 +161,24 @@ describe('Recuperar senha', () => {
   });
 });
 
+describe('Quem comprou e ainda não tem senha', () => {
+  it('ao tentar se cadastrar de novo, vai para criar a senha com o e-mail preenchido', async () => {
+    renderizarApp('/cadastro');
+    await userEvent.type(await screen.findByLabelText(/Nome completo/), 'Maria Souza');
+    await userEvent.type(screen.getByLabelText(/^E-mail/), 'maria.aparecida.souza@exemplo.invalid');
+    await userEvent.type(screen.getByLabelText(/Celular com DDD/), '81999990000');
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await userEvent.type(await screen.findByLabelText(/Crie uma senha/), 'demonstracao365');
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Li e aceito os termos/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /Li a política/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Criar minha conta' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Criar minha senha' }));
+    await titulo('Criar minha senha');
+    expect(screen.getByLabelText('E-mail')).toHaveValue('maria.aparecida.souza@exemplo.invalid');
+  });
+});
+
 describe('Tutorial', () => {
   it('tem 9 etapas: avança, volta, retoma e conclui', async () => {
     expect(ETAPAS_TUTORIAL).toHaveLength(9);

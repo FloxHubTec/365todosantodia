@@ -178,6 +178,12 @@ export function Entrar() {
           Esqueci minha senha
         </Link>
         <p>
+          Comprou o 365 e ainda não tem senha?{' '}
+          <Link to="/recuperar-senha?compra=1" className={linkClasse}>
+            Criar minha senha
+          </Link>
+        </p>
+        <p>
           Ainda não tem conta?{' '}
           <Link to="/cadastro" className={linkClasse}>
             Criar minha conta
