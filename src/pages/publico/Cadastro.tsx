@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Mail, Phone, User, UserPlus } from 'lucide-react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
-import { Botao } from '@/components/ui/Botao';
+import { Botao, BotaoLink } from '@/components/ui/Botao';
 import { BotaoVoltar } from '@/components/ui/BotaoVoltar';
 import { Campo } from '@/components/ui/Campo';
 import { CampoSenha } from '@/components/ui/CampoSenha';
@@ -142,14 +142,17 @@ export function Cadastro() {
               erro={erros.email}
             />
             {erros.email === new ErroAcesso('email_em_uso').mensagemUsuario && (
-              <p className="-mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                <Link to="/entrar" className={linkClasse}>
-                  Entrar na minha conta
-                </Link>
-                <Link to="/recuperar-senha" className={linkClasse}>
-                  Recuperar minha senha
-                </Link>
-              </p>
+              <Alerta tom="informacao" titulo="Comprou o 365? Sua conta já está pronta">
+                <p>Ela foi criada na compra, com este e-mail. Você não precisa se cadastrar, só criar a senha.</p>
+                <div className="mt-3 flex flex-col items-start gap-3">
+                  <BotaoLink to="/recuperar-senha?compra=1" state={{ email: email.trim() }}>
+                    Criar minha senha
+                  </BotaoLink>
+                  <Link to="/entrar" className={linkClasse}>
+                    Já tenho senha, quero entrar
+                  </Link>
+                </div>
+              </Alerta>
             )}
             <Campo
               rotulo="Celular com DDD"
