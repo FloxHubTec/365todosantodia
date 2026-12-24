@@ -41,11 +41,11 @@ interface ItemInstitucional {
 
 const ITENS: ItemInstitucional[] = [
   { id: 'boas-vindas', nome: 'Boas-vindas', caminho: '/boas-vindas', situacao: 'Texto fixo da marca', tom: 'informacao', pendencia: 'Frase-conceito e pilares da marca. Alteração só com autorização da responsável.' },
-  { id: 'tutorial', nome: 'Apresentação do aplicativo', caminho: '/tutorial', situacao: 'Texto da versão demonstrativa', tom: 'informacao', pendencia: 'Edição das etapas pela equipe prevista com o servidor (PD-140).' },
-  { id: 'instalar', nome: 'Instalar no celular', caminho: '/instalar', situacao: 'Texto da versão demonstrativa', tom: 'informacao', pendencia: 'Revisar as instruções com aparelhos reais antes do lançamento (PD-140).' },
-  { id: 'ajuda', nome: `Tópicos de ajuda (${TOPICOS_AJUDA.length})`, caminho: '/ajuda', situacao: 'Texto da versão demonstrativa', tom: 'informacao', pendencia: 'Cadastro e ordem dos tópicos pela equipe previstos com o servidor (PD-140).' },
-  { id: 'termos', nome: 'Termos de uso', caminho: '/termos', situacao: 'Aguardando texto jurídico', tom: 'atencao', pendencia: 'Só publicar o texto aprovado pela assessoria jurídica, com versão e data. Gestão das versões no ADM Master (PD-141).' },
-  { id: 'privacidade', nome: 'Política de privacidade', caminho: '/privacidade', situacao: 'Aguardando texto jurídico', tom: 'atencao', pendencia: 'Só publicar o texto aprovado, com encarregado de dados definido, versão e data. Gestão das versões no ADM Master (PD-141).' },
+  { id: 'tutorial', nome: 'Apresentação do aplicativo', caminho: '/tutorial', situacao: 'Texto do aplicativo', tom: 'informacao', pendencia: 'Edição das etapas pela equipe prevista com o servidor (PD-140).' },
+  { id: 'instalar', nome: 'Instalar no celular', caminho: '/instalar', situacao: 'Texto do aplicativo', tom: 'informacao', pendencia: 'Revisar as instruções com aparelhos reais antes do lançamento (PD-140).' },
+  { id: 'ajuda', nome: `Tópicos de ajuda (${TOPICOS_AJUDA.length})`, caminho: '/ajuda', situacao: 'Texto do aplicativo', tom: 'informacao', pendencia: 'Cadastro e ordem dos tópicos pela equipe previstos com o servidor (PD-140).' },
+  { id: 'termos', nome: 'Termos de uso', caminho: '/termos', situacao: 'Publicado', tom: 'informacao', pendencia: 'Mudanças só com texto aprovado, versão e data (PD-141).' },
+  { id: 'privacidade', nome: 'Política de privacidade', caminho: '/privacidade', situacao: 'Publicado', tom: 'informacao', pendencia: 'Mudanças só com texto aprovado, versão e data (PD-141).' },
 ];
 
 export function Institucional() {
@@ -62,7 +62,7 @@ export function Institucional() {
         <div className="flex max-w-5xl flex-col gap-10">
           <Canais key={base.atualizacoes['canais:lista']?.em ?? 'semente'} base={base} aoMudar={consulta.recarregar} />
           <section aria-labelledby="textos" className="flex flex-col gap-3">
-            <CabecalhoSecao variante="admin" id="textos" titulo="Textos institucionais" descricao="Preparados para a gestão pela equipe. Enquanto isso, cada página mostra o texto da versão demonstrativa." />
+            <CabecalhoSecao variante="admin" id="textos" titulo="Textos institucionais" descricao="Preparados para a gestão pela equipe. Enquanto isso, cada página mostra o texto que já está no aplicativo." />
             <Alerta tom="atencao" titulo="Documentos jurídicos">
               Termos de uso e política de privacidade só entram no ar com o texto aprovado. Nenhum texto de exemplo deve ser apresentado como definitivo.
             </Alerta>

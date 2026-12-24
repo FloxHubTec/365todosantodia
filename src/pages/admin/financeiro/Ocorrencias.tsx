@@ -233,7 +233,7 @@ export function ConciliacaoAdmin({ base = '/admin/financeiro/conciliacao' }: { b
 
   return (
     <>
-      <CabecalhoPagina variante="admin" titulo="Conciliação" descricao="Compara o registro interno de cada venda com o que o provedor simulado informou. Diferenças ficam visíveis com o motivo; nada é corrigido sozinho." antes={<VoltarCentral />} />
+      <CabecalhoPagina variante="admin" titulo="Conciliação" descricao="Compara o registro interno de cada venda com o que o provedor de pagamento informou. Diferenças ficam visíveis com o motivo; nada é corrigido sozinho." antes={<VoltarCentral />} />
       <NavegacaoFinanceira />
       <AvisoDemonstracao>A comparação usa o registro interno de cada venda e o que o provedor informou. Diferenças aparecem com o motivo e nada é corrigido sozinho.</AvisoDemonstracao>
       {consulta.situacao === 'erro' ? (

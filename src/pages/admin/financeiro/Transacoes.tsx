@@ -328,7 +328,7 @@ export function AReceberAdmin() {
               <CartaoMetrica titulo="Cobrado" valor={r.cobradoCentavos} formatar={formatarMoeda} periodo="Cobranças em aberto ou confirmadas" />
               <CartaoMetrica titulo="Confirmado" valor={r.confirmadoCentavos} formatar={formatarMoeda} periodo="Pagamentos confirmados" />
               <CartaoMetrica titulo="Confirmado e não liquidado" valor={r.naoLiquidadoCentavos} formatar={formatarMoeda} periodo="Líquido estimado das parcelas a liquidar" />
-              <CartaoMetrica titulo="Liquidado (disponível)" valor={r.liquidadoCentavos} formatar={formatarMoeda} periodo="Liberado pelo provedor simulado" />
+              <CartaoMetrica titulo="Liquidado (disponível)" valor={r.liquidadoCentavos} formatar={formatarMoeda} periodo="Liberado pelo provedor de pagamento" />
               <CartaoMetrica titulo="Previsto por recorrência" valor={r.previstoRecorrenciaCentavos} formatar={formatarMoeda} periodo="Próximas renovações automáticas. Não é receita" para="/admin/financeiro/recorrencia" />
               <CartaoMetrica titulo="Em disputa" valor={r.contestacaoCentavos} formatar={formatarMoeda} periodo="Retido por contestação" para="/admin/financeiro/ocorrencias" />
             </div>

@@ -2,6 +2,14 @@
 
 Formato: data, prompt, alterações. Mais recente primeiro.
 
+## 24/12/2026 · Correções do teste de uso
+
+- Menu sem telas vazias: Escola da Vida, Vídeos, Ferramentas Práticas, Retiros digitais, Exame de consciência e temas sem conteúdo só aparecem quando há algo publicado (`useComConteudo`). Voltam sozinhos quando a equipe publica. Os temas de Bem estar e Preciso de uma Pausa continuam fixos.
+- Tela Hoje mais rápida: o acervo é lido uma vez e compartilhado entre os cartões, e o áudio do dia faz as consultas ao mesmo tempo, não uma depois da outra.
+- Evangelho sem números de versículo soltos no texto importado.
+- Benefícios dos planos com os nomes atuais dos módulos (ajuste nos dados).
+- Retirada a palavra "demonstração" das telas em uso real. O saque continua identificado como simulado, porque ainda não transfere dinheiro.
+
 ## 24/12/2026 · Excluir na gestão de assinantes
 
 - Botão Excluir ao lado de cada pessoa em Todos os assinantes, Assinaturas e Gestão de acessos, e na ficha, só para o ADM Master, com a mesma confirmação simples (Sim ou Cancelar) da tela Usuários, sem motivo. Em Todos os assinantes, marcar pessoas mostra Editar (uma por vez), Suspender, Liberar e Excluir. Suspender e liberar também deixam de pedir motivo. A exclusão cancela antes a cobrança automática e libera e-mail e celular para um novo cadastro.

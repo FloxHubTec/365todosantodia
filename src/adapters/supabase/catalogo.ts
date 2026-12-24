@@ -34,9 +34,13 @@ import type {
   FiltroJornadas,
   OpcoesVisibilidade,
 } from '../contratos';
+import { clienteConsulta } from '@/lib/consulta';
 import { buscarNoAcervo } from '../mock/motorBusca';
 import { clienteSupabase } from './cliente';
 import { chamarServidor } from './servidor';
+
+/** Leitura única do acervo: a tela Hoje e o Explorar pedem as mesmas listas várias vezes seguidas. */
+const lembrar = <T>(nome: string, buscar: () => Promise<T>) => (): Promise<T> => clienteConsulta.fetchQuery({ queryKey: ['acervo', nome], queryFn: buscar });
 
 function agrupar(linhas: unknown[], chave: string, valor: string): Map<string, string[]> {
   const mapa = new Map<string, string[]>();
@@ -73,7 +77,12 @@ function evangelhoDeLinha(linha: Record<string, unknown>): EvangelhoDoDia {
     demonstrativo: Boolean(linha.demonstrativo),
   };
 }
-export async function carregarCategorias(): Promise<Categoria[]> {
+export const carregarCategorias = lembrar('categorias', buscarCategorias);
+export const carregarAutores = lembrar('autores', buscarAutores);
+const carregarConteudos = lembrar('conteudos', buscarConteudosDoBanco);
+const carregarJornadas = lembrar('jornadas', buscarJornadas);
+
+async function buscarCategorias(): Promise<Categoria[]> {
   const { data, error } = await clienteSupabase.from('categorias').select('*').order('ordem');
   if (error) throw new ErroAcesso('conexao', { cause: error });
   return (data ?? []).map((r) => ({
@@ -91,7 +100,7 @@ export async function carregarCategorias(): Promise<Categoria[]> {
   }));
 }
 
-export async function carregarAutores(): Promise<Autor[]> {
+async function buscarAutores(): Promise<Autor[]> {
   const { data, error } = await clienteSupabase.from('autores').select('*').order('nome');
   if (error) throw new ErroAcesso('conexao', { cause: error });
   return (data ?? []).map((r) => ({
@@ -104,7 +113,7 @@ export async function carregarAutores(): Promise<Autor[]> {
   }));
 }
 
-async function carregarConteudos(): Promise<Conteudo[]> {
+async function buscarConteudosDoBanco(): Promise<Conteudo[]> {
   const cliente = clienteSupabase;
   const [conteudos, midias, secundarias, planos, materiais, legendas] = await Promise.all([
     cliente.from('conteudos').select('*'),
@@ -178,7 +187,7 @@ async function carregarConteudos(): Promise<Conteudo[]> {
   });
 }
 
-async function carregarJornadas(): Promise<Jornada[]> {
+async function buscarJornadas(): Promise<Jornada[]> {
   const cliente = clienteSupabase;
   const [jornadas, modulos, etapas, conteudosDaEtapa, materiaisDaEtapa, planosDaJornada, planosDaEtapa, materiaisDaJornada] =
     await Promise.all([

@@ -83,7 +83,7 @@ export function CentralFinanceira() {
           </section>
 
           <section aria-labelledby="sec-recebimentos">
-            <CabecalhoSecao variante="admin" id="sec-recebimentos" titulo="Recebimentos" descricao="Liquidado é o que o provedor simulado liberou. A receber e projeção são previsões pelos prazos demonstrativos." />
+            <CabecalhoSecao variante="admin" id="sec-recebimentos" titulo="Recebimentos" descricao="Liquidado é o que o provedor de pagamento liberou. A receber e projeção são previsões pelos prazos demonstrativos." />
             <div className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-4">{grupo(['liquidados', 'a_receber', 'projecao', 'tarifas'])}</div>
           </section>
 

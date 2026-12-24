@@ -9,6 +9,7 @@ import { capaDaArea, capaDaJornada, useCapaDe } from '@/features/conteudos/capas
 import { iconeDe, iconeDoConteudo, ICONE_JORNADA } from '@/features/conteudos/icones';
 import { rotaDaJornada, tamanhoJornada } from '@/features/conteudos/jornadas';
 import { TIPO_MIDIA, VOCABULARIO } from '@/features/conteudos/rotulos';
+import { useComConteudo } from '@/features/conteudos/useComConteudo';
 import { useConsulta } from '@/hooks/useConsulta';
 import { listarConteudos, listarJornadas } from '@/services/conteudos';
 import type { AreaExplorar, Conteudo, Jornada, ReferenciaItem } from '@/types';
@@ -146,9 +147,11 @@ export function ListaVitrine({ refs, titulo, id }: { refs: ReferenciaItem[] | un
 
 /** Áreas do Explorar: fotografia (ou ícone) à esquerda, título, descrição e seta (DESIGN_SYSTEM 18.2). */
 export function ListaAreas({ areas }: { areas: AreaExplorar[] }) {
+  const tem = useComConteudo();
+  if (!tem.pronto) return <EsqueletoLista linhas={4} rotulo="Carregando áreas" />;
   return (
     <ul className="flex flex-col gap-3">
-      {areas.map((a) => {
+      {areas.filter((a) => tem.destino(a.destino)).map((a) => {
         const Icone = iconeDe(a.icone, 'explorar');
         const capa = capaDaArea(a);
         return (

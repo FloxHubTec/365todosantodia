@@ -197,7 +197,7 @@ export function Comunicacoes() {
             <ul className="grid gap-4 tablet:grid-cols-2 notebook:grid-cols-4">
               {d.indicadores.map((i) => (
                 <li key={i.chave} className="flex">
-                  <CartaoMetrica titulo={i.titulo} valor={i.valor} periodo="Toda a fila desta demonstração" para={i.para} />
+                  <CartaoMetrica titulo={i.titulo} valor={i.valor} periodo="Toda a fila" para={i.para} />
                 </li>
               ))}
             </ul>

@@ -19,6 +19,7 @@ import { PRATICA } from '@/features/conteudos/rotulos';
 import { FavoritosDoModulo, HistoricoDoModulo } from '@/features/conteudos/SecoesPessoais';
 import { useAutores } from '@/features/conteudos/useAcervo';
 import { ControlesPlayer } from '@/features/player/ControlesPlayer';
+import { useComConteudo } from '@/features/conteudos/useComConteudo';
 import { useConsulta } from '@/hooks/useConsulta';
 import { listarConteudos, listarHomilias, listarJornadas, obterConteudo, obterEvangelho } from '@/services/conteudos';
 import type { TipoPratica } from '@/types';
@@ -63,6 +64,7 @@ function ListaEntradas({ itens }: { itens: Entrada[] }) {
 
 /** A20. Sugestão conforme o horário, sem bloquear nada: as orações ficam sempre abertas. */
 export function Espiritualidade() {
+  const tem = useComConteudo();
   const periodo = periodoDoDia();
   const sugestao = ENTRADAS[periodo === 'manha' ? 1 : periodo === 'noite' ? 2 : 0];
   return (
@@ -76,7 +78,7 @@ export function Espiritualidade() {
       )}
       <section aria-labelledby="titulo-caminhos">
         <CabecalhoSecao id="titulo-caminhos" titulo="Para rezar" />
-        <ListaEntradas itens={ENTRADAS.filter((e) => e !== sugestao)} />
+        <ListaEntradas itens={ENTRADAS.filter((e) => e !== sugestao && tem.destino(e.para))} />
       </section>
       <section aria-labelledby="titulo-categorias-esp">
         <CabecalhoSecao id="titulo-categorias-esp" titulo="Leituras e conteúdos" />

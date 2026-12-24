@@ -247,7 +247,7 @@ export function DistribuicaoVenda() {
           />
         </section>
         <section aria-labelledby="sec-dv-conc" className="flex flex-col gap-3">
-          <CabecalhoSecao variante="admin" id="sec-dv-conc" titulo="Conciliação do split" descricao="Origem de cada valor e o que o provedor (simulado) registrou. Diferenças ficam visíveis." />
+          <CabecalhoSecao variante="admin" id="sec-dv-conc" titulo="Conciliação do split" descricao="Origem de cada valor e o que o provedor de pagamento registrou. Diferenças ficam visíveis." />
           {f.conciliacao.divergencias.map((t) => (
             <Alerta key={t} tom="erro" titulo={t} />
           ))}

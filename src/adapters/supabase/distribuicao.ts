@@ -15,11 +15,13 @@ import { conteudosSupabase } from './catalogo';
 
 async function planoDoTitular(assinanteId: string): Promise<string | null> {
   const { clienteSupabase } = await import('./auxiliares');
-  const { data: assinante } = await clienteSupabase.from('assinantes').select('usuario_id').eq('id', assinanteId).maybeSingle();
+  const [{ data: assinante }, { data: assinatura }] = await Promise.all([
+    clienteSupabase.from('assinantes').select('usuario_id').eq('id', assinanteId).maybeSingle(),
+    clienteSupabase.from('assinaturas').select('plano_id').eq('assinante_id', assinanteId).order('criado_em', { ascending: false }).limit(1).maybeSingle(),
+  ]);
   if (!assinante) return null;
   const { data: usuario } = await clienteSupabase.from('usuarios').select('tipo, situacao').eq('id', assinante.usuario_id).maybeSingle();
   if (usuario?.situacao === 'ativo' && (usuario.tipo === 'master' || usuario.tipo === 'administrador')) return ACESSO_INSTITUCIONAL;
-  const { data: assinatura } = await clienteSupabase.from('assinaturas').select('plano_id').eq('assinante_id', assinanteId).order('criado_em', { ascending: false }).limit(1).maybeSingle();
   return (assinatura?.plano_id as string | null) ?? null;
 }
 
@@ -28,13 +30,13 @@ async function entrada(
   data: string,
   opcoes: OpcoesSimulacao,
 ): Promise<EntradaMotor> {
-  const [conteudos, historico, calendario, configuracao] = await Promise.all([
+  const [conteudos, historico, calendario, configuracao, planoId] = await Promise.all([
     conteudosSupabase.listar({ incluirNaoPublicados: false }),
     distribuicaoSupabase.listarHistorico(assinanteId),
     distribuicaoSupabase.listarCalendario(),
     distribuicaoSupabase.obterConfiguracao(),
+    opcoes.simular && opcoes.planoId !== undefined ? opcoes.planoId : planoDoTitular(assinanteId),
   ]);
-  const planoId = opcoes.simular && opcoes.planoId !== undefined ? opcoes.planoId : await planoDoTitular(assinanteId);
   return {
     assinanteId,
     data,
@@ -63,9 +65,12 @@ async function configuracaoAtual(): Promise<ConfiguracaoDistribuicao> {
 
 export const distribuicaoSupabase: DistribuicaoRepository = {
   async obterAudioDoDia(assinanteId, data, opcoes = {}) {
-    const existente = await obterPessoal<Distribuicao>('distribuicoes', assinanteId, chaveDistribuicao(assinanteId, data, 'audio_do_dia'));
-    if (existente && !opcoes.simular) return existente;
-    const decisao = decidirDistribuicao(await entrada(assinanteId, data, opcoes));
+    // A decisão começa a ser preparada junto com a consulta do registro do dia: esperar uma pela outra atrasava a tela Hoje.
+    const preparada = entrada(assinanteId, data, opcoes);
+    preparada.catch(() => undefined);
+    const existente = opcoes.simular ? null : await obterPessoal<Distribuicao>('distribuicoes', assinanteId, chaveDistribuicao(assinanteId, data, 'audio_do_dia'));
+    if (existente) return existente;
+    const decisao = decidirDistribuicao(await preparada);
     const config = await configuracaoAtual();
     return {
       assinanteId,
