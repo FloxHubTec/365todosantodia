@@ -14,6 +14,7 @@ export type GatilhoAutomacao =
   | 'conta_criada'
   | 'assinatura_confirmada'
   | 'acesso_liberado'
+  | 'retorno_assinante'
   | 'orientacao_instalacao'
   | 'apresentacao_funcionalidades'
   | 'primeiro_acesso'

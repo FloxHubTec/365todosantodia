@@ -1,3 +1,5 @@
+import type { EventoAssinatura } from '@/types';
+import { estaVoltando } from './comercial';
 import { describe, expect, it } from 'vitest';
 import type { Assinatura } from '@/types';
 import { avaliarAcesso } from './acesso';
@@ -28,4 +30,17 @@ describe('período grátis de 3 dias', () => {
   });
 
   it('mostra a data do banco no dia certo', () => expect(formatarData('2026-12-25')).toContain('25'));
+});
+
+describe('quem já teve acesso e contrata', () => {
+  const ev = (id: string, tipo: EventoAssinatura['tipo'], em: string, assinanteId = 'a'): EventoAssinatura => ({ id, assinanteId, tipo, em, planoDe: null, planoPara: null, pagamentoId: null });
+  const compra = ev('2', 'contratacao', '2026-12-26T10:00:00Z');
+
+  it('recebe a mensagem de volta quando fez o período grátis', () => {
+    expect(estaVoltando(compra, [ev('1', 'periodo_gratis', '2026-12-23T10:00:00Z'), compra])).toBe(true);
+  });
+
+  it('recebe as boas-vindas comuns quando é a primeira vez', () => {
+    expect(estaVoltando(compra, [compra, ev('1', 'periodo_gratis', '2026-12-23T10:00:00Z', 'outra')])).toBe(false);
+  });
 });

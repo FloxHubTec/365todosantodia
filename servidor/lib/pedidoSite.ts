@@ -19,7 +19,7 @@ import { ofertaAutomaticaDoPix, preverCupom, regraSplitVigente } from './cupom';
 import { somenteDigitos, validarCpfCnpj } from './documento';
 import { ErroApi } from './erros';
 import { planoDoCheckout } from './escritaConta';
-import { assinanteDoUsuario, contaPeloEmail, emailExato } from './liberacaoCompra';
+import { assinanteDoUsuario, contaPeloEmail, emailExato, enviarBoasVindasDeVolta, estaVoltando } from './liberacaoCompra';
 import { verificarLimite } from './limitacao';
 import { registrar } from './log';
 import { aplicarPagamentoConfirmado } from './pagamentoConfirmacao';
@@ -445,7 +445,9 @@ async function liberarPedido(pedido: Dados): Promise<void> {
   conferir(erroEnvio);
   if (!envio) return;
   const { usuarioId } = await contaPeloEmail(email, nome);
-  const enviado = await enviarAcessoDaCompra(email, usuarioId).catch(() => false);
+  const { data: pago } = await cliente.from('pagamentos').select('assinante_id, operacao').eq('id', id).maybeSingle();
+  const voltou = pago?.assinante_id ? await estaVoltando(pago.assinante_id as string, id, pago.operacao as string).catch(() => false) : false;
+  const enviado = (voltou && (await enviarBoasVindasDeVolta(email, nome, `volta:${id}`))) || (await enviarAcessoDaCompra(email, usuarioId).catch(() => false));
   if (!enviado) {
     // Devolve para a próxima consulta tentar de novo. O acesso já está liberado.
     await cliente.from('pedidos_site').update({ acesso_enviado_em: null }).eq('id', id);

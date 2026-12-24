@@ -27,6 +27,7 @@ import type {
 import { avaliarAcesso } from './acesso';
 import { PLANO_GRATIS, planoLibera } from './acessoInstitucional';
 import { filtrarRegistros } from './crm';
+import { estaVoltando } from './comercial';
 import { somarDias } from './datas';
 import { dataCivil, formatarData, formatarHora, primeiroNome } from './formatacao';
 import { normalizarNotificacoes, type PreferenciasNotificacao } from './preferenciasNotificacao';
@@ -304,10 +305,13 @@ export function detectarEventos(a: Automacao, ctx: ContextoRelacionamento, agora
       break;
     case 'assinatura_confirmada':
     case 'acesso_liberado':
+    case 'retorno_assinante':
     case 'orientacao_instalacao':
     case 'apresentacao_funcionalidades':
       // A mesma contratação é a referência: mensagens idênticas por gatilhos diferentes são barradas.
-      for (const e of base.eventos.filter((x) => x.tipo === 'contratacao')) {
+      for (const e of base.eventos.filter((x) => x.tipo === 'contratacao' || (g === 'retorno_assinante' && x.tipo === 'reativacao'))) {
+        const voltou = estaVoltando(e, base.eventos);
+        if (g === 'retorno_assinante' ? !voltou : voltou && (g === 'assinatura_confirmada' || g === 'acesso_liberado')) continue;
         const p = pagamento(e.pagamentoId);
         if (p?.situacao === 'confirmado') add(porId.get(e.assinanteId), `contratacao:${e.id}`, p.confirmadoEm ?? e.em, { pagamentoId: p.id });
       }

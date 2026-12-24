@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ehParcelaSeguinte, metodoDoPagamento, planoPeloValor, textoDoEmail } from './liberacaoCompra';
+import { ehParcelaSeguinte, metodoDoPagamento, planoPeloValor, textoDeVolta, textoDoEmail } from './liberacaoCompra';
 
 const planos = [
   { id: 'mensal', meses: 1, precoCentavos: 12000 },
@@ -32,5 +32,12 @@ describe('liberação de compra pela página de vendas', () => {
     expect(texto).toContain('https://exemplo.test/link');
     expect(texto).toContain('Padre Alex');
     expect(texto).not.toContain('—');
+  });
+
+  it('quem já teve acesso recebe outra mensagem, sem boas-vindas', () => {
+    const texto = textoDeVolta('Maria Silva', 'https://exemplo.test/link');
+    expect(texto).toContain('Maria, que bom que você voltou!');
+    expect(texto).toContain('https://exemplo.test/link');
+    expect(texto).not.toMatch(/bem-vind|—/i);
   });
 });

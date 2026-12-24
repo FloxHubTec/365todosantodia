@@ -21,6 +21,9 @@ import { ErroApi } from './erros';
 import { enviarEmail } from './mensageria';
 import { aplicarPagamentoConfirmado } from './pagamentoConfirmacao';
 
+/** O mesmo convite de src/config/comunidade.ts. */
+const GRUPO_ASSINANTES_WHATSAPP = 'https://chat.whatsapp.com/C7ZPYCPVhtU6A06SZMeCO4';
+
 export interface PagamentoExterno {
   id?: string;
   customer?: string;
@@ -60,6 +63,44 @@ export function ehParcelaSeguinte(pagamento: PagamentoExterno): boolean {
 
 export function metodoDoPagamento(billingType: string | undefined): 'pix' | 'cartao' {
   return billingType === 'PIX' ? 'pix' : 'cartao';
+}
+
+/** Eventos que provam que a pessoa já usou o aplicativo antes, no período grátis ou assinando. */
+export const EVENTOS_DE_ACESSO = ['periodo_gratis', 'contratacao', 'renovacao', 'reativacao'];
+
+/** Quem já teve acesso e contrata de novo recebe "Que bom que você voltou", não as boas-vindas. */
+export async function estaVoltando(assinanteId: string, pagamentoId: string, operacao: string): Promise<boolean> {
+  if (operacao === 'reativacao') return true;
+  if (operacao !== 'contratacao') return false;
+  const { data, error } = await clienteServidor()
+    .from('historico_assinaturas')
+    .select('id')
+    .eq('assinante_id', assinanteId)
+    .in('tipo', EVENTOS_DE_ACESSO)
+    .or(`pagamento_id.is.null,pagamento_id.neq.${pagamentoId}`)
+    .limit(1);
+  // A saudação nunca impede a liberação nem o envio do acesso.
+  return !error && Boolean(data?.length);
+}
+
+export function textoDeVolta(nome: string, link: string): string {
+  const primeiro = nome.trim().split(/\s+/)[0] || 'Olá';
+  return [
+    `${primeiro}, que bom que você voltou!`,
+    '',
+    'Seu pagamento foi confirmado e agora o 365 Todo Santo Dia está completo para você.',
+    '',
+    `Entre com este e-mail e a senha que você já usa: ${origemPermitida()}/entrar`,
+    '',
+    'Se esqueceu a senha, crie uma nova neste link:',
+    link,
+    '',
+    'Entre também no grupo do WhatsApp:',
+    GRUPO_ASSINANTES_WHATSAPP,
+    '',
+    'Com carinho,',
+    'Padre Alex',
+  ].join('\n');
 }
 
 export function textoDoEmail(nome: string, link: string): string {
@@ -122,6 +163,20 @@ export async function assinanteDoUsuario(usuarioId: string, nome: string): Promi
   const { data: criado, error: erroCriacao } = await cliente.from('assinantes').insert({ usuario_id: usuarioId, nome }).select('id').single();
   conferir(erroCriacao);
   return (criado as Dados).id as string;
+}
+
+/** E-mail de quem voltou. Falso quando não saiu: quem chama usa o e-mail de acesso de sempre. */
+export async function enviarBoasVindasDeVolta(email: string, nome: string, chave: string): Promise<boolean> {
+  try {
+    const destino = `${origemPermitida()}/redefinir-senha`;
+    const { data, error } = await clienteServidor().auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo: destino } });
+    const token = data?.properties?.hashed_token;
+    if (error || !token) return false;
+    const texto = textoDeVolta(nome, `${destino}?token_hash=${encodeURIComponent(token)}`);
+    return Boolean(await enviarEmail({ para: email, assunto: 'Que bom que você voltou ao 365 Todo Santo Dia', texto, chaveIdempotencia: chave }));
+  } catch {
+    return false;
+  }
 }
 
 async function enviarAcesso(email: string, nome: string, nova: boolean, chave: string): Promise<boolean> {
@@ -208,7 +263,10 @@ export async function liberarCompraExterna(pagamento: PagamentoExterno): Promise
   conferir(erroPagamento);
 
   await aplicarPagamentoConfirmado(id);
-  const avisado = operacao === 'contratacao' || operacao === 'reativacao' || nova ? await enviarAcesso(email, nome, nova, `acesso:${idExterno}`) : false;
+  const voltou = await estaVoltando(assinanteId, id, operacao);
+  const avisado =
+    (voltou && (await enviarBoasVindasDeVolta(email, nome, `volta:${idExterno}`))) ||
+    (operacao === 'contratacao' || operacao === 'reativacao' || nova ? await enviarAcesso(email, nome, nova, `acesso:${idExterno}`) : false);
 
   await registrarEvento({
     categoria: 'pagamento',
