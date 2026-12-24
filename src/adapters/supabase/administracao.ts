@@ -139,6 +139,7 @@ function assinaturaDe(r: Record<string, unknown>): Assinatura {
     reativadaEm: (r.reativada_em as string | null) ?? null,
     condicoes: (r.condicoes as Assinatura['condicoes']) ?? {},
     mudancaProgramada: (r.mudanca_programada as Assinatura['mudancaProgramada']) ?? undefined,
+    grupoConfirmadoEm: ((r.condicoes as { grupoConfirmadoEm?: string } | null)?.grupoConfirmadoEm) ?? null,
   } as unknown as Assinatura;
 }
 
@@ -422,6 +423,9 @@ export const assinaturasSupabase: AssinaturasRepository = {
   // O servidor identifica a pessoa pela sessão, nunca por um id enviado.
   async iniciarPeriodoGratis() {
     await chamarServidor(clienteSupabase, '/api/gratis', {});
+  },
+  async confirmarGrupoGratis() {
+    await chamarServidor(clienteSupabase, '/api/gratis', { grupo: true });
   },
   async listarEventos(assinanteId) {
     return (await linhas('historico_assinaturas', 'assinante_id', assinanteId)).map((r) => ({

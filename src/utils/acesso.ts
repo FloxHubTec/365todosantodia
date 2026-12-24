@@ -65,3 +65,7 @@ export function avaliarAcesso(assinatura: Assinatura | null, agora: Date = new D
   }
 }
 
+/** Nos 3 dias grátis, o aplicativo só abre depois do convite ao grupo do WhatsApp. */
+export function faltaEntrarNoGrupo(assinatura: Assinatura | null, agora: Date = new Date()): boolean {
+  return avaliarAcesso(assinatura, agora).condicao === 'periodo_gratis' && !assinatura?.grupoConfirmadoEm;
+}

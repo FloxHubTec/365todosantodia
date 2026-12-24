@@ -9,6 +9,11 @@ Formato: data, prompt, alterações. Mais recente primeiro.
 - Rotina de 15 minutos confere autorizações e repete cancelamentos que falharam.
 - O Pix automático não aceita divisão do valor: a parte da FloxHub fica anotada como `repasse_devido` em cada mês.
 
+## 24/12/2026 · Grupo do WhatsApp nos 3 dias grátis
+
+- Logo depois do cadastro dos 3 dias grátis, antes de qualquer tela do aplicativo, aparece o convite ao grupo do WhatsApp (`/gratis/grupo`). O botão de continuar só libera depois que a pessoa abre o convite. Planos e pagamento continuam livres.
+- A confirmação fica em `assinaturas.condicoes.grupoConfirmadoEm` e aparece somada no painel. O WhatsApp não permite conferir quem de fato entrou.
+
 ## 24/12/2026 · Mensagem para quem voltou
 
 - Quem já teve acesso (3 dias grátis ou assinatura anterior) e contrata não recebe mais as boas-vindas comuns: recebe "Que bom que você voltou" no e-mail da compra, na tela de pagamento confirmado e no aviso do aplicativo.

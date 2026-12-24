@@ -83,6 +83,7 @@ export function Cadastro() {
         try {
           await iniciarPeriodoGratis(nova.assinante.id);
           await recarregar();
+          return void navegar('/gratis/grupo', { replace: true, state: { de: '/cadastro/foto' } });
         } catch {
           // A conta já existe: a página do período grátis mostra o motivo e permite tentar de novo.
           return void navegar('/gratis', { replace: true });

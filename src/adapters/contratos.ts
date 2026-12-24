@@ -247,6 +247,8 @@ export interface AssinaturasRepository {
   obterAtual(assinanteId: string): Promise<Assinatura | null>;
   /** Começa os 3 dias grátis da própria pessoa, uma única vez. */
   iniciarPeriodoGratis(assinanteId: string): Promise<void>;
+  /** A pessoa confirmou que entrou no grupo do WhatsApp do período grátis. */
+  confirmarGrupoGratis(assinanteId: string): Promise<void>;
   listarEventos(assinanteId: string): Promise<EventoAssinatura[]>;
   /** Encerra a renovação e marca o cancelamento; o acesso segue até o vencimento (RN-02.3, PD-020). */
   cancelar(assinanteId: string, motivo: string | null): Promise<Assinatura>;

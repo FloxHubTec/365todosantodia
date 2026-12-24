@@ -32,6 +32,7 @@ export const CATALOGO_ROTAS: EntradaCatalogo[] = [
   { id: 'A03', titulo: 'Entrar', caminho: '/entrar', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
   { id: 'A04', titulo: 'Criar conta', caminho: '/cadastro', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
   { id: 'A04B', titulo: 'Começar os 3 dias grátis', caminho: '/gratis', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
+  { id: 'A04C', titulo: 'Grupo do WhatsApp dos 3 dias grátis', caminho: '/gratis/grupo', ambiente: 'publico', situacao: 'implementada', prompt: '04' },
   { id: 'A05', titulo: 'Foto do perfil no cadastro', caminho: '/cadastro/foto', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
   { id: 'A06', titulo: 'Termos e privacidade (etapa do cadastro)', caminho: '/cadastro', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },
   { id: 'A07', titulo: 'Recuperar senha', caminho: '/recuperar-senha', ambiente: 'publico', situacao: 'fundacao', prompt: '04' },

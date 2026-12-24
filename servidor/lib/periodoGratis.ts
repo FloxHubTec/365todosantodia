@@ -73,3 +73,17 @@ export async function iniciarPeriodoGratis(conta: ContaAutenticada): Promise<{ i
   });
   return periodo;
 }
+
+/** Registra a confirmação da pessoa. O WhatsApp não informa a um sistema externo quem está no grupo. */
+export async function confirmarGrupo(conta: ContaAutenticada): Promise<{ ok: true }> {
+  const assinante = conta.tipo === 'assinante' ? await assinanteDaConta(conta) : null;
+  if (!assinante) throw new ErroApi('SEM_PERMISSAO', 'O período grátis é para contas de assinante.');
+  // O filtro pelo plano grátis protege as condições de uma compra feita no meio do caminho.
+  const { error } = await clienteServidor()
+    .from('assinaturas')
+    .update({ condicoes: { grupoConfirmadoEm: new Date().toISOString() } })
+    .eq('assinante_id', assinante.id)
+    .eq('plano_id', PLANO_GRATIS);
+  if (error) throw new ErroApi('INTERNO', 'Não foi possível continuar agora. Tente de novo em instantes.', { causa: error });
+  return { ok: true };
+}
