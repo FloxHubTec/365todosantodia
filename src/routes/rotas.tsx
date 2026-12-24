@@ -22,6 +22,7 @@ const Abertura = sobDemanda(() => import('@/pages/publico/Abertura'), 'Abertura'
 const Entrar = sobDemanda(() => import('@/pages/publico/Entrar'), 'Entrar');
 const BoasVindas = sobDemanda(() => import('@/pages/publico/BoasVindas'), 'BoasVindas');
 const Cadastro = sobDemanda(() => import('@/pages/publico/Cadastro'), 'Cadastro');
+const PeriodoGratis = sobDemanda(() => import('@/pages/publico/PeriodoGratis'), 'PeriodoGratis');
 const CadastroFoto = sobDemanda(() => import('@/pages/publico/CadastroFoto'), 'CadastroFoto');
 const RecuperarSenha = sobDemanda(() => import('@/pages/publico/RecuperarSenha'), 'RecuperarSenha');
 const RedefinirSenha = sobDemanda(() => import('@/pages/publico/RedefinirSenha'), 'RedefinirSenha');
@@ -265,6 +266,7 @@ export const definicoesRotas: RouteObject[] = [
           { path: 'entrar', element: <Entrar /> },
           { path: 'login', element: <Navigate to="/entrar" replace /> },
           { path: 'cadastro', element: <Cadastro /> },
+          { path: 'gratis', element: <PeriodoGratis /> },
           {
             path: 'cadastro/foto',
             element: (

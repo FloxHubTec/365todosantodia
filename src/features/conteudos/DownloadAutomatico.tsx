@@ -4,6 +4,7 @@ import { useConexao } from '@/contexts/ConexaoContext';
 import { useSessao } from '@/contexts/SessaoContext';
 import { usePreferenciasDownload } from '@/features/perfil/preferencias';
 import { previaAtiva } from '@/services/previa';
+import { PLANO_GRATIS } from '@/utils/acessoInstitucional';
 import type { Conteudo } from '@/types';
 import { decidirDownloadAutomatico, TEXTO_SEM_DOWNLOAD, type MotivoSemDownload } from '@/utils/downloadAutomatico';
 
@@ -29,7 +30,7 @@ async function espacoLivre(): Promise<number | null> {
  * uma vez por conteúdo e por volta da conexão. Nunca na prévia da equipe nem na sessão de suporte.
  */
 export function DownloadAutomaticoDoDia({ conteudo }: { conteudo: Conteudo | null }) {
-  const { titularId, suporte } = useSessao();
+  const { titularId, suporte, planoAcesso } = useSessao();
   const [prefs] = usePreferenciasDownload(titularId ?? 'sem-conta');
   const { estado } = useConexao();
   const biblioteca = useBibliotecaPessoal();
@@ -46,7 +47,7 @@ export function DownloadAutomaticoDoDia({ conteudo }: { conteudo: Conteudo | nul
       if (!ativo) return;
       const decisao = decidirDownloadAutomatico({
         preferencias: prefs,
-        conteudo: conteudo ? { id: conteudo.id, permiteDownload: conteudo.permiteDownload, arquivoUrl: conteudo.arquivoUrl } : null,
+        conteudo: conteudo ? { id: conteudo.id, permiteDownload: conteudo.permiteDownload && planoAcesso !== PLANO_GRATIS, arquivoUrl: conteudo.arquivoUrl } : null,
         jaBaixado,
         online: estado === 'online',
         tipoConexao: tipoConexao(),
@@ -59,7 +60,7 @@ export function DownloadAutomaticoDoDia({ conteudo }: { conteudo: Conteudo | nul
     return () => {
       ativo = false;
     };
-  }, [chave, biblioteca, conteudo, estado, jaBaixado, prefs, suporte]);
+  }, [chave, biblioteca, conteudo, estado, jaBaixado, prefs, suporte, planoAcesso]);
 
   if (!motivo || !AVISAR.includes(motivo)) return null;
   return (

@@ -6,4 +6,6 @@ import { repositorios } from '@/adapters';
 
 export { avaliarAcesso, DIAS_AVISO_VENCIMENTO, type CondicaoAcesso, type SituacaoAcesso } from '@/utils/acesso';
 
+export const iniciarPeriodoGratis = (assinanteId: string) => repositorios.assinaturas.iniciarPeriodoGratis(assinanteId);
+
 export const obterAssinaturaAtual = (assinanteId: string) => repositorios.assinaturas.obterAtual(assinanteId);

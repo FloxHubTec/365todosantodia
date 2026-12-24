@@ -166,6 +166,7 @@ export interface Pagamento {
 }
 
 export type TipoEventoAssinatura =
+  | 'periodo_gratis'
   | 'contratacao'
   | 'renovacao'
   | 'alteracao_programada'

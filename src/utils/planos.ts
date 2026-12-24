@@ -4,6 +4,7 @@
  * formam as condições comerciais: mudar qualquer um cria uma nova versão (RN-02.11). As
  * assinaturas já contratadas seguem com as condições congeladas.
  */
+import { planosPagos } from './acessoInstitucional';
 import type { CobrancaPlano, ItemVinculavel, MetodoPagamento, Plano, PlanoCatalogo } from '@/types';
 
 export const LIMITES_PLANO = { mesesMaximo: 36, parcelasMaximo: 12, nomeMaximo: 40 } as const;
@@ -92,8 +93,9 @@ export function alertasDoCatalogo(planos: Plano[], itens: ItemVinculavel[]): str
   const aVenda = planos.filter((p) => situacaoComercial(p) === 'comercializado');
   if (aVenda.length === 0) alertas.push('Nenhum plano está à venda. Novas pessoas não conseguem contratar.');
   for (const item of itens) {
-    if (item.planosAutorizados.length === 0) continue;
-    const algumAVenda = item.planosAutorizados.some((id) => aVenda.some((p) => p.id === id));
+    const pagos = planosPagos(item.planosAutorizados);
+    if (pagos.length === 0) continue;
+    const algumAVenda = pagos.some((id) => aVenda.some((p) => p.id === id));
     if (!algumAVenda) alertas.push(`"${item.titulo}" só está liberado em planos fora de venda. Novas pessoas não terão acesso.`);
   }
   return alertas;

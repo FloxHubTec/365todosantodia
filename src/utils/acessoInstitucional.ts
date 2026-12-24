@@ -15,7 +15,16 @@ export function temAcessoInstitucional(perfil: TipoUsuario, administrador: Admin
   return perfil === 'administrador' && administrador?.situacao === 'ativo';
 }
 
-/** Lista vazia = todos os planos. O acesso institucional abre qualquer plano. */
+/** Plano do período grátis de 3 dias. Nunca fica à venda; id fixo, criado na migração 20261224000000. */
+export const PLANO_GRATIS = '30000000-0000-4000-8000-000000000000';
+export const DIAS_GRATIS = 3;
+
+/** Restrições entre os planos pagos. Marcar o período grátis não tira o item de nenhum assinante. */
+export const planosPagos = (planosAutorizados: readonly string[]) => planosAutorizados.filter((id) => id !== PLANO_GRATIS);
+
+/** Lista vazia = todos os planos pagos. O período grátis só abre o que foi marcado para ele. O acesso institucional abre qualquer plano. */
 export function planoLibera(planosAutorizados: readonly string[], planoId: string | null): boolean {
-  return planosAutorizados.length === 0 || planoId === ACESSO_INSTITUCIONAL || (planoId !== null && planosAutorizados.includes(planoId));
+  if (planoId === PLANO_GRATIS) return planosAutorizados.includes(PLANO_GRATIS);
+  const pagos = planosPagos(planosAutorizados);
+  return pagos.length === 0 || planoId === ACESSO_INSTITUCIONAL || (planoId !== null && pagos.includes(planoId));
 }

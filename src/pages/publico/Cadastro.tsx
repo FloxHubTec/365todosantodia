@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Mail, Phone, User, UserPlus } from 'lucide-react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Alerta } from '@/components/ui/Alerta';
 import { Botao } from '@/components/ui/Botao';
 import { BotaoVoltar } from '@/components/ui/BotaoVoltar';
@@ -18,6 +18,7 @@ import { useFocoNoTitulo } from '@/features/acesso/useFocoNoTitulo';
 import { ConteudoDocumento } from '@/features/legal/ConteudoDocumento';
 import type { TipoDocumento } from '@/features/legal/documentos';
 import { INICIO_APLICATIVO } from '@/routes/destinos';
+import { iniciarPeriodoGratis } from '@/services/acessoAssinatura';
 import { ErroAcesso, mensagemDeErro } from '@/types/erros';
 import { mascararCelular, SENHA_MINIMO, validarCelular, validarEmail, validarNome, validarSenhaNova } from '@/utils/validacao';
 
@@ -31,7 +32,9 @@ const linkClasse = 'font-semibold text-link underline underline-offset-4 foco-vi
  * Pede só o necessário: nada de CPF ou endereço nesta etapa.
  */
 export function Cadastro() {
-  const { sessao, carregando, cadastrar } = useSessao();
+  const { sessao, carregando, cadastrar, recarregar } = useSessao();
+  const [parametros] = useSearchParams();
+  const gratis = parametros.get('gratis') === '1';
   const { estado } = useConexao();
   const navegar = useNavigate();
   const [etapa, setEtapa] = useState(0);
@@ -75,7 +78,16 @@ export function Cadastro() {
 
     setEnviando(true);
     try {
-      await cadastrar({ nome, email, telefone, senha, aceitouTermos: termos, cienciaPrivacidade: privacidade, aceitaComunicacoes: comunicacoes });
+      const nova = await cadastrar({ nome, email, telefone, senha, aceitouTermos: termos, cienciaPrivacidade: privacidade, aceitaComunicacoes: comunicacoes, periodoGratis: gratis });
+      if (gratis && nova.assinante) {
+        try {
+          await iniciarPeriodoGratis(nova.assinante.id);
+          await recarregar();
+        } catch {
+          // A conta já existe: a página do período grátis mostra o motivo e permite tentar de novo.
+          return void navegar('/gratis', { replace: true });
+        }
+      }
       void navegar('/cadastro/foto', { replace: true });
     } catch (erro) {
       setEnviando(false);
@@ -100,7 +112,7 @@ export function Cadastro() {
         )}
       </div>
       <header className="mb-6 flex flex-col gap-4">
-        <p className="sobretitulo text-sobretitulo text-texto-secundario">Criar minha conta</p>
+        <p className="sobretitulo text-sobretitulo text-texto-secundario">{gratis ? '3 dias grátis' : 'Criar minha conta'}</p>
         <h1 ref={titulo} tabIndex={-1} className="font-titulo text-titulo-tela font-semibold focus:outline-none">
           {ETAPAS[etapa]}
         </h1>

@@ -26,7 +26,8 @@ export const formatarNumero = (valor: number) => numero.format(valor);
 export const formatarPercentual = (fracao: number) => normalizarEspacos(percentual.format(fracao));
 /** Data válida ou null. Uma data ausente ou corrompida não deve derrubar a tela. */
 const comoData = (iso: DataISO | Date): Date | null => {
-  const valor = new Date(iso);
+  // Data sem hora é dia civil: meio-dia em Recife evita mostrar o dia anterior.
+  const valor = new Date(typeof iso === 'string' && iso.length === 10 ? `${iso}T12:00:00-03:00` : iso);
   return Number.isNaN(valor.getTime()) ? null : valor;
 };
 export const formatarData = (iso: DataISO | Date) => {
