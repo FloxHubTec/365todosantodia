@@ -63,6 +63,24 @@ async function configuracaoAtual(): Promise<ConfiguracaoDistribuicao> {
   };
 }
 
+/**
+ * Guarda a entrega do dia sem substituir a que já exista. Não invalida as consultas, para a tela Hoje
+ * não recarregar, e uma falha aqui não impede a pessoa de ouvir: a próxima abertura tenta de novo.
+ */
+async function registrarEntrega(distribuicao: Distribuicao): Promise<void> {
+  try {
+    await clienteSupabase.from('dados_pessoais').upsert({
+      titular_id: await titularDe(distribuicao.assinanteId),
+      colecao: 'distribuicoes',
+      registro_id: chaveDistribuicao(distribuicao.assinanteId, distribuicao.data, distribuicao.espaco),
+      dados: distribuicao as unknown as Record<string, unknown>,
+      atualizado_em: new Date().toISOString(),
+    }, { onConflict: 'titular_id,colecao,registro_id', ignoreDuplicates: true });
+  } catch {
+    // A entrega do áudio vale mais que o registro.
+  }
+}
+
 export const distribuicaoSupabase: DistribuicaoRepository = {
   async obterAudioDoDia(assinanteId, data, opcoes = {}) {
     // A decisão começa a ser preparada junto com a consulta do registro do dia: esperar uma pela outra atrasava a tela Hoje.
@@ -72,7 +90,7 @@ export const distribuicaoSupabase: DistribuicaoRepository = {
     if (existente) return existente;
     const decisao = decidirDistribuicao(await preparada);
     const config = await configuracaoAtual();
-    return {
+    const distribuicao: Distribuicao = {
       assinanteId,
       data,
       espaco: 'audio_do_dia',
@@ -83,6 +101,9 @@ export const distribuicaoSupabase: DistribuicaoRepository = {
       origem: 'acesso',
       configuracaoVersao: config.versao,
     };
+    // Sem este registro o motor não sabe o que a pessoa já recebeu e entrega o mesmo áudio todos os dias.
+    if (!opcoes.simular && distribuicao.conteudoId) await registrarEntrega(distribuicao);
+    return distribuicao;
   },
   async distribuir(assinanteId, data) {
     const chave = chaveDistribuicao(assinanteId, data, 'audio_do_dia');
@@ -114,7 +135,8 @@ export const distribuicaoSupabase: DistribuicaoRepository = {
   async listarAcervo() {
     return (await conteudosSupabase.listar({ incluirNaoPublicados: true })).filter((c) => c.statusEditorial !== 'arquivado');
   },
-  listarCalendario: () => listarAdmin<{ data: string; espaco: 'audio_do_dia'; conteudoId: string }>('conteudos', 'calendario_audio'),
+  // O painel grava a programação inteira em um único registro do módulo editorial.
+  listarCalendario: async () => (await listarAdmin<EntradaMotor['calendario']>('editorial', 'calendario_audio')).at(-1) ?? [],
   async obterConfiguracao() {
     return (await obterAdmin<ConfiguracaoDistribuicao>('config_distribuicao', 'configuracao', 'principal')) ?? {
       versao: 1,
